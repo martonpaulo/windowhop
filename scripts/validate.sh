@@ -499,6 +499,27 @@ else
 fi
 grep -q "render-release-notes.py" .github/workflows/deploy.yml \
     || fail "deploy.yml does not render the release notes"
+# A job reads only the outputs of the jobs in its own `needs`; the deploy job once read scope's
+# commit without listing it and its read-back received an empty SHA (#150).
+if python3 - <<'PY'
+import re, sys
+text = open(".github/workflows/deploy.yml").read()
+blocks = re.split(r"\n  (?=[a-z][\w-]*:\n)", text.split("\njobs:\n", 1)[1])
+bad = []
+for block in blocks:
+    name = block.split(":", 1)[0]
+    needs = re.search(r"^    needs: (.*)$", block, re.M)
+    listed = set(re.findall(r"[\w-]+", needs.group(1))) if needs else set()
+    for used in set(re.findall(r"needs\.([\w-]+)\.outputs", block)) - listed:
+        bad.append(f"{name} reads {used} without needing it")
+print("\n".join(bad))
+sys.exit(1 if bad else 0)
+PY
+then
+    pass "deploy.yml jobs list every job whose outputs they read"
+else
+    fail "deploy.yml has a job reading outputs of a job it does not need"
+fi
 
 # --- canonical release scripts ------------------------------------------------
 # These are byte-identical copies of skill-deck's project-release assets, whose
