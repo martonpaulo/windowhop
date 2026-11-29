@@ -154,7 +154,8 @@ one browser at the same size and confirm every line resolves to its own title.
 
 `--render-ui` produces synthetic, privacy-safe PNGs for:
 
-- App Icons and Window Previews in Light and Dark Mode;
+- App Icons, Window Previews and List in Light and Dark Mode, List also with long titles,
+  the smallest and largest padding, and 120 scrolled rows ([#147](https://github.com/martonpaulo/windowhop/issues/147));
 - loaded, letterboxed, loading, unavailable, and permission-blocked previews;
 - expanded preview in both appearances;
 - multi-row overflow;

@@ -64,6 +64,8 @@ enum DesignTokens {
     /// drawn at the largest padding fits, at one fixed scale (#142).
     static let settingsSpacingPreviewWidth: CGFloat = 320
     static let settingsSpacingPreviewHeight: CGFloat = 120
+    /// The List rows' title lines in the Panel padding miniature, in icon widths (#147).
+    static let settingsSpacingPreviewListTitleScales: [CGFloat] = [6, 4.5, 5.2]
     /// The selected miniature tile's plate, as in the real panel.
     static let settingsStyleThumbnailSelectionPadding: CGFloat = 3
     static let settingsStyleThumbnailSelectionCornerRadius: CGFloat = 8
@@ -86,6 +88,14 @@ enum DesignTokens {
     static let settingsStyleThumbnailBadgeSize: CGFloat = 12
     static let settingsStyleThumbnailBadgeCornerRadius: CGFloat = 3
     static let settingsStyleThumbnailBadgeOverlap: CGFloat = 3
+    // The List miniature (#147): three rows of a small icon and a title.
+    static let settingsStyleThumbnailRowHeight: CGFloat = 20
+    static let settingsStyleThumbnailRowSpacing: CGFloat = 2
+    static let settingsStyleThumbnailRowInset: CGFloat = 5
+    static let settingsStyleThumbnailRowOuterInset: CGFloat = 8
+    static let settingsStyleThumbnailRowIconSize: CGFloat = 13
+    static let settingsStyleThumbnailRowCornerRadius: CGFloat = 5
+    static let settingsStyleThumbnailRowTitleWidths: [CGFloat] = [70, 52, 62]
     static let settingsStyleSelectionInset: CGFloat = 3
     static let settingsStyleSelectionWidth: CGFloat = 2.5
 
@@ -110,6 +120,9 @@ enum DesignTokens {
     /// Native system typography, tuned to the public product preview. Font
     /// family remains AppKit-owned so locale, rendering, and accessibility
     /// continue to follow macOS.
+    /// The title and metadata fonts every tile, row and expanded preview uses.
+    nonisolated static var titleFont: NSFont { .systemFont(ofSize: titleFontSize, weight: titleFontWeight) }
+    nonisolated static var metadataFont: NSFont { .systemFont(ofSize: metadataFontSize, weight: metadataFontWeight) }
     static let titleFontSize: CGFloat = 14
     static let titleFontWeight: NSFont.Weight = .medium
     static let titleLetterSpacing: CGFloat = -0.08
@@ -211,6 +224,32 @@ enum DesignTokens {
         let scale = iconSize / standard
         return overlapAtDefault * (1 - scale * scale)
     }
+
+    // MARK: Switcher › List (#147)
+    // One row per window: a small fixed icon, the title on one line, the tab
+    // count, and a trailing slot for the letter keycap (#139), so a row's
+    // title is as wide with a letter as without one.
+    static let listRowHeight: CGFloat = 36
+    static let listRowSpacing: CGFloat = 2
+    static let listIconSize: CGFloat = 24
+    static let listRowHorizontalInset: CGFloat = 10
+    static let listIconTitleGap: CGFloat = 10
+    static let listTitleAccessoryGap: CGFloat = 12
+    static let listKeycapSlotWidth: CGFloat = 24
+    /// The panel's corner radius less its default padding, so the plate's
+    /// corner nests in the panel's.
+    static let listSelectionCornerRadius: CGFloat = 12
+    static let listSelectionVerticalInset: CGFloat = 1
+    /// Close covers the icon on hover, like a Safari tab's close button; its
+    /// hit square barely exceeds the circle, so a click on the rest of the
+    /// row still switches to the window.
+    static let listCloseHitSize: CGFloat = 24
+    static let listCloseVisibleSize: CGFloat = 20
+    static let listCloseGlyphSize: CGFloat = 9
+    /// AltTab's readable width for its titles style: a fixed 80-character
+    /// string measured in the title font, not the longest current title.
+    static let listReadableReferenceText = String(
+        String(repeating: "abcdefghijklmnopqrstuvwxyz-", count: 3).prefix(80))
 
     // MARK: Preview skeleton (while loading or unavailable)
     static let previewFillInFadeDuration: TimeInterval = 0.15

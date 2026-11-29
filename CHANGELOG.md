@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **List style**: a third switcher style in Settings › Appearance shows one row per window,
+  with a small app icon, the whole width of the row for the title, and the tab count at the
+  end. It needs no Screen Recording permission. App Icons stays the default.
 - **Appearance settings**: a new Appearance pane in Settings holds the switcher style, tab
   counts and the Window Previews options, and adds **Panel padding**: the space around the
   tiles, from 8 to 40 pt, with a live miniature of the panel. Switcher keeps which windows

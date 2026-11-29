@@ -72,6 +72,18 @@ extension SharedAppState {
             }
         }
 
+        /// List hides the Window Previews rows and has no size slider (#147),
+        /// so its pane is shorter than App Icons', unless both hit the cap.
+        @Test func appearancePaneInListHasNoPreviewRows() throws {
+            _ = NSApplication.shared
+            let cap = try heightCap()
+            isolated.preferences.appearanceMode = .appIcons
+            let icons = size(of: .appearance).height
+            isolated.preferences.appearanceMode = .list
+            let list = size(of: .appearance).height
+            #expect(list < icons || (list == cap && icons == cap))
+        }
+
         /// The style moved to Appearance (#142): Switcher no longer changes
         /// with it.
         @Test func switcherPaneNoLongerDependsOnTheStyle() {

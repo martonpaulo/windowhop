@@ -29,6 +29,7 @@ git remote add upstream https://github.com/lwouis/alt-tab-macos
 
 | Upstream (v10.12.0) | WindowHop | What was kept |
 |---|---|---|
+| `src/ui/main-window/TilesPanel.swift` (`maxThumbnailsWidth`), `src/ui/main-window/TileView.swift` (`widthOfComfortableReadability`) | `WindowHopKit/PanelPlacement.swift` (`listRowWidth`), `UI/SwitcherTileView.swift` (`listPreferredRowWidth`) | the titles style's fixed readable row width (an 80-character text in the title font), capped by the screen fraction; WindowHop has no size presets and keeps the tile font ([#147](https://github.com/martonpaulo/windowhop/issues/147)) |
 | `src/logic/WindowDiscriminator.swift` | `WindowHopKit/WindowEligibility.swift` | window vs non-window rules incl. app-specific quirks |
 | `src/logic/Window.swift` (`bestEffortTitle`) | `WindowHopKit/TitleResolver.swift` | title fallback order |
 | `src/logic/Windows.swift` (`updateLastFocusOrder`) | `WindowHopKit/MRUOrder.swift` | window-level MRU semantics |

@@ -511,7 +511,7 @@ public final class SwitcherController {
             ).map(\.id))
         let targets = connected.filter { targetIDs.contains($0.descriptor.id) }
         let metrics = SwitcherTileView.Metrics.current(preferences)
-        panels.prepare(for: targets, tileCount: tileCount, tileSize: metrics.tileSize)
+        panels.prepare(for: targets, tileCount: tileCount, metrics: metrics)
         Log.panel.debug(
             """
             panels prepared: \(targets.count, privacy: .public) display(s), \

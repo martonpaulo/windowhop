@@ -65,7 +65,9 @@ extension SharedAppState {
 
         @Test func onePanelIsCreatedPerTargetDisplay() throws {
 
-            group.prepare(for: targets(3), tileCount: 4, tileSize: NSSize(width: 200, height: 160))
+            group.prepare(
+                for: targets(3), tileCount: 4,
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
 
             #expect(group.panelCountForTesting == 3)
         }
@@ -73,8 +75,8 @@ extension SharedAppState {
         @Test func shrinkingTheTargetSetLeavesNoOrphanPanel() throws {
             let tileSize = NSSize(width: 200, height: 160)
 
-            group.prepare(for: targets(3), tileCount: 4, tileSize: tileSize)
-            group.prepare(for: targets(1), tileCount: 4, tileSize: tileSize)
+            group.prepare(for: targets(3), tileCount: 4, metrics: .init(tileSize: tileSize, contentHeight: 0))
+            group.prepare(for: targets(1), tileCount: 4, metrics: .init(tileSize: tileSize, contentHeight: 0))
 
             #expect(
                 group.panelCountForTesting == 1,
@@ -85,7 +87,7 @@ extension SharedAppState {
             let list = items(5)
             group.prepare(
                 for: targets(2), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 0, presentationMode: .cycling)
 
             group.select(3)
@@ -103,7 +105,7 @@ extension SharedAppState {
             let list = items(3)
             group.prepare(
                 for: targets(2), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 0, presentationMode: .cycling)
 
             group.hide()
@@ -118,7 +120,7 @@ extension SharedAppState {
             let list = items(9)
             group.prepare(
                 for: targets(3), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 0, presentationMode: .cycling)
 
             let columns = try #require(group.panelForTesting(at: 0)).columnsPerRow
@@ -139,7 +141,7 @@ extension SharedAppState {
             let list = items(60)
             let tileSize = NSSize(width: 200, height: 160)
             let displays = targets(2)
-            group.prepare(for: displays, tileCount: list.count, tileSize: tileSize)
+            group.prepare(for: displays, tileCount: list.count, metrics: .init(tileSize: tileSize, contentHeight: 0))
             let extent = try #require(SwitcherGridCapacity.mostConstrainedExtent(displays.map(\.descriptor)))
 
             let panel = try #require(group.panelForTesting(at: 0))
@@ -161,7 +163,8 @@ extension SharedAppState {
             var mixed = targets(1, scale: 1)
             mixed.append(contentsOf: targets(1, scale: 3))
 
-            group.prepare(for: mixed, tileCount: 2, tileSize: NSSize(width: 200, height: 160))
+            group.prepare(
+                for: mixed, tileCount: 2, metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
 
             #expect(group.captureScale == 3)
         }
@@ -172,7 +175,7 @@ extension SharedAppState {
             let list = items(4)
             group.prepare(
                 for: targets(3), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
 
             group.show(items: list, selectedIndex: 1, presentationMode: .cycling)
 
@@ -185,7 +188,7 @@ extension SharedAppState {
             let list = items(4)
             group.prepare(
                 for: targets(3), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 0, presentationMode: .cycling)
             announcements = []
 
@@ -206,7 +209,7 @@ extension SharedAppState {
             let list = items(3)
             group.prepare(
                 for: targets(1), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
 
             group.show(items: list, selectedIndex: 0, presentationMode: .cycling)
 
@@ -217,7 +220,7 @@ extension SharedAppState {
             let list = items(3)
             group.prepare(
                 for: targets(2), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 0, presentationMode: .cycling)
             group.hide()
             announcements = []
@@ -231,7 +234,7 @@ extension SharedAppState {
             let list = items(2)
             group.prepare(
                 for: targets(1), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
 
             group.show(items: list, selectedIndex: 1, presentationMode: .cycling)
 
@@ -246,7 +249,7 @@ extension SharedAppState {
             let list = items(3)
             group.prepare(
                 for: targets(1), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 1, presentationMode: .cycling)
             announcements = []
 
@@ -266,7 +269,7 @@ extension SharedAppState {
             let list = items(3)
             group.prepare(
                 for: targets(1), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 1, presentationMode: .cycling)
             announcements = []
 
@@ -283,7 +286,7 @@ extension SharedAppState {
             let list = items(3)
             group.prepare(
                 for: targets(1), tileCount: 4,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: Array(list.prefix(2)), selectedIndex: 1, presentationMode: .cycling)
             announcements = []
 
@@ -296,7 +299,7 @@ extension SharedAppState {
             let list = items(4)
             group.prepare(
                 for: targets(2), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.show(items: list, selectedIndex: 2, presentationMode: .cycling)
             announcements = []
 
@@ -310,7 +313,7 @@ extension SharedAppState {
             let list = items(3)
             group.prepare(
                 for: targets(1), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             var state = SwitcherState()
             _ = state.trigger(backward: false, itemCount: list.count)
             group.show(items: list, selectedIndex: state.selectedIndex, presentationMode: .cycling)

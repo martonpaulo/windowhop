@@ -127,7 +127,7 @@ public final class PreviewProvider {
         items: [SwitcherItem], targetSize: CGSize, scale: CGFloat,
         permissionStatus: ScreenRecordingPermission.Status
     ) {
-        guard preferences.appearanceMode == .windowPreviews else { return }
+        guard preferences.appearanceMode.capturesWindowPreviews else { return }
         guard permissionStatus.isAuthorized else {
             activeSessionGeneration = nil
             sessionPermission = nil
@@ -155,7 +155,7 @@ public final class PreviewProvider {
     /// flight, so the tiles that are still filling in are left alone. No-op
     /// outside an active Window Previews session.
     public func extendSession(items: [SwitcherItem], targetSize: CGSize, scale: CGFloat) {
-        guard preferences.appearanceMode == .windowPreviews,
+        guard preferences.appearanceMode.capturesWindowPreviews,
             sessionPermission?.isAuthorized == true,
             let sessionGeneration = activeSessionGeneration
         else { return }
@@ -283,7 +283,7 @@ public final class PreviewProvider {
     /// session, still in Window Previews, with the grant it opened with.
     private func isTileSessionCurrent(_ sessionGeneration: Int) -> Bool {
         activeSessionGeneration == sessionGeneration
-            && preferences.appearanceMode == .windowPreviews
+            && preferences.appearanceMode.capturesWindowPreviews
             && sessionPermission?.isAuthorized == true
     }
 

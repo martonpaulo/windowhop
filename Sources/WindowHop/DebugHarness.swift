@@ -261,14 +261,7 @@ enum DebugHarness {
                 finishOne()
             }
         }
-        renderPanelVariants(
-            sizeVariants(),
-            begin: { pending += 1 }, write: write, finish: finishOne)
-        // Shorten long titles (#144): each mode in Window Previews, where the
-        // tile is narrowest for its text.
-        renderPanelVariants(
-            longTitleVariants(), items: longTitleDemoItems,
-            begin: { pending += 1 }, write: write, finish: finishOne)
+        renderPanelVariantSets(begin: { pending += 1 }, write: write, finish: finishOne)
         // The real multi-pane controller, so every render carries the window's
         // own title bar and pane toolbar rather than a bare content view.
         let settingsDependencies = makeSettingsDependencies(preferences)
@@ -278,23 +271,28 @@ enum DebugHarness {
         if let tabs = settingsContent as? NSTabViewController {
             let settingsWindow = NSWindow(contentViewController: tabs)
             settingsWindow.styleMask.insert([.titled, .closable])
+            // drawn into bitmaps only, so it never shows on the user's screen
+            settingsWindow.alphaValue = 0
             settingsWindow.orderBack(nil)
             pending += 1
             // every pane in Light, then every pane in Dark
             var renders = [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)].flatMap { suffix, appearance in
                 paneNames.indices.map {
-                    (index: $0, name: paneNames[$0] + suffix, appearance: appearance, previews: false)
+                    (index: $0, name: paneNames[$0] + suffix, appearance: appearance, mode: AppearanceMode?.none)
                 }
             }
             // then Appearance in Window Previews, with its preview-only rows
             // such as Thumbnail size (#140), after every other render used
             // this App Icons domain
+            // this App Icons domain; then in List, without them (#147)
             if let appearanceIndex = paneNames.firstIndex(of: "appearance") {
-                renders += [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)].map { suffix, appearance in
-                    (
-                        index: appearanceIndex, name: "appearance-previews" + suffix,
-                        appearance: appearance, previews: true
-                    )
+                for (name, mode) in [("previews", AppearanceMode.windowPreviews), ("list", .list)] {
+                    renders += [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)].map { suffix, appearance in
+                        (
+                            index: appearanceIndex, name: "appearance-\(name)" + suffix,
+                            appearance: appearance, mode: AppearanceMode?.some(mode)
+                        )
+                    }
                 }
             }
             var next = 0
@@ -307,7 +305,7 @@ enum DebugHarness {
                 let render = renders[next]
                 next += 1
                 settingsWindow.appearance = NSAppearance(named: render.appearance)
-                if render.previews { preferences.appearanceMode = .windowPreviews }
+                if let mode = render.mode { preferences.appearanceMode = mode }
                 tabs.selectedTabViewItemIndex = render.index
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                     if let frameView = settingsWindow.contentView?.superview {
@@ -340,6 +338,7 @@ enum DebugHarness {
     private static func renderPanelVariants(
         _ variants: [(name: String, previews: Bool, configure: (Preferences) -> Void)],
         items makeItems: @MainActor () -> [SwitcherItem] = demoItems,
+        selectedIndex: Int = 1,
         begin: () -> Void,
         write: @escaping (NSView, String) -> Void,
         finish: @escaping () -> Void
@@ -358,7 +357,7 @@ enum DebugHarness {
                 panel.appearance = NSAppearance(named: appearance)
                 let items = makeItems()
                 panel.sharedColumnLimit = variant.previews ? 4 : items.count
-                panel.show(items: items, selectedIndex: 1, presentationMode: .persistent)
+                panel.show(items: items, selectedIndex: selectedIndex, presentationMode: .persistent)
                 if variant.previews {
                     for (index, item) in items.enumerated() {
                         let size = index % 3 != 2 ? NSSize(width: 456, height: 286) : NSSize(width: 240, height: 380)
@@ -368,7 +367,8 @@ enum DebugHarness {
                 begin()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                     // the first tile's Close control sits closest to the panel corner
-                    panel.prepareCloseForRendering(at: variant.previews ? nil : 0)
+                    let list = preferences.appearanceMode.usesListLayout
+                    panel.prepareCloseForRendering(at: variant.previews ? nil : (list ? 2 : 0))
                     if let contentView = panel.contentView {
                         write(contentView, name)
                     }
@@ -509,6 +509,7 @@ enum DebugHarness {
 
     /// Shows the real switcher panel on screen and keeps it up.
     /// `--previews` uses the Window Previews appearance with synthetic snapshots,
+    /// `--list` the List style (#147),
     /// `--expanded` adds the dwell presentation, and `--columns N` pins the grid.
     /// `scripts/capture-screenshots.sh` drives this for the published images.
     private static func runPanelDemo(dark: Bool) {
@@ -519,7 +520,8 @@ enum DebugHarness {
         let previews = arguments.contains("--previews")
         let expanded = arguments.contains("--expanded")
         let preferences = makePreferences()
-        preferences.appearanceMode = previews ? .windowPreviews : .appIcons
+        preferences.appearanceMode =
+            previews ? .windowPreviews : (arguments.contains("--list") ? .list : .appIcons)
         let panel = SwitcherPanel(
             preferences: preferences,
             previews: PreviewProvider(preferences: preferences))
@@ -760,6 +762,56 @@ extension DebugHarness {
             + [icon.lowerBound, icon.upperBound].map { value in
                 ("switcher-icons-\(Int(value))", false, { $0.iconSize = value })
             }
+    }
+
+    /// Every variant render beside the defaults: sizes, long titles and List.
+    private static func renderPanelVariantSets(
+        begin: () -> Void,
+        write: @escaping (NSView, String) -> Void,
+        finish: @escaping () -> Void
+    ) {
+        renderPanelVariants(sizeVariants(), begin: begin, write: write, finish: finish)
+        // Shorten long titles (#144): each mode in Window Previews, where the
+        // tile is narrowest for its text.
+        renderPanelVariants(
+            longTitleVariants(), items: longTitleDemoItems, begin: begin, write: write, finish: finish)
+        // List (#147): the demo rows with tab counts, long titles cut in the
+        // middle, and 120 rows scrolled to the 61st.
+        renderPanelVariants(listVariants(), begin: begin, write: write, finish: finish)
+        renderPanelVariants(
+            [
+                (
+                    "switcher-list-titles", false,
+                    {
+                        $0.appearanceMode = .list
+                        $0.titleTruncation = .middle
+                    }
+                )
+            ],
+            items: longTitleDemoItems, begin: begin, write: write, finish: finish)
+        renderPanelVariants(
+            [("switcher-list-overflow", false, { $0.appearanceMode = .list })],
+            items: manyDemoItems, selectedIndex: 60, begin: begin, write: write, finish: finish)
+    }
+
+    /// List at the default, the smallest and the largest Panel padding (#147).
+    fileprivate static func listVariants() -> [(
+        name: String, previews: Bool, configure: (Preferences) -> Void
+    )] {
+        let padding = PointSetting.panelPadding.range
+        let paddings =
+            [("switcher-list", Preferences.Defaults.panelPadding)]
+            + [padding.lowerBound, padding.upperBound].map { ("switcher-list-padding-\(Int($0))", $0) }
+        return paddings.map { name, value in
+            (
+                name, false,
+                {
+                    $0.appearanceMode = .list
+                    $0.showTabCounts = true
+                    $0.panelPadding = value
+                }
+            )
+        }
     }
 
     /// Each title mode, then Middle at the smallest and largest Thumbnail size.

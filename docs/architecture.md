@@ -310,7 +310,7 @@ unaffected by placement.
 
 ## Presentation
 
-Fixed-size tiles in one of two appearances (Settings → Appearance; changing it
+Fixed-size tiles in one of three appearances (Settings → Appearance; changing it
 applies on the next session, no restart). The panel's padding around the tile grid is the
 `panelPadding` preference, 8–40 pt, equal on all four sides; `UI/SwitcherPanelGeometry.swift`
 lays out the grid for both the panel and the Settings miniature ([#142](https://github.com/martonpaulo/windowhop/issues/142)):
@@ -319,6 +319,17 @@ lays out the grid for both the panel and the Settings miniature ([#142](https://
   `iconSize` (48–128 pt, default 88 pt); the tile is the icon plus 36 pt wide and its content
   area the icon plus 4 pt tall, while the title, tab count, Close control and keycap keep
   their size ([#145](https://github.com/martonpaulo/windowhop/issues/145)).
+- **List** ([#147](https://github.com/martonpaulo/windowhop/issues/147)): one row per window in one column, a fixed 24 pt
+  icon, the title on one line cut by AppKit at the `titleTruncation` place, the tab count at
+  the end and a reserved slot for the keycap, so a letter never changes the title's width.
+  Rows are a third layout of the pooled `SwitcherTileView`, not a second view type. The row
+  width is AltTab's readable width (a fixed 80-character text in the title font plus the row's
+  chrome), capped by `panelMaxWidthFraction` and, with mirrored panels, by the narrowest
+  display; it never follows the titles, so the panel keeps its width during a session. Rows
+  that do not fit the display's height scroll. One column makes ↑ and ↓ the previous and next
+  row, with Tab's wrap-around. Close covers the icon on hover, inside the row. List never
+  captures: `AppearanceMode.capturesWindowPreviews` is the one rule the provider, the panel's
+  permission button and Settings read.
 - **Window Previews**: a window snapshot that covers its card, with the app icon as a
   bottom-right badge overlapping the fixed preview canvas by the same amount on both
   edges. Every canvas is the same fixed 16:10 shape

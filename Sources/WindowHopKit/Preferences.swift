@@ -1,12 +1,16 @@
 import Foundation
 import Observation
 
-/// The two switcher presentations. App Icons is the default and never needs
-/// Screen Recording permission; Window Previews shows live window snapshots.
-/// Other appearance options are bounded values (`PointSetting`), never themes.
+/// The three switcher presentations (`docs/patterns.md`, "Appearance is bounded").
+/// App Icons is the default and never needs Screen Recording permission;
+/// Window Previews shows live window snapshots; List shows one row per window
+/// with a small icon and the title on one line, and needs no permission
+/// either (#147). Other appearance options are bounded values
+/// (`PointSetting`), never themes.
 public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
     case appIcons
     case windowPreviews
+    case list
 
     public var id: String { rawValue }
 
@@ -14,8 +18,17 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .appIcons: return String(localized: "App Icons")
         case .windowPreviews: return String(localized: "Window Previews")
+        case .list: return String(localized: "List")
         }
     }
+
+    /// Whether this style shows window snapshots, so it captures windows and
+    /// needs Screen Recording. The one rule the provider, the panel's
+    /// permission button and Settings read (#147).
+    public var capturesWindowPreviews: Bool { self == .windowPreviews }
+
+    /// Whether the switcher lays this style out as one column of rows (#147).
+    public var usesListLayout: Bool { self == .list }
 
     /// Whether pausing on a tile can open the expanded preview. The one rule
     /// shared by Settings (which disables the delay picker otherwise) and the

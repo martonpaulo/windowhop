@@ -687,18 +687,18 @@ struct AppearancePane: View {
                 AppearanceModePicker(selection: $preferences.appearanceMode)
                     .onChange(of: preferences.appearanceMode) { _, newValue in
                         // ask for the permission only when the user opts into previews
-                        if newValue == .windowPreviews, !ScreenRecordingPermission.isGranted {
+                        if newValue.capturesWindowPreviews, !ScreenRecordingPermission.isGranted {
                             _ = ScreenRecordingPermission.request()
                             screenRecordingStatus = ScreenRecordingPermission.status
                         }
-                        if newValue == .appIcons {
-                            // back to icons: no reason to retain any snapshot
+                        if !newValue.capturesWindowPreviews {
+                            // a style without snapshots has no reason to retain any
                             evictPreviews()
                         }
                     }
                 Toggle(isOn: $preferences.showTabCounts) {
                     Text("Show tab counts")
-                    Text("A badge with the number of tabs in a window.")
+                    Text("The number of tabs in a window, beside its title.")
                 }
                 OptionPicker(
                     selection: $preferences.titleTruncation, title: Text("Shorten long titles"),
@@ -738,15 +738,16 @@ struct AppearancePane: View {
                 Text("Style")
             }
             Section {
-                let size = StyleSizeControl(mode: preferences.appearanceMode)
-                PointSlider(
-                    value: size.binding(preferences), setting: size.setting,
-                    title: Text(size.title), detail: Text(size.detail))
+                if let size = StyleSizeControl(mode: preferences.appearanceMode) {
+                    PointSlider(
+                        value: size.binding(preferences), setting: size.setting,
+                        title: Text(size.title), detail: Text(size.detail))
+                }
                 PointSlider(
                     value: $preferences.panelPadding,
                     setting: .panelPadding,
                     title: Text("Panel padding"),
-                    detail: Text("The space around the tiles, equal on all four sides."))
+                    detail: Text("The space inside the panel's edge, equal on all four sides."))
                 PanelSpacingPreview(
                     mode: preferences.appearanceMode,
                     showTabCounts: preferences.showTabCounts,
@@ -767,7 +768,7 @@ struct AppearancePane: View {
     }
 }
 
-/// App Icons or Window Previews, chosen by a thumbnail of each, like the
+/// App Icons, Window Previews or List, chosen by a thumbnail of each, like the
 /// appearance picker in System Settings. It is one control for VoiceOver, with
 /// each option a selectable button.
 private struct AppearanceModePicker: View {

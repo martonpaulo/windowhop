@@ -187,16 +187,6 @@
         }
       }
     },
-    "A badge with the number of tabs in a window." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A badge with the number of tabs in a window."
-          }
-        }
-      }
-    },
     "A quicker press switches without showing the switcher." : {
       "localizations" : {
         "en" : {
@@ -860,6 +850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letter on its tile"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
           }
         }
       }
@@ -1761,12 +1761,22 @@
         }
       }
     },
-    "The space around the tiles, equal on all four sides." : {
+    "The number of tabs in a window, beside its title." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The space around the tiles, equal on all four sides."
+            "value" : "The number of tabs in a window, beside its title."
+          }
+        }
+      }
+    },
+    "The space inside the panel's edge, equal on all four sides." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space inside the panel's edge, equal on all four sides."
           }
         }
       }

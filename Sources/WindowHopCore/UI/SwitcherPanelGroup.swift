@@ -54,20 +54,21 @@ public final class SwitcherPanelGroup {
     /// Called at session start, before `show`. Panels are recreated only when the
     /// target set changes, so a repeated session on the same displays reuses its
     /// panels and their warm tile pools.
-    public func prepare(
+    func prepare(
         for targets: [(descriptor: DisplayDescriptor, screen: NSScreen)],
         tileCount: Int,
-        tileSize: NSSize
+        metrics: SwitcherTileView.Metrics
     ) {
         let descriptors = targets.map(\.descriptor)
         captureScale = SwitcherGridCapacity.captureScale(descriptors, fallback: 2)
 
-        let limits = sharedLimits(for: descriptors, tileCount: tileCount, tileSize: tileSize)
+        let limits = sharedLimits(for: descriptors, tileCount: tileCount, metrics: metrics)
         resizePool(to: targets.count)
         for (panel, target) in zip(panels, targets) {
             panel.placementScreen = target.screen
             panel.sharedColumnLimit = limits.columns
             panel.sharedRowLimit = limits.rows
+            panel.sharedVisibleWidth = limits.width
         }
     }
 
@@ -76,30 +77,32 @@ public final class SwitcherPanelGroup {
     private func sharedLimits(
         for descriptors: [DisplayDescriptor],
         tileCount: Int,
-        tileSize: NSSize
-    ) -> (columns: Int?, rows: Int?) {
+        metrics: SwitcherTileView.Metrics
+    ) -> (columns: Int?, rows: Int?, width: CGFloat?) {
         guard descriptors.count > 1,
             let extent = SwitcherGridCapacity.mostConstrainedExtent(descriptors)
         else {
             // a single panel has nothing to agree with and keeps its own capacity
-            return (nil, nil)
+            return (nil, nil, nil)
         }
+        let tileSize = metrics.tileSize
         // the same padding every panel lays out with (#142)
         let padding = CGFloat(preferences.panelPadding)
         let columns = SwitcherGridCapacity.columns(
             visibleWidth: extent.width,
             tileWidth: tileSize.width,
-            spacing: DesignTokens.tileSpacing,
+            spacing: metrics.columnSpacing,
             padding: padding,
             maxWidthFraction: DesignTokens.panelMaxWidthFraction,
             tileCount: tileCount)
         let rows = SwitcherGridCapacity.maxVisibleRows(
             visibleHeight: extent.height,
             tileHeight: tileSize.height,
-            rowSpacing: DesignTokens.tileRowSpacing,
+            rowSpacing: metrics.rowSpacing,
             padding: padding,
             maxHeightFraction: DesignTokens.panelMaxHeightFraction)
-        return (columns, rows)
+        // every mirrored List row is capped by the same, narrowest width (#147)
+        return (columns, rows, extent.width)
     }
 
     private func resizePool(to count: Int) {

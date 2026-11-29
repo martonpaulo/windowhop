@@ -19,7 +19,7 @@ changes.
 
 ## What it is
 
-A native macOS window switcher that gives every top-level window its own tile and activates the
+A native macOS window switcher that gives every top-level window its own entry and activates the
 exact window you select.
 
 ## Who it is for
@@ -42,8 +42,8 @@ keyboard flow.
 
 **The honest alternative.** [AltTab](https://github.com/lwouis/alt-tab-macos) already solves
 this job well, and WindowHop is derived from it. Anyone happy with AltTab has no reason to
-switch. WindowHop is the deliberately smaller answer: a small presentation with a few styles
-and bounded appearance options, for people who want the behavior without a long settings
+switch. WindowHop is the deliberately smaller answer: a small presentation with three styles
+(App Icons, Window Previews and List) and bounded appearance options, for people who want the behavior without a long settings
 screen. That is a positioning choice, not a claim of superiority.
 
 ## What it does
@@ -51,8 +51,8 @@ screen. That is a positioning choice, not a claim of superiority.
 - Lands on the exact window selected, including windows on another Space or another display.
 - Shows one entry per top-level window. Tab groups collapse to their visible window, so a
   ten-tab Safari window is one tile, never ten.
-- Works with no Screen Recording permission at all in its default App Icons mode. Window
-  Previews is an opt-in that captures only while the switcher is open.
+- Works with no Screen Recording permission at all in its default App Icons style and in List.
+  Window Previews is an opt-in that captures only while the switcher is open.
 - Stays out of the way when it cannot help: if WindowHop is not running, is disabled, lacks
   Accessibility, or secure input is active, native ⌘Tab behaves exactly as it always did.
 - Updates in place without costing the user their Accessibility grant.
@@ -129,6 +129,7 @@ restate it.
 | Where UI text lives | One English-only String Catalog, `Support/Localizable.xcstrings`, compiled into a committed `Support/en.lproj`; no translations | [AGENTS.md](../AGENTS.md), "Product copy" | [#39](https://github.com/martonpaulo/windowhop/issues/39) |
 | Credit in Settings › About | The © line only, with the AltTab credit as text and no link to the AltTab repository; no separate header credit | [AGENTS.md](../AGENTS.md), "Copyright" | [#123](https://github.com/martonpaulo/windowhop/issues/123), [#132](https://github.com/martonpaulo/windowhop/issues/132) |
 | Appearance options | Bounded options in Settings › Appearance; no themes | [patterns.md](patterns.md), "Appearance is bounded" | [#142](https://github.com/martonpaulo/windowhop/issues/142) |
+| Switcher styles | App Icons (default), Window Previews, List; List is one row per window with a fixed small icon | [patterns.md](patterns.md), "Appearance is bounded" | [#147](https://github.com/martonpaulo/windowhop/issues/147) |
 | App Icons icon size | Configurable 48–128 pt, default 88 pt; text and controls keep their size | [feature-defaults.md](feature-defaults.md), "Icon size" | [#145](https://github.com/martonpaulo/windowhop/issues/145) |
 | Current-app shortcut default | ⌘` is taken over while WindowHop runs, and is left unassigned when the Open WindowHop chord already uses it | [feature-defaults.md](feature-defaults.md), "Current-app shortcut" | [#138](https://github.com/martonpaulo/windowhop/issues/138) |
 | Letters during a session | Each shown tile carries a letter that activates it; not configurable, and Q, W and H are never used | [feature-defaults.md](feature-defaults.md), "Direct window selection by letter" | [#139](https://github.com/martonpaulo/windowhop/issues/139) |

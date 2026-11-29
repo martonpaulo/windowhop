@@ -66,6 +66,14 @@ extension SharedAppState {
                 scale: 2)
         }
 
+        /// List captures nothing and never reports a missing permission (#147).
+        @Test func listNeverCapturesOrAsksForThePermission() {
+            isolated.preferences.appearanceMode = .list
+            begin(.denied)
+            #expect(permissionReports.isEmpty)
+            #expect(provider.sessionPermissionForTesting == nil)
+        }
+
         @Test func joiningWindowsReuseTheSessionStatus() {
             begin(.authorized)
             for batch in 0..<10 { join(["join-\(batch)"]) }

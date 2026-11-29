@@ -82,7 +82,8 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
 - Closing a window always goes through the confirmation dialog (Cancel is default);
   Quit is graceful termination only; Force Quit requires its own second confirmation.
 - **Appearance is bounded** (Decided on [#142](https://github.com/martonpaulo/windowhop/issues/142)): the styles are the ones the Style picker
-  offers (App Icons is the default), sizes and spacing are bounded options, and theming is
+  offers: App Icons (the default), Window Previews and List (Decided on [#147](https://github.com/martonpaulo/windowhop/issues/147)), where App
+  Icons keeps its large icon and List uses a fixed small one; sizes and spacing are bounded options, and theming is
   system Light/Dark only. No themes, colors, fonts, opacity or free-form styling. A bounded
   option is allowed only with a `Preferences.Defaults` value, Kit bounds (a `PointSetting` in
   `WindowHopKit/AppearanceOptions.swift`), a control in Settings → Appearance, and Restore

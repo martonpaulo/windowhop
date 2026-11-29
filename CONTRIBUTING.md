@@ -6,7 +6,7 @@ small and focused are the most welcome.
 ## Report a bug
 
 Open an [issue](https://github.com/martonpaulo/windowhop/issues) with your macOS version, the
-WindowHop version from Settings → About, whether the switcher is in App Icons or Window Previews
+WindowHop version from Settings → About, whether the switcher is in App Icons, Window Previews or List
 mode, and what you did, expected, and got. For a missing window, say whether it is minimized,
 hidden, on another Space, or on another display — those are excluded by default and configurable
 under Settings → Switcher.

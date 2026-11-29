@@ -77,6 +77,11 @@ final class PreferencesKeyMigrationTests {
         #expect(!PreferencesKeyMigration.isValid(42, for: key))
     }
 
+    /// A stored List style is valid, like the two older styles (#147).
+    @Test func listStyleIsValid() {
+        #expect(PreferencesKeyMigration.isValid(AppearanceMode.list.rawValue, for: .appearanceMode))
+    }
+
     @Test func storedValuesMoveToTheVersionedNames() {
         for sample in samples { defaults.set(sample.valid, forKey: sample.old) }
 

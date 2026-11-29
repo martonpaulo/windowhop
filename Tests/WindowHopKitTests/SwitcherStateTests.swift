@@ -64,6 +64,26 @@ struct SwitcherStateTests {
         #expect(state.arrow(.left) == .select(index: 1))
     }
 
+    /// List is one column: Up and Down step to the previous and next row and
+    /// wrap like Tab (#147).
+    @Test func oneColumnArrowsWrap() {
+        var state = SwitcherState()
+        _ = state.trigger(backward: false, itemCount: 3)  // 1
+        state.updateColumns(1)
+        let steps: [(SwitcherState.ArrowDirection, Int)] = [(.down, 2), (.down, 0), (.up, 2), (.left, 1)]
+        for (direction, expected) in steps {
+            #expect(state.arrow(direction) == .select(index: expected), "\(direction)")
+        }
+    }
+
+    /// Only Window Previews captures windows or opens the expanded preview;
+    /// only List is laid out as rows (#147).
+    @Test func styleRules() {
+        #expect(AppearanceMode.allCases.filter(\.capturesWindowPreviews) == [.windowPreviews])
+        #expect(AppearanceMode.allCases.filter(\.supportsExpandedPreview) == [.windowPreviews])
+        #expect(AppearanceMode.allCases.filter(\.usesListLayout) == [.list])
+    }
+
     // MARK: - Ending the session
 
     @Test func modifierReleaseActivatesSelection() {

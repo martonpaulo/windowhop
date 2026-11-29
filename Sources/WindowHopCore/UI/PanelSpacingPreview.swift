@@ -31,13 +31,16 @@ struct PanelSpacingPreview: View {
         iconSize: Double = Preferences.Defaults.iconSize
     ) -> Layout {
         func geometry(_ padding: Double, _ canvasWidth: Double, _ iconSize: Double) -> SwitcherPanelGeometry {
-            SwitcherPanelGeometry(
-                tileSize: SwitcherTileView.Metrics.metrics(
-                    for: mode, showTabCounts: showTabCounts, canvasWidth: CGFloat(canvasWidth),
-                    iconSize: CGFloat(iconSize)
-                ).tileSize,
-                tileCount: tileCount, columns: tileCount,
-                maxVisibleRows: 1, padding: CGFloat(padding))
+            let metrics = SwitcherTileView.Metrics.metrics(
+                for: mode, showTabCounts: showTabCounts, canvasWidth: CGFloat(canvasWidth),
+                iconSize: CGFloat(iconSize))
+            // List stacks its rows in one column, as the panel does (#147)
+            let list = mode.usesListLayout
+            return SwitcherPanelGeometry(
+                tileSize: metrics.tileSize,
+                tileCount: tileCount, columns: list ? 1 : tileCount,
+                maxVisibleRows: list ? tileCount : 1, padding: CGFloat(padding),
+                spacing: metrics.columnSpacing, rowSpacing: metrics.rowSpacing)
         }
         func fit(_ canvasWidth: Double, _ iconSize: Double) -> CGFloat {
             let largest = geometry(PointSetting.panelPadding.range.upperBound, canvasWidth, iconSize).panelSize
@@ -104,8 +107,35 @@ struct PanelSpacingPreview: View {
     }
 
     /// One tile's content, at the real tile's proportions: the app icon, or
-    /// a window with the app's colour, above a title line.
+    /// a window with the app's colour, above a title line; in List, a small
+    /// icon beside the title line (#147).
+    @ViewBuilder
     private func tile(index: Int, scale: CGFloat) -> some View {
+        if mode.usesListLayout {
+            listRow(index: index, scale: scale)
+        } else {
+            gridTile(index: index, scale: scale)
+        }
+    }
+
+    private func listRow(index: Int, scale: CGFloat) -> some View {
+        let icon = DesignTokens.listIconSize * scale
+        let color = StyleThumbnail.apps[index % StyleThumbnail.apps.count].color
+        return HStack(spacing: DesignTokens.listIconTitleGap * scale) {
+            RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius * scale * 0.6)
+                .fill(color.gradient)
+                .frame(width: icon, height: icon)
+            Capsule()
+                .fill(Color.secondary.opacity(0.5))
+                .frame(
+                    width: icon * DesignTokens.settingsSpacingPreviewListTitleScales[index % 3],
+                    height: max(1, icon * 0.3))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, DesignTokens.listRowHorizontalInset * scale)
+    }
+
+    private func gridTile(index: Int, scale: CGFloat) -> some View {
         let metrics = SwitcherTileView.Metrics.metrics(
             for: mode, showTabCounts: showTabCounts, canvasWidth: CGFloat(canvasWidth),
             iconSize: CGFloat(iconSize))
@@ -128,6 +158,6 @@ struct PanelSpacingPreview: View {
 
     /// The real panel's selection, as `StyleThumbnail` draws it.
     private var selectionFill: Color {
-        mode == .appIcons ? Color.primary.opacity(0.14) : Color.accentColor.opacity(0.78)
+        mode.capturesWindowPreviews ? Color.accentColor.opacity(0.78) : Color.primary.opacity(0.14)
     }
 }

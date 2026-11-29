@@ -23,6 +23,22 @@ final class PanelPlacementTests {
 
     // MARK: - Resolver
 
+    /// A List row keeps its readable width until the display caps it (#147).
+    @Test func listRowWidthIsCappedByTheDisplay() {
+        let wide = SwitcherGridCapacity.listRowWidth(
+            preferred: 600, visibleWidth: 2560, padding: 16, maxWidthFraction: 0.88)
+        #expect(wide == 600)
+        let narrow = SwitcherGridCapacity.listRowWidth(
+            preferred: 1200, visibleWidth: 1280, padding: 8, maxWidthFraction: 0.88)
+        #expect(narrow == 1280 * 0.88 - 16)
+        let padded = SwitcherGridCapacity.listRowWidth(
+            preferred: 1200, visibleWidth: 1280, padding: 40, maxWidthFraction: 0.88)
+        #expect(padded == 1280 * 0.88 - 80)
+        #expect(
+            SwitcherGridCapacity.listRowWidth(preferred: 600, visibleWidth: 10, padding: 40, maxWidthFraction: 0.88)
+                == 1)
+    }
+
     @Test func allDisplaysTargetsEveryConnectedDisplay() {
         let targets = PanelDisplayResolver.targets(
             placement: .allDisplays,

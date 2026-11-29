@@ -38,8 +38,6 @@
 	<string>5 seconds</string>
 	<key>500 ms</key>
 	<string>500 ms</string>
-	<key>A badge with the number of tabs in a window.</key>
-	<string>A badge with the number of tabs in a window.</string>
 	<key>A quicker press switches without showing the switcher.</key>
 	<string>A quicker press switches without showing the switcher.</string>
 	<key>A specific display</key>
@@ -172,6 +170,8 @@
 	<string>Left Arrow</string>
 	<key>Letter on its tile</key>
 	<string>Letter on its tile</string>
+	<key>List</key>
+	<string>List</string>
 	<key>Menu bar</key>
 	<string>Menu bar</string>
 	<key>Middle</key>
@@ -350,8 +350,10 @@
 	<string>The display with the pointer</string>
 	<key>The native %@ app switcher takes over until you open WindowHop again.</key>
 	<string>The native %@ app switcher takes over until you open WindowHop again.</string>
-	<key>The space around the tiles, equal on all four sides.</key>
-	<string>The space around the tiles, equal on all four sides.</string>
+	<key>The number of tabs in a window, beside its title.</key>
+	<string>The number of tabs in a window, beside its title.</string>
+	<key>The space inside the panel's edge, equal on all four sides.</key>
+	<string>The space inside the panel's edge, equal on all four sides.</string>
 	<key>The width of each window preview. The height keeps a 16:10 shape.</key>
 	<string>The width of each window preview. The height keeps a 16:10 shape.</string>
 	<key>The window is not activated until you confirm.</key>

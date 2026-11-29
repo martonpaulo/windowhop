@@ -49,6 +49,24 @@ extension SharedAppState {
             #expect(!preferences.firstLaunchCompleted)
         }
 
+        /// List is a third value of the style setting (#147): it round-trips,
+        /// sits third in the picker, and an unknown stored value reads as App
+        /// Icons without being overwritten, so an older build keeps `list`.
+        @Test func listStyleRoundTripsAndAnUnknownStyleIsKept() {
+            #expect(AppearanceMode.allCases == [.appIcons, .windowPreviews, .list])
+            preferences.appearanceMode = .list
+            #expect(Preferences(defaults: defaults).appearanceMode == .list)
+            #expect(defaults.string(forKey: Preferences.Key.appearanceMode.rawValue) == "list")
+
+            defaults.set("futureStyle", forKey: Preferences.Key.appearanceMode.rawValue)
+            #expect(Preferences(defaults: defaults).appearanceMode == .appIcons)
+            #expect(defaults.string(forKey: Preferences.Key.appearanceMode.rawValue) == "futureStyle")
+
+            preferences.appearanceMode = .list
+            preferences.restoreDefaults()
+            #expect(preferences.appearanceMode == .appIcons)
+        }
+
         @Test func roundTrip() {
             preferences.switcherEnabled = false
             preferences.launchAtLogin = true

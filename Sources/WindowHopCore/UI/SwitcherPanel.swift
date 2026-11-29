@@ -122,6 +122,11 @@ public final class SwitcherPanel: NSPanel {
     /// arrow-key navigation. nil means "use this display's own capacity".
     public var sharedColumnLimit: Int?
     public var sharedRowLimit: Int?
+    /// The most constrained display's visible width, so every mirrored List
+    /// panel caps its rows to the same width (#147). nil: this display's own.
+    public var sharedVisibleWidth: CGFloat?
+    /// Whether the last `show` flashed the scrollers because the tiles overflow.
+    private(set) var flashedScrollers = false
 
     private var layoutScreen: NSScreen? { placementScreen ?? NSScreen.screens.first }
 
@@ -176,6 +181,9 @@ public final class SwitcherPanel: NSPanel {
             rasterizable: rasterizableBackground)
         hostView.addSubview(panelBackgroundView)
         contentView = hostView
+        // a render or test panel is drawn into a bitmap, never seen: ordering
+        // it front must not flash it on the user's screen
+        if rasterizableBackground { alphaValue = 0 }
 
         scrollView.drawsBackground = false
         scrollView.hasHorizontalScroller = false
@@ -314,6 +322,10 @@ public final class SwitcherPanel: NSPanel {
         for tile in tilePool { tile.releasePreviewContent() }
         update(items: items, selectedIndex: selectedIndex)
         orderFrontRegardless()
+        // overlay scrollers hide at rest, so a list cut at a row edge would
+        // not say that more windows follow: show them once
+        flashedScrollers = tilesContainer.frame.height > scrollView.contentView.bounds.height
+        if flashedScrollers { scrollView.flashScrollers() }
         hostView.refreshPointerLocation()
         updateSettingsButtonVisibility(animated: false)
         Log.panel.debug(
@@ -389,7 +401,7 @@ public final class SwitcherPanel: NSPanel {
     /// single global action instead of repeating a button on each card.
     public func setPreviewPermissionStatus(_ status: ScreenRecordingPermission.Status) {
         availability.permissionChanged(authorized: status.isAuthorized)
-        guard mode == .windowPreviews else {
+        guard mode.capturesWindowPreviews else {
             permissionButton.isHidden = true
             return
         }
@@ -537,8 +549,17 @@ public final class SwitcherPanel: NSPanel {
     private func layoutOnPlacementScreen(tileCount: Int) {
         guard let screen = layoutScreen else { return }
         let padding = CGFloat(preferences.panelPadding)
-        let tileSize = SwitcherTileView.Metrics.current(preferences, mode: mode).tileSize
+        let metrics = SwitcherTileView.Metrics.current(preferences, mode: mode)
+        var tileSize = metrics.tileSize
         let visibleFrame = screen.visibleFrame
+        if mode.usesListLayout {
+            // a fixed readable width, capped by the narrowest target (#147)
+            tileSize.width = SwitcherGridCapacity.listRowWidth(
+                preferred: tileSize.width,
+                visibleWidth: min(visibleFrame.width, sharedVisibleWidth ?? visibleFrame.width),
+                padding: padding,
+                maxWidthFraction: DesignTokens.panelMaxWidthFraction)
+        }
 
         // tiles wrap into rows instead of scrolling horizontally (the AltTab
         // layout model); tiles never shrink. Only an extreme window count
@@ -546,18 +567,19 @@ public final class SwitcherPanel: NSPanel {
         let capacity = SwitcherGridCapacity.columns(
             visibleWidth: visibleFrame.width,
             tileWidth: tileSize.width,
-            spacing: DesignTokens.tileSpacing,
+            spacing: metrics.columnSpacing,
             padding: padding,
             maxWidthFraction: DesignTokens.panelMaxWidthFraction,
             tileCount: tileCount)
         // a mirrored group imposes the most constrained display's grid on every
         // panel, so the same layout is guaranteed to fit on all of them
-        let columns = max(1, min(capacity, sharedColumnLimit ?? capacity))
+        // List is one column, so Up and Down step through the rows (#147)
+        let columns = mode.usesListLayout ? 1 : max(1, min(capacity, sharedColumnLimit ?? capacity))
         columnsPerRow = columns
         let rowCapacity = SwitcherGridCapacity.maxVisibleRows(
             visibleHeight: visibleFrame.height,
             tileHeight: tileSize.height,
-            rowSpacing: DesignTokens.tileRowSpacing,
+            rowSpacing: metrics.rowSpacing,
             padding: padding,
             maxHeightFraction: DesignTokens.panelMaxHeightFraction)
         let geometry = SwitcherPanelGeometry(
@@ -565,7 +587,9 @@ public final class SwitcherPanel: NSPanel {
             tileCount: tileCount,
             columns: columns,
             maxVisibleRows: max(1, min(rowCapacity, sharedRowLimit ?? rowCapacity)),
-            padding: padding)
+            padding: padding,
+            spacing: metrics.columnSpacing,
+            rowSpacing: metrics.rowSpacing)
 
         // The Close control overflows the first tiles' leading and top edges;
         // the document grows by that overflow so it is not clipped by the
@@ -573,8 +597,9 @@ public final class SwitcherPanel: NSPanel {
         // beyond the panel edge is clipped by the panel. The visible circle
         // stays inside the panel's frame at every padding; at the smallest
         // ones its outer edge meets the rounded corner (#142).
-        let leadingOverflow = DesignTokens.closeButtonLeadingOverflow
-        let topOverflow = DesignTokens.closeButtonTopOverflow
+        // A List row holds its Close inside the row, so it has no overflow.
+        let leadingOverflow = metrics.closeOverflow.leading
+        let topOverflow = metrics.closeOverflow.top
         let documentWidth = geometry.gridSize.width + leadingOverflow
         let documentHeight = geometry.gridSize.height + topOverflow
         tilesContainer.frame = NSRect(
@@ -696,6 +721,10 @@ public final class SwitcherPanel: NSPanel {
         settingsButton.isEnabled && settingsButton.alphaValue > 0
     }
     var gridFrameForTesting: NSRect { scrollView.frame }
+    /// The part of the tiles' document the scroll view shows (#147).
+    var visibleDocumentRectForTesting: NSRect { scrollView.contentView.documentVisibleRect }
+    var documentSizeForTesting: NSSize { tilesContainer.frame.size }
+    var permissionButtonIsHiddenForTesting: Bool { permissionButton.isHidden }
     var panelBackgroundFrameForTesting: NSRect { panelBackgroundView.frame }
 
     func setPanelHoverForTesting(_ hovered: Bool) {

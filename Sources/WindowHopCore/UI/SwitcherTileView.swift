@@ -4,8 +4,12 @@ import WindowHopKit
 /// A complete visible circle inside a larger pointer target. Drawing the badge
 /// explicitly avoids SF Symbol optical bounds being cropped at the canvas edge.
 private final class OverlayCloseButton: NSButton {
+    /// A tile's circle and glyph; a List row draws a smaller one (#147).
+    var visibleSize = DesignTokens.closeButtonVisibleSize { didSet { needsDisplay = true } }
+    var glyphSize = DesignTokens.closeButtonGlyphSize { didSet { needsDisplay = true } }
+
     override func draw(_ dirtyRect: NSRect) {
-        let visible = DesignTokens.closeButtonVisibleSize
+        let visible = visibleSize
         let circleRect = NSRect(
             x: bounds.midX - visible / 2,
             y: bounds.midY - visible / 2,
@@ -13,7 +17,7 @@ private final class OverlayCloseButton: NSButton {
         DesignTokens.overlayCircleColor.setFill()
         NSBezierPath(ovalIn: circleRect).fill()
         let configuration = NSImage.SymbolConfiguration(
-            pointSize: DesignTokens.closeButtonGlyphSize,
+            pointSize: glyphSize,
             weight: .semibold
         )
         .applying(.init(paletteColors: [DesignTokens.overlayGlyphColor]))
@@ -159,7 +163,8 @@ private final class PreviewSkeletonView: NSView {
     }
 }
 
-/// One switcher entry in either appearance:
+/// One switcher entry in any appearance (List rows are described at
+/// `layoutListRow`):
 /// - App Icons: a genuinely large application icon dominates the tile.
 /// - Window Previews: a window snapshot covering its canvas, with the app icon as a
 ///   corner badge; until (or unless) a preview arrives, a quiet fixed-size
@@ -168,115 +173,6 @@ private final class PreviewSkeletonView: NSView {
 /// Hovering reveals an overlay close control that
 /// routes through the same confirmation flow as Delete.
 final class SwitcherTileView: NSView {
-    struct Metrics {
-        let tileSize: NSSize
-        let contentHeight: CGFloat  // icon or preview area height
-        /// The App Icons icon's side; Window Previews draws no icon there.
-        var iconSize: CGFloat = 0
-
-        /// `iconSize` is `Preferences.iconSize` (#145).
-        static func appIcons(
-            iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize), showTabCounts: Bool
-        ) -> Metrics {
-            let contentHeight = DesignTokens.appIconsContentHeight(iconSize: iconSize)
-            return Metrics(
-                tileSize: NSSize(
-                    width: DesignTokens.appIconsTileWidth(iconSize: iconSize),
-                    height: DesignTokens.tileHeight(
-                        contentHeight: contentHeight, showMetadata: showTabCounts)),
-                contentHeight: contentHeight,
-                iconSize: iconSize)
-        }
-
-        /// Preview containers share one fixed canvas shape, so every card is
-        /// identical; any window covers it (#127). `canvasWidth` is
-        /// `Preferences.thumbnailWidth` (#140).
-        static func windowPreviews(canvasWidth: CGFloat, showTabCounts: Bool) -> Metrics {
-            let contentHeight = DesignTokens.previewContentHeight(width: canvasWidth)
-            return Metrics(
-                tileSize: NSSize(
-                    width: canvasWidth + DesignTokens.tileLabelInset * 2,
-                    height: DesignTokens.tileHeight(
-                        contentHeight: contentHeight,
-                        showMetadata: showTabCounts)),
-                contentHeight: contentHeight)
-        }
-
-        /// App Icons ignores `canvasWidth`, and Window Previews `iconSize`.
-        static func metrics(
-            for mode: AppearanceMode,
-            showTabCounts: Bool,
-            canvasWidth: CGFloat,
-            iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize)
-        ) -> Metrics {
-            mode == .appIcons
-                ? .appIcons(iconSize: iconSize, showTabCounts: showTabCounts)
-                : .windowPreviews(canvasWidth: canvasWidth, showTabCounts: showTabCounts)
-        }
-
-        /// The metrics `preferences` asks for now. The controller's shared
-        /// multi-display limits and each panel's own grid read this one place,
-        /// so they never size tiles differently (#145).
-        @MainActor
-        static func current(_ preferences: Preferences, mode: AppearanceMode? = nil) -> Metrics {
-            metrics(
-                for: mode ?? preferences.appearanceMode,
-                showTabCounts: preferences.showTabCounts,
-                canvasWidth: CGFloat(preferences.thumbnailWidth),
-                iconSize: CGFloat(preferences.iconSize))
-        }
-    }
-
-    /// Everything `configure` renders from its arguments. The panel compares
-    /// it to skip tiles whose data did not change (TileReusePlan, #119); the
-    /// preview image is not part of it, because deliveries reach the tile
-    /// directly by window id.
-    struct Content: Equatable {
-        let displayTitle: String
-        let appName: String
-        let icon: NSImage?
-        let tabCount: Int?
-        let mode: AppearanceMode
-        let showTabCounts: Bool
-        /// Part of the content so a width change reconfigures a pooled tile
-        /// instead of keeping its old metrics (#140).
-        let canvasWidth: CGFloat
-        /// Part of the content so an icon-size change reconfigures a pooled
-        /// tile instead of keeping its old metrics (#145).
-        let iconSize: CGFloat
-        /// Part of the content so a setting change reconfigures a pooled tile (#144).
-        let titleTruncation: TitleTruncation
-        let shortcutLabel: String?
-
-        init(
-            item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool, canvasWidth: CGFloat,
-            iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize),
-            titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation
-        ) {
-            shortcutLabel = item.shortcut?.label
-            displayTitle = item.displayTitle
-            appName = item.appName
-            icon = item.icon
-            tabCount = item.tabCount
-            self.mode = mode
-            self.showTabCounts = showTabCounts
-            self.canvasWidth = canvasWidth
-            self.iconSize = iconSize
-            self.titleTruncation = titleTruncation
-        }
-
-        static func == (lhs: Content, rhs: Content) -> Bool {
-            // an app's icon is one cached instance, so identity is the cheap,
-            // exact test; comparing image data would cost more than a redraw
-            lhs.displayTitle == rhs.displayTitle && lhs.appName == rhs.appName
-                && lhs.icon === rhs.icon && lhs.tabCount == rhs.tabCount
-                && lhs.mode == rhs.mode && lhs.showTabCounts == rhs.showTabCounts
-                && lhs.canvasWidth == rhs.canvasWidth && lhs.iconSize == rhs.iconSize
-                && lhs.titleTruncation == rhs.titleTruncation
-                && lhs.shortcutLabel == rhs.shortcutLabel
-        }
-    }
-
     var onClick: (() -> Void)?
     var onCloseRequest: (() -> Void)?
 
@@ -362,6 +258,9 @@ final class SwitcherTileView: NSView {
     var metadataIsHiddenForTesting: Bool { tabsLabel.isHidden }
     var titleFrameForTesting: NSRect { titleLabel.frame }
     var metadataFrameForTesting: NSRect { tabsLabel.frame }
+    var metadataCellWidthForTesting: CGFloat { tabsLabel.cell?.cellSize.width ?? 0 }
+    var titleBaselineForTesting: CGFloat { titleLabel.frame.maxY - titleLabel.firstBaselineOffsetFromTop }
+    var metadataBaselineForTesting: CGFloat { tabsLabel.frame.maxY - tabsLabel.firstBaselineOffsetFromTop }
     var titleFontForTesting: NSFont? { titleLabel.font }
     var metadataFontForTesting: NSFont? { tabsLabel.font }
 
@@ -409,9 +308,7 @@ final class SwitcherTileView: NSView {
         badgeIconView.imageScaling = .scaleProportionallyUpOrDown
         addSubview(badgeIconView)
 
-        titleLabel.font = .systemFont(
-            ofSize: DesignTokens.titleFontSize,
-            weight: DesignTokens.titleFontWeight)
+        titleLabel.font = DesignTokens.titleFont
         titleLabel.textColor = .labelColor
         titleLabel.alignment = .center
         // wrap to two lines, then truncate — never an ellipsis a line early.
@@ -426,9 +323,7 @@ final class SwitcherTileView: NSView {
         titleLabel.allowsDefaultTighteningForTruncation = false
         addSubview(titleLabel)
 
-        tabsLabel.font = .systemFont(
-            ofSize: DesignTokens.metadataFontSize,
-            weight: DesignTokens.metadataFontWeight)
+        tabsLabel.font = DesignTokens.metadataFont
         tabsLabel.textColor = .secondaryLabelColor
         tabsLabel.alignment = .center
         tabsLabel.lineBreakMode = .byTruncatingTail
@@ -506,6 +401,9 @@ final class SwitcherTileView: NSView {
         )
         self.mode = mode
         self.showTabCounts = showTabCounts
+        let list = mode.usesListLayout
+        closeButton.visibleSize = list ? DesignTokens.listCloseVisibleSize : DesignTokens.closeButtonVisibleSize
+        closeButton.glyphSize = list ? DesignTokens.listCloseGlyphSize : DesignTokens.closeButtonGlyphSize
         metrics = Metrics.metrics(
             for: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth, iconSize: iconSize)
         let tabsText = Self.tabsText(for: item)
@@ -595,6 +493,10 @@ final class SwitcherTileView: NSView {
 
     override func layout() {
         super.layout()
+        if mode.usesListLayout {
+            layoutListRow()
+            return
+        }
         let size = metrics.tileSize
         let contentHeight = metrics.contentHeight
         let contentBox = NSRect(
@@ -699,13 +601,74 @@ final class SwitcherTileView: NSView {
             width: keycap.width, height: keycap.height)
     }
 
+    /// One List row (#147), laid out from `bounds`, because the panel may cap
+    /// the width: the selection plate across the row, the icon at the leading
+    /// inset, the title on one line, the tab count before the trailing keycap
+    /// slot, and Close covering the icon on hover.
+    private func layoutListRow() {
+        let height = bounds.height
+        let inset = DesignTokens.listRowHorizontalInset
+        selectionBackgroundView.frame = bounds.insetBy(dx: 0, dy: DesignTokens.listSelectionVerticalInset)
+        selectionBackgroundView.layer?.cornerRadius = DesignTokens.listSelectionCornerRadius
+        let icon = DesignTokens.listIconSize
+        iconView.frame = NSRect(x: inset, y: ((height - icon) / 2).rounded(.down), width: icon, height: icon)
+        // Close takes the icon's place while it shows, as on a Safari tab
+        iconView.isHidden = !closeButton.isHidden
+        previewSurfaceView.isHidden = true
+        previewShadowView.isHidden = true
+        skeletonView.isHidden = true
+        badgeIconView.isHidden = true
+        previewView.isHidden = true
+
+        let slot = NSRect(
+            x: bounds.width - inset - DesignTokens.listKeycapSlotWidth, y: 0,
+            width: DesignTokens.listKeycapSlotWidth, height: height)
+        let keycap = keycapView.fittingSize
+        keycapView.frame = NSRect(
+            x: slot.maxX - keycap.width, y: ((height - keycap.height) / 2).rounded(.down),
+            width: keycap.width, height: keycap.height)
+
+        var titleEnd = slot.minX - DesignTokens.listTitleAccessoryGap
+        let titleHeight = ceil(titleLabel.cell?.cellSize.height ?? titleLabel.attributedStringValue.size().height)
+        let titleY = ((height - titleHeight) / 2).rounded(.down)
+        if !tabsLabel.isHidden, !tabsLabel.stringValue.isEmpty {
+            // the cell's own size includes its text inset, so nothing is cut
+            let tabsSize = tabsLabel.cell?.cellSize ?? tabsLabel.attributedStringValue.size()
+            let tabs = ceil(tabsSize.width)
+            // the count sits on the title's baseline, not centred by its box
+            let tabsHeight = ceil(tabsSize.height)
+            let titleBaseline = titleY + titleHeight - titleLabel.firstBaselineOffsetFromTop
+            tabsLabel.frame = NSRect(
+                x: titleEnd - tabs, y: titleBaseline - (tabsHeight - tabsLabel.firstBaselineOffsetFromTop),
+                width: tabs, height: tabsHeight)
+            titleEnd = tabsLabel.frame.minX - DesignTokens.listTitleAccessoryGap
+        } else {
+            tabsLabel.frame = .zero
+        }
+        let titleX = inset + icon + DesignTokens.listIconTitleGap
+        titleLabel.frame = NSRect(
+            x: titleX, y: titleY,
+            width: max(0, titleEnd - titleX), height: titleHeight)
+        // a cut title shows in full on hover, as on a tile (#180)
+        toolTip = titleLabel.attributedStringValue.size().width > titleLabel.frame.width ? titleLabel.stringValue : nil
+
+        let close = DesignTokens.listCloseHitSize
+        closeButton.frame = NSRect(
+            x: iconView.frame.midX - close / 2, y: iconView.frame.midY - close / 2,
+            width: close, height: close)
+    }
+
     private func applySelectionStyle() {
         // Both appearances use one background plate for selection; previews
         // never stack a neutral border and a focus ring.
         effectiveAppearance.performAsCurrentDrawingAppearance {
             let emphasized = isHovered
             let fill: NSColor
-            if mode == .appIcons {
+            if mode.usesListLayout {
+                // a hovered row shows its Close; a second grey bar beside the
+                // selection would blur which row opens on release
+                fill = isSelected ? DesignTokens.iconSelectionFill : .clear
+            } else if mode == .appIcons {
                 fill =
                     isSelected
                     ? DesignTokens.iconSelectionFill
@@ -745,9 +708,7 @@ final class SwitcherTileView: NSView {
         paragraph.alignment = .center
         paragraph.lineBreakMode = .byWordWrapping
         return [
-            .font: NSFont.systemFont(
-                ofSize: DesignTokens.titleFontSize,
-                weight: DesignTokens.titleFontWeight),
+            .font: DesignTokens.titleFont,
             .foregroundColor: NSColor.labelColor,
             .kern: DesignTokens.titleLetterSpacing,
             .paragraphStyle: paragraph,
@@ -816,22 +777,41 @@ final class SwitcherTileView: NSView {
     var visibleTitleForTesting: String { titleLabel.stringValue }
 
     private func setTypography(title: String, truncation: TitleTruncation, metadata: String) {
-        let visible = Self.visibleTitle(title, truncation: truncation, width: titleWidth)
-        titleLabel.attributedStringValue = NSAttributedString(
-            string: visible, attributes: Self.titleAttributes)
-        // a cut title shows in full on hover, as VoiceOver already reads it
-        let cut = visible != title || Self.titleHeight(title, width: titleWidth) > DesignTokens.titleZoneHeight
-        toolTip = cut ? title : nil
+        let list = mode.usesListLayout
+        // a List row is one line that AppKit cuts, like the expanded preview;
+        // a tile wraps to two lines and cuts the second (#147)
+        titleLabel.usesSingleLineMode = list
+        titleLabel.cell?.wraps = !list
+        titleLabel.cell?.truncatesLastVisibleLine = !list
+        titleLabel.maximumNumberOfLines = list ? 1 : DesignTokens.titleMaxLines
+        if list {
+            var attributes = Self.titleAttributes
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.alignment = .left
+            paragraph.lineBreakMode = ExpandedPreviewView.lineBreakMode(for: truncation)
+            attributes[.paragraphStyle] = paragraph
+            titleLabel.lineBreakMode = paragraph.lineBreakMode
+            titleLabel.alignment = .left
+            titleLabel.attributedStringValue = NSAttributedString(string: title, attributes: attributes)
+            // the tooltip depends on the row width, so `layoutListRow` sets it
+        } else {
+            titleLabel.lineBreakMode = .byWordWrapping
+            titleLabel.alignment = .center
+            let visible = Self.visibleTitle(title, truncation: truncation, width: titleWidth)
+            titleLabel.attributedStringValue = NSAttributedString(
+                string: visible, attributes: Self.titleAttributes)
+            // a cut title shows in full on hover, as VoiceOver already reads it
+            let cut = visible != title || Self.titleHeight(title, width: titleWidth) > DesignTokens.titleZoneHeight
+            toolTip = cut ? title : nil
+        }
 
         let metadataParagraph = NSMutableParagraphStyle()
-        metadataParagraph.alignment = .center
+        metadataParagraph.alignment = list ? .right : .center
         metadataParagraph.lineBreakMode = .byTruncatingTail
         tabsLabel.attributedStringValue = NSAttributedString(
             string: metadata,
             attributes: [
-                .font: NSFont.systemFont(
-                    ofSize: DesignTokens.metadataFontSize,
-                    weight: DesignTokens.metadataFontWeight),
+                .font: DesignTokens.metadataFont,
                 .foregroundColor: NSColor.secondaryLabelColor,
                 .kern: DesignTokens.metadataLetterSpacing,
                 .paragraphStyle: metadataParagraph,

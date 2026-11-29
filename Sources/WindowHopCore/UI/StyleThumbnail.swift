@@ -1,10 +1,10 @@
 import SwiftUI
 import WindowHopKit
 
-/// A miniature switcher panel in each style, so the two options read apart
-/// without their labels (#124): three coloured app icons, or three small
-/// windows with an app badge in the corner. The middle tile is selected, drawn
-/// as the real panel draws it.
+/// A miniature switcher panel in each style, so the options read apart
+/// without their labels (#124): three coloured app icons, three small windows
+/// with an app badge in the corner, or three rows of a small icon and a title
+/// (#147). The middle entry is selected, drawn as the real panel draws it.
 struct StyleThumbnail: View {
     let mode: AppearanceMode
 
@@ -16,42 +16,74 @@ struct StyleThumbnail: View {
     ]
 
     var body: some View {
-        HStack(spacing: DesignTokens.settingsStyleThumbnailItemSpacing) {
-            ForEach(Self.apps.indices, id: \.self) { index in
-                tile(index: index)
-                    .padding(DesignTokens.settingsStyleThumbnailSelectionPadding)
-                    .background(
-                        RoundedRectangle(
-                            cornerRadius: DesignTokens.settingsStyleThumbnailSelectionCornerRadius
-                        )
-                        .fill(index == 1 ? selectionFill : .clear))
-            }
-        }
-        .frame(
-            width: DesignTokens.settingsStyleThumbnailWidth,
-            height: DesignTokens.settingsStyleThumbnailHeight
-        )
-        .background(
-            RoundedRectangle(cornerRadius: DesignTokens.settingsStyleThumbnailCornerRadius)
-                .fill(.background.secondary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.settingsStyleThumbnailCornerRadius)
-                .strokeBorder(.separator)
-        )
-        .accessibilityHidden(true)
+        entries
+            .frame(
+                width: DesignTokens.settingsStyleThumbnailWidth,
+                height: DesignTokens.settingsStyleThumbnailHeight
+            )
+            .background(
+                RoundedRectangle(cornerRadius: DesignTokens.settingsStyleThumbnailCornerRadius)
+                    .fill(.background.secondary)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignTokens.settingsStyleThumbnailCornerRadius)
+                    .strokeBorder(.separator)
+            )
+            .accessibilityHidden(true)
     }
 
-    /// The real panel's selection: a neutral plate behind an icon, an accent
-    /// plate behind a preview.
+    @ViewBuilder
+    private var entries: some View {
+        if mode.usesListLayout {
+            VStack(spacing: DesignTokens.settingsStyleThumbnailRowSpacing) {
+                ForEach(Self.apps.indices, id: \.self) { index in
+                    row(index: index)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.settingsStyleThumbnailRowCornerRadius)
+                                .fill(index == 1 ? selectionFill : .clear))
+                }
+            }
+            .padding(.horizontal, DesignTokens.settingsStyleThumbnailRowOuterInset)
+        } else {
+            HStack(spacing: DesignTokens.settingsStyleThumbnailItemSpacing) {
+                ForEach(Self.apps.indices, id: \.self) { index in
+                    tile(index: index)
+                        .padding(DesignTokens.settingsStyleThumbnailSelectionPadding)
+                        .background(
+                            RoundedRectangle(
+                                cornerRadius: DesignTokens.settingsStyleThumbnailSelectionCornerRadius
+                            )
+                            .fill(index == 1 ? selectionFill : .clear))
+                }
+            }
+        }
+    }
+
+    /// One List row: a small app icon and a title line (#147).
+    private func row(index: Int) -> some View {
+        HStack(spacing: DesignTokens.settingsStyleThumbnailRowInset) {
+            appIcon(index: index, size: DesignTokens.settingsStyleThumbnailRowIconSize)
+            Capsule()
+                .fill(Color.secondary.opacity(0.5))
+                .frame(
+                    width: DesignTokens.settingsStyleThumbnailRowTitleWidths[index],
+                    height: DesignTokens.settingsStyleThumbnailLineHeight * 2)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, DesignTokens.settingsStyleThumbnailRowInset)
+        .frame(height: DesignTokens.settingsStyleThumbnailRowHeight)
+    }
+
+    /// The real panel's selection: a neutral plate behind an icon or a row,
+    /// an accent plate behind a preview.
     private var selectionFill: Color {
-        mode == .appIcons ? Color.primary.opacity(0.14) : Color.accentColor.opacity(0.78)
+        mode.capturesWindowPreviews ? Color.accentColor.opacity(0.78) : Color.primary.opacity(0.14)
     }
 
     @ViewBuilder
     private func tile(index: Int) -> some View {
         switch mode {
-        case .appIcons:
+        case .appIcons, .list:
             appIcon(index: index, size: DesignTokens.settingsStyleThumbnailIconSize)
         case .windowPreviews:
             miniWindow

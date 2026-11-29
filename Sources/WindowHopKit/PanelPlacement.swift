@@ -126,6 +126,20 @@ public enum SwitcherGridCapacity {
         return max(1, Int((availableHeight + rowSpacing) / (tileHeight + rowSpacing)))
     }
 
+    /// The width of a List row (#147): its preferred, readable width, capped
+    /// so the panel fits `maxWidthFraction` of the display. Ported from
+    /// AltTab's titles style, whose row width is a fixed readable width
+    /// rather than the longest title, so the panel never changes width as
+    /// windows come, go or are renamed.
+    public static func listRowWidth(
+        preferred: CGFloat,
+        visibleWidth: CGFloat,
+        padding: CGFloat,
+        maxWidthFraction: CGFloat
+    ) -> CGFloat {
+        max(1, min(preferred, visibleWidth * maxWidthFraction - padding * 2))
+    }
+
     /// The narrowest and shortest visible frames among the targets.
     ///
     /// Deriving the shared grid from the most constrained display is what makes

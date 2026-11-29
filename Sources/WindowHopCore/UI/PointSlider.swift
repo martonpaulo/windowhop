@@ -55,15 +55,19 @@ struct PointSlider: View {
 }
 
 /// The size control each style shows in Settings › Appearance: Thumbnail
-/// size for Window Previews (#140), Icon size for App Icons (#145). Only the
-/// chosen style's control appears; the other stored value is kept for a
-/// switch back.
+/// size for Window Previews (#140), Icon size for App Icons (#145), and none
+/// for List, whose rows have a fixed size (#147). Only the chosen style's
+/// control appears; the other stored value is kept for a switch back.
 enum StyleSizeControl: Equatable {
     case thumbnailWidth
     case iconSize
 
-    init(mode: AppearanceMode) {
-        self = mode == .windowPreviews ? .thumbnailWidth : .iconSize
+    init?(mode: AppearanceMode) {
+        switch mode {
+        case .appIcons: self = .iconSize
+        case .windowPreviews: self = .thumbnailWidth
+        case .list: return nil
+        }
     }
 
     var setting: PointSetting {

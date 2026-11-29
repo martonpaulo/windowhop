@@ -121,7 +121,7 @@ extension SharedAppState {
         /// A pooled tile parked out of the visible list has no callback, so it must
         /// not report a successful action in either appearance.
         @Test func detachedTileRejectsPressInBothAppearances() {
-            for mode in [AppearanceMode.appIcons, .windowPreviews] {
+            for mode in AppearanceMode.allCases {
                 let tile = configuredTile(item: makeItem(id: "a", title: "A"), mode: mode)
                 tile.onClick = {}
                 tile.onClick = nil

@@ -8,15 +8,20 @@ extension SharedAppState {
     /// Settings › Appearance shows each style's own size control (#140, #145).
     @MainActor
     struct AppearanceSizeControlTests {
-        @Test func appIconsShowsIconSizeAndWindowPreviewsThumbnailSize() {
-            let icons = StyleSizeControl(mode: .appIcons)
+        @Test func appIconsShowsIconSizeAndWindowPreviewsThumbnailSize() throws {
+            let icons = try #require(StyleSizeControl(mode: .appIcons))
             #expect(icons == .iconSize)
             #expect(icons.title == "Icon size")
             #expect(icons.setting == .iconSize)
-            let previews = StyleSizeControl(mode: .windowPreviews)
+            let previews = try #require(StyleSizeControl(mode: .windowPreviews))
             #expect(previews == .thumbnailWidth)
             #expect(previews.title == "Thumbnail size")
             #expect(previews.setting == .thumbnailWidth)
+        }
+
+        /// List rows have a fixed size, so List shows no size slider (#147).
+        @Test func listHasNoSizeControl() {
+            #expect(StyleSizeControl(mode: .list) == nil)
         }
 
         /// The slider drives the chosen style's own stored value.

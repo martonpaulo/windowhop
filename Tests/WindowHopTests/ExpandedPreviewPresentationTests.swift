@@ -54,7 +54,7 @@ extension SharedAppState {
         private func openedGroup(panelCount: Int = 1, items list: [SwitcherItem]) throws {
             group.prepare(
                 for: targets(panelCount), tileCount: list.count,
-                tileSize: NSSize(width: 200, height: 160))
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
             group.update(items: list, selectedIndex: 0)
         }
 

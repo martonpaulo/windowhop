@@ -32,7 +32,8 @@ the window you want is selected, and release. You land on that exact window, als
 on another Space or another display.
 
 - **One tile per window.** A window with ten tabs is one tile, not ten.
-- **Two looks.** Large app icons (the default), or live previews of each window.
+- **Three looks.** Large app icons (the default), live previews of each window, or a compact
+  list with one row per window and its full title.
 - **Safe.** If WindowHop is not running, <kbd>⌘</kbd> <kbd>Tab</kbd> works as it always did.
 - **Private.** No account, no tracking. Previews stay in memory and are never saved or sent.
 - **Free and open source** under GPL-3.0.
@@ -99,16 +100,17 @@ WindowHop again from Applications. Settings has four panes:
   shortcut (<kbd>⌥</kbd> <kbd>Tab</kbd>), the shortcut for the current app's windows
   (<kbd>⌘</kbd> <kbd>`</kbd>), a short delay before the switcher appears, and the
   keys you can use in it.
-- **Switcher**: App Icons or Window Previews, tab counts, which windows to list (other
-  Spaces, other displays, minimized windows, hidden apps, Picture in Picture), and the
-  display the switcher opens on.
+- **Switcher**: which windows to list (other Spaces, other displays, minimized windows,
+  hidden apps, Picture in Picture), and the display the switcher opens on.
+- **Appearance**: App Icons, Window Previews or List, tab counts, how long titles are
+  shortened, and the sizes and spacing of the panel.
 - **About**: the version, updates, and links to the website and to this repository.
 
 **Restore Defaults…** in General puts every setting back to its default.
 
 ## Window Previews
 
-App Icons, the default, needs no other permission. To see a small picture of each window
+App Icons, the default, and List need no other permission. To see a small picture of each window
 instead, choose **Window Previews** in Settings → Appearance. macOS then asks for **Screen
 Recording** permission.
 
