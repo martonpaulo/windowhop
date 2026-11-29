@@ -39,7 +39,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
                 // while the recorder records, the tap passes every key in `watching`,
                 // so pressing an already-active chord reaches the recorder
                 setShortcutRecordingActive: { tap.isRecordingShortcut = $0 },
-                evictPreviews: { previews.evictAll() }),
+                evictPreviews: { previews.evictAll() },
+                diagnostics: DiagnosticsSource(store: store)),
             registerOwnWindow: { store.registerOwnWindow($0) })
         let onboarding = PermissionOnboardingController()
         self.preferences = preferences

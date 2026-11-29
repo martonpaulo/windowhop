@@ -64,6 +64,14 @@ menu bar item. `UpdateManager`, `ConnectedDisplaysModel` and `LaunchAtLoginModel
 and their initializers. The menu bar item and the switcher reach the windows through
 closures, not by naming a global.
 
+`WindowStore` has two change consumers. `onChange` is `SwitcherController`'s.
+`onDiagnosticsChange` belongs to Settings › Diagnostics ([#157](https://github.com/martonpaulo/windowhop/issues/157)), through `DiagnosticsSource`: the
+pane's `ListeningPaneController` sets it when the pane appears and clears it when the pane
+disappears, so the pane adds no work while closed. Every change site calls both, and an
+`AppObserver` phase change reaches the second one alone, on main. The pane then reads
+`WindowStore.diagnostics()`, which awaits each observer's state on the AX reads queue and
+counts the windows with the same `WindowEligibility.outcome` as `snapshot()`.
+
 The engine and input objects follow the same rule. `AppDelegate` creates `PreviewProvider`,
 `WindowStore`, `EventTap` and `SwitcherController` in that order and keeps them for the
 whole process. There is no `static let shared` in `Sources/`. The two C callbacks reach

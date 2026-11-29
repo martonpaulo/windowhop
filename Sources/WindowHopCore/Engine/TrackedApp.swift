@@ -25,13 +25,15 @@ public final class TrackedApp {
 
     init(
         _ runningApplication: NSRunningApplication, router: AXNotificationRouter,
-        retryScheduler: @escaping AppObserver.RetryScheduler = AppObserver.scheduleOnReadsQueue
+        retryScheduler: @escaping AppObserver.RetryScheduler = AppObserver.scheduleOnReadsQueue,
+        firstSubscriber: @escaping AppObserver.Subscriber = AppObserver.subscribeWithAX
     ) {
         self.runningApplication = runningApplication
         pid = runningApplication.processIdentifier
         axElement = AXUIElementCreateApplication(pid)
         observer = AppObserver(
-            pid: pid, axElement: axElement, router: router, retryScheduler: retryScheduler)
+            pid: pid, axElement: axElement, router: router, retryScheduler: retryScheduler,
+            firstSubscriber: firstSubscriber)
         name = runningApplication.localizedName
         bundleIdentifier = runningApplication.bundleIdentifier
         executablePath = runningApplication.executableURL?.path
@@ -129,8 +131,22 @@ actor AppObserver {
         BackgroundWork.axReadsQueue.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
+    /// Makes the first app-level subscription: true when accepted, false when the
+    /// app refuses it, a throw when it does not answer. Tests inject one that
+    /// fails on demand, so an app that gives up needs no hung process (#157).
+    typealias Subscriber =
+        @Sendable (
+            _ element: AXUIElement, _ observer: AXObserver, _ notification: String,
+            _ refcon: UnsafeMutableRawPointer
+        ) throws -> Bool
+
+    static let subscribeWithAX: Subscriber = { element, observer, notification, refcon in
+        try element.subscribe(observer, notification, refcon: refcon)
+    }
+
     nonisolated let pid: pid_t
     private nonisolated let retryScheduler: RetryScheduler
+    private nonisolated let firstSubscriber: Subscriber
     private nonisolated let axElement: AXUIElement
     /// Held strongly: the AXObserver's notifications carry it as an unretained
     /// `refcon`, so it must outlive `axObserver`.
@@ -146,10 +162,12 @@ actor AppObserver {
 
     init(
         pid: pid_t, axElement: AXUIElement, router: AXNotificationRouter,
-        retryScheduler: @escaping RetryScheduler = AppObserver.scheduleOnReadsQueue
+        retryScheduler: @escaping RetryScheduler = AppObserver.scheduleOnReadsQueue,
+        firstSubscriber: @escaping Subscriber = AppObserver.subscribeWithAX
     ) {
         self.pid = pid
         self.retryScheduler = retryScheduler
+        self.firstSubscriber = firstSubscriber
         self.axElement = axElement
         self.router = router
     }
@@ -161,9 +179,20 @@ actor AppObserver {
         }
     }
 
+    /// The observer's state as Settings › Diagnostics shows it (#157); nil once stopped.
+    func status(isProhibited: Bool) -> ObserverStatus? {
+        ObserverStatus.classify(
+            phase: lifecycle.phase, lastFailure: lifecycle.lastFailure, isProhibited: isProhibited)
+    }
+
     /// Feeds one event to the lifecycle and runs its commands.
     private func handle(_ event: ObserverLifecycle.Event) {
+        let phaseBefore = lifecycle.phase
         let commands = lifecycle.handle(event)
+        if lifecycle.phase != phaseBefore {
+            // an open Diagnostics pane reloads; with it closed the store drops the call
+            DispatchQueue.main.async { [router] in router.store?.observerStatusChanged() }
+        }
         // every session start revives every app; trace only the observers it restarts
         guard event != .revive || !commands.isEmpty else { return }
         Log.windows.debug(
@@ -231,9 +260,7 @@ actor AppObserver {
             return .subscriptionFailed(generation: generation, retryable: false)
         }
         do {
-            let accepted = try axElement.subscribe(
-                observer, firstNotification,
-                refcon: router.refcon)
+            let accepted = try firstSubscriber(axElement, observer, firstNotification, router.refcon)
             return accepted
                 ? .subscriptionSucceeded(generation: generation)
                 : .subscriptionFailed(generation: generation, retryable: false)

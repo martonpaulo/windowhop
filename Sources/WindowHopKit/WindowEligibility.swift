@@ -117,6 +117,35 @@ public enum WindowEligibility {
     /// rules are checked.
     public enum ExclusionReason: String, CaseIterable, Sendable {
         case ownWindow, minimized, appHidden, tabbed, pictureInPicture, otherSpace, otherDisplay
+
+        /// The reason as Settings › Diagnostics names it (#157).
+        public var displayName: String {
+            switch self {
+            case .ownWindow: String(localized: "WindowHop window")
+            case .minimized: String(localized: "Minimized")
+            case .appHidden: String(localized: "App hidden")
+            case .tabbed: String(localized: "Inactive tab")
+            case .pictureInPicture: String(localized: "Picture in Picture")
+            case .otherSpace: String(localized: "On another Space")
+            case .otherDisplay: String(localized: "On another display")
+            }
+        }
+    }
+
+    /// What the switcher does with one tracked window: shows it, ignores it as
+    /// not an actual window, or keeps it out for one reason. The snapshot and
+    /// Settings › Diagnostics classify a window with this one function (#157).
+    public enum Outcome: Equatable, Sendable {
+        case shown
+        case notActual
+        case excluded(ExclusionReason)
+    }
+
+    public static func outcome(
+        isActual: Bool, _ state: WindowDisplayState, policy: WindowInclusionPolicy
+    ) -> Outcome {
+        guard isActual else { return .notActual }
+        return exclusionReason(state, policy: policy).map { .excluded($0) } ?? .shown
     }
 
     public static func shouldDisplay(

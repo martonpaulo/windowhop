@@ -135,31 +135,36 @@ public struct SettingsDependencies {
     public let setShortcutRecordingActive: (Bool) -> Void
     /// Drops every cached preview (a switch back to App Icons).
     public let evictPreviews: () -> Void
+    /// The engine state Settings › Diagnostics shows (#157).
+    public let diagnostics: DiagnosticsSource
 
     public init(
         preferences: Preferences,
         restorer: SettingsDefaultsRestorer,
         updateManager: UpdateManager,
         setShortcutRecordingActive: @escaping (Bool) -> Void,
-        evictPreviews: @escaping () -> Void
+        evictPreviews: @escaping () -> Void,
+        diagnostics: DiagnosticsSource
     ) {
         self.preferences = preferences
         self.restorer = restorer
         self.updateManager = updateManager
         self.setShortcutRecordingActive = setShortcutRecordingActive
         self.evictPreviews = evictPreviews
+        self.diagnostics = diagnostics
     }
 }
 
 /// The Settings panes, in presentation order. General holds the app itself,
 /// Shortcuts the keys, Switcher which windows the switcher lists and where it
-/// opens, Appearance how it looks (#142), and About the version, updates, and
-/// credits (#121).
+/// opens, Appearance how it looks (#142), Diagnostics why a window is missing
+/// (#157), and About the version, updates, and credits (#121).
 enum SettingsPane: String, CaseIterable {
     case general
     case shortcuts
     case switcher
     case appearance
+    case diagnostics
     case about
 
     /// The pane a saved identifier names. 2.0.0 had six panes; a person who
@@ -179,6 +184,7 @@ enum SettingsPane: String, CaseIterable {
         case .shortcuts: String(localized: "Shortcuts")
         case .switcher: String(localized: "Switcher")
         case .appearance: String(localized: "Appearance")
+        case .diagnostics: String(localized: "Diagnostics")
         case .about: String(localized: "About")
         }
     }
@@ -189,6 +195,7 @@ enum SettingsPane: String, CaseIterable {
         case .shortcuts: "keyboard"
         case .switcher: "macwindow.on.rectangle"
         case .appearance: "paintbrush"
+        case .diagnostics: "stethoscope"
         case .about: "info.circle"
         }
     }
@@ -206,6 +213,9 @@ enum SettingsPane: String, CaseIterable {
             SwitcherPane(preferences: preferences)
         case .appearance:
             AppearancePane(preferences: preferences, evictPreviews: dependencies.evictPreviews)
+        case .diagnostics:
+            // built with its controller in `makeViewController`, which owns its listening
+            EmptyView()
         case .about:
             AboutPane(preferences: preferences, updateManager: dependencies.updateManager)
         }
@@ -213,7 +223,15 @@ enum SettingsPane: String, CaseIterable {
 
     @MainActor
     func makeViewController(_ dependencies: SettingsDependencies) -> NSHostingController<AnyView> {
-        let hosting = NSHostingController(rootView: AnyView(content(dependencies)))
+        let hosting: NSHostingController<AnyView>
+        if self == .diagnostics {
+            let model = DiagnosticsModel(source: dependencies.diagnostics)
+            hosting = ListeningPaneController(
+                rootView: AnyView(DiagnosticsPane(model: model)),
+                onAppear: { model.appear() }, onDisappear: { model.disappear() })
+        } else {
+            hosting = NSHostingController(rootView: AnyView(content(dependencies)))
+        }
         hosting.title = title
         hosting.sizingOptions = .preferredContentSize
         return hosting
@@ -266,31 +284,6 @@ final class SettingsTabViewController: NSTabViewController {
         guard let identifier = tabViewItem?.identifier as? String else { return }
         UserDefaults.standard.set(identifier, forKey: Self.selectedPaneKey)
     }
-}
-
-extension View {
-    /// Every pane is one fixed width and as tall as its content, which the
-    /// hosting controller turns into the window size. A pane taller than the
-    /// display stops at the display's usable height and scrolls.
-    fileprivate func settingsPane() -> some View {
-        formStyle(.grouped)
-            .frame(width: DesignTokens.settingsPaneWidth)
-            .frame(maxHeight: settingsPaneMaxHeight())
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Secondary, callout-sized explanatory text: footers and inline notes.
-    fileprivate func settingsNote() -> some View {
-        font(.callout).foregroundStyle(.secondary)
-    }
-}
-
-/// The tallest pane that still leaves the window's title bar and toolbar on
-/// the main display.
-@MainActor
-private func settingsPaneMaxHeight() -> CGFloat {
-    let usable = NSScreen.main?.visibleFrame.height ?? DesignTokens.settingsPaneFallbackDisplayHeight
-    return max(usable - DesignTokens.settingsWindowChromeAllowance, DesignTokens.settingsPaneMinimumHeight)
 }
 
 /// A permission's state as a row value: a green check when granted, an orange

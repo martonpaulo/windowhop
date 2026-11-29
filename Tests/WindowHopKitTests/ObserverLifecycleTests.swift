@@ -147,3 +147,34 @@ struct ObserverLifecycleTests {
         #expect(lifecycle.handle(.start) == [])
     }
 }
+
+struct ObserverLifecycleFailureTests {
+    @Test func lastFailureIsRefusedWhenNotRetryable() {
+        var lifecycle = ObserverLifecycle(maxAttempts: 3, retryDelay: 0.5)
+        _ = lifecycle.handle(.start)
+        _ = lifecycle.handle(.subscriptionFailed(generation: 1, retryable: false))
+        #expect(lifecycle.phase == .idle)
+        #expect(lifecycle.lastFailure == .refused)
+    }
+
+    @Test func lastFailureIsExhaustedAfterRetries() {
+        var lifecycle = ObserverLifecycle(maxAttempts: 2, retryDelay: 0.5)
+        _ = lifecycle.handle(.start)
+        _ = lifecycle.handle(.subscriptionFailed(generation: 1, retryable: true))
+        #expect(lifecycle.lastFailure == nil)
+        _ = lifecycle.handle(.retryDue(generation: 1))
+        _ = lifecycle.handle(.subscriptionFailed(generation: 1, retryable: true))
+        #expect(lifecycle.phase == .idle)
+        #expect(lifecycle.lastFailure == .exhausted)
+    }
+
+    @Test func successClearsLastFailure() {
+        var lifecycle = ObserverLifecycle(maxAttempts: 1, retryDelay: 0.5)
+        _ = lifecycle.handle(.start)
+        _ = lifecycle.handle(.subscriptionFailed(generation: 1, retryable: true))
+        #expect(lifecycle.lastFailure == .exhausted)
+        _ = lifecycle.handle(.revive)
+        _ = lifecycle.handle(.subscriptionSucceeded(generation: 2))
+        #expect(lifecycle.lastFailure == nil)
+    }
+}

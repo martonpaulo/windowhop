@@ -27,16 +27,6 @@ enum DebugHarness {
     /// ~/Library/Preferences (#184).
     static let preferencesSuiteName = ScratchDefaults.suiteName("WindowHop.DebugHarness")
 
-    /// One Settings render: the pane, the file name, the appearance, and the
-    /// Appearance style and slider bound it sets first, if any.
-    private struct SettingsRender {
-        let index: Int
-        let name: String
-        let appearance: NSAppearance.Name
-        let mode: AppearanceMode?
-        let bound: SizeBound
-    }
-
     /// Every Settings render, in order.
     private static func settingsRenders(paneNames: [String]) -> [SettingsRender] {
         let appearances = [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)]
@@ -65,7 +55,7 @@ enum DebugHarness {
                     appearance: appearance, mode: mode, bound: bound)
             }
         }
-        return renders
+        return renders + diagnosticsRenders(paneNames: paneNames, appearances: appearances)
     }
 
     static func makePreferences(suite: String = preferencesSuiteName) -> Preferences {
@@ -75,7 +65,9 @@ enum DebugHarness {
 
     /// The Settings content over the harness's own settings, with an updater
     /// that is never started, as in any development build.
-    private static func makeSettingsDependencies(_ preferences: Preferences) -> SettingsDependencies {
+    private static func makeSettingsDependencies(
+        _ preferences: Preferences, diagnostics: DiagnosticsSource = .fixed(demoDiagnosticsApps())
+    ) -> SettingsDependencies {
         SettingsDependencies(
             preferences: preferences,
             restorer: SettingsDefaultsRestorer(
@@ -83,7 +75,8 @@ enum DebugHarness {
                 applyAutomaticUpdateChecks: { _ in }),
             updateManager: UpdateManager(preferences: preferences),
             setShortcutRecordingActive: { _ in },
-            evictPreviews: {})
+            evictPreviews: {},
+            diagnostics: diagnostics)
     }
 
     /// A `swift build` binary has no bundle, so AppKit would hand Settings the
@@ -308,7 +301,8 @@ enum DebugHarness {
         renderPanelVariantSets(begin: { pending += 1 }, write: write, finish: finishOne)
         // The real multi-pane controller, so every render carries the window's
         // own title bar and pane toolbar rather than a bare content view.
-        let settingsDependencies = makeSettingsDependencies(preferences)
+        let demoDiagnostics = DemoDiagnostics()
+        let settingsDependencies = makeSettingsDependencies(preferences, diagnostics: demoDiagnostics.source)
         let settingsContent = SettingsWindowController.makeContentViewController(settingsDependencies)
         let paneNames = SettingsWindowController.makePaneViewControllers(settingsDependencies)
             .map { $0.name }
@@ -332,6 +326,7 @@ enum DebugHarness {
                 settingsWindow.appearance = NSAppearance(named: render.appearance)
                 if let mode = render.mode { preferences.appearanceMode = mode }
                 render.bound.apply(to: preferences)
+                if let apps = render.diagnostics { demoDiagnostics.show(apps) }
                 tabs.selectedTabViewItemIndex = render.index
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                     if let frameView = settingsWindow.contentView?.superview {
@@ -892,7 +887,7 @@ extension DebugHarness {
 
 /// Where a Settings render puts the Appearance size sliders (#181): at their
 /// defaults, or all at the lower or upper bound of their `PointSetting`.
-private enum SizeBound {
+enum SizeBound {
     case none, lower, upper
 
     @MainActor
@@ -908,4 +903,16 @@ private enum SizeBound {
         preferences.thumbnailWidth = value(.thumbnailWidth, Preferences.Defaults.thumbnailWidth)
         preferences.panelPadding = value(.panelPadding, Preferences.Defaults.panelPadding)
     }
+}
+
+/// One Settings render: the pane, the file name, the appearance, and the
+/// Appearance style and slider bound it sets first, if any.
+struct SettingsRender {
+    let index: Int
+    let name: String
+    let appearance: NSAppearance.Name
+    let mode: AppearanceMode?
+    let bound: SizeBound
+    /// The Diagnostics rows to show first, if any (#157).
+    var diagnostics: [AppDiagnostics]? = nil
 }

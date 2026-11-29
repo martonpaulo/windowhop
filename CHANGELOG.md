@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Diagnostics**: a new Settings pane shows why a window may be missing from the switcher.
+  It lists each app WindowHop tracks, whether WindowHop can hear its windows, and how many
+  of them the switcher shows or keeps out, and why. **Rescan** tries the apps that stopped
+  answering again, and **Copy Report** copies app names and counts, never window titles, to
+  paste into an issue. Nothing leaves the Mac.
 - **List style**: a third switcher style in Settings › Appearance shows one row per window,
   with a small app icon, the whole width of the row for the title, and the tab count at the
   end. It needs no Screen Recording permission. App Icons stays the default.

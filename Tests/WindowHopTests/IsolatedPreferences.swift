@@ -30,7 +30,8 @@ final class IsolatedPreferences {
                 applyAutomaticUpdateChecks: { _ in }),
             updateManager: UpdateManager(preferences: preferences),
             setShortcutRecordingActive: { _ in },
-            evictPreviews: {})
+            evictPreviews: {},
+            diagnostics: .fixed([]))
     }
 
     func remove() {

@@ -166,7 +166,8 @@ one browser at the same size and confirm every line resolves to its own title.
 - loaded, letterboxed, loading, unavailable, and permission-blocked previews;
 - expanded preview in both appearances;
 - multi-row overflow;
-- every Settings pane (content only).
+- every Settings pane (content only), and Diagnostics also with no app and with 30 apps
+  ([#157](https://github.com/martonpaulo/windowhop/issues/157)).
 
 The published Settings images instead capture the real window, because its toolbar exists
 only on a real window:
@@ -190,6 +191,12 @@ The commands print window titles only in your terminal, and the unified log mark
 private. Never paste titles, URLs, document names or screenshots of personal windows into
 a public issue: report app names, counts, phases and timings instead.
 
+Start with **Settings › Diagnostics** ([#157](https://github.com/martonpaulo/windowhop/issues/157)): it lists every tracked app with its observer
+state (Observing, Starting, Gave up, Refused, Not observed) and, per app, the windows shown,
+not actual and kept out by each display rule. **Rescan** gives every observer that gave up
+or was refused one more attempt. **Copy Report** copies the same facts, with no window
+title, to paste into an issue. When the pane does not explain the missing window, continue:
+
 1. Compare the running app with a fresh engine:
 
    ```sh
@@ -210,9 +217,10 @@ a public issue: report app names, counts, phases and timings instead.
    log stream --level debug --style compact --predicate 'processID == <pid> AND subsystem == "com.martonpaulo.windowhop"'
    ```
 
-   `snapshot: tracked N, eligible M, excluded [...]` names every display rule that hid a
-   window. A window that is not tracked, or that is tracked but not an actual window, is
-   not counted there.
+   `snapshot: tracked N, eligible M, notActual K, excluded [...]` names every display rule
+   that hid a window, and `notActual` the tracked windows judged not an actual window. A
+   window that is not tracked is not counted there. The Diagnostics pane counts the same
+   way, except WindowHop's own Settings window, which the trace counts while it is open.
 
 3. Name the entries of the open switcher without a screenshot. The tiles expose their
    titles to accessibility; the script opens a session, reads them and closes it with

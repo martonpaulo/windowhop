@@ -20,8 +20,12 @@
 	<string>%@ was already asked to quit and is still running. Closing the window still uses the normal, safe path.</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
+	<key>%@, %@, %@</key>
+	<string>%@, %@, %@</string>
 	<key>%@: %@</key>
 	<string>%@: %@</string>
+	<key>%lld of %lld shown</key>
+	<string>%lld of %lld shown</string>
 	<key>1 second</key>
 	<string>1 second</string>
 	<key>100 ms</key>
@@ -58,8 +62,12 @@
 	<string>Allowed</string>
 	<key>App Icons</key>
 	<string>App Icons</string>
+	<key>App hidden</key>
+	<string>App hidden</string>
 	<key>Appearance</key>
 	<string>Appearance</string>
+	<key>Apps</key>
+	<string>Apps</string>
 	<key>Cancel</key>
 	<string>Cancel</string>
 	<key>Captured only while the switcher is open. Never saved to disk or sent.</key>
@@ -82,8 +90,12 @@
 	<string>Command</string>
 	<key>Control</key>
 	<string>Control</string>
+	<key>Copied</key>
+	<string>Copied</string>
 	<key>Copy</key>
 	<string>Copy</string>
+	<key>Copy Report</key>
+	<string>Copy Report</string>
 	<key>Cut</key>
 	<string>Cut</string>
 	<key>Delay before showing</key>
@@ -92,6 +104,8 @@
 	<string>Delete</string>
 	<key>Development build</key>
 	<string>Development build</string>
+	<key>Diagnostics</key>
+	<string>Diagnostics</string>
 	<key>Disable</key>
 	<string>Disable</string>
 	<key>Dock</key>
@@ -134,6 +148,8 @@
 	<string>Force Quit %@…</string>
 	<key>Forward Delete</key>
 	<string>Forward Delete</string>
+	<key>Gave up</key>
+	<string>Gave up</string>
 	<key>General</key>
 	<string>General</string>
 	<key>GitHub</key>
@@ -160,6 +176,8 @@
 	<string>If the window has unsaved changes, %@ will ask about them.</string>
 	<key>In the current app's windows, %@ goes to the next window and %@ to the previous one.</key>
 	<string>In the current app's windows, %@ goes to the next window and %@ to the previous one.</string>
+	<key>Inactive tab</key>
+	<string>Inactive tab</string>
 	<key>Include windows from</key>
 	<string>Include windows from</string>
 	<key>Install Update…</key>
@@ -186,6 +204,8 @@
 	<string>Middle</string>
 	<key>Minimize</key>
 	<string>Minimize</string>
+	<key>Minimized</key>
+	<string>Minimized</string>
 	<key>Minimized windows</key>
 	<string>Minimized windows</string>
 	<key>Needed to list and switch windows.</key>
@@ -194,24 +214,38 @@
 	<string>New</string>
 	<key>Next window</key>
 	<string>Next window</string>
+	<key>No apps are tracked. WindowHop tracks apps once it has Accessibility access.</key>
+	<string>No apps are tracked. WindowHop tracks apps once it has Accessibility access.</string>
 	<key>No shortcut. Record one to open the switcher without holding a key.</key>
 	<string>No shortcut. Record one to open the switcher without holding a key.</string>
 	<key>None</key>
 	<string>None</string>
+	<key>Not a window</key>
+	<string>Not a window</string>
 	<key>Not allowed</key>
 	<string>Not allowed</string>
 	<key>Not checked yet.</key>
 	<string>Not checked yet.</string>
+	<key>Not observed</key>
+	<string>Not observed</string>
+	<key>Observing</key>
+	<string>Observing</string>
 	<key>Off</key>
 	<string>Off</string>
 	<key>Off. %@ opens the native app switcher.</key>
 	<string>Off. %@ opens the native app switcher.</string>
 	<key>Off. %@ works as in macOS.</key>
 	<string>Off. %@ works as in macOS.</string>
+	<key>On another Space</key>
+	<string>On another Space</string>
+	<key>On another display</key>
+	<string>On another display</string>
 	<key>On. %@ switches windows.</key>
 	<string>On. %@ switches windows.</string>
 	<key>Open</key>
 	<string>Open</string>
+	<key>Open Accessibility Settings…</key>
+	<string>Open Accessibility Settings…</string>
 	<key>Open Accessibility Setup…</key>
 	<string>Open Accessibility Setup…</string>
 	<key>Open Login Items Settings…</key>
@@ -268,14 +302,28 @@
 	<string>Quit WindowHop?</string>
 	<key>Quit WindowHop…</key>
 	<string>Quit WindowHop…</string>
+	<key>Reading the apps WindowHop tracks…</key>
+	<string>Reading the apps WindowHop tracks…</string>
 	<key>Record Shortcut…</key>
 	<string>Record Shortcut…</string>
 	<key>Recording</key>
 	<string>Recording</string>
 	<key>Redo</key>
 	<string>Redo</string>
+	<key>Refused</key>
+	<string>Refused</string>
 	<key>Report an Issue…</key>
 	<string>Report an Issue…</string>
+	<key>Report copied to the clipboard</key>
+	<string>Report copied to the clipboard</string>
+	<key>Rescan</key>
+	<string>Rescan</string>
+	<key>Rescanned. %lld apps are still not answering.</key>
+	<string>Rescanned. %lld apps are still not answering.</string>
+	<key>Rescanned. 1 app is still not answering.</key>
+	<string>Rescanned. 1 app is still not answering.</string>
+	<key>Rescanned. Every app answers.</key>
+	<string>Rescanned. Every app answers.</string>
 	<key>Reset Stuck Permission…</key>
 	<string>Reset Stuck Permission…</string>
 	<key>Restore Defaults</key>
@@ -332,6 +380,8 @@
 	<string>Space</string>
 	<key>Start</key>
 	<string>Start</string>
+	<key>Starting</key>
+	<string>Starting</string>
 	<key>Stays open without holding a key. %@ or %@ switches.</key>
 	<string>Stays open without holding a key. %@ or %@ switches.</string>
 	<key>Style</key>
@@ -362,6 +412,8 @@
 	<string>The native %@ app switcher takes over until you open WindowHop again.</string>
 	<key>The number of tabs in a window, beside its title.</key>
 	<string>The number of tabs in a window, beside its title.</string>
+	<key>The report lists app names, bundle identifiers, states and window counts, and the WindowHop and macOS versions. It never holds window titles, and nothing leaves this Mac unless you paste it.</key>
+	<string>The report lists app names, bundle identifiers, states and window counts, and the WindowHop and macOS versions. It never holds window titles, and nothing leaves this Mac unless you paste it.</string>
 	<key>The space inside the panel's edge, equal on all four sides.</key>
 	<string>The space inside the panel's edge, equal on all four sides.</string>
 	<key>The width of each window preview. The height keeps a 16:10 shape.</key>
@@ -378,6 +430,8 @@
 	<string>Type shortcut… (%@ cancels, %@ clears)</string>
 	<key>Undo</key>
 	<string>Undo</string>
+	<key>Unnamed app</key>
+	<string>Unnamed app</string>
 	<key>Up Arrow</key>
 	<string>Up Arrow</string>
 	<key>Update checks are WindowHop's only network activity. No telemetry.</key>
@@ -418,18 +472,24 @@
 	<string>WindowHop Settings (⌘,)</string>
 	<key>WindowHop application icon</key>
 	<string>WindowHop application icon</string>
+	<key>WindowHop hears nothing from an app it gave up on, because the app did not answer while it launched, or from an app that refused, so their windows can be missing from the switcher. Rescan asks each one again.</key>
+	<string>WindowHop hears nothing from an app it gave up on, because the app did not answer while it launched, or from an app that refused, so their windows can be missing from the switcher. Rescan asks each one again.</string>
 	<key>WindowHop is running from a temporary macOS location, so this permission can't be saved. Move WindowHop.app into Applications with Finder, then open it again.</key>
 	<string>WindowHop is running from a temporary macOS location, so this permission can't be saved. Move WindowHop.app into Applications with Finder, then open it again.</string>
 	<key>WindowHop is waiting for your approval in System Settings › General › Login Items.</key>
 	<string>WindowHop is waiting for your approval in System Settings › General › Login Items.</string>
 	<key>WindowHop needs Accessibility access</key>
 	<string>WindowHop needs Accessibility access</string>
+	<key>WindowHop window</key>
+	<string>WindowHop window</string>
 	<key>WindowHop window switcher</key>
 	<string>WindowHop window switcher</string>
 	<key>WindowHop, Accessibility access needed</key>
 	<string>WindowHop, Accessibility access needed</string>
 	<key>WindowHop, paused</key>
 	<string>WindowHop, paused</string>
+	<key>Windows unknown</key>
+	<string>Windows unknown</string>
 	<key>Zoom</key>
 	<string>Zoom</string>
 	<key>macOS requires this permission to list your windows and to switch between them with the keyboard. It is the only permission WindowHop always needs: the default App Icons appearance works without Screen Recording. If you turn on Window Previews, WindowHop asks for Screen Recording and takes snapshots only while the switcher is open, keeping them in memory — they are never saved or sent anywhere. The only time WindowHop uses the network is to check for and download its own updates.</key>

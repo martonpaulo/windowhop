@@ -97,8 +97,9 @@ extension SharedAppState {
         @Test func panesAreInPresentationOrder() {
             #expect(
                 SettingsPane.allCases.map(\.rawValue)
-                    == ["general", "shortcuts", "switcher", "appearance", "about"])
+                    == ["general", "shortcuts", "switcher", "appearance", "diagnostics", "about"])
             #expect(SettingsPane.appearance.title == "Appearance")
+            #expect(SettingsPane.diagnostics.title == "Diagnostics")
         }
 
         @Test func paneIdentifiersAreUnique() {

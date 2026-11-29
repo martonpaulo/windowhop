@@ -48,8 +48,12 @@ public final class WindowStore {
     private var windowsById: [UUID: TrackedWindow] = [:]
     /// Fired on any change that can affect the visible list.
     public var onChange: (() -> Void)?
+    /// Set only while Settings › Diagnostics is open (#157), so the pane costs
+    /// nothing while closed. Fired with `onChange` and when an observer's state
+    /// changes.
+    public var onDiagnosticsChange: (() -> Void)?
 
-    private let preferences: Preferences
+    let preferences: Preferences
     /// Evicts a removed window's preview (see `discardPreviews`).
     private let previews: PreviewProvider
     /// Carried by every app's AXObserver; holds this store weakly.
@@ -109,7 +113,7 @@ public final class WindowStore {
         discardPreviews(of: windows)
         order = MRUOrder()
         windowsById = [:]
-        onChange?()
+        changed()
     }
 
     // MARK: - App lifecycle
@@ -146,7 +150,7 @@ public final class WindowStore {
         Log.windows.debug("remove: app \(pid, privacy: .public) quit, \(removed.count, privacy: .public) window(s)")
         if !removed.isEmpty {
             discardPreviews(of: removed)
-            onChange?()
+            changed()
         }
     }
 
@@ -177,7 +181,7 @@ public final class WindowStore {
     func appHiddenChanged(pid: pid_t, isHidden: Bool) {
         guard let app = apps[pid] else { return }
         app.isHidden = isHidden
-        onChange?()
+        changed()
     }
 
     // MARK: - Window discovery and events
@@ -253,7 +257,7 @@ public final class WindowStore {
         default:
             break
         }
-        onChange?()
+        changed()
     }
 
     private func windowFocused(_ window: TrackedWindow) {
@@ -299,7 +303,7 @@ public final class WindowStore {
                     groupIds: groupIds,
                     remainingWindows: remaining.map(tabDescriptor)))
         }
-        onChange?()
+        changed()
     }
 
     // MARK: - Own Settings window (the one own-process inclusion exception)
@@ -311,7 +315,7 @@ public final class WindowStore {
     public func registerOwnWindow(_ window: NSWindow) {
         if let existing = ownEntry(for: window) {
             windowFocused(existing)
-            onChange?()
+            changed()
             return
         }
         let entry = TrackedWindow(settingsWindow: window)
@@ -341,7 +345,7 @@ public final class WindowStore {
         center.addObserver(
             self, selector: #selector(ownWindowGeometryChanged(_:)),
             name: NSWindow.didResizeNotification, object: window)
-        onChange?()
+        changed()
     }
 
     /// The one removal-to-retention handoff. Every path that drops a window
@@ -363,7 +367,7 @@ public final class WindowStore {
         NotificationCenter.default.removeObserver(self, name: nil, object: window)
         forget(entry)
         discardPreviews(of: [entry])
-        onChange?()
+        changed()
     }
 
     @objc private func ownWindowMiniaturizedChanged(_ notification: Notification) {
@@ -371,14 +375,14 @@ public final class WindowStore {
             let entry = ownEntry(for: window)
         else { return }
         entry.isMinimized = notification.name == NSWindow.didMiniaturizeNotification
-        onChange?()
+        changed()
     }
 
     @objc private func ownWindowGeometryChanged(_ notification: Notification) {
         guard let window = notification.object as? NSWindow,
             ownEntry(for: window) != nil
         else { return }
-        onChange?()
+        changed()
     }
 
     @objc private func ownWindowFocused(_ notification: Notification) {
@@ -386,7 +390,7 @@ public final class WindowStore {
             let entry = ownEntry(for: window)
         else { return }
         windowFocused(entry)
-        onChange?()
+        changed()
     }
 
     // MARK: - Tab groups (tabs are never independent entries)
@@ -554,7 +558,7 @@ public final class WindowStore {
                 offSpace+\(flippedOff, privacy: .public) suspects \(reconciliation.suspects.count, privacy: .public)
                 """)
         }
-        onChange?()
+        changed()
         // a window absent from kAXWindows is either on another Space (keep it) or
         // silently dead — a missed destroy notification once produced duplicate
         // entries. Validate and prune.
@@ -631,7 +635,7 @@ public final class WindowStore {
                     // a session-open re-read is not focus evidence (#82 rule 2)
                     self.updateTabGroup(for: window, tabs: tabs, isFocusEvent: false)
                 }
-                self.onChange?()
+                self.changed()
             }
         }
     }
@@ -647,25 +651,13 @@ public final class WindowStore {
         let showTabCounts = preferences.showTabCounts
         let activeScreen = NSScreen.main
         let tracked = windows.filter { scope.includes(processID: $0.processID) }
-        var excluded = [WindowEligibility.ExclusionReason: Int]()
+        var counts = WindowCounts()
         let visible = tracked.filter { window in
-            guard window.isActual else { return false }
-            let state = WindowDisplayState(
-                isMinimized: window.isMinimized,
-                isAppHidden: window.app?.isHidden ?? false,
-                // own AX windows are never tracked (own pid is excluded); the only
-                // own entry that exists is the registered Settings window
-                isOwnWindow: window.isOwnSettingsEntry,
-                isOwnSettingsWindow: window.isOwnSettingsEntry,
-                isTabbed: window.isTabbed,
-                isPictureInPicture: window.isPictureInPicture ?? false,
-                isOnCurrentSpace: window.isOnCurrentSpace,
-                isOnActiveDisplay: activeScreen.map { window.isOn(screen: $0) } ?? true)
-            guard let reason = WindowEligibility.exclusionReason(state, policy: policy) else { return true }
-            excluded[reason, default: 0] += 1
-            return false
+            let result = Self.outcome(of: window, policy: policy, activeScreen: activeScreen)
+            counts.add(result)
+            return result == .shown
         }
-        traceSnapshot(tracked: tracked.count, eligible: visible.count, excluded: excluded)
+        traceSnapshot(counts)
         // collisions are judged among the entries actually shown
         let labels = CollisionLabel.labels(
             for: visible.map { window in
@@ -686,28 +678,30 @@ public final class WindowStore {
         }
     }
 
-    /// Title-free snapshot trace (#38): how many windows are tracked, shown, and kept
-    /// out by each eligibility rule.
-    private func traceSnapshot(
-        tracked: Int, eligible: Int,
-        excluded: [WindowEligibility.ExclusionReason: Int]
-    ) {
+    /// Title-free snapshot trace (#38): how many windows are tracked, shown, judged
+    /// not an actual window (#157), and kept out by each eligibility rule.
+    private func traceSnapshot(_ counts: WindowCounts) {
         guard Log.isWindowsDebugEnabled else { return }
-        let reasons = WindowEligibility.ExclusionReason.allCases
-            .compactMap { reason in excluded[reason].map { "\(reason.rawValue) \($0)" } }
-            .joined(separator: ", ")
         Log.windows.debug(
             """
-            snapshot: tracked \(tracked, privacy: .public), eligible \(eligible, privacy: .public), \
-            excluded [\(reasons, privacy: .public)]
+            snapshot: tracked \(counts.tracked, privacy: .public), eligible \(counts.shown, privacy: .public), \
+            notActual \(counts.notActual, privacy: .public), \
+            excluded [\(counts.excludedSummary, privacy: .public)]
             """)
+    }
+
+    /// Every change that can affect the list reaches the switcher and, while it
+    /// is open, the Diagnostics pane.
+    private func changed() {
+        onChange?()
+        onDiagnosticsChange?()
     }
 
     /// Re-evaluates the shared inclusion policy immediately after a user-facing
     /// filter changes. Discovery remains event-driven; no AX work is added.
     public func windowFiltersChanged() {
         guard started else { return }
-        onChange?()
+        changed()
     }
 
     // MARK: - Picture-in-Picture resolution (behavior-based, one query per new window)
@@ -718,7 +712,7 @@ public final class WindowStore {
     /// exists, so idle stays query-free; a window absent from the on-screen
     /// list resolves to "not PiP" (PiP panels join every Space, so a real one
     /// is always on screen).
-    private func resolveFloatingWindows() {
+    func resolveFloatingWindows() {
         let unresolved = windows.filter {
             $0.isPictureInPicture == nil && !$0.isOwnSettingsEntry
                 && !$0.isMinimized && $0.isOnCurrentSpace && $0.ax != nil

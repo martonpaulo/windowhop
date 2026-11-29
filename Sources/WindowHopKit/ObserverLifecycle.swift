@@ -56,11 +56,21 @@ public struct ObserverLifecycle: Equatable, Sendable {
         case removeObserver
     }
 
+    /// Why the observer last went back to idle (#157).
+    public enum Failure: Equatable, Sendable {
+        /// The app stayed unresponsive through every attempt.
+        case exhausted
+        /// The app answered that it does not support the notification.
+        case refused
+    }
+
     public let maxAttempts: Int
     public let retryDelay: TimeInterval
     public private(set) var phase: Phase = .idle
     /// The most recently started generation; 0 before the first `start`.
     public private(set) var generation: UInt64 = 0
+    /// Set when an attempt ends in idle, cleared when a subscription succeeds.
+    public private(set) var lastFailure: Failure?
 
     public init(maxAttempts: Int, retryDelay: TimeInterval) {
         precondition(maxAttempts > 0, "at least one attempt is required")
@@ -99,6 +109,7 @@ public struct ObserverLifecycle: Equatable, Sendable {
             return []
         case (.subscribing(let current, _), .subscriptionSucceeded(let result)) where result == current:
             phase = .ready(generation: current)
+            lastFailure = nil
             return [
                 .subscribeRemainingNotifications(generation: current),
                 .discoverWindows(generation: current),
@@ -108,6 +119,7 @@ public struct ObserverLifecycle: Equatable, Sendable {
             guard retryable, attemptsLeft > 1 else {
                 // retries exhausted or refused: a later `start` restarts with a new generation
                 phase = .idle
+                lastFailure = retryable ? .exhausted : .refused
                 return []
             }
             phase = .subscribing(generation: current, attemptsLeft: attemptsLeft - 1)

@@ -51,6 +51,18 @@ extension SharedAppState {
             return try #require(window.contentViewController as? SettingsTabViewController)
         }
 
+        /// Diagnostics sits between Appearance and About (#157), and its pane is
+        /// the one controller that listens to the engine only while on screen.
+        @Test func diagnosticsPaneIsBeforeAboutAndListensOnlyWhileShown() throws {
+            let tabs = try prepare(makeController(), selecting: .diagnostics)
+            #expect(tabs.selectedPane == .diagnostics)
+            let identifiers = tabs.tabViewItems.compactMap { $0.identifier as? String }
+            #expect(identifiers.suffix(3) == ["appearance", "diagnostics", "about"])
+            let controllers = tabs.tabViewItems.map(\.viewController)
+            #expect(controllers.filter { $0 is ListeningPaneController }.count == 1)
+            #expect(tabs.tabViewItems[tabs.selectedTabViewItemIndex].viewController is ListeningPaneController)
+        }
+
         @Test func aboutEntryPointSelectsAndRemembersTheAboutPane() throws {
             let controller = makeController()
             let tabs = try prepare(controller, selecting: .about)

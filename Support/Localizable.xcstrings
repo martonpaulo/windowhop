@@ -96,6 +96,17 @@
         }
       }
     },
+    "%@, %@, %@" : {
+      "comment" : "An app's name, its observer state and its shown windows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, %@"
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "comment" : "An action in the switcher, then the keys that perform it.",
       "localizations" : {
@@ -103,6 +114,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
+          }
+        }
+      }
+    },
+    "%lld of %lld shown" : {
+      "comment" : "Windows the switcher lists, of the windows tracked for one app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld shown"
           }
         }
       }
@@ -287,12 +309,32 @@
         }
       }
     },
+    "App hidden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App hidden"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "Apps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
           }
         }
       }
@@ -409,12 +451,32 @@
         }
       }
     },
+    "Copied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        }
+      }
+    },
     "Copy" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy"
+          }
+        }
+      }
+    },
+    "Copy Report" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Report"
           }
         }
       }
@@ -455,6 +517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Development build"
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics"
           }
         }
       }
@@ -669,6 +741,16 @@
         }
       }
     },
+    "Gave up" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gave up"
+          }
+        }
+      }
+    },
     "General" : {
       "localizations" : {
         "en" : {
@@ -798,6 +880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the current app's windows, %@ goes to the next window and %@ to the previous one."
+          }
+        }
+      }
+    },
+    "Inactive tab" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive tab"
           }
         }
       }
@@ -935,6 +1027,16 @@
         }
       }
     },
+    "Minimized" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimized"
+          }
+        }
+      }
+    },
     "Minimized windows" : {
       "localizations" : {
         "en" : {
@@ -975,6 +1077,16 @@
         }
       }
     },
+    "No apps are tracked. WindowHop tracks apps once it has Accessibility access." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No apps are tracked. WindowHop tracks apps once it has Accessibility access."
+          }
+        }
+      }
+    },
     "No shortcut. Record one to open the switcher without holding a key." : {
       "localizations" : {
         "en" : {
@@ -995,6 +1107,16 @@
         }
       }
     },
+    "Not a window" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a window"
+          }
+        }
+      }
+    },
     "Not allowed" : {
       "localizations" : {
         "en" : {
@@ -1011,6 +1133,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not checked yet."
+          }
+        }
+      }
+    },
+    "Not observed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not observed"
+          }
+        }
+      }
+    },
+    "Observing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observing"
           }
         }
       }
@@ -1047,6 +1189,26 @@
         }
       }
     },
+    "On another Space" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On another Space"
+          }
+        }
+      }
+    },
+    "On another display" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On another display"
+          }
+        }
+      }
+    },
     "On. %@ switches windows." : {
       "comment" : "The placeholder is the switcher shortcut, such as ⌘⇥.",
       "localizations" : {
@@ -1064,6 +1226,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open"
+          }
+        }
+      }
+    },
+    "Open Accessibility Settings…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Accessibility Settings…"
           }
         }
       }
@@ -1351,6 +1523,16 @@
         }
       }
     },
+    "Reading the apps WindowHop tracks…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the apps WindowHop tracks…"
+          }
+        }
+      }
+    },
     "Record Shortcut…" : {
       "localizations" : {
         "en" : {
@@ -1381,12 +1563,73 @@
         }
       }
     },
+    "Refused" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refused"
+          }
+        }
+      }
+    },
     "Report an Issue…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report an Issue…"
+          }
+        }
+      }
+    },
+    "Report copied to the clipboard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report copied to the clipboard"
+          }
+        }
+      }
+    },
+    "Rescan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rescan"
+          }
+        }
+      }
+    },
+    "Rescanned. %lld apps are still not answering." : {
+      "comment" : "The placeholder is how many apps gave up or refused after a rescan, more than one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rescanned. %lld apps are still not answering."
+          }
+        }
+      }
+    },
+    "Rescanned. 1 app is still not answering." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rescanned. 1 app is still not answering."
+          }
+        }
+      }
+    },
+    "Rescanned. Every app answers." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rescanned. Every app answers."
           }
         }
       }
@@ -1671,6 +1914,16 @@
         }
       }
     },
+    "Starting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting"
+          }
+        }
+      }
+    },
     "Stays open without holding a key. %@ or %@ switches." : {
       "comment" : "Placeholders are key names or symbols: Return, Space.",
       "localizations" : {
@@ -1822,6 +2075,16 @@
         }
       }
     },
+    "The report lists app names, bundle identifiers, states and window counts, and the WindowHop and macOS versions. It never holds window titles, and nothing leaves this Mac unless you paste it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report lists app names, bundle identifiers, states and window counts, and the WindowHop and macOS versions. It never holds window titles, and nothing leaves this Mac unless you paste it."
+          }
+        }
+      }
+    },
     "The space inside the panel's edge, equal on all four sides." : {
       "localizations" : {
         "en" : {
@@ -1899,6 +2162,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Undo"
+          }
+        }
+      }
+    },
+    "Unnamed app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed app"
           }
         }
       }
@@ -2104,6 +2377,16 @@
         }
       }
     },
+    "WindowHop hears nothing from an app it gave up on, because the app did not answer while it launched, or from an app that refused, so their windows can be missing from the switcher. Rescan asks each one again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WindowHop hears nothing from an app it gave up on, because the app did not answer while it launched, or from an app that refused, so their windows can be missing from the switcher. Rescan asks each one again."
+          }
+        }
+      }
+    },
     "WindowHop is running from a temporary macOS location, so this permission can't be saved. Move WindowHop.app into Applications with Finder, then open it again." : {
       "localizations" : {
         "en" : {
@@ -2134,6 +2417,16 @@
         }
       }
     },
+    "WindowHop window" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WindowHop window"
+          }
+        }
+      }
+    },
     "WindowHop window switcher" : {
       "localizations" : {
         "en" : {
@@ -2160,6 +2453,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "WindowHop, paused"
+          }
+        }
+      }
+    },
+    "Windows unknown" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows unknown"
           }
         }
       }
