@@ -3,14 +3,17 @@ import WindowHopKit
 
 /// A live miniature of the switcher panel for Settings › Appearance (#142):
 /// three tiles of the chosen style laid out by `SwitcherPanelGeometry`, the
-/// same geometry as the real panel, with the chosen padding. One fixed scale,
-/// taken at the largest padding, so a padding change shows as the panel
-/// growing or shrinking around the same tiles. No animation; hidden from
+/// same geometry as the real panel, with the chosen padding and thumbnail
+/// width (#140). The scale is taken at the largest padding and the default
+/// width, so a padding change shows as the panel growing or shrinking around
+/// the same tiles; a width above the default lowers it only as far as the
+/// panel must to fit. No animation; hidden from
 /// VoiceOver, since the slider already speaks the value.
 struct PanelSpacingPreview: View {
     let mode: AppearanceMode
     let showTabCounts: Bool
     let padding: Double
+    let canvasWidth: Double
 
     static let tileCount = 3
 
@@ -22,20 +25,26 @@ struct PanelSpacingPreview: View {
         let tileFrames: [CGRect]
     }
 
-    static func layout(mode: AppearanceMode, showTabCounts: Bool, padding: Double) -> Layout {
-        let tileSize = SwitcherTileView.Metrics.metrics(
-            for: mode, showTabCounts: showTabCounts
-        ).tileSize
-        func geometry(_ padding: Double) -> SwitcherPanelGeometry {
+    static func layout(
+        mode: AppearanceMode, showTabCounts: Bool, padding: Double, canvasWidth: Double
+    ) -> Layout {
+        func geometry(_ padding: Double, _ canvasWidth: Double) -> SwitcherPanelGeometry {
             SwitcherPanelGeometry(
-                tileSize: tileSize, tileCount: tileCount, columns: tileCount,
+                tileSize: SwitcherTileView.Metrics.metrics(
+                    for: mode, showTabCounts: showTabCounts, canvasWidth: CGFloat(canvasWidth)
+                ).tileSize,
+                tileCount: tileCount, columns: tileCount,
                 maxVisibleRows: 1, padding: CGFloat(padding))
         }
-        let largest = geometry(PointSetting.panelPadding.range.upperBound).panelSize
+        func fit(_ canvasWidth: Double) -> CGFloat {
+            let largest = geometry(PointSetting.panelPadding.range.upperBound, canvasWidth).panelSize
+            return min(
+                DesignTokens.settingsSpacingPreviewWidth / largest.width,
+                DesignTokens.settingsSpacingPreviewHeight / largest.height)
+        }
         let scale = min(
-            DesignTokens.settingsSpacingPreviewWidth / largest.width,
-            DesignTokens.settingsSpacingPreviewHeight / largest.height)
-        let current = geometry(padding)
+            fit(Preferences.Defaults.thumbnailWidth), fit(max(canvasWidth, Preferences.Defaults.thumbnailWidth)))
+        let current = geometry(padding, canvasWidth)
         let inset = CGFloat(padding)
         return Layout(
             scale: scale,
@@ -53,7 +62,8 @@ struct PanelSpacingPreview: View {
     }
 
     var body: some View {
-        let layout = Self.layout(mode: mode, showTabCounts: showTabCounts, padding: padding)
+        let layout = Self.layout(
+            mode: mode, showTabCounts: showTabCounts, padding: padding, canvasWidth: canvasWidth)
         ZStack(alignment: .topLeading) {
             RoundedRectangle(
                 cornerRadius: DesignTokens.panelCornerRadius * layout.scale,
@@ -89,7 +99,8 @@ struct PanelSpacingPreview: View {
     /// One tile's content, at the real tile's proportions: the app icon, or
     /// a window with the app's colour, above a title line.
     private func tile(index: Int, scale: CGFloat) -> some View {
-        let metrics = SwitcherTileView.Metrics.metrics(for: mode, showTabCounts: showTabCounts)
+        let metrics = SwitcherTileView.Metrics.metrics(
+            for: mode, showTabCounts: showTabCounts, canvasWidth: CGFloat(canvasWidth))
         let inset = DesignTokens.tileLabelInset * scale
         let contentHeight = metrics.contentHeight * scale
         let contentWidth =

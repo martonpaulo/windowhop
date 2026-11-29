@@ -27,10 +27,68 @@ extension SharedAppState {
         /// the display turned every card into a shallow strip on an ultrawide
         /// screen, which is exactly where previews are hardest to recognize.
         @Test func previewCanvasIsFixedAtSixteenByTen() {
-            let contentWidth = DesignTokens.previewsTileWidth - DesignTokens.tileLabelInset * 2
+            let contentWidth = CGFloat(Preferences.Defaults.thumbnailWidth)
 
             #expect(DesignTokens.previewContentHeight(width: contentWidth) == 118)
             #expect(DesignTokens.previewCanvasAspect == CGFloat(16.0) / 10.0)
+        }
+
+        /// The canvas is the Thumbnail size wide and 16:10 tall; the tile adds
+        /// the label inset on each side, so 188 pt is today's 204 pt tile (#140).
+        @Test(arguments: [(128.0, 80.0), (188.0, 118.0), (360.0, 225.0)])
+        func previewMetricsFollowTheThumbnailWidth(width: Double, height: Double) {
+            let metrics = SwitcherTileView.Metrics.windowPreviews(
+                canvasWidth: CGFloat(width), showTabCounts: false)
+            #expect(metrics.contentHeight == CGFloat(height))
+            #expect(metrics.tileSize.width == CGFloat(width) + DesignTokens.tileLabelInset * 2)
+            #expect(
+                SwitcherPanel.previewContentSize(canvasWidth: CGFloat(width))
+                    == NSSize(width: width, height: height))
+            let tile = configuredTile(
+                imageSize: NSSize(width: 1440, height: 900), canvasWidth: CGFloat(width))
+            #expect(tile.previewCanvasFrameForTesting.size == NSSize(width: width, height: height))
+        }
+
+        @Test func theDefaultWidthKeepsTodaysTile() {
+            let metrics = SwitcherTileView.Metrics.metrics(
+                for: .windowPreviews, showTabCounts: false, canvasWidth: 188)
+            #expect(metrics.tileSize.width == 204)
+        }
+
+        /// App Icons keeps its one size whatever the stored width (#140).
+        @Test func appIconsIgnoresTheThumbnailWidth() {
+            for showTabCounts in [false, true] {
+                let reference = SwitcherTileView.Metrics.appIcons(showTabCounts: showTabCounts)
+                for width in [128.0, 360.0] {
+                    let metrics = SwitcherTileView.Metrics.metrics(
+                        for: .appIcons, showTabCounts: showTabCounts, canvasWidth: CGFloat(width))
+                    #expect(metrics.tileSize == reference.tileSize)
+                    #expect(metrics.contentHeight == reference.contentHeight)
+                }
+            }
+        }
+
+        /// The largest thumbnails on the smallest supported display still fit
+        /// its visible frame, with fewer columns (#140).
+        @Test func theLargestThumbnailsFitASmallDisplay() {
+            let visible = NSSize(width: 1280, height: 775)
+            let tile = SwitcherTileView.Metrics.windowPreviews(canvasWidth: 360, showTabCounts: true).tileSize
+            let padding = CGFloat(Preferences.Defaults.panelPadding)
+            let columns = SwitcherGridCapacity.columns(
+                visibleWidth: visible.width, tileWidth: tile.width,
+                spacing: DesignTokens.tileSpacing, padding: padding,
+                maxWidthFraction: DesignTokens.panelMaxWidthFraction, tileCount: 60)
+            let rows = SwitcherGridCapacity.maxVisibleRows(
+                visibleHeight: visible.height, tileHeight: tile.height,
+                rowSpacing: DesignTokens.tileRowSpacing, padding: padding,
+                maxHeightFraction: DesignTokens.panelMaxHeightFraction)
+            let geometry = SwitcherPanelGeometry(
+                tileSize: tile, tileCount: 60, columns: columns, maxVisibleRows: rows, padding: padding)
+            #expect(columns >= 1)
+            #expect(rows >= 1)
+            #expect(columns < 5, "the 188 pt grid holds more columns than the 360 pt one")
+            #expect(geometry.panelSize.width <= visible.width)
+            #expect(geometry.panelSize.height <= visible.height)
         }
 
         /// The same rule, at the real configured-tile seam.
@@ -290,13 +348,31 @@ extension SharedAppState {
             #expect(panel.panelBackgroundFrameForTesting.width == narrow + 64)
         }
 
+        /// The miniature keeps its scale for every width up to the default, so
+        /// the padding shows as before #140, and still fits at the largest width.
+        @Test func theSettingsMiniatureKeepsItsScaleAndFitsEveryWidth() {
+            func layout(_ width: Double, _ padding: Double = 40) -> PanelSpacingPreview.Layout {
+                PanelSpacingPreview.layout(
+                    mode: .windowPreviews, showTabCounts: false, padding: padding, canvasWidth: width)
+            }
+            #expect(layout(128).scale == layout(188).scale)
+            #expect(layout(360).scale < layout(188).scale)
+            for width in [128.0, 188.0, 360.0] {
+                #expect(layout(width).panelSize.width <= DesignTokens.settingsSpacingPreviewWidth + 0.001)
+                #expect(layout(width).panelSize.height <= DesignTokens.settingsSpacingPreviewHeight + 0.001)
+            }
+            #expect(layout(128).tileFrames[0].width < layout(188).tileFrames[0].width)
+        }
+
         @Test func theSettingsMiniatureUsesThePanelGeometry() {
             for padding in [8.0, 16.0, 40.0] {
                 let layout = PanelSpacingPreview.layout(
-                    mode: .windowPreviews, showTabCounts: false, padding: padding)
+                    mode: .windowPreviews, showTabCounts: false, padding: padding,
+                    canvasWidth: Preferences.Defaults.thumbnailWidth)
                 let geometry = SwitcherPanelGeometry(
                     tileSize: SwitcherTileView.Metrics.metrics(
-                        for: .windowPreviews, showTabCounts: false
+                        for: .windowPreviews, showTabCounts: false,
+                        canvasWidth: CGFloat(Preferences.Defaults.thumbnailWidth)
                     ).tileSize,
                     tileCount: PanelSpacingPreview.tileCount,
                     columns: PanelSpacingPreview.tileCount,
@@ -434,16 +510,17 @@ extension SharedAppState {
 
         private func configuredTile(
             imageSize: NSSize?,
-            mode: AppearanceMode = .windowPreviews
+            mode: AppearanceMode = .windowPreviews,
+            canvasWidth: CGFloat = CGFloat(Preferences.Defaults.thumbnailWidth)
         ) -> SwitcherTileView {
             let tile = SwitcherTileView()
             tile.configure(
-                item: item("tile"), mode: mode, showTabCounts: false,
+                item: item("tile"), mode: mode, showTabCounts: false, canvasWidth: canvasWidth,
                 preview: imageSize.map(NSImage.init(size:)))
             tile.frame = NSRect(
                 origin: .zero,
                 size: SwitcherTileView.Metrics.metrics(
-                    for: mode, showTabCounts: false
+                    for: mode, showTabCounts: false, canvasWidth: canvasWidth
                 ).tileSize)
             tile.layoutSubtreeIfNeeded()
             return tile

@@ -319,7 +319,11 @@ lays out the grid for both the panel and the Settings miniature ([#142](https://
 - **Window Previews**: a window snapshot that covers its card, with the app icon as a
   bottom-right badge overlapping the fixed preview canvas by the same amount on both
   edges. Every canvas is the same fixed 16:10 shape
-  (`DesignTokens.previewCanvasAspect`); the snapshot is centred and scaled to cover it
+  (`DesignTokens.previewCanvasAspect`), `thumbnailWidth` wide (128–360 pt, default 188 pt;
+  the tile adds `tileLabelInset` on each side). Captures are requested at that canvas size
+  times the backing scale, and the cache tags each snapshot with the size it was captured
+  for, so a width change shows the skeleton until the fresh capture, never a stretched
+  image ([#140](https://github.com/martonpaulo/windowhop/issues/140)); the snapshot is centred and scaled to cover it
   (aspect-fill, no distortion), and the canvas's rounded clip trims what overflows
   ([#127](https://github.com/martonpaulo/windowhop/issues/127)). The canvas deliberately ignores the monitor:
   deriving it from the display made every card a shallow strip on an ultrawide

@@ -86,6 +86,20 @@ extension SharedAppState {
             #expect(!panel.tileShowsPreviewForTesting(at: 0))
         }
 
+        /// A pooled tile must take the new canvas when the Thumbnail size
+        /// changes, not keep the metrics of the width it was built for (#140).
+        @Test func thumbnailWidthChangeReconfiguresEveryTile() throws {
+            let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
+            panel.update(items: [item("a")], selectedIndex: 0)
+            panel.updatePreview(id: "a", image: image)
+
+            preferences.thumbnailWidth = 360
+            panel.update(items: [item("a")], selectedIndex: 0)
+
+            #expect(!panel.tileShowsPreviewForTesting(at: 0))
+            #expect(try tile(panel, 0).previewCanvasFrameForTesting.width == 360)
+        }
+
         @Test func aNewSessionReconfiguresTilesItAlreadyShowed() throws {
             let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
             panel.show(items: [item("a")], selectedIndex: 0, presentationMode: .persistent)

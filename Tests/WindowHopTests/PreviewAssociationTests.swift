@@ -37,13 +37,13 @@ extension SharedAppState {
             let tile = SwitcherTileView()
             tile.configure(
                 item: item("a"), mode: .windowPreviews,
-                showTabCounts: false, preview: image)
+                showTabCounts: false, canvasWidth: 188, preview: image)
             #expect(tile.showsPreviewImage)
             // the pooled tile now represents a window with no snapshot: nothing of
             // the previous occupant may remain visible
             tile.configure(
                 item: item("b"), mode: .windowPreviews,
-                showTabCounts: false, preview: nil)
+                showTabCounts: false, canvasWidth: 188, preview: nil)
             #expect(!tile.showsPreviewImage)
         }
 

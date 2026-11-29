@@ -664,6 +664,9 @@ extension SharedAppState {
             #expect(Preferences(defaults: defaults).panelPadding == 16)
             defaults.set(Double.nan, forKey: Preferences.Key.panelPadding.rawValue)
             #expect(Preferences(defaults: defaults).panelPadding == 16)
+            // a Boolean bridges to 1.0 through `as? Double` and loaded as 8 pt
+            defaults.set(true, forKey: Preferences.Key.panelPadding.rawValue)
+            #expect(Preferences(defaults: defaults).panelPadding == 16)
         }
 
         @Test func panelPaddingIsObservable() {
@@ -716,4 +719,77 @@ private final class ChangeCounter: @unchecked Sendable {
 @MainActor
 private func observeNextChange(_ changes: ChangeCounter, _ read: () -> Void) {
     withObservationTracking(read, onChange: { changes.increment() })
+}
+
+// Thumbnail size (#140), apart so the suite stays inside SwiftLint's type length.
+extension SharedAppState.PreferencesTests {
+    // MARK: - Thumbnail size (#140)
+
+    private var storedThumbnailWidth: Any? {
+        suite.persistentDomain?[Preferences.Key.thumbnailWidth.rawValue]
+    }
+
+    @Test func thumbnailWidthDefaultsToTodaysCanvas() {
+        #expect(preferences.thumbnailWidth == 188)
+        #expect(Preferences.Defaults.thumbnailWidth == 188)
+        #expect(PointSetting.thumbnailWidth.range == 128...360)
+        #expect(PointSetting.thumbnailWidth.step == 1)
+        #expect(Preferences.Key.thumbnailWidth.rawValue == "thumbnailWidth.v1")
+        #expect(Preferences.configurableKeys.contains(.thumbnailWidth))
+        #expect(PreferencesKeyMigration.keysAddedAfterSchemaOne.contains(.thumbnailWidth))
+    }
+
+    @Test func thumbnailWidthRoundTrips() {
+        preferences.thumbnailWidth = 300
+
+        #expect(storedThumbnailWidth as? Double == 300)
+        #expect(Preferences(defaults: defaults).thumbnailWidth == 300)
+    }
+
+    @Test func settingAThumbnailWidthOutsideTheBoundsStoresItClamped() {
+        preferences.thumbnailWidth = 100
+        #expect(preferences.thumbnailWidth == 128)
+        #expect(storedThumbnailWidth as? Double == 128)
+        preferences.thumbnailWidth = 500
+        #expect(preferences.thumbnailWidth == 360)
+        preferences.thumbnailWidth = 200.6
+        #expect(preferences.thumbnailWidth == 201)
+    }
+
+    @Test(arguments: [(100.0, 128.0), (500.0, 360.0)])
+    func aStoredThumbnailWidthOutsideTheBoundsLoadsClampedAndIsWrittenBack(
+        stored: Double, loaded: Double
+    ) {
+        defaults.set(stored, forKey: Preferences.Key.thumbnailWidth.rawValue)
+
+        #expect(Preferences(defaults: defaults).thumbnailWidth == loaded)
+        #expect(storedThumbnailWidth as? Double == loaded)
+    }
+
+    @Test func aStoredThumbnailWidthThatIsNotANumberLoadsTheDefault() {
+        defaults.set("large", forKey: Preferences.Key.thumbnailWidth.rawValue)
+        #expect(Preferences(defaults: defaults).thumbnailWidth == 188)
+        defaults.set(true, forKey: Preferences.Key.thumbnailWidth.rawValue)
+        #expect(Preferences(defaults: defaults).thumbnailWidth == 188)
+        defaults.set(Double.infinity, forKey: Preferences.Key.thumbnailWidth.rawValue)
+        #expect(Preferences(defaults: defaults).thumbnailWidth == 188)
+    }
+
+    @Test func thumbnailWidthIsObservable() {
+        let changes = ChangeCounter()
+        observeNextChange(changes) { _ = preferences.thumbnailWidth }
+
+        preferences.thumbnailWidth = 240
+
+        #expect(changes.count == 1)
+    }
+
+    @Test func restoreDefaultsResetsThumbnailWidth() {
+        preferences.thumbnailWidth = 360
+
+        preferences.restoreDefaults()
+
+        #expect(preferences.thumbnailWidth == 188)
+        #expect(Preferences(defaults: defaults).thumbnailWidth == 188)
+    }
 }

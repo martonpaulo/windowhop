@@ -1540,6 +1540,16 @@
         }
       }
     },
+    "Size and spacing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size and spacing"
+          }
+        }
+      }
+    },
     "Space" : {
       "localizations" : {
         "en" : {
@@ -1711,6 +1721,16 @@
         }
       }
     },
+    "The width of each window preview. The height keeps a 16:10 shape." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The width of each window preview. The height keeps a 16:10 shape."
+          }
+        }
+      }
+    },
     "The window is not activated until you confirm." : {
       "localizations" : {
         "en" : {
@@ -1737,6 +1757,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This is already the switcher shortcut. Choose a different combination."
+          }
+        }
+      }
+    },
+    "Thumbnail size" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thumbnail size"
           }
         }
       }

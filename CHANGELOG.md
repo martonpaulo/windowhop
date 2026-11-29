@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   counts and the Window Previews options, and adds **Panel padding**: the space around the
   tiles, from 8 to 40 pt, with a live miniature of the panel. Switcher keeps which windows
   are listed and where the switcher opens.
+- **Thumbnail size**: in Window Previews, Settings › Appearance sets how wide each window
+  preview is, from 128 to 360 pt. Larger previews are captured at their full size, so they
+  stay sharp.
 - **Switch between the windows of the current app**: ⌘` opens the switcher with only the
   front app's windows. Change or turn off the shortcut in Settings › Shortcuts.
 - **Jump to a window by its letter**: while the switcher is shown, each tile carries a

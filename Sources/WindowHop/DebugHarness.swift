@@ -249,35 +249,19 @@ enum DebugHarness {
                 finishOne()
             }
         }
-        // The smallest and largest Panel padding (#142), each from its own
-        // settings domain, so the other renders keep the 16 pt default.
-        let paddings = [PointSetting.panelPadding.range.lowerBound, PointSetting.panelPadding.range.upperBound]
-        for padding in paddings {
-            for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
-                let name = "switcher-padding-\(Int(padding))-\(suffix)"
-                let suite = preferencesSuiteName + "." + name
-                let paddingPreferences = makePreferences(suite: suite)
-                paddingPreferences.panelPadding = padding
-                let panel = SwitcherPanel(
-                    preferences: paddingPreferences,
-                    previews: PreviewProvider(preferences: paddingPreferences),
-                    rasterizableBackground: true)
-                panel.appearance = NSAppearance(named: appearance)
-                panel.sharedColumnLimit = demoItems().count
-                panel.show(items: demoItems(), selectedIndex: 1, presentationMode: .persistent)
-                pending += 1
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    // the first tile's Close control sits closest to the panel corner
-                    panel.prepareCloseForRendering(at: 0)
-                    if let contentView = panel.contentView {
-                        write(contentView, name)
-                    }
-                    panel.hide()
-                    UserDefaults.standard.removePersistentDomain(forName: suite)
-                    finishOne()
-                }
+        // The smallest and largest Panel padding (#142) in App Icons, and the
+        // smallest and largest Thumbnail size (#140) in Window Previews; 188 pt
+        // is the `switcher-previews-*` render above.
+        let padding = PointSetting.panelPadding.range
+        let width = PointSetting.thumbnailWidth.range
+        renderPanelVariants(
+            [padding.lowerBound, padding.upperBound].map { value in
+                ("switcher-padding-\(Int(value))", false, { $0.panelPadding = value })
             }
-        }
+                + [width.lowerBound, width.upperBound].map { value in
+                    ("switcher-previews-\(Int(value))", true, { $0.thumbnailWidth = value })
+                },
+            begin: { pending += 1 }, write: write, finish: finishOne)
         // The real multi-pane controller, so every render carries the window's
         // own title bar and pane toolbar rather than a bare content view.
         let settingsDependencies = makeSettingsDependencies(preferences)
@@ -290,8 +274,21 @@ enum DebugHarness {
             settingsWindow.orderBack(nil)
             pending += 1
             // every pane in Light, then every pane in Dark
-            let renders = [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)].flatMap { suffix, appearance in
-                paneNames.indices.map { (index: $0, name: paneNames[$0] + suffix, appearance: appearance) }
+            var renders = [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)].flatMap { suffix, appearance in
+                paneNames.indices.map {
+                    (index: $0, name: paneNames[$0] + suffix, appearance: appearance, previews: false)
+                }
+            }
+            // then Appearance in Window Previews, with its preview-only rows
+            // such as Thumbnail size (#140), after every other render used
+            // this App Icons domain
+            if let appearanceIndex = paneNames.firstIndex(of: "appearance") {
+                renders += [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)].map { suffix, appearance in
+                    (
+                        index: appearanceIndex, name: "appearance-previews" + suffix,
+                        appearance: appearance, previews: true
+                    )
+                }
             }
             var next = 0
             func renderNextPane() {
@@ -303,6 +300,7 @@ enum DebugHarness {
                 let render = renders[next]
                 next += 1
                 settingsWindow.appearance = NSAppearance(named: render.appearance)
+                if render.previews { preferences.appearanceMode = .windowPreviews }
                 tabs.selectedTabViewItemIndex = render.index
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                     if let frameView = settingsWindow.contentView?.superview {
@@ -327,6 +325,51 @@ enum DebugHarness {
             }
         }
         app.run()
+    }
+
+    /// One switcher render per variant and appearance, each from its own
+    /// settings domain so the other renders keep the defaults. A Window
+    /// Previews variant gets synthetic snapshots and a four-column grid.
+    private static func renderPanelVariants(
+        _ variants: [(name: String, previews: Bool, configure: (Preferences) -> Void)],
+        begin: () -> Void,
+        write: @escaping (NSView, String) -> Void,
+        finish: @escaping () -> Void
+    ) {
+        for variant in variants {
+            for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                let name = "\(variant.name)-\(suffix)"
+                let suite = preferencesSuiteName + "." + name
+                let preferences = makePreferences(suite: suite)
+                if variant.previews { preferences.appearanceMode = .windowPreviews }
+                variant.configure(preferences)
+                let panel = SwitcherPanel(
+                    preferences: preferences,
+                    previews: PreviewProvider(preferences: preferences),
+                    rasterizableBackground: true)
+                panel.appearance = NSAppearance(named: appearance)
+                let items = demoItems()
+                panel.sharedColumnLimit = variant.previews ? 4 : items.count
+                panel.show(items: items, selectedIndex: 1, presentationMode: .persistent)
+                if variant.previews {
+                    for (index, item) in items.enumerated() {
+                        let size = index % 3 != 2 ? NSSize(width: 456, height: 286) : NSSize(width: 240, height: 380)
+                        panel.updatePreview(id: item.id, image: syntheticWindowImage(size: size, seed: index))
+                    }
+                }
+                begin()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    // the first tile's Close control sits closest to the panel corner
+                    panel.prepareCloseForRendering(at: variant.previews ? nil : 0)
+                    if let contentView = panel.contentView {
+                        write(contentView, name)
+                    }
+                    panel.hide()
+                    UserDefaults.standard.removePersistentDomain(forName: suite)
+                    finish()
+                }
+            }
+        }
     }
 
     /// A plausible fake window (title bar + content blocks) for layout renders.

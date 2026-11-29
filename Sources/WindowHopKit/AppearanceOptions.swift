@@ -22,6 +22,20 @@ public struct PointSetting: Sendable, Equatable {
         return min(range.lowerBound + steps * step, range.upperBound)
     }
 
+    /// A stored property-list value read as a length: a finite number, never a
+    /// Boolean, which `as? Double` would read as 0 or 1.
+    public static func storedLength(_ value: Any?) -> Double? {
+        guard let number = value as? NSNumber,
+            CFGetTypeID(number) != CFBooleanGetTypeID(),
+            number.doubleValue.isFinite
+        else { return nil }
+        return number.doubleValue
+    }
+
     /// The panel's outer inset around the tile grid, equal on all four sides.
     public static let panelPadding = PointSetting(range: 8...40, step: 1)
+
+    /// The Window Previews canvas width; its height follows the fixed 16:10
+    /// shape (#140).
+    public static let thumbnailWidth = PointSetting(range: 128...360, step: 1)
 }

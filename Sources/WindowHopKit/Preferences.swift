@@ -134,6 +134,7 @@ public final class Preferences {
         case showTabCounts = "showTabCounts.v1"
         /// Added after schema 1, so it has no unversioned name to migrate.
         case panelPadding = "panelPadding.v1"
+        case thumbnailWidth = "thumbnailWidth.v1"
         case showMenuBarItem = "showMenuBarItem.v1"
         case showDockIcon = "showDockIcon.v1"
         /// Sparkle's own name, which it reads and writes; never versioned.
@@ -164,6 +165,9 @@ public final class Preferences {
         public static let showTabCounts = false
         /// Points, within `PointSetting.panelPadding`.
         public static let panelPadding: Double = 16
+        /// Points, within `PointSetting.thumbnailWidth`: today's canvas, so an
+        /// existing install sees no change (#140).
+        public static let thumbnailWidth: Double = 188
         public static let showMenuBarItem = false
         public static let showDockIcon = false
         public static let automaticUpdateChecks = true
@@ -192,6 +196,7 @@ public final class Preferences {
         .includePictureInPictureWindows,
         .showTabCounts,
         .panelPadding,
+        .thumbnailWidth,
         .showMenuBarItem,
         .showDockIcon,
         .automaticUpdateChecks,
@@ -217,6 +222,7 @@ public final class Preferences {
         Key.includePictureInPictureWindows.rawValue: Defaults.includePictureInPictureWindows,
         Key.showTabCounts.rawValue: Defaults.showTabCounts,
         Key.panelPadding.rawValue: Defaults.panelPadding,
+        Key.thumbnailWidth.rawValue: Defaults.thumbnailWidth,
         Key.showMenuBarItem.rawValue: Defaults.showMenuBarItem,
         Key.showDockIcon.rawValue: Defaults.showDockIcon,
         Key.automaticUpdateChecks.rawValue: Defaults.automaticUpdateChecks,
@@ -347,6 +353,19 @@ public final class Preferences {
         }
     }
 
+    /// Always inside `PointSetting.thumbnailWidth`, as `storedPanelPadding`.
+    private var storedThumbnailWidth: Double
+
+    /// The Window Previews canvas width in points (#140). App Icons ignores it.
+    public var thumbnailWidth: Double {
+        get { storedThumbnailWidth }
+        set {
+            storedThumbnailWidth = PointSetting.thumbnailWidth.clamped(
+                newValue, fallback: Defaults.thumbnailWidth)
+            defaults.set(storedThumbnailWidth, forKey: Key.thumbnailWidth.rawValue)
+        }
+    }
+
     public var showMenuBarItem: Bool {
         didSet { defaults.set(showMenuBarItem, forKey: Key.showMenuBarItem.rawValue) }
     }
@@ -448,7 +467,11 @@ public final class Preferences {
             fallback: Defaults.includePictureInPictureWindows)
         showTabCounts = Self.bool(
             defaults, .showTabCounts, fallback: Defaults.showTabCounts)
-        storedPanelPadding = Self.panelPadding(from: defaults)
+        storedPanelPadding = Self.point(
+            defaults, .panelPadding, PointSetting.panelPadding, fallback: Defaults.panelPadding)
+        storedThumbnailWidth = Self.point(
+            defaults, .thumbnailWidth, PointSetting.thumbnailWidth,
+            fallback: Defaults.thumbnailWidth)
         showMenuBarItem = Self.bool(
             defaults, .showMenuBarItem, fallback: Defaults.showMenuBarItem)
         showDockIcon = Self.bool(
@@ -507,16 +530,17 @@ public final class Preferences {
         return CurrentAppShortcut(rawValue: raw) ?? Defaults.currentAppShortcut
     }
 
-    /// The stored padding, clamped into its bounds. A value outside them is
+    /// A stored point value, clamped into its bounds. A value outside them is
     /// written back clamped, so later launches read it unchanged; a value that
     /// is not a finite number takes the default.
-    private static func panelPadding(from defaults: UserDefaults) -> Double {
-        guard let stored = defaults.object(forKey: Key.panelPadding.rawValue) as? Double,
-            stored.isFinite
-        else { return Defaults.panelPadding }
-        let clamped = PointSetting.panelPadding.clamped(stored, fallback: Defaults.panelPadding)
+    private static func point(
+        _ defaults: UserDefaults, _ key: Key, _ setting: PointSetting, fallback: Double
+    ) -> Double {
+        guard let stored = PointSetting.storedLength(defaults.object(forKey: key.rawValue))
+        else { return fallback }
+        let clamped = setting.clamped(stored, fallback: fallback)
         if clamped != stored {
-            defaults.set(clamped, forKey: Key.panelPadding.rawValue)
+            defaults.set(clamped, forKey: key.rawValue)
         }
         return clamped
     }
@@ -574,6 +598,7 @@ public final class Preferences {
                 includePictureInPictureWindows = Defaults.includePictureInPictureWindows
             case .showTabCounts: showTabCounts = Defaults.showTabCounts
             case .panelPadding: panelPadding = Defaults.panelPadding
+            case .thumbnailWidth: thumbnailWidth = Defaults.thumbnailWidth
             case .showMenuBarItem: showMenuBarItem = Defaults.showMenuBarItem
             case .showDockIcon: showDockIcon = Defaults.showDockIcon
             case .automaticUpdateChecks:

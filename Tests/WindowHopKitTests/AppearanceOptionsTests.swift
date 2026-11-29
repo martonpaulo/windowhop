@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import WindowHopKit
@@ -32,5 +33,25 @@ struct AppearanceOptionsTests {
     @Test func theDefaultLiesInsideTheRange() {
         #expect(padding.range.contains(Preferences.Defaults.panelPadding))
         #expect(padding.clamped(Preferences.Defaults.panelPadding, fallback: 0) == Preferences.Defaults.panelPadding)
+    }
+
+    @Test func thumbnailWidthRunsFrom128To360InOnePointSteps() {
+        let width = PointSetting.thumbnailWidth
+        #expect(width.range == 128...360)
+        #expect(width.clamped(100, fallback: 188) == 128)
+        #expect(width.clamped(500, fallback: 188) == 360)
+        #expect(width.clamped(.nan, fallback: 188) == 188)
+        #expect(width.range.contains(Preferences.Defaults.thumbnailWidth))
+    }
+
+    /// A Boolean is never a length, though `as? Double` reads it as 0 or 1.
+    @Test func aStoredLengthIsAFiniteNumberAndNeverABoolean() {
+        #expect(PointSetting.storedLength(NSNumber(value: 24.0)) == 24)
+        #expect(PointSetting.storedLength(NSNumber(value: 3)) == 3)
+        #expect(PointSetting.storedLength(NSNumber(value: true)) == nil)
+        #expect(PointSetting.storedLength(kCFBooleanFalse) == nil)
+        #expect(PointSetting.storedLength("24") == nil)
+        #expect(PointSetting.storedLength(Double.infinity) == nil)
+        #expect(PointSetting.storedLength(nil) == nil)
     }
 }

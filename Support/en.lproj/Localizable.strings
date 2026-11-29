@@ -306,6 +306,8 @@
 	<string>Show tab counts</string>
 	<key>Show the switcher on</key>
 	<string>Show the switcher on</string>
+	<key>Size and spacing</key>
+	<string>Size and spacing</string>
 	<key>Space</key>
 	<string>Space</string>
 	<key>Spacing</key>
@@ -340,12 +342,16 @@
 	<string>The native %@ app switcher takes over until you open WindowHop again.</string>
 	<key>The space around the tiles, equal on all four sides.</key>
 	<string>The space around the tiles, equal on all four sides.</string>
+	<key>The width of each window preview. The height keeps a 16:10 shape.</key>
+	<string>The width of each window preview. The height keeps a 16:10 shape.</string>
 	<key>The window is not activated until you confirm.</key>
 	<string>The window is not activated until you confirm.</string>
 	<key>This already switches windows of the current app. Choose a different combination.</key>
 	<string>This already switches windows of the current app. Choose a different combination.</string>
 	<key>This is already the switcher shortcut. Choose a different combination.</key>
 	<string>This is already the switcher shortcut. Choose a different combination.</string>
+	<key>Thumbnail size</key>
+	<string>Thumbnail size</string>
 	<key>Type shortcut… (%@ cancels, %@ clears)</key>
 	<string>Type shortcut… (%@ cancels, %@ clears)</string>
 	<key>Undo</key>

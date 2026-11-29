@@ -38,7 +38,9 @@ public final class PreviewProvider {
 
     /// Decides what late, out-of-order capture results may do (pure, tested).
     private var ledger = PreviewLedger<AnyHashable>()
-    private var cache: [AnyHashable: NSImage] = [:]
+    /// Each snapshot keeps the canvas size it was captured for, so a tile of
+    /// another thumbnail width never shows it stretched (#140).
+    private var cache: [AnyHashable: (image: NSImage, targetSize: CGSize)] = [:]
     /// The one dwell-sized snapshot of this session, for its latest target. It
     /// never enters `cache`: an expanded image is roughly nine times a tile's
     /// raster, and keeping one per visited window grew the app-lifetime cache
@@ -72,15 +74,23 @@ public final class PreviewProvider {
 
     // MARK: - Cache (memory-only, app lifetime, evicted with the window)
 
-    public func cachedPreview(for id: AnyHashable) -> NSImage? {
-        cache[id]
+    /// The snapshot captured for exactly `targetSize`. One captured for
+    /// another size (the thumbnail width changed) is dropped: the tile shows
+    /// its skeleton until the fresh capture arrives, never an upscaled image.
+    public func cachedPreview(for id: AnyHashable, targetSize: CGSize) -> NSImage? {
+        guard let entry = cache[id] else { return nil }
+        guard entry.targetSize == targetSize else {
+            cache[id] = nil
+            return nil
+        }
+        return entry.image
     }
 
     /// The sharpest snapshot available right now for the dwell presentation:
     /// this session's expanded capture of the target, else its tile snapshot.
     public func expandedPreview(for id: AnyHashable) -> NSImage? {
         if let expandedSnapshot, expandedSnapshot.id == id { return expandedSnapshot.image }
-        return cache[id]
+        return cache[id]?.image
     }
 
     public func evict(_ id: AnyHashable) {
@@ -96,8 +106,8 @@ public final class PreviewProvider {
 
     /// Seeds the cache the way a completed capture would, so lifetime tests can
     /// observe eviction without taking a real screenshot.
-    func storeForTesting(_ image: NSImage, for id: AnyHashable) {
-        cache[id] = image
+    func storeForTesting(_ image: NSImage, for id: AnyHashable, targetSize: CGSize) {
+        cache[id] = (image, targetSize)
     }
 
     /// Used when the user switches back to App Icons: nothing to retain.
@@ -130,6 +140,9 @@ public final class PreviewProvider {
         activeSessionGeneration = sessionGeneration
         sessionPermission = permissionStatus
         guard !requests.isEmpty else { return }
+        Log.previews.debug(
+            "tile captures at \(targetSize.width, privacy: .public) x \(targetSize.height, privacy: .public) pt, scale \(scale, privacy: .public)"
+        )
         Task { [weak self] in
             await self?.capture(
                 requests, generation: sessionGeneration,
@@ -245,7 +258,8 @@ public final class PreviewProvider {
             },
             sleep: { duration in try? await Task.sleep(for: duration) },
             deliver: { id, image in
-                self.storeTileSnapshot(image, for: id, generation: sessionGeneration)
+                self.storeTileSnapshot(
+                    image, for: id, targetSize: targetSize, generation: sessionGeneration)
             },
             unavailable: { ids in
                 self.markUnavailable(ids, generation: sessionGeneration)
@@ -253,13 +267,13 @@ public final class PreviewProvider {
     }
 
     private func storeTileSnapshot(
-        _ image: NSImage, for id: AnyHashable,
+        _ image: NSImage, for id: AnyHashable, targetSize: CGSize,
         generation sessionGeneration: Int
     ) {
         // the ledger is the single authority on what a late result may do:
         // nothing for vanished windows, cache-only for ended sessions
         guard ledger.shouldStore(id) else { return }
-        cache[id] = image
+        cache[id] = (image, targetSize)
         if ledger.shouldDeliver(id, capturedIn: sessionGeneration) {
             onPreview?(id, image)
         }

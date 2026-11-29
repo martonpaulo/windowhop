@@ -15,6 +15,8 @@ extension SharedAppState {
         private var store: WindowStore!
         private var window: NSWindow!
         private var seeded: [AnyHashable] = []
+        private static let canvas = SwitcherPanel.previewContentSize(
+            canvasWidth: CGFloat(Preferences.Defaults.thumbnailWidth))
 
         init() throws {
             isolated = try IsolatedPreferences()
@@ -40,14 +42,14 @@ extension SharedAppState {
             for id in ids {
                 previews.storeForTesting(
                     NSImage(size: NSSize(width: 8, height: 8)),
-                    for: id)
+                    for: id, targetSize: Self.canvas)
             }
             seeded.append(contentsOf: ids)
             return ids
         }
 
         private func cached(_ ids: [AnyHashable]) -> [AnyHashable] {
-            ids.filter { previews.cachedPreview(for: $0) != nil }
+            ids.filter { previews.cachedPreview(for: $0, targetSize: Self.canvas) != nil }
         }
 
         @Test func closingTheSettingsWindowEvictsItsPreview() {
@@ -127,6 +129,8 @@ extension SharedAppState {
         private var preferences: Preferences { isolated.preferences }
         private var previews: PreviewProvider { isolated.previews }
         private var seeded: [AnyHashable] = []
+        private static let canvas = SwitcherPanel.previewContentSize(
+            canvasWidth: CGFloat(Preferences.Defaults.thumbnailWidth))
 
         init() throws {
             isolated = try IsolatedPreferences()
@@ -219,7 +223,7 @@ extension SharedAppState {
             seeded.append("b")
             previews.storeForTesting(
                 NSImage(size: NSSize(width: 40, height: 30)),
-                for: "b")
+                for: "b", targetSize: Self.canvas)
 
             drained {
                 panel.hideExpandedPreview()

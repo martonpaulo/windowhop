@@ -145,7 +145,8 @@ enum DesignTokens {
     static let largeIconSize: CGFloat = 88
 
     // MARK: Window Previews appearance
-    static let previewsTileWidth: CGFloat = 204
+    // The canvas width is a user choice: `Preferences.thumbnailWidth` (#140).
+    // A tile is that width plus `tileLabelInset` on each side.
     /// Every preview canvas is this fixed shape, so all cards have identical
     /// dimensions; a snapshot covers it and its rounded clip trims the rest
     /// (#127). It is deliberately independent of the monitor:

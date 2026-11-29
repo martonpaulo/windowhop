@@ -183,26 +183,28 @@ final class SwitcherTileView: NSView {
         }
 
         /// Preview containers share one fixed canvas shape, so every card is
-        /// identical; any window covers it (#127).
-        static func windowPreviews(showTabCounts: Bool) -> Metrics {
-            let contentHeight = DesignTokens.previewContentHeight(
-                width: DesignTokens.previewsTileWidth - DesignTokens.tileLabelInset * 2)
+        /// identical; any window covers it (#127). `canvasWidth` is
+        /// `Preferences.thumbnailWidth` (#140).
+        static func windowPreviews(canvasWidth: CGFloat, showTabCounts: Bool) -> Metrics {
+            let contentHeight = DesignTokens.previewContentHeight(width: canvasWidth)
             return Metrics(
                 tileSize: NSSize(
-                    width: DesignTokens.previewsTileWidth,
+                    width: canvasWidth + DesignTokens.tileLabelInset * 2,
                     height: DesignTokens.tileHeight(
                         contentHeight: contentHeight,
                         showMetadata: showTabCounts)),
                 contentHeight: contentHeight)
         }
 
+        /// App Icons ignores `canvasWidth`.
         static func metrics(
             for mode: AppearanceMode,
-            showTabCounts: Bool
+            showTabCounts: Bool,
+            canvasWidth: CGFloat
         ) -> Metrics {
             mode == .appIcons
                 ? .appIcons(showTabCounts: showTabCounts)
-                : .windowPreviews(showTabCounts: showTabCounts)
+                : .windowPreviews(canvasWidth: canvasWidth, showTabCounts: showTabCounts)
         }
     }
 
@@ -217,9 +219,12 @@ final class SwitcherTileView: NSView {
         let tabCount: Int?
         let mode: AppearanceMode
         let showTabCounts: Bool
+        /// Part of the content so a width change reconfigures a pooled tile
+        /// instead of keeping its old metrics (#140).
+        let canvasWidth: CGFloat
         let shortcutLabel: String?
 
-        init(item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool) {
+        init(item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool, canvasWidth: CGFloat) {
             shortcutLabel = item.shortcut?.label
             displayTitle = item.displayTitle
             appName = item.appName
@@ -227,6 +232,7 @@ final class SwitcherTileView: NSView {
             tabCount = item.tabCount
             self.mode = mode
             self.showTabCounts = showTabCounts
+            self.canvasWidth = canvasWidth
         }
 
         static func == (lhs: Content, rhs: Content) -> Bool {
@@ -235,7 +241,7 @@ final class SwitcherTileView: NSView {
             lhs.displayTitle == rhs.displayTitle && lhs.appName == rhs.appName
                 && lhs.icon === rhs.icon && lhs.tabCount == rhs.tabCount
                 && lhs.mode == rhs.mode && lhs.showTabCounts == rhs.showTabCounts
-                && lhs.shortcutLabel == rhs.shortcutLabel
+                && lhs.canvasWidth == rhs.canvasWidth && lhs.shortcutLabel == rhs.shortcutLabel
         }
     }
 
@@ -453,13 +459,17 @@ final class SwitcherTileView: NSView {
         item: SwitcherItem,
         mode: AppearanceMode,
         showTabCounts: Bool,
+        canvasWidth: CGFloat,
         preview: NSImage?,
         presentation: PreviewPresentationState = .loading
     ) {
-        shown = (item.id, Content(item: item, mode: mode, showTabCounts: showTabCounts))
+        shown = (
+            item.id,
+            Content(item: item, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth)
+        )
         self.mode = mode
         self.showTabCounts = showTabCounts
-        metrics = Metrics.metrics(for: mode, showTabCounts: showTabCounts)
+        metrics = Metrics.metrics(for: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth)
         let tabsText = Self.tabsText(for: item)
         iconView.image = item.icon
         badgeIconView.image = item.icon

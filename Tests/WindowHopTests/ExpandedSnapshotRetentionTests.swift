@@ -26,7 +26,7 @@ extension SharedAppState {
 
         private func seedTile(_ id: AnyHashable) -> NSImage {
             let tile = NSImage(size: NSSize(width: 188, height: 118))
-            provider.storeForTesting(tile, for: id)
+            provider.storeForTesting(tile, for: id, targetSize: tile.size)
             seeded.append(id)
             return tile
         }
@@ -47,7 +47,7 @@ extension SharedAppState {
 
             let expanded = deliverExpanded(for: "a")
 
-            #expect(provider.cachedPreview(for: "a") === tile)
+            #expect(provider.cachedPreview(for: "a", targetSize: tile.size) === tile)
             #expect(expanded() != nil)
             #expect(provider.expandedPreview(for: "a") === expanded())
         }
@@ -59,7 +59,7 @@ extension SharedAppState {
             autoreleasepool { provider.endSession() }
 
             #expect(expanded() == nil, "the expanded image outlived its session")
-            #expect(provider.cachedPreview(for: "a") === tile)
+            #expect(provider.cachedPreview(for: "a", targetSize: tile.size) === tile)
             #expect(provider.expandedPreview(for: "a") === tile)
         }
 

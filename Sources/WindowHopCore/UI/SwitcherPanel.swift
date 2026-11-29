@@ -125,14 +125,10 @@ public final class SwitcherPanel: NSPanel {
 
     private var layoutScreen: NSScreen? { placementScreen ?? NSScreen.screens.first }
 
-    /// The preview area a tile offers in Window Previews mode, for capture sizing.
-    public static func previewContentSize(showTabCounts: Bool) -> NSSize {
-        let metrics = SwitcherTileView.Metrics.metrics(
-            for: .windowPreviews,
-            showTabCounts: showTabCounts)
-        return NSSize(
-            width: metrics.tileSize.width - DesignTokens.tileLabelInset * 2,
-            height: metrics.contentHeight)
+    /// The preview area a tile offers in Window Previews mode, for capture
+    /// sizing and the cache's size tag. Tab counts never change the canvas.
+    public static func previewContentSize(canvasWidth: CGFloat) -> NSSize {
+        NSSize(width: canvasWidth, height: DesignTokens.previewContentHeight(width: canvasWidth))
     }
 
     public static var expandedPreviewContentSize: NSSize {
@@ -480,8 +476,11 @@ public final class SwitcherPanel: NSPanel {
     /// (a window dragged or resized) then costs no tile redraw at all (#119).
     private func rebuildTiles(items: [SwitcherItem]) {
         let showTabCounts = preferences.showTabCounts
+        let canvasWidth = CGFloat(preferences.thumbnailWidth)
+        let targetSize = Self.previewContentSize(canvasWidth: canvasWidth)
         let contents = items.map {
-            SwitcherTileView.Content(item: $0, mode: mode, showTabCounts: showTabCounts)
+            SwitcherTileView.Content(
+                item: $0, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth)
         }
         let plan = TileReusePlan.make(
             current: tilePool.map(\.shown),
@@ -492,11 +491,12 @@ public final class SwitcherPanel: NSPanel {
             let tile = assignment.slot < tilePool.count ? tilePool[assignment.slot] : makeTile()
             let item = items[index]
             if assignment.needsConfigure {
-                let cached = previews.cachedPreview(for: item.id)
+                let cached = previews.cachedPreview(for: item.id, targetSize: targetSize)
                 tile.configure(
                     item: item,
                     mode: mode,
                     showTabCounts: showTabCounts,
+                    canvasWidth: canvasWidth,
                     preview: cached,
                     presentation: availability.presentation(
                         for: item.id, hasImage: cached != nil))
@@ -532,7 +532,8 @@ public final class SwitcherPanel: NSPanel {
         let padding = CGFloat(preferences.panelPadding)
         let tileSize = SwitcherTileView.Metrics.metrics(
             for: mode,
-            showTabCounts: preferences.showTabCounts
+            showTabCounts: preferences.showTabCounts,
+            canvasWidth: CGFloat(preferences.thumbnailWidth)
         ).tileSize
         let visibleFrame = screen.visibleFrame
 

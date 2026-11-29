@@ -424,7 +424,7 @@ public final class SwitcherController {
             previews.extendSession(
                 items: plan.appeared.compactMap { freshById[$0] },
                 targetSize: SwitcherPanel.previewContentSize(
-                    showTabCounts: preferences.showTabCounts),
+                    canvasWidth: CGFloat(preferences.thumbnailWidth)),
                 scale: panels.captureScale)
         }
         expandedPreview.retainAvailable(Set(items.map(\.id)))
@@ -512,7 +512,8 @@ public final class SwitcherController {
         let targets = connected.filter { targetIDs.contains($0.descriptor.id) }
         let metrics = SwitcherTileView.Metrics.metrics(
             for: preferences.appearanceMode,
-            showTabCounts: preferences.showTabCounts)
+            showTabCounts: preferences.showTabCounts,
+            canvasWidth: CGFloat(preferences.thumbnailWidth))
         panels.prepare(for: targets, tileCount: tileCount, tileSize: metrics.tileSize)
         Log.panel.debug(
             """
@@ -567,7 +568,7 @@ public final class SwitcherController {
         previews.beginSession(
             items: items,
             targetSize: SwitcherPanel.previewContentSize(
-                showTabCounts: preferences.showTabCounts),
+                canvasWidth: CGFloat(preferences.thumbnailWidth)),
             scale: panels.captureScale,
             permissionStatus: permissionStatus)
     }

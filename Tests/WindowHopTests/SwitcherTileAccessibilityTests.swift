@@ -21,7 +21,7 @@ extension SharedAppState {
             mode: AppearanceMode = .appIcons
         ) -> SwitcherTileView {
             let tile = SwitcherTileView()
-            tile.configure(item: item, mode: mode, showTabCounts: false, preview: nil)
+            tile.configure(item: item, mode: mode, showTabCounts: false, canvasWidth: 188, preview: nil)
             return tile
         }
 
@@ -59,7 +59,7 @@ extension SharedAppState {
 
             tile.configure(
                 item: makeItem(id: "b", title: "B"),
-                mode: .windowPreviews, showTabCounts: true, preview: nil)
+                mode: .windowPreviews, showTabCounts: true, canvasWidth: 188, preview: nil)
             var currentActivations = 0
             tile.onClick = { currentActivations += 1 }
 
@@ -161,9 +161,11 @@ extension SharedAppState {
 
         @Test func aReassignedPooledTileUpdatesOrClearsItsHint() {
             let tile = configuredTile(item: lettered("a", "J"))
-            tile.configure(item: lettered("b", "K"), mode: .appIcons, showTabCounts: false, preview: nil)
+            tile.configure(
+                item: lettered("b", "K"), mode: .appIcons, showTabCounts: false, canvasWidth: 188, preview: nil)
             #expect(tile.accessibilityHelp() == "Press K to switch to this window")
-            tile.configure(item: lettered("c", nil), mode: .appIcons, showTabCounts: false, preview: nil)
+            tile.configure(
+                item: lettered("c", nil), mode: .appIcons, showTabCounts: false, canvasWidth: 188, preview: nil)
             #expect(tile.accessibilityHelp() == nil)
             tile.layoutSubtreeIfNeeded()
             #expect(tile.keycapFrameForTesting == nil)
@@ -178,7 +180,8 @@ extension SharedAppState {
                 for tile in [plain, keyed] {
                     tile.frame = NSRect(
                         origin: .zero,
-                        size: SwitcherTileView.Metrics.metrics(for: mode, showTabCounts: false).tileSize)
+                        size: SwitcherTileView.Metrics.metrics(for: mode, showTabCounts: false, canvasWidth: 188)
+                            .tileSize)
                     tile.layoutSubtreeIfNeeded()
                 }
                 let keycap = keyed.keycapFrameForTesting
@@ -214,10 +217,15 @@ extension SharedAppState {
         }
 
         @Test func aLetterChangeIsContentAnUnchangedLetterIsNot() {
-            let j = SwitcherTileView.Content(item: lettered("a", "J"), mode: .appIcons, showTabCounts: false)
-            let k = SwitcherTileView.Content(item: lettered("a", "K"), mode: .appIcons, showTabCounts: false)
+            let j = SwitcherTileView.Content(
+                item: lettered("a", "J"), mode: .appIcons, showTabCounts: false, canvasWidth: 188)
+            let k = SwitcherTileView.Content(
+                item: lettered("a", "K"), mode: .appIcons, showTabCounts: false, canvasWidth: 188)
             #expect(j != k)
-            #expect(j == SwitcherTileView.Content(item: lettered("a", "J"), mode: .appIcons, showTabCounts: false))
+            #expect(
+                j
+                    == SwitcherTileView.Content(
+                        item: lettered("a", "J"), mode: .appIcons, showTabCounts: false, canvasWidth: 188))
         }
     }
 }

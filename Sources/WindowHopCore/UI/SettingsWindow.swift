@@ -685,12 +685,6 @@ struct AppearancePane: View {
 
     private var previewsSelected: Bool { preferences.appearanceMode == .windowPreviews }
 
-    private var paddingLabel: String { Self.points(preferences.panelPadding) }
-
-    private static func points(_ value: Double) -> String {
-        String(localized: "\(String(Int(value))) pt", comment: "A length in points.")
-    }
-
     var body: some View {
         Form {
             Section {
@@ -747,39 +741,27 @@ struct AppearancePane: View {
                 Text("Style")
             }
             Section {
-                LabeledContent {
-                    Text(paddingLabel)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                } label: {
-                    Text("Panel padding")
-                    Text("The space around the tiles, equal on all four sides.")
+                // App Icons keeps its fixed icon size; the stored width is
+                // kept for a switch back (#140)
+                if previewsSelected {
+                    PointSlider(
+                        value: $preferences.thumbnailWidth,
+                        setting: .thumbnailWidth,
+                        title: Text("Thumbnail size"),
+                        detail: Text("The width of each window preview. The height keeps a 16:10 shape."))
                 }
-                // the slider below says the same name and value to VoiceOver
-                .accessibilityHidden(true)
-                Slider(
+                PointSlider(
                     value: $preferences.panelPadding,
-                    // no `step:`, which draws a tick per point; the
-                    // preference rounds to the step itself
-                    in: PointSetting.panelPadding.range
-                ) {
-                    Text("Panel padding")
-                } minimumValueLabel: {
-                    Text(Self.points(PointSetting.panelPadding.range.lowerBound))
-                        .monospacedDigit()
-                } maximumValueLabel: {
-                    Text(Self.points(PointSetting.panelPadding.range.upperBound))
-                        .monospacedDigit()
-                }
-                .labelsHidden()
-                .accessibilityValue(paddingLabel)
-                .accessibilityHint("The space around the tiles, equal on all four sides.")
+                    setting: .panelPadding,
+                    title: Text("Panel padding"),
+                    detail: Text("The space around the tiles, equal on all four sides."))
                 PanelSpacingPreview(
                     mode: preferences.appearanceMode,
                     showTabCounts: preferences.showTabCounts,
-                    padding: preferences.panelPadding)
+                    padding: preferences.panelPadding,
+                    canvasWidth: preferences.thumbnailWidth)
             } header: {
-                Text("Spacing")
+                previewsSelected ? Text("Size and spacing") : Text("Spacing")
             }
         }
         .settingsPane()
