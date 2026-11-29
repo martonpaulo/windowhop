@@ -13,9 +13,12 @@ struct SwitchingGuideTests {
     private func guide(
         _ spec: ShortcutSpec = .commandTab,
         persistent: PersistentShortcut? = .optionTab,
+        currentApp: CurrentAppShortcut? = .commandGrave,
         enabled: Bool = true
     ) -> SwitchingGuide {
-        SwitchingGuide(switcherShortcut: spec, persistentShortcut: persistent, enabled: enabled)
+        SwitchingGuide(
+            switcherShortcut: spec, persistentShortcut: persistent,
+            currentAppShortcut: currentApp, enabled: enabled)
     }
 
     @Test func eachSwitcherShortcutNamesItsOwnHoldModifier() {

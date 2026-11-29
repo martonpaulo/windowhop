@@ -142,6 +142,8 @@
 	<string>Hide Others</string>
 	<key>Hide WindowHop</key>
 	<string>Hide WindowHop</string>
+	<key>Hold %@ and press %@ to go through the current app's windows. Release %@ to switch.</key>
+	<string>Hold %@ and press %@ to go through the current app's windows. Release %@ to switch.</string>
 	<key>Hold %@ and press %@. Release %@ to switch.</key>
 	<string>Hold %@ and press %@. Release %@ to switch.</string>
 	<key>If the window has unsaved changes, %@ will ask about them.</key>
@@ -186,6 +188,8 @@
 	<string>Off</string>
 	<key>Off. %@ opens the native app switcher.</key>
 	<string>Off. %@ opens the native app switcher.</string>
+	<key>Off. %@ works as in macOS.</key>
+	<string>Off. %@ works as in macOS.</string>
 	<key>On. %@ switches windows.</key>
 	<string>On. %@ switches windows.</string>
 	<key>Open</key>
@@ -308,6 +312,8 @@
 	<string>Switch to the selected window</string>
 	<key>Switch windows</key>
 	<string>Switch windows</string>
+	<key>Switch windows of the current app</key>
+	<string>Switch windows of the current app</string>
 	<key>Switcher</key>
 	<string>Switcher</string>
 	<key>Switcher style</key>
@@ -326,6 +332,8 @@
 	<string>The space around the tiles, equal on all four sides.</string>
 	<key>The window is not activated until you confirm.</key>
 	<string>The window is not activated until you confirm.</string>
+	<key>This is already the shortcut for the current app's windows. Choose a different combination.</key>
+	<string>This is already the shortcut for the current app's windows. Choose a different combination.</string>
 	<key>This is already the switcher shortcut. Choose a different combination.</key>
 	<string>This is already the switcher shortcut. Choose a different combination.</string>
 	<key>Type shortcut… (%@ cancels, %@ clears)</key>

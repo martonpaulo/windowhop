@@ -96,7 +96,8 @@ WindowHop again from Applications. Settings has four panes:
 - **General**: turn WindowHop on or off, open it at login, show it in the menu bar or the
   Dock, and see whether Accessibility is allowed.
 - **Shortcuts**: the switcher shortcut (<kbd>⌘</kbd> <kbd>Tab</kbd>), the Open WindowHop
-  shortcut (<kbd>⌥</kbd> <kbd>Tab</kbd>), a short delay before the switcher appears, and the
+  shortcut (<kbd>⌥</kbd> <kbd>Tab</kbd>), the shortcut for the current app's windows
+  (<kbd>⌘</kbd> <kbd>`</kbd>), a short delay before the switcher appears, and the
   keys you can use in it.
 - **Switcher**: App Icons or Window Previews, tab counts, which windows to list (other
   Spaces, other displays, minimized windows, hidden apps, Picture in Picture), and the

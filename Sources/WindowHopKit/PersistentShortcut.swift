@@ -36,6 +36,8 @@ public struct PersistentShortcut: Equatable, Sendable {
     public enum ValidationError: Equatable, Sendable {
         case needsModifier
         case conflictsWithSwitcherShortcut
+        /// The chord the current-app switcher already holds (#138).
+        case conflictsWithCurrentAppShortcut
         /// A chord macOS keeps for itself, such as Force Quit (⌘⌥⎋).
         case reservedByMacOS(chord: String)
         /// A standard app command such as Quit (⌘Q): taking it globally would
@@ -57,6 +59,10 @@ public struct PersistentShortcut: Equatable, Sendable {
                     localized: "Add at least one modifier key (\(glyphs)) so normal typing can't open WindowHop.")
             case .conflictsWithSwitcherShortcut:
                 return String(localized: "This is already the switcher shortcut. Choose a different combination.")
+            case .conflictsWithCurrentAppShortcut:
+                return String(
+                    localized:
+                        "This is already the shortcut for the current app's windows. Choose a different combination.")
             case .reservedByMacOS(let chord):
                 return String(localized: "\(chord) is reserved by macOS. Choose a different combination.")
             case .standardApplicationCommand(let chord, let command):
@@ -71,8 +77,13 @@ public struct PersistentShortcut: Equatable, Sendable {
         }
     }
 
-    /// nil means the shortcut is valid alongside the given switcher shortcut.
-    public func validate(against switcherShortcut: ShortcutSpec) -> ValidationError? {
+    /// nil means the shortcut is valid alongside the given switcher shortcut and
+    /// current-app shortcut. Shift is ignored in both comparisons, because Shift
+    /// reverses inside a held session, so the tap would read the chord as that
+    /// session's trigger.
+    public func validate(
+        against switcherShortcut: ShortcutSpec, currentApp: CurrentAppShortcut? = nil
+    ) -> ValidationError? {
         let nonShiftModifiers = modifiers.subtracting(.maskShift)
         if nonShiftModifiers.isEmpty {
             return .needsModifier
@@ -81,6 +92,11 @@ public struct PersistentShortcut: Equatable, Sendable {
             nonShiftModifiers == switcherShortcut.holdModifier
         {
             return .conflictsWithSwitcherShortcut
+        }
+        if let currentApp, keyCode == KeyCode.grave,
+            nonShiftModifiers == currentApp.holdModifier
+        {
+            return .conflictsWithCurrentAppShortcut
         }
         return nil
     }

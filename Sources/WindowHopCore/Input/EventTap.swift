@@ -6,6 +6,8 @@ import WindowHopKit
 /// Semantic input events the tap produces for the controller (delivered on main).
 public enum SwitcherInputEvent: Equatable, Sendable {
     case trigger(backward: Bool)
+    /// The current-app shortcut: a held session of the frontmost app's windows (#138).
+    case triggerCurrentApp(backward: Bool)
     case openPersistent
     case step(backward: Bool)
     case modifierReleased
@@ -38,6 +40,14 @@ enum EventTapDisposition: Equatable, Sendable {
     case consume
 }
 
+/// Which shortcut opened the session the tap owns. It decides what `` ` `` does
+/// inside the session: the trigger key of a current-app session, the
+/// step-back key of an all-windows one (#135, #138).
+enum TapSessionKind: Equatable, Sendable {
+    case allWindows
+    case currentApplication
+}
+
 struct EventTapDecision: Equatable, Sendable {
     let disposition: EventTapDisposition
     let input: SwitcherInputEvent?
@@ -54,6 +64,16 @@ struct EventTapInterceptionState: Sendable {
     var mode: TapMode = .off
     var holdModifier: CGEventFlags = .maskCommand
     var persistentShortcut: PersistentShortcut?
+    /// The optional current-app trigger; nil when it is Off.
+    var currentAppShortcut: CurrentAppShortcut?
+    /// The hold modifier of the shortcut that opened the session, set when the
+    /// tap consumes a trigger; nil before any did, and then the switcher's.
+    private(set) var openedHoldModifier: CGEventFlags?
+    private(set) var sessionKind: TapSessionKind = .allWindows
+
+    /// The modifier whose release ends the held session: the hold modifier of
+    /// the shortcut that opened it, so a ⌥` session never releases on ⌘.
+    var sessionHoldModifier: CGEventFlags { openedHoldModifier ?? holdModifier }
     /// True while the Settings shortcut recorder is recording. Owned by the
     /// recorder, not the tap lifecycle, so `reset()` keeps it: while it is set,
     /// `watching` passes every key so an already-active chord reaches the
@@ -65,6 +85,8 @@ struct EventTapInterceptionState: Sendable {
     mutating func reset() {
         mode = .off
         suppressedKeyUps.removeAll()
+        openedHoldModifier = nil
+        sessionKind = .allWindows
     }
 
     mutating func decide(
@@ -73,7 +95,7 @@ struct EventTapInterceptionState: Sendable {
         flags: CGEventFlags
     ) -> EventTapDecision {
         if type == .flagsChanged {
-            guard mode == .sessionHeld, !flags.contains(holdModifier) else {
+            guard mode == .sessionHeld, !flags.contains(sessionHoldModifier) else {
                 return .pass
             }
             return EventTapDecision(disposition: .pass, input: .modifierReleased)
@@ -101,8 +123,7 @@ struct EventTapInterceptionState: Sendable {
         case .watching:
             guard type == .keyDown, !isRecordingShortcut else { return .pass }
             if isSwitcherTrigger(keyCode: keyCode, flags: flags) {
-                mode = .sessionHeld
-                suppressedKeyUps.insert(keyCode)
+                beginSession(.sessionHeld, kind: .allWindows, holdModifier: holdModifier, keyCode: keyCode)
                 return EventTapDecision(
                     disposition: .consume,
                     input: .trigger(backward: flags.contains(.maskShift)))
@@ -110,9 +131,16 @@ struct EventTapInterceptionState: Sendable {
             if let persistentShortcut,
                 persistentShortcut.matches(keyCode: keyCode, flags: flags)
             {
-                mode = .sessionSticky
-                suppressedKeyUps.insert(keyCode)
+                beginSession(.sessionSticky, kind: .allWindows, holdModifier: holdModifier, keyCode: keyCode)
                 return EventTapDecision(disposition: .consume, input: .openPersistent)
+            }
+            if let currentAppShortcut, isCurrentAppTrigger(keyCode: keyCode, flags: flags) {
+                beginSession(
+                    .sessionHeld, kind: .currentApplication,
+                    holdModifier: currentAppShortcut.holdModifier, keyCode: keyCode)
+                return EventTapDecision(
+                    disposition: .consume,
+                    input: .triggerCurrentApp(backward: flags.contains(.maskShift)))
             }
             return .pass
         case .sessionHeld, .sessionSticky:
@@ -123,16 +151,51 @@ struct EventTapInterceptionState: Sendable {
                 if type == .keyDown { suppressedKeyUps.insert(keyCode) }
                 return .consume
             }
-            guard
-                let input = sessionEvent(
-                    for: keyCode, flags: flags, sticky: sticky)
-            else { return .pass }
+            // the current-app trigger keeps stepping in its own session, even
+            // with the sticky owner modifiers, like Tab in the switcher's
+            let input: SwitcherInputEvent
+            if sessionKind == .currentApplication, isCurrentAppTrigger(keyCode: keyCode, flags: flags) {
+                input = .step(backward: flags.contains(.maskShift))
+            } else if let event = sessionEvent(for: keyCode, flags: flags, sticky: sticky) {
+                input = event
+            } else if isForeignCurrentAppChord(keyCode: keyCode, flags: flags) {
+                // WindowHop's own chord never leaks to the app, and never
+                // changes the scope of an open session
+                if type == .keyDown { suppressedKeyUps.insert(keyCode) }
+                return .consume
+            } else {
+                return .pass
+            }
             if type == .keyDown {
                 suppressedKeyUps.insert(keyCode)
                 return EventTapDecision(disposition: .consume, input: input)
             }
             return type == .keyUp ? .consume : .pass
         }
+    }
+
+    private mutating func beginSession(
+        _ newMode: TapMode, kind: TapSessionKind, holdModifier modifier: CGEventFlags, keyCode: Int64
+    ) {
+        mode = newMode
+        sessionKind = kind
+        openedHoldModifier = modifier
+        suppressedKeyUps.insert(keyCode)
+    }
+
+    private func isCurrentAppTrigger(keyCode: Int64, flags: CGEventFlags) -> Bool {
+        guard let currentAppShortcut, keyCode == KeyCode.grave else { return false }
+        let modifier = currentAppShortcut.holdModifier
+        return flags.contains(modifier) && flags.isDisjoint(with: otherModifiers(than: modifier))
+    }
+
+    /// The current-app chord pressed inside a session it did not open, with
+    /// whatever else is held (⌥` while ⌘Tab is held).
+    private func isForeignCurrentAppChord(keyCode: Int64, flags: CGEventFlags) -> Bool {
+        guard sessionKind == .allWindows, let currentAppShortcut, keyCode == KeyCode.grave else {
+            return false
+        }
+        return flags.contains(currentAppShortcut.holdModifier)
     }
 
     private func isSwitcherTrigger(keyCode: Int64, flags: CGEventFlags) -> Bool {
@@ -154,7 +217,7 @@ struct EventTapInterceptionState: Sendable {
         flags: CGEventFlags,
         sticky: Bool
     ) -> SwitcherInputEvent? {
-        let owner = sticky ? persistentShortcut?.modifiers ?? [] : holdModifier
+        let owner = sticky ? persistentShortcut?.modifiers ?? [] : sessionHoldModifier
         let foreign = flags.intersection(Self.chordModifiers).subtracting(owner)
         if keyCode == KeyCode.comma {
             return flags.contains(.maskCommand) && foreign.subtracting(.maskCommand).isEmpty
@@ -183,9 +246,10 @@ struct EventTapInterceptionState: Sendable {
             return .arrow(.right)
         case KeyCode.delete, KeyCode.forwardDelete:
             return .deleteKey
-        // native ⌘Tab steps back with ⌘` (#135)
+        // native ⌘Tab steps back with ⌘` (#135); in a current-app session `
+        // is the trigger key, forward and ⇧` back, like native ⌘` (#138)
         case KeyCode.grave:
-            return .step(backward: true)
+            return .step(backward: sessionKind == .allWindows || flags.contains(.maskShift))
         default:
             return nil
         }
@@ -250,6 +314,18 @@ public final class EventTap {
     public var persistentShortcut: PersistentShortcut? {
         get { tapThreadState.withLock { $0.interception.persistentShortcut } }
         set { tapThreadState.withLock { $0.interception.persistentShortcut = newValue } }
+    }
+
+    /// The optional current-app trigger; nil when it is Off.
+    public var currentAppShortcut: CurrentAppShortcut? {
+        get { tapThreadState.withLock { $0.interception.currentAppShortcut } }
+        set { tapThreadState.withLock { $0.interception.currentAppShortcut = newValue } }
+    }
+
+    /// The modifier whose release ends the current held session; the tap is
+    /// its only owner.
+    public var sessionHoldModifier: CGEventFlags {
+        tapThreadState.withLock { $0.interception.sessionHoldModifier }
     }
 
     /// Set while the Settings shortcut recorder is recording; see

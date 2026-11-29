@@ -217,6 +217,8 @@ struct ShortcutRecorderField: NSViewRepresentable {
     @Binding var shortcut: PersistentShortcut?
     @Binding var validationMessage: String?
     let switcherShortcut: ShortcutSpec
+    /// The current-app shortcut, which a recorded chord must not repeat (#138).
+    var currentAppShortcut: CurrentAppShortcut?
     /// Forwarded from the recorder: `true` when recording starts, `false` once
     /// when it ends. Settings uses it to pause global interception meanwhile.
     var onRecordingChanged: ((Bool) -> Void)?
@@ -267,7 +269,7 @@ struct ShortcutRecorderField: NSViewRepresentable {
     private func applyConfiguration(to control: ShortcutRecorderControl) {
         control.onCapture = { [weak control] captured in
             let assessment = captured.assessCapture(
-                against: switcherShortcut, current: shortcut,
+                against: switcherShortcut, currentApp: currentAppShortcut, current: shortcut,
                 systemShortcuts: systemShortcuts())
             switch assessment {
             case .accept:

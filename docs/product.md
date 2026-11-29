@@ -129,6 +129,7 @@ restate it.
 | Where UI text lives | One English-only String Catalog, `Support/Localizable.xcstrings`, compiled into a committed `Support/en.lproj`; no translations | [AGENTS.md](../AGENTS.md), "Product copy" | [#39](https://github.com/martonpaulo/windowhop/issues/39) |
 | Credit in Settings › About | The © line only, with the AltTab credit as text and no link to the AltTab repository; no separate header credit | [AGENTS.md](../AGENTS.md), "Copyright" | [#123](https://github.com/martonpaulo/windowhop/issues/123), [#132](https://github.com/martonpaulo/windowhop/issues/132) |
 | Appearance options | Bounded options in Settings › Appearance; no themes | [patterns.md](patterns.md), "Appearance is bounded" | [#142](https://github.com/martonpaulo/windowhop/issues/142) |
+| Current-app shortcut default | ⌘` is taken over while WindowHop runs, and is left unassigned when the Open WindowHop chord already uses it | [feature-defaults.md](feature-defaults.md), "Current-app shortcut" | [#138](https://github.com/martonpaulo/windowhop/issues/138) |
 | How screenshots reach 2x without a Retina screen | A temporary virtual HiDPI display (`CGVirtualDisplay`, private) in local capture tooling only, never in the app | [testing.md](testing.md), screenshot requirements | [#116](https://github.com/martonpaulo/windowhop/issues/116) |
 
 ## Accepted evidence gaps

@@ -105,6 +105,12 @@ public final class TrackedWindow {
         }
     }
 
+    /// The owning process: WindowHop's own for the Settings entry, the tracked
+    /// app's otherwise. A current-app session lists only windows of one pid (#138).
+    public var processID: pid_t? {
+        isOwnSettingsEntry ? ProcessInfo.processInfo.processIdentifier : app?.pid
+    }
+
     /// Display values for the switcher entry.
     public var appName: String {
         isOwnSettingsEntry ? "WindowHop" : (app?.name ?? "")

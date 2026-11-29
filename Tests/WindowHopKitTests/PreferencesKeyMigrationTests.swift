@@ -67,6 +67,16 @@ final class PreferencesKeyMigrationTests {
         #expect(Preferences.Key.automaticUpdateChecks.rawValue == "SUEnableAutomaticChecks")
     }
 
+    /// Born versioned, so never migrated; its validity rule still has to match
+    /// how `Preferences` reads it (#138).
+    @Test func currentAppShortcutValidity() {
+        let key = Preferences.Key.currentAppShortcut
+        #expect(PreferencesKeyMigration.isValid("", for: key), "an explicit Off is a choice")
+        #expect(PreferencesKeyMigration.isValid(CurrentAppShortcut.optionGrave.rawValue, for: key))
+        #expect(!PreferencesKeyMigration.isValid("commandSection", for: key))
+        #expect(!PreferencesKeyMigration.isValid(42, for: key))
+    }
+
     @Test func storedValuesMoveToTheVersionedNames() {
         for sample in samples { defaults.set(sample.valid, forKey: sample.old) }
 

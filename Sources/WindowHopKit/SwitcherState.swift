@@ -36,6 +36,10 @@ public struct SwitcherState: Sendable {
     /// session starts, so work deferred past a teardown — a queued or modal close
     /// confirmation — can tell that the session which asked for it is gone.
     public private(set) var sessionID: UInt64 = 0
+    /// Which windows the open session lists. Set only when a session opens and
+    /// back to all windows when it ends, so every snapshot taken during the
+    /// session (reconciliation included) uses the same scope (#138).
+    public private(set) var scope: SwitcherScope = .allWindows
 
     public init() {}
 
@@ -43,12 +47,15 @@ public struct SwitcherState: Sendable {
 
     /// First trigger opens the switcher selecting the previously focused window
     /// (index 1 in MRU order); a backward trigger starts from the end. Further
-    /// triggers step the selection.
-    public mutating func trigger(backward: Bool, itemCount count: Int) -> Command {
+    /// triggers step the selection and keep the session's scope.
+    public mutating func trigger(
+        backward: Bool, itemCount count: Int, scope newScope: SwitcherScope = .allWindows
+    ) -> Command {
         switch phase {
         case .inactive:
             guard count > 0 else { return .none }
             itemCount = count
+            scope = newScope
             phase = .held
             sessionID &+= 1
             selectedIndex = backward ? count - 1 : min(1, count - 1)
@@ -67,6 +74,7 @@ public struct SwitcherState: Sendable {
         guard phase == .inactive else { return .none }
         guard count > 0 else { return .none }
         itemCount = count
+        scope = .allWindows
         phase = .sticky
         sessionID &+= 1
         selectedIndex = min(1, count - 1)
@@ -205,10 +213,12 @@ public struct SwitcherState: Sendable {
         phase = .inactive
         selectedIndex = 0
         itemCount = 0
+        scope = .allWindows
     }
 
     private mutating func finish(_ command: Command) -> Command {
         phase = .inactive
+        scope = .allWindows
         return command
     }
 }

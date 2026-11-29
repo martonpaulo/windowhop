@@ -91,16 +91,18 @@ extension PersistentShortcut {
     /// standard app commands, and finally the enabled macOS shortcuts.
     ///
     /// - Parameters:
+    ///   - currentApp: the current-app shortcut, which a chord must not repeat.
     ///   - current: the chord stored now, if any.
     ///   - systemShortcuts: the enabled macOS keyboard shortcuts.
     ///   - labels: the keyboard layout used to name printable keys.
     public func assessCapture(
         against switcherShortcut: ShortcutSpec,
+        currentApp: CurrentAppShortcut? = nil,
         current: PersistentShortcut?,
         systemShortcuts: [PersistentShortcut],
         labels: KeyLabelSource = ShortcutFormatter.keyLabels
     ) -> CaptureAssessment {
-        if let error = validate(against: switcherShortcut) {
+        if let error = validate(against: switcherShortcut, currentApp: currentApp) {
             return .reject(error)
         }
         if self == current {

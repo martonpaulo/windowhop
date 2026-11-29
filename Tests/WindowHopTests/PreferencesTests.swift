@@ -428,7 +428,87 @@ extension SharedAppState {
             // must be valid for any intermediate state to settle correctly
             #expect(
                 Preferences.Defaults.persistentShortcut?.validate(
-                    against: Preferences.Defaults.shortcut) == nil)
+                    against: Preferences.Defaults.shortcut,
+                    currentApp: Preferences.Defaults.currentAppShortcut) == nil)
+        }
+
+        // MARK: - Current-app shortcut (#138)
+
+        private var storedCurrentAppShortcut: Any? {
+            defaults.persistentDomain(forName: suiteName)?[
+                Preferences.Key.currentAppShortcut.rawValue]
+        }
+
+        @Test func currentAppShortcutDefaultsToCommandGrave() {
+            #expect(Preferences.Defaults.currentAppShortcut == .commandGrave)
+            #expect(preferences.currentAppShortcut == .commandGrave)
+        }
+
+        @Test func currentAppShortcutRoundTripsAndOffSurvivesAReload() {
+            preferences.currentAppShortcut = .controlGrave
+            #expect(Preferences(defaults: defaults).currentAppShortcut == .controlGrave)
+            preferences.currentAppShortcut = nil
+            #expect((storedCurrentAppShortcut as? String) == "")
+            #expect(Preferences(defaults: defaults).currentAppShortcut == nil)
+        }
+
+        @Test func currentAppShortcutIsObservable() {
+            let changes = ChangeCounter()
+            observeNextChange(changes) { _ = self.preferences.currentAppShortcut }
+            preferences.currentAppShortcut = .optionGrave
+            #expect(changes.count == 1)
+        }
+
+        @Test func upgradeWithOpenWindowHopOnCommandGraveKeepsItAndLoadsCurrentAppOff() throws {
+            let (upgraded, suite) = try unregisteredDefaults()
+            let commandGrave = PersistentShortcut(keyCode: KeyCode.grave, modifiers: .maskCommand)
+            upgraded.set(commandGrave.encoded, forKey: Preferences.Key.persistentShortcut.rawValue)
+
+            let loaded = Preferences(defaults: upgraded)
+
+            #expect(loaded.persistentShortcut == commandGrave, "the existing shortcut is kept")
+            #expect(loaded.currentAppShortcut == nil)
+            #expect((stored(.currentAppShortcut, in: suite) as? String) == "")
+            // stays Off even once Open WindowHop moves away from ⌘`
+            loaded.persistentShortcut = .optionTab
+            #expect(Preferences(defaults: upgraded).currentAppShortcut == nil)
+        }
+
+        @Test func upgradeWithoutAConflictTakesTheDefaultWithoutStoringIt() throws {
+            let (upgraded, suite) = try unregisteredDefaults()
+            upgraded.set(PersistentShortcut.optionTab.encoded, forKey: Preferences.Key.persistentShortcut.rawValue)
+
+            #expect(Preferences(defaults: upgraded).currentAppShortcut == .commandGrave)
+            #expect(stored(.currentAppShortcut, in: suite) == nil)
+        }
+
+        @Test func storedCustomCurrentAppShortcutIsKept() {
+            defaults.set(CurrentAppShortcut.optionGrave.rawValue, forKey: Preferences.Key.currentAppShortcut.rawValue)
+            #expect(Preferences(defaults: defaults).currentAppShortcut == .optionGrave)
+        }
+
+        @Test func storedConflictingPairKeepsOpenWindowHopAndRepairsCurrentApp() {
+            let optionGrave = PersistentShortcut(keyCode: KeyCode.grave, modifiers: .maskAlternate)
+            defaults.set(optionGrave.encoded, forKey: Preferences.Key.persistentShortcut.rawValue)
+            defaults.set(CurrentAppShortcut.optionGrave.rawValue, forKey: Preferences.Key.currentAppShortcut.rawValue)
+
+            let loaded = Preferences(defaults: defaults)
+
+            #expect(loaded.persistentShortcut == optionGrave)
+            #expect(loaded.currentAppShortcut == nil)
+            #expect((storedCurrentAppShortcut as? String) == "")
+        }
+
+        @Test func unknownCurrentAppShortcutFallsBackToTheDefault() {
+            defaults.set("commandSection", forKey: Preferences.Key.currentAppShortcut.rawValue)
+            #expect(Preferences(defaults: defaults).currentAppShortcut == .commandGrave)
+        }
+
+        @Test func restoreDefaultsSetsCommandGrave() {
+            preferences.currentAppShortcut = nil
+            preferences.restoreDefaults()
+            #expect(preferences.currentAppShortcut == .commandGrave)
+            #expect(Preferences(defaults: defaults).currentAppShortcut == .commandGrave)
         }
 
         @Test func restoreDefaultsResetsEveryConfigurablePreferenceAndPreservesInternalState() {

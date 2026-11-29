@@ -187,9 +187,15 @@ through plain AppKit.
    thread. The callback reads a mutex-protected mode — `off`, `watching`, `sessionHeld`,
    `sessionSticky`, `passthrough` — and decides synchronously whether to consume;
    semantic events are posted to the main thread. `flagsChanged` is never consumed.
-2. In `watching` it matches two chords: the switcher shortcut (modifier+Tab, Shift
-   reverses) opening a **held** session, and the optional persistent shortcut
-   (`PersistentShortcut`, exact modifier match) opening a **sticky** session.
+2. In `watching` it matches three chords: the switcher shortcut (modifier+Tab, Shift
+   reverses) opening a **held** session, the optional persistent shortcut
+   (`PersistentShortcut`, exact modifier match) opening a **sticky** session, and the
+   optional current-app shortcut (`CurrentAppShortcut`, modifier + key code 50) opening a
+   **held** session of the frontmost app's windows ([#138](https://github.com/martonpaulo/windowhop/issues/138)). The tap records which shortcut
+   opened the session (`TapSessionKind`) and its hold modifier, so a ⌥` session releases
+   on ⌥, never on the switcher's ⌘. In a current-app session `` ` `` is the trigger key:
+   it steps forward and ⇧` back, even after the session turns sticky. In an all-windows
+   session the current-app chord with another modifier held is swallowed with no input.
    While the Settings shortcut recorder records, `isRecordingShortcut` makes `watching`
    pass every key, so a chord already in use reaches the recorder. The recorder owns the
    flag through `onRecordingChanged` → `SwitcherController.setShortcutRecordingActive`;
@@ -204,6 +210,11 @@ through plain AppKit.
 3. `SwitcherController` (main) feeds events into the pure `SwitcherState` machine
    (phases: inactive → held/sticky → confirming) and executes the returned commands:
    show/select on the panel, activate/close via `WindowActions`, cancel.
+   The session's `SwitcherScope` (all windows, or one pid) lives in `SwitcherState`: set
+   when a session opens, kept through stepping, reconciliation and a close confirmation,
+   and back to all windows when it ends. A current-app trigger reads
+   `NSWorkspace.frontmostApplication` once on main and every snapshot of that session,
+   `WindowStore.snapshot(scope:)`, filters by that pid before eligibility.
    A held session starts at once (input interception, modifier-release activation) but
    draws its panels only after the `SwitcherRevealDelay` preference (default 100 ms),
    through one session-scoped timer; ending the session first invalidates it, so a quick
@@ -227,7 +238,8 @@ through plain AppKit.
    location metadata while Spaces update is retained rather than removed, which is distinct
    from appending a new one (`WindowHopKit/SessionListReconciler.swift`, and
    `SwitcherController.shouldPreserveAcrossLocationRefresh`).
-6. While a **held** session runs, a 0.5 s timer cross-checks `NSEvent.modifierFlags` to
+6. While a **held** session runs, a 0.5 s timer cross-checks `NSEvent.modifierFlags`,
+   for the session's own hold modifier (`EventTap.sessionHoldModifier`), to
    recover from missed key-up events. Sticky sessions have no such timer — modifier
    release means nothing there; only Return/Space/click/Escape end them.
 

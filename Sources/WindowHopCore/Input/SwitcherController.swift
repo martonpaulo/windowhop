@@ -82,6 +82,7 @@ public final class SwitcherController {
     public func applyConfiguration(enabled: Bool, granted: Bool) {
         tap.holdModifier = preferences.shortcut.holdModifier
         tap.persistentShortcut = preferences.persistentShortcut
+        tap.currentAppShortcut = preferences.currentAppShortcut
         configuredEnabled = enabled && granted
         if configuredEnabled {
             if tap.start(), !state.isActive {
@@ -119,6 +120,8 @@ public final class SwitcherController {
                 // the tap flipped to .session optimistically; nothing to show after all
                 tap.mode = configuredEnabled ? .watching : .off
             }
+        case .triggerCurrentApp(let backward):
+            beginCurrentAppSession(backward: backward)
         case .openPersistent:
             let openStart = CFAbsoluteTimeGetCurrent()
             if !state.isActive {
@@ -151,6 +154,36 @@ public final class SwitcherController {
             perform(state.deleteKey())
         case .openSettings:
             openSettingsFromSession()
+        }
+    }
+
+    /// Opens a held session of the frontmost app's windows (#138), or steps an
+    /// open session. The pid is read once, here: the session keeps it even if
+    /// another app comes to the front. With no frontmost app or no eligible
+    /// window, nothing opens; the tap already consumed the key, as ⌘Tab does
+    /// with an empty list.
+    private func beginCurrentAppSession(backward: Bool) {
+        guard !state.isActive else {
+            perform(state.step(backward: backward))
+            return
+        }
+        let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        if let pid {
+            let scope = SwitcherScope.application(pid: pid)
+            items = store.snapshot(scope: scope)
+            perform(state.trigger(backward: backward, itemCount: items.count, scope: scope))
+        } else {
+            items = []
+        }
+        Log.session.debug(
+            """
+            current-app trigger handled: \(self.items.count, privacy: .public) items, \
+            pid \(pid.map { String($0) } ?? "none", privacy: .public), \
+            phase \(String(describing: self.state.phase), privacy: .public)
+            """)
+        if !state.isActive {
+            items = []
+            tap.mode = configuredEnabled ? .watching : .off
         }
     }
 
@@ -359,7 +392,7 @@ public final class SwitcherController {
     private func refreshDuringSession() {
         guard state.isActive else { return }
         let selectedId = state.selectedIndex < items.count ? items[state.selectedIndex].id : nil
-        let fresh = store.snapshot()
+        let fresh = store.snapshot(scope: state.scope)
         let freshById = Dictionary(fresh.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let sessionById = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let preserved = Set(
@@ -446,7 +479,7 @@ public final class SwitcherController {
             MainActor.assumeIsolated {
                 guard let self, self.state.phase == .held else { return }
                 let flags = NSEvent.modifierFlags
-                if !flags.contains(self.nsModifier(of: self.tap.holdModifier)) {
+                if !flags.contains(self.nsModifier(of: self.tap.sessionHoldModifier)) {
                     self.perform(self.state.modifierReleased())
                 }
             }

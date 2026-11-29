@@ -15,6 +15,7 @@ extension SharedAppState {
         /// Isolated test state: these tests never touch the app's `Preferences`.
         private final class Model: ObservableObject {
             @Published var switcherShortcut: ShortcutSpec = .commandTab
+            @Published var currentAppShortcut: CurrentAppShortcut?
             @Published var shortcut: PersistentShortcut?
             @Published var validationMessage: String?
             /// Every value the field forwarded through `onRecordingChanged`.
@@ -35,6 +36,7 @@ extension SharedAppState {
                     shortcut: $model.shortcut,
                     validationMessage: $model.validationMessage,
                     switcherShortcut: model.switcherShortcut,
+                    currentAppShortcut: model.currentAppShortcut,
                     onRecordingChanged: { model.forwardedRecording.append($0) },
                     systemShortcuts: { model.systemShortcuts },
                     confirmSystemShortcut: { captured, _, completion in
@@ -277,6 +279,28 @@ extension SharedAppState {
             #expect(model.shortcut == nil, "a conflicting chord must not be persisted")
             #expect(
                 model.validationMessage == PersistentShortcut.ValidationError.conflictsWithSwitcherShortcut.explanation)
+        }
+
+        /// ⌘` is the current-app shortcut's while it is assigned (#138).
+        @Test func captureOfTheCurrentAppChordIsRejectedOnlyWhileItIsAssigned() throws {
+            let control = try recorder()
+            let commandGrave = PersistentShortcut(keyCode: KeyCode.grave, modifiers: .maskCommand)
+            model.currentAppShortcut = .commandGrave
+            flushUpdates()
+
+            control.onCapture?(commandGrave)
+
+            #expect(model.shortcut == nil, "a conflicting chord must not be persisted")
+            #expect(
+                model.validationMessage
+                    == PersistentShortcut.ValidationError.conflictsWithCurrentAppShortcut.explanation)
+
+            model.currentAppShortcut = nil
+            flushUpdates()
+            control.onCapture?(commandGrave)
+
+            #expect(model.shortcut == commandGrave)
+            #expect(model.validationMessage == nil)
         }
 
         @Test func chordConflictingOnlyWithTheFormerPrimaryIsAccepted() throws {

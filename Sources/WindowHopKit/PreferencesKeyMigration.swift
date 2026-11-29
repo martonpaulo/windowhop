@@ -24,7 +24,7 @@ public enum PreferencesKeyMigration {
 
     /// Keys first added after schema 1: born versioned, they never had an
     /// unversioned name to move.
-    public static let keysAddedAfterSchemaOne: Set<Preferences.Key> = [.panelPadding]
+    public static let keysAddedAfterSchemaOne: Set<Preferences.Key> = [.panelPadding, .currentAppShortcut]
 
     /// Every key that moved, with the name it had before schema 1.
     public static let renamedKeys: [(old: String, new: Preferences.Key)] =
@@ -63,6 +63,10 @@ public enum PreferencesKeyMigration {
             // an empty string is an explicit "unassigned", a real choice to keep
             guard let encoded = value as? String else { return false }
             return encoded.isEmpty || PersistentShortcut(encoded: encoded) != nil
+        case .currentAppShortcut:
+            // an empty string is an explicit Off, a real choice to keep
+            guard let raw = value as? String else { return false }
+            return raw.isEmpty || CurrentAppShortcut(rawValue: raw) != nil
         case .appearanceMode:
             return (value as? String).flatMap(AppearanceMode.init(rawValue:)) != nil
         case .expandedPreviewDelay:

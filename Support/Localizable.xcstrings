@@ -708,6 +708,17 @@
         }
       }
     },
+    "Hold %@ and press %@ to go through the current app's windows. Release %@ to switch." : {
+      "comment" : "Placeholders are key names or symbols: the held modifier, the key above Tab.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold %@ and press %@ to go through the current app's windows. Release %@ to switch."
+          }
+        }
+      }
+    },
     "Hold %@ and press %@. Release %@ to switch." : {
       "comment" : "Placeholders are key names or symbols: the held modifier, Tab.",
       "localizations" : {
@@ -928,6 +939,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off. %@ opens the native app switcher."
+          }
+        }
+      }
+    },
+    "Off. %@ works as in macOS." : {
+      "comment" : "The placeholder is the native next-window shortcut, ⌘`.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off. %@ works as in macOS."
           }
         }
       }
@@ -1545,6 +1567,16 @@
         }
       }
     },
+    "Switch windows of the current app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch windows of the current app"
+          }
+        }
+      }
+    },
     "Switcher" : {
       "localizations" : {
         "en" : {
@@ -1631,6 +1663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The window is not activated until you confirm."
+          }
+        }
+      }
+    },
+    "This is already the shortcut for the current app's windows. Choose a different combination." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is already the shortcut for the current app's windows. Choose a different combination."
           }
         }
       }

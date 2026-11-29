@@ -87,6 +87,14 @@ git remote add upstream https://github.com/lwouis/alt-tab-macos
   a ranking because merged tabs report stale pre-merge frames) and by recorded
   membership, and leaves tied candidates visible (WindowHop issue [#45](https://github.com/martonpaulo/windowhop/issues/45)).
 
+- Current-app shortcut. `317a485b:src/logic/Preferences.swift` makes AltTab's second
+  shortcut ⌥ + `kVK_ANSI_Grave` with `appsToShow` set to the active app, and
+  `src/logic/Windows.swift:168` filters by `Applications.frontmostPid`, read again on every
+  refresh. `WindowHopKit/CurrentAppShortcut.swift`, `WindowHopKit/SwitcherScope.swift` and
+  `Engine/WindowStore.swift` (`snapshot(scope:)`) differ: the default is ⌘`, the key is
+  fixed to key code 50, the pid is captured once at session start, and the native ⌘`
+  hotkey is consumed in the tap rather than disabled (WindowHop issue [#138](https://github.com/martonpaulo/windowhop/issues/138)).
+
 ## Removed
 
 - Pro/licensing/trial/upgrade code (never present in v10.12.0; the base was chosen for that).

@@ -229,11 +229,21 @@ struct EventTapInterceptionTests {
         /// Whether a key carrying ⌃⌥ (the default VoiceOver modifiers) still
         /// belongs to the session.
         let ownsControlOption: Bool
+        /// Set for a session the current-app shortcut opened (#138).
+        var currentAppShortcut: CurrentAppShortcut?
 
         func state() -> EventTapInterceptionState {
-            EventTapInterceptionState(
-                mode: mode, holdModifier: holdModifier,
-                persistentShortcut: persistentShortcut)
+            guard let currentAppShortcut else {
+                return EventTapInterceptionState(
+                    mode: mode, holdModifier: holdModifier,
+                    persistentShortcut: persistentShortcut)
+            }
+            var state = EventTapInterceptionState(
+                mode: .watching, holdModifier: holdModifier,
+                persistentShortcut: persistentShortcut, currentAppShortcut: currentAppShortcut)
+            _ = state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: currentAppShortcut.holdModifier)
+            _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: currentAppShortcut.holdModifier)
+            return state
         }
     }
 
@@ -256,10 +266,14 @@ struct EventTapInterceptionTests {
                 keyCode: keyK,
                 modifiers: [.maskControl, .maskAlternate]),
             owner: [.maskControl, .maskAlternate], ownsControlOption: true),
+        Session(
+            name: "held ⌥` current-app", mode: .sessionHeld, holdModifier: .maskCommand,
+            persistentShortcut: .optionTab, owner: .maskAlternate, ownsControlOption: false,
+            currentAppShortcut: .optionGrave),
     ]
 
     /// Every key a session handles, with the input it produces when matched.
-    private static func sessionKeys(sticky: Bool, flags: CGEventFlags)
+    private static func sessionKeys(sticky: Bool, currentApp: Bool, flags: CGEventFlags)
         -> [(name: String, keyCode: Int64, input: SwitcherInputEvent?)]
     {
         [
@@ -274,7 +288,8 @@ struct EventTapInterceptionTests {
             ("Right", KeyCode.rightArrow, .arrow(.right)),
             ("Delete", KeyCode.delete, .deleteKey),
             ("Forward Delete", KeyCode.forwardDelete, .deleteKey),
-            ("Grave", KeyCode.grave, .step(backward: true)),
+            // the trigger key of a current-app session, step-back elsewhere
+            ("Grave", KeyCode.grave, .step(backward: !currentApp || flags.contains(.maskShift))),
         ]
     }
 
@@ -293,7 +308,9 @@ struct EventTapInterceptionTests {
             ]
             let sticky = session.mode == .sessionSticky
             for variant in variants {
-                for key in Self.sessionKeys(sticky: sticky, flags: variant.flags) {
+                for key in Self.sessionKeys(
+                    sticky: sticky, currentApp: session.currentAppShortcut != nil, flags: variant.flags)
+                {
                     let label = "\(session.name), \(variant.name) \(key.name)"
                     var state = session.state()
                     let down = state.decide(type: .keyDown, keyCode: key.keyCode, flags: variant.flags)
@@ -471,5 +488,128 @@ struct EventTapInterceptionTests {
         for type: CGEventType in [.keyDown, .keyUp, .flagsChanged] {
             #expect(!EventTap.reEnablesTap(after: type))
         }
+    }
+}
+
+// MARK: - Current-app shortcut (#138)
+
+extension EventTapInterceptionTests {
+    private func currentAppState(
+        _ shortcut: CurrentAppShortcut? = .commandGrave, recording: Bool = false
+    ) -> EventTapInterceptionState {
+        EventTapInterceptionState(
+            mode: .watching, holdModifier: .maskCommand, persistentShortcut: .optionTab,
+            currentAppShortcut: shortcut, isRecordingShortcut: recording)
+    }
+
+    @Test func currentAppChordOpensAHeldSessionWithItsKeyUpConsumed() {
+        var state = currentAppState()
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+                == EventTapDecision(disposition: .consume, input: .triggerCurrentApp(backward: false)))
+        #expect(state.mode == .sessionHeld)
+        #expect(state.sessionKind == .currentApplication)
+        #expect(state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand) == .consume)
+
+        var backward = currentAppState()
+        #expect(
+            backward.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskShift])
+                == EventTapDecision(disposition: .consume, input: .triggerCurrentApp(backward: true)))
+    }
+
+    @Test func currentAppChordPassesWhenOffForeignOrRecording() {
+        var off = currentAppState(nil)
+        #expect(off.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand) == .pass)
+        var foreign = currentAppState()
+        #expect(
+            foreign.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskAlternate])
+                == .pass)
+        var recording = currentAppState(recording: true)
+        #expect(recording.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand) == .pass)
+        for state in [off, foreign, recording] {
+            #expect(state.mode == .watching)
+            #expect(state.suppressedKeyUps.isEmpty)
+        }
+    }
+
+    @Test func aCurrentAppSessionReleasesOnItsOwnModifierOnly() {
+        var state = currentAppState(.optionGrave)
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskAlternate)
+        #expect(state.sessionHoldModifier == .maskAlternate)
+        #expect(
+            state.decide(type: .flagsChanged, keyCode: 55, flags: .maskAlternate) == .pass,
+            "⌘ released while ⌥ stays down keeps the session")
+        #expect(
+            state.decide(type: .flagsChanged, keyCode: 58, flags: [])
+                == EventTapDecision(disposition: .pass, input: .modifierReleased))
+
+        // the controller ends the session; the next ⌘Tab releases on ⌘ again
+        state.mode = .watching
+        _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: [])
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
+        #expect(state.sessionHoldModifier == .maskCommand, "no hold modifier leaks into the next session")
+        #expect(state.sessionKind == .allWindows)
+        #expect(
+            state.decide(type: .flagsChanged, keyCode: 58, flags: .maskAlternate)
+                == EventTapDecision(disposition: .pass, input: .modifierReleased))
+    }
+
+    @Test func graveStepsForwardAndShiftGraveBackInACurrentAppSession() {
+        var state = currentAppState()
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+        _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand)
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+                == EventTapDecision(disposition: .consume, input: .step(backward: false)))
+        _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand)
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskShift])
+                == EventTapDecision(disposition: .consume, input: .step(backward: true)))
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
+                == EventTapDecision(disposition: .consume, input: .step(backward: false)),
+            "Tab keeps stepping forward")
+    }
+
+    /// After a close confirmation the session turns sticky; its own chord keeps stepping.
+    @Test func currentAppChordKeepsSteppingAfterTheSessionTurnsSticky() {
+        var state = currentAppState()
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+        _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand)
+        state.mode = .sessionSticky
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+                == EventTapDecision(disposition: .consume, input: .step(backward: false)))
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskShift])
+                == EventTapDecision(disposition: .consume, input: .step(backward: true)))
+    }
+
+    @Test func inAnAllWindowsSessionGraveStepsBackAndAForeignCurrentAppChordIsSwallowed() {
+        var state = currentAppState(.optionGrave)
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+                == EventTapDecision(disposition: .consume, input: .step(backward: true)), "#135")
+        _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand)
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskAlternate])
+                == .consume, "⌥` while ⌘Tab is held is WindowHop's chord: no input, no leak")
+        #expect(
+            state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: [.maskCommand, .maskAlternate])
+                == .consume)
+        #expect(state.sessionKind == .allWindows, "the scope never changes mid-session")
+    }
+
+    /// Zero eligible windows: the chord is consumed, the controller returns the
+    /// tap to watching, and the next press triggers again.
+    @Test func aCurrentAppTriggerThatOpensNothingLeavesTheTapReady() {
+        var state = currentAppState()
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+        state.mode = .watching
+        #expect(state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand) == .consume)
+        #expect(
+            state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
+                == EventTapDecision(disposition: .consume, input: .triggerCurrentApp(backward: false)))
     }
 }

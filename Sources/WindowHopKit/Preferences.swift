@@ -116,6 +116,8 @@ public final class Preferences {
         case launchAtLogin = "launchAtLogin.v1"
         case shortcut = "shortcut.v1"
         case persistentShortcut = "persistentShortcut.v1"
+        /// Added after schema 1, so it has no unversioned name to migrate.
+        case currentAppShortcut = "currentAppShortcut.v1"
         case appearanceMode = "appearanceMode.v1"
         /// Kept only to migrate 1.1.2 dwell presets; never versioned.
         case navigationPreviewDelay
@@ -146,6 +148,9 @@ public final class Preferences {
         public static let launchAtLogin = false
         public static let shortcut = ShortcutSpec.commandTab
         public static let persistentShortcut: PersistentShortcut? = .optionTab
+        /// Taken over while WindowHop runs; left unassigned when the Open
+        /// WindowHop chord already uses it (Decided on #138).
+        public static let currentAppShortcut: CurrentAppShortcut? = .commandGrave
         public static let appearanceMode = AppearanceMode.appIcons
         public static let expandedPreviewDelay = ExpandedPreviewDelay.threeSeconds
         public static let switcherRevealDelay = SwitcherRevealDelay.milliseconds100
@@ -174,6 +179,7 @@ public final class Preferences {
         .switcherEnabled,
         .shortcut,
         .persistentShortcut,
+        .currentAppShortcut,
         .appearanceMode,
         .expandedPreviewDelay,
         .switcherRevealDelay,
@@ -196,6 +202,7 @@ public final class Preferences {
         Key.launchAtLogin.rawValue: Defaults.launchAtLogin,
         Key.shortcut.rawValue: Defaults.shortcut.rawValue,
         Key.persistentShortcut.rawValue: Defaults.persistentShortcut?.encoded ?? "",
+        Key.currentAppShortcut.rawValue: Defaults.currentAppShortcut?.rawValue ?? "",
         Key.appearanceMode.rawValue: Defaults.appearanceMode.rawValue,
         Key.expandedPreviewDelay.rawValue: Defaults.expandedPreviewDelay.rawValue,
         Key.switcherRevealDelay.rawValue: Defaults.switcherRevealDelay.rawValue,
@@ -234,6 +241,14 @@ public final class Preferences {
     /// nil when the user explicitly leaves Open WindowHop unassigned.
     public var persistentShortcut: PersistentShortcut? {
         didSet { defaults.set(persistentShortcut?.encoded ?? "", forKey: Key.persistentShortcut.rawValue) }
+    }
+
+    /// The "Switch windows of the current app" trigger; nil when it is Off,
+    /// and then native ⌘` works as in macOS.
+    public var currentAppShortcut: CurrentAppShortcut? {
+        didSet {
+            defaults.set(currentAppShortcut?.rawValue ?? "", forKey: Key.currentAppShortcut.rawValue)
+        }
     }
 
     public var appearanceMode: AppearanceMode {
@@ -361,6 +376,8 @@ public final class Preferences {
         // the new 1.3.1 default so upgrades never overwrite that choice.
         let storedPersistentShortcut = defaults.object(
             forKey: Key.persistentShortcut.rawValue)
+        let storedCurrentAppShortcut = defaults.object(
+            forKey: Key.currentAppShortcut.rawValue)
         Self.migrateLaunchAtLoginDefault(in: defaults)
         defaults.register(defaults: Preferences.defaultValues)
         switcherEnabled = Self.bool(
@@ -383,6 +400,20 @@ public final class Preferences {
             // can never fire, so it loads unassigned. Storing "" keeps it so on
             // later launches, as the picker does; observers do not run in init.
             defaults.set("", forKey: Key.persistentShortcut.rawValue)
+        }
+        // Open WindowHop resolved first, so an existing chord on the same key
+        // is kept and the current-app shortcut loads Off instead (#138).
+        let resolvedCurrentAppShortcut = Self.currentAppShortcut(from: storedCurrentAppShortcut)
+        let currentAppConflicts =
+            resolvedCurrentAppShortcut != nil
+            && validPersistentShortcut?.validate(
+                against: loadedShortcut, currentApp: resolvedCurrentAppShortcut)
+                == .conflictsWithCurrentAppShortcut
+        currentAppShortcut = currentAppConflicts ? nil : resolvedCurrentAppShortcut
+        if currentAppConflicts {
+            // stored, so a later change of Open WindowHop never assigns the
+            // chord without the user choosing it
+            defaults.set("", forKey: Key.currentAppShortcut.rawValue)
         }
         appearanceMode =
             AppearanceMode(
@@ -469,6 +500,13 @@ public final class Preferences {
         return PersistentShortcut(encoded: encoded) ?? Defaults.persistentShortcut
     }
 
+    /// A missing or unknown value takes the default; an empty string is Off.
+    private static func currentAppShortcut(from storedValue: Any?) -> CurrentAppShortcut? {
+        guard let raw = storedValue as? String else { return Defaults.currentAppShortcut }
+        guard !raw.isEmpty else { return nil }
+        return CurrentAppShortcut(rawValue: raw) ?? Defaults.currentAppShortcut
+    }
+
     /// The stored padding, clamped into its bounds. A value outside them is
     /// written back clamped, so later launches read it unchanged; a value that
     /// is not a finite number takes the default.
@@ -518,6 +556,7 @@ public final class Preferences {
             case .switcherEnabled: switcherEnabled = Defaults.switcherEnabled
             case .shortcut: shortcut = Defaults.shortcut
             case .persistentShortcut: persistentShortcut = Defaults.persistentShortcut
+            case .currentAppShortcut: currentAppShortcut = Defaults.currentAppShortcut
             case .appearanceMode: appearanceMode = Defaults.appearanceMode
             case .expandedPreviewDelay:
                 expandedPreviewDelay = Defaults.expandedPreviewDelay

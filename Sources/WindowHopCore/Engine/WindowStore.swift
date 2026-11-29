@@ -635,13 +635,15 @@ public final class WindowStore {
 
     // MARK: - Snapshot
 
-    /// The visible, ordered switcher list under the current settings.
-    public func snapshot() -> [SwitcherItem] {
+    /// The visible, ordered switcher list under the current settings, limited
+    /// to `scope`. Scoping happens before eligibility, so the trace and the
+    /// collision labels see only the entries in scope.
+    public func snapshot(scope: SwitcherScope = .allWindows) -> [SwitcherItem] {
         resolveFloatingWindows()
         let policy = preferences.windowInclusionPolicy
         let showTabCounts = preferences.showTabCounts
         let activeScreen = NSScreen.main
-        let tracked = windows
+        let tracked = windows.filter { scope.includes(processID: $0.processID) }
         var excluded = [WindowEligibility.ExclusionReason: Int]()
         let visible = tracked.filter { window in
             guard window.isActual else { return false }

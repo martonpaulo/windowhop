@@ -41,6 +41,16 @@ extension SharedAppState {
             #expect(items[0].appName == "WindowHop")
         }
 
+        /// A current-app session lists only the scope's process (#138); the
+        /// Settings entry is WindowHop's own process.
+        @Test func scopedSnapshotListsOnlyTheScopesProcess() {
+            store.registerOwnWindow(window)
+            let ownPid = ProcessInfo.processInfo.processIdentifier
+            #expect(store.snapshot(scope: .application(pid: ownPid)).map(\.title) == ["WindowHop Settings"])
+            #expect(store.snapshot(scope: .application(pid: ownPid &+ 1)).isEmpty)
+            #expect(store.snapshot(scope: .allWindows).map(\.id) == store.snapshot().map(\.id))
+        }
+
         @Test func doubleRegistrationDoesNotDuplicate() {
             store.registerOwnWindow(window)
             store.registerOwnWindow(window)
