@@ -423,8 +423,7 @@ public final class SwitcherController {
                 """)
             previews.extendSession(
                 items: plan.appeared.compactMap { freshById[$0] },
-                targetSize: SwitcherPanel.previewContentSize(
-                    canvasWidth: CGFloat(preferences.thumbnailWidth)),
+                spec: SwitcherPanel.tileCaptureSpec(preferences),
                 scale: panels.captureScale)
         }
         expandedPreview.retainAvailable(Set(items.map(\.id)))
@@ -566,8 +565,7 @@ public final class SwitcherController {
         // asynchronously, never gating panel presentation
         previews.beginSession(
             items: items,
-            targetSize: SwitcherPanel.previewContentSize(
-                canvasWidth: CGFloat(preferences.thumbnailWidth)),
+            spec: SwitcherPanel.tileCaptureSpec(preferences),
             scale: panels.captureScale,
             permissionStatus: permissionStatus)
     }

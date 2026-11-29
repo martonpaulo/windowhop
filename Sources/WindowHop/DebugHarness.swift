@@ -25,7 +25,7 @@ enum DebugHarness {
     /// dump starts from `Preferences.Defaults` and never reads or changes the
     /// person's real preferences. Its suites live under `$TMPDIR`, never in
     /// ~/Library/Preferences (#184).
-    private static let preferencesSuiteName = ScratchDefaults.suiteName("WindowHop.DebugHarness")
+    static let preferencesSuiteName = ScratchDefaults.suiteName("WindowHop.DebugHarness")
 
     /// One Settings render: the pane, the file name, the appearance, and the
     /// Appearance style and slider bound it sets first, if any.
@@ -68,7 +68,7 @@ enum DebugHarness {
         return renders
     }
 
-    private static func makePreferences(suite: String = preferencesSuiteName) -> Preferences {
+    static func makePreferences(suite: String = preferencesSuiteName) -> Preferences {
         UserDefaults.standard.removePersistentDomain(forName: suite)
         return Preferences(defaults: UserDefaults(suiteName: suite) ?? .standard)
     }
@@ -279,6 +279,8 @@ enum DebugHarness {
                 finishOne()
             }
         }
+        // Preview scaling Fit (#146), in DebugHarness+PreviewScaling.swift
+        pending += renderFitPreviews(write: write, finishOne: finishOne)
         // Standard switcher renders always exercise the permission-free default,
         // independent of the developer's persisted local preference.
         for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
@@ -405,7 +407,7 @@ enum DebugHarness {
     }
 
     /// A plausible fake window (title bar + content blocks) for layout renders.
-    private static func syntheticWindowImage(size: NSSize, seed: Int) -> NSImage {
+    static func syntheticWindowImage(size: NSSize, seed: Int) -> NSImage {
         let image = NSImage(size: size)
         image.lockFocus()
         NSColor.windowBackgroundColor.setFill()
@@ -469,7 +471,7 @@ enum DebugHarness {
     /// long titles, entries with and without tab counts, and the Settings entry.
     /// The duplicate TextEdit pair carries documents in different folders, so the
     /// tiles show the CollisionLabel qualifier the store would produce.
-    private static func demoItems() -> [SwitcherItem] {
+    static func demoItems() -> [SwitcherItem] {
         items(from: [
             DemoRow("Project Plan", "Notes", "com.apple.Notes", nil, nil, false),
             DemoRow("Apple Design Resources", "Safari", "com.apple.Safari", 7, nil, false),

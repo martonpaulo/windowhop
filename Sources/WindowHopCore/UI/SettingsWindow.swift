@@ -743,6 +743,16 @@ struct AppearancePane: View {
                         value: size.binding(preferences), setting: size.setting,
                         defaultValue: size.defaultValue, title: Text(size.title), detail: Text(size.detail))
                 }
+                // the scaling of the canvas Thumbnail size sets, so it sits under it
+                if previewsSelected {
+                    OptionPicker(
+                        selection: $preferences.previewScaling, title: Text("Preview scaling"),
+                        detail: Text(
+                            "Fill covers each preview and crops the window's edges. Fit shows the whole window, with space around it."
+                        )
+                    )
+                    .pickerStyle(.segmented)
+                }
                 PointSlider(
                     value: $preferences.panelPadding,
                     setting: .panelPadding,
@@ -929,8 +939,12 @@ protocol NamedOption: CaseIterable, Identifiable, Hashable where AllCases: Rando
 extension SwitcherRevealDelay: NamedOption {}
 extension ExpandedPreviewDelay: NamedOption {}
 extension TitleTruncation: NamedOption {}
+extension PreviewScaling: NamedOption {}
 
 /// One picker over every case of an option, with a title and a detail line.
+/// A segmented one in a Form row exposed its segments but not the row's title,
+/// so the picker carries the title as its accessibility label (#146); a menu
+/// picker reads the same name it had.
 private struct OptionPicker<Option: NamedOption>: View {
     @Binding var selection: Option
     let title: Text
@@ -945,5 +959,6 @@ private struct OptionPicker<Option: NamedOption>: View {
             title
             detail
         }
+        .accessibilityLabel(title)
     }
 }

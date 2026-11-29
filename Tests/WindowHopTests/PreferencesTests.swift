@@ -852,6 +852,46 @@ extension SharedAppState.PreferencesTests {
     }
 }
 
+// Preview scaling (#146), apart so the suite stays inside SwiftLint's type length.
+extension SharedAppState.PreferencesTests {
+    @Test func previewScalingDefaultsToFill() {
+        #expect(preferences.previewScaling == .fill)
+        #expect(Preferences.Defaults.previewScaling == .fill)
+        #expect(Preferences.Key.previewScaling.rawValue == "previewScaling.v1")
+        #expect(Preferences.configurableKeys.contains(.previewScaling))
+        #expect(PreferencesKeyMigration.keysAddedAfterSchemaOne.contains(.previewScaling))
+    }
+
+    @Test func previewScalingRoundTripsAsItsRawValue() {
+        preferences.previewScaling = .fit
+
+        #expect(suite.persistentDomain?[Preferences.Key.previewScaling.rawValue] as? String == "fit")
+        #expect(Preferences(defaults: defaults).previewScaling == .fit)
+    }
+
+    @Test func anInvalidStoredPreviewScalingLoadsFill() {
+        defaults.set("stretch", forKey: Preferences.Key.previewScaling.rawValue)
+
+        #expect(Preferences(defaults: defaults).previewScaling == .fill)
+    }
+
+    @Test func previewScalingIsObservable() {
+        #expect(
+            changeCount(reading: { _ = preferences.previewScaling }, after: { preferences.previewScaling = .fit })
+                == 1
+        )
+    }
+
+    @Test func restoreDefaultsResetsPreviewScaling() {
+        preferences.previewScaling = .fit
+
+        preferences.restoreDefaults()
+
+        #expect(preferences.previewScaling == .fill)
+        #expect(Preferences(defaults: defaults).previewScaling == .fill)
+    }
+}
+
 // Icon size (#145), apart so the suite stays inside SwiftLint's type length.
 extension SharedAppState.PreferencesTests {
     @Test func iconSizeDefaultsToTodaysLargeIcon() {

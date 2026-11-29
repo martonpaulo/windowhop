@@ -204,6 +204,7 @@ final class SwitcherTileView: NSView {
     private var mode = AppearanceMode.appIcons
     private var previewState = PreviewPresentationState.loading
     private var showTabCounts = false
+    private var previewScaling = Preferences.Defaults.previewScaling
     private var hasPreview: Bool { previewState == .loaded }
 
     private let selectionBackgroundView = NSView()
@@ -422,6 +423,7 @@ final class SwitcherTileView: NSView {
         canvasWidth: CGFloat,
         iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize),
         titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation,
+        previewScaling: PreviewScaling = Preferences.Defaults.previewScaling,
         preview: NSImage?,
         presentation: PreviewPresentationState = .loading
     ) {
@@ -429,10 +431,11 @@ final class SwitcherTileView: NSView {
             item.id,
             Content(
                 item: item, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
-                iconSize: iconSize, titleTruncation: titleTruncation)
+                iconSize: iconSize, titleTruncation: titleTruncation, previewScaling: previewScaling)
         )
         self.mode = mode
         self.showTabCounts = showTabCounts
+        self.previewScaling = previewScaling
         let list = mode.usesListLayout
         closeButton.visibleSize = list ? DesignTokens.listCloseVisibleSize : DesignTokens.closeButtonVisibleSize
         closeButton.glyphSize = list ? DesignTokens.listCloseGlyphSize : DesignTokens.closeButtonGlyphSize
@@ -550,12 +553,14 @@ final class SwitcherTileView: NSView {
             ? DesignTokens.iconSelectionCornerRadius
             : DesignTokens.previewCornerRadius + selectionPadding
         if hasPreview {
-            // The snapshot covers the fixed canvas (aspect-fill) and the
-            // canvas's rounded clip trims the overflow (#127).
+            // Fill covers the fixed canvas and its rounded clip trims the
+            // overflow (#127); Fit shows the whole window with the preview
+            // surface in the bands (#146). The overlays keep the canvas.
             previewClipView.frame = contentBox
-            previewView.frame = PreviewCaptureSizing.filledRect(
+            previewView.frame = PreviewCaptureSizing.tileRect(
                 imageSize: previewView.image?.size,
-                in: NSRect(origin: .zero, size: contentBox.size))
+                in: NSRect(origin: .zero, size: contentBox.size),
+                scaling: previewScaling)
             previewShadowView.frame = contentBox
             previewShadowView.layer?.shadowPath = CGPath(
                 roundedRect: CGRect(origin: .zero, size: contentBox.size),

@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import WindowHopKit
 
 @testable import WindowHopCore
 
@@ -26,7 +27,7 @@ extension SharedAppState {
 
         private func seedTile(_ id: AnyHashable) -> NSImage {
             let tile = NSImage(size: NSSize(width: 188, height: 118))
-            provider.storeForTesting(tile, for: id, targetSize: tile.size)
+            provider.storeForTesting(tile, for: id, spec: TileCaptureSpec(targetSize: tile.size, scaling: .fill))
             seeded.append(id)
             return tile
         }
@@ -47,7 +48,8 @@ extension SharedAppState {
 
             let expanded = deliverExpanded(for: "a")
 
-            #expect(provider.cachedPreview(for: "a", targetSize: tile.size) === tile)
+            #expect(
+                provider.cachedPreview(for: "a", spec: TileCaptureSpec(targetSize: tile.size, scaling: .fill)) === tile)
             #expect(expanded() != nil)
             #expect(provider.expandedPreview(for: "a") === expanded())
         }
@@ -59,7 +61,8 @@ extension SharedAppState {
             autoreleasepool { provider.endSession() }
 
             #expect(expanded() == nil, "the expanded image outlived its session")
-            #expect(provider.cachedPreview(for: "a", targetSize: tile.size) === tile)
+            #expect(
+                provider.cachedPreview(for: "a", spec: TileCaptureSpec(targetSize: tile.size, scaling: .fill)) === tile)
             #expect(provider.expandedPreview(for: "a") === tile)
         }
 

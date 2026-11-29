@@ -24,27 +24,56 @@ extension SharedAppState {
 
         private let small = SwitcherPanel.previewContentSize(canvasWidth: 188)
         private let large = SwitcherPanel.previewContentSize(canvasWidth: 360)
+        private var smallFill: TileCaptureSpec { TileCaptureSpec(targetSize: small, scaling: .fill) }
+        private var smallFit: TileCaptureSpec { TileCaptureSpec(targetSize: small, scaling: .fit) }
+        private var largeFill: TileCaptureSpec { TileCaptureSpec(targetSize: large, scaling: .fill) }
 
         @Test func aSnapshotIsReturnedOnlyForItsOwnSize() {
             let image = NSImage(size: small)
-            previews.storeForTesting(image, for: "a", targetSize: small)
+            previews.storeForTesting(image, for: "a", spec: smallFill)
 
-            #expect(previews.cachedPreview(for: "a", targetSize: small) === image)
+            #expect(previews.cachedPreview(for: "a", spec: smallFill) === image)
         }
 
         @Test func aSnapshotOfAnotherSizeIsNotShownAndIsDropped() {
-            previews.storeForTesting(NSImage(size: small), for: "a", targetSize: small)
+            previews.storeForTesting(NSImage(size: small), for: "a", spec: smallFill)
 
-            #expect(previews.cachedPreview(for: "a", targetSize: large) == nil)
-            #expect(previews.cachedPreview(for: "a", targetSize: small) == nil, "the stale entry stayed cached")
+            #expect(previews.cachedPreview(for: "a", spec: largeFill) == nil)
+            #expect(previews.cachedPreview(for: "a", spec: smallFill) == nil, "the stale entry stayed cached")
         }
 
         /// A tile pulled from the cache after the width changed shows its
         /// skeleton, never the smaller image.
         @Test func aPanelAtANewWidthDoesNotShowTheOldSnapshot() {
             isolated.preferences.appearanceMode = .windowPreviews
-            previews.storeForTesting(NSImage(size: small), for: "a", targetSize: small)
+            previews.storeForTesting(NSImage(size: small), for: "a", spec: smallFill)
             isolated.preferences.thumbnailWidth = 360
+            let panel = SwitcherPanel(
+                preferences: isolated.preferences, previews: previews, rasterizableBackground: true)
+
+            panel.update(
+                items: [SwitcherItem(id: "a", window: nil, title: "A", appName: "App", icon: nil, tabCount: nil)],
+                selectedIndex: 0)
+
+            #expect(!panel.tileShowsPreviewForTesting(at: 0))
+        }
+
+        /// A snapshot captured for Fill is never drawn in Fit at the same size,
+        /// and the stale entry is dropped (#146).
+        @Test func aSnapshotOfTheOtherScalingIsNotShownAndIsDropped() {
+            previews.storeForTesting(NSImage(size: small), for: "a", spec: smallFill)
+
+            #expect(previews.cachedPreview(for: "a", spec: smallFit) == nil)
+            #expect(previews.cachedPreview(for: "a", spec: smallFill) == nil, "the stale entry stayed cached")
+        }
+
+        /// A panel whose scaling changed shows the skeleton, never the old image,
+        /// and the spec it looks up follows the setting.
+        @Test func aPanelAfterAScalingChangeDoesNotShowTheOldSnapshot() {
+            isolated.preferences.appearanceMode = .windowPreviews
+            previews.storeForTesting(NSImage(size: small), for: "a", spec: smallFill)
+            isolated.preferences.previewScaling = .fit
+            #expect(SwitcherPanel.tileCaptureSpec(isolated.preferences) == smallFit)
             let panel = SwitcherPanel(
                 preferences: isolated.preferences, previews: previews, rasterizableBackground: true)
 

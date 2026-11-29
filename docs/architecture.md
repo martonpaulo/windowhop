@@ -335,11 +335,14 @@ lays out the grid for both the panel and the Settings miniature ([#142](https://
   edges. Every canvas is the same fixed 16:10 shape
   (`DesignTokens.previewCanvasAspect`), `thumbnailWidth` wide (128–360 pt, default 188 pt;
   the tile adds `tileLabelInset` on each side). Captures are requested at that canvas size
-  times the backing scale, and the cache tags each snapshot with the size it was captured
-  for, so a width change shows the skeleton until the fresh capture, never a stretched
-  image ([#140](https://github.com/martonpaulo/windowhop/issues/140)); the snapshot is centred and scaled to cover it
+  times the backing scale, and the cache tags each snapshot with the `TileCaptureSpec` it
+  was captured for (canvas size and Preview scaling), so a width or scaling change shows the
+  skeleton until the fresh capture, never a resampled image ([#140](https://github.com/martonpaulo/windowhop/issues/140), [#146](https://github.com/martonpaulo/windowhop/issues/146)).
+  With Preview scaling Fill, the default, the snapshot is centred and scaled to cover it
   (aspect-fill, no distortion), and the canvas's rounded clip trims what overflows
-  ([#127](https://github.com/martonpaulo/windowhop/issues/127)). The canvas deliberately ignores the monitor:
+  ([#127](https://github.com/martonpaulo/windowhop/issues/127)); with Fit the whole window is centred inside it and the semantic surface
+  fills the bands. `PreviewCaptureSizing.tilePixelSize` and `tileRect` own both halves of
+  each rule, so a capture is always drawn at exactly its own size ([#130](https://github.com/martonpaulo/windowhop/issues/130)). The canvas deliberately ignores the monitor:
   deriving it from the display made every card a shallow strip on an ultrawide
   screen. Unused space is an intentional semantic
   surface rather than transparent letterboxing. Loading, permission-required, failure,
@@ -463,8 +466,9 @@ frame, same title — is left unassigned, so the tile keeps its placeholder inst
 showing another window's content.
 
 Source images cover and center in that fixed 16:10 canvas, clipped by its rounded shape
-(`PreviewCaptureSizing.filledRect`, [#127](https://github.com/martonpaulo/windowhop/issues/127)); the semantic preview surface shows only while
-the snapshot is loading or unavailable. The app badge, Close control, selection plate, shadow, hit testing, and
+(`PreviewCaptureSizing.filledRect`, [#127](https://github.com/martonpaulo/windowhop/issues/127)), or, with Preview scaling Fit, show whole and
+centred (`fittedRect`, [#146](https://github.com/martonpaulo/windowhop/issues/146)); the semantic preview surface shows while the snapshot is
+loading or unavailable, and in Fit's bands. The app badge, Close control, selection plate, shadow, hit testing, and
 title position all anchor to that canvas rather than the fitted source-image bounds.
 
 While an authorized window has no snapshot, the tile shows a simplified macOS-window

@@ -38,9 +38,9 @@ public final class PreviewProvider {
 
     /// Decides what late, out-of-order capture results may do (pure, tested).
     private var ledger = PreviewLedger<AnyHashable>()
-    /// Each snapshot keeps the canvas size it was captured for, so a tile of
-    /// another thumbnail width never shows it stretched (#140).
-    private var cache: [AnyHashable: (image: NSImage, targetSize: CGSize)] = [:]
+    /// Each snapshot keeps the spec it was captured for, so a tile of another
+    /// thumbnail width (#140) or scaling (#146) never shows it resampled.
+    private var cache: [AnyHashable: (image: NSImage, spec: TileCaptureSpec)] = [:]
     /// The one dwell-sized snapshot of this session, for its latest target. It
     /// never enters `cache`: an expanded image is roughly nine times a tile's
     /// raster, and keeping one per visited window grew the app-lifetime cache
@@ -74,12 +74,12 @@ public final class PreviewProvider {
 
     // MARK: - Cache (memory-only, app lifetime, evicted with the window)
 
-    /// The snapshot captured for exactly `targetSize`. One captured for
-    /// another size (the thumbnail width changed) is dropped: the tile shows
-    /// its skeleton until the fresh capture arrives, never an upscaled image.
-    public func cachedPreview(for id: AnyHashable, targetSize: CGSize) -> NSImage? {
+    /// The snapshot captured for exactly `spec`. One captured for another
+    /// size or scaling (the setting changed) is dropped: the tile shows its
+    /// skeleton until the fresh capture arrives, never a resampled image.
+    public func cachedPreview(for id: AnyHashable, spec: TileCaptureSpec) -> NSImage? {
         guard let entry = cache[id] else { return nil }
-        guard entry.targetSize == targetSize else {
+        guard entry.spec == spec else {
             cache[id] = nil
             return nil
         }
@@ -106,8 +106,8 @@ public final class PreviewProvider {
 
     /// Seeds the cache the way a completed capture would, so lifetime tests can
     /// observe eviction without taking a real screenshot.
-    func storeForTesting(_ image: NSImage, for id: AnyHashable, targetSize: CGSize) {
-        cache[id] = (image, targetSize)
+    func storeForTesting(_ image: NSImage, for id: AnyHashable, spec: TileCaptureSpec) {
+        cache[id] = (image, spec)
     }
 
     /// Used when the user switches back to App Icons: nothing to retain.
@@ -124,7 +124,7 @@ public final class PreviewProvider {
     /// passes the status it read when the session opened; the provider keeps
     /// it for the whole session.
     public func beginSession(
-        items: [SwitcherItem], targetSize: CGSize, scale: CGFloat,
+        items: [SwitcherItem], spec: TileCaptureSpec, scale: CGFloat,
         permissionStatus: ScreenRecordingPermission.Status
     ) {
         guard preferences.appearanceMode.capturesWindowPreviews else { return }
@@ -141,12 +141,12 @@ public final class PreviewProvider {
         sessionPermission = permissionStatus
         guard !requests.isEmpty else { return }
         Log.previews.debug(
-            "tile captures at \(targetSize.width, privacy: .public) x \(targetSize.height, privacy: .public) pt, scale \(scale, privacy: .public)"
+            "tile captures at \(spec.targetSize.width, privacy: .public) x \(spec.targetSize.height, privacy: .public) pt, \(spec.scaling.rawValue, privacy: .public), scale \(scale, privacy: .public)"
         )
         Task { [weak self] in
             await self?.capture(
                 requests, generation: sessionGeneration,
-                targetSize: targetSize, scale: scale)
+                spec: spec, scale: scale)
         }
     }
 
@@ -154,7 +154,7 @@ public final class PreviewProvider {
     /// open. Scoped to the newcomers and to the session generation already in
     /// flight, so the tiles that are still filling in are left alone. No-op
     /// outside an active Window Previews session.
-    public func extendSession(items: [SwitcherItem], targetSize: CGSize, scale: CGFloat) {
+    public func extendSession(items: [SwitcherItem], spec: TileCaptureSpec, scale: CGFloat) {
         guard preferences.appearanceMode.capturesWindowPreviews,
             sessionPermission?.isAuthorized == true,
             let sessionGeneration = activeSessionGeneration
@@ -165,7 +165,7 @@ public final class PreviewProvider {
         Task { [weak self] in
             await self?.capture(
                 requests, generation: sessionGeneration,
-                targetSize: targetSize, scale: scale)
+                spec: spec, scale: scale)
         }
     }
 
@@ -227,7 +227,7 @@ public final class PreviewProvider {
     /// running finish into the cache, but no further capture work starts.
     private func capture(
         _ requests: [CaptureRequest], generation sessionGeneration: Int,
-        targetSize: CGSize,
+        spec: TileCaptureSpec,
         scale: CGFloat
     ) async {
         let requestsByID = Dictionary(
@@ -249,8 +249,7 @@ public final class PreviewProvider {
                 return assignments.mapValues { content.windows[$0] }
             },
             capture: { scWindow in
-                await self.captureImage(
-                    scWindow, targetSize: targetSize, scale: scale, sizing: .cover)
+                await self.captureImage(scWindow, scale: scale, sizing: .tile(spec))
             },
             isCurrent: { self.isTileSessionCurrent(sessionGeneration) },
             claimRetries: { ids in
@@ -259,7 +258,7 @@ public final class PreviewProvider {
             sleep: { duration in try? await Task.sleep(for: duration) },
             deliver: { id, image in
                 self.storeTileSnapshot(
-                    image, for: id, targetSize: targetSize, generation: sessionGeneration)
+                    image, for: id, spec: spec, generation: sessionGeneration)
             },
             unavailable: { ids in
                 self.markUnavailable(ids, generation: sessionGeneration)
@@ -267,13 +266,13 @@ public final class PreviewProvider {
     }
 
     private func storeTileSnapshot(
-        _ image: NSImage, for id: AnyHashable, targetSize: CGSize,
+        _ image: NSImage, for id: AnyHashable, spec: TileCaptureSpec,
         generation sessionGeneration: Int
     ) {
         // the ledger is the single authority on what a late result may do:
         // nothing for vanished windows, cache-only for ended sessions
         guard ledger.shouldStore(id) else { return }
-        cache[id] = (image, targetSize)
+        cache[id] = (image, spec)
         if ledger.shouldDeliver(id, capturedIn: sessionGeneration) {
             onPreview?(id, image)
         }
@@ -350,7 +349,7 @@ public final class PreviewProvider {
                         sessionGeneration: sessionGeneration,
                         requestGeneration: requestGeneration),
                     case .captured(let image) = await self.captureImage(
-                        scWindow, targetSize: targetSize, scale: scale, sizing: .fit)
+                        scWindow, scale: scale, sizing: .expanded(targetSize))
                 else { return nil }
                 return image
             },
@@ -371,15 +370,15 @@ public final class PreviewProvider {
             && ledger.shouldDeliver(id, capturedIn: sessionGeneration)
     }
 
-    /// How a capture relates to its target: a tile fills its card (and crops),
-    /// the expanded preview shows the whole window.
+    /// How a capture relates to its target: a tile follows its spec's scaling
+    /// (#146), the expanded preview shows the whole window.
     enum CaptureSizing {
-        case cover, fit
+        case tile(TileCaptureSpec)
+        case expanded(CGSize)
     }
 
     private func captureImage(
         _ scWindow: SCWindow,
-        targetSize: CGSize,
         scale: CGFloat,
         sizing: CaptureSizing
     ) async -> TileCaptureResult<NSImage> {
@@ -388,10 +387,9 @@ public final class PreviewProvider {
         let configuration = SCStreamConfiguration()
         let pixels =
             switch sizing {
-            case .cover:
-                PreviewCaptureSizing.pixelSize(
-                    windowSize: windowSize, covering: targetSize, scale: scale)
-            case .fit:
+            case .tile(let spec):
+                spec.pixelSize(windowSize: windowSize, scale: scale)
+            case .expanded(let targetSize):
                 PreviewCaptureSizing.pixelSize(
                     windowSize: windowSize, targetSize: targetSize, scale: scale)
             }

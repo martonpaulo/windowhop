@@ -41,6 +41,44 @@ public enum PreviewCaptureSizing {
                 height: targetSize.height * scale)
     }
 
+    /// Pixel dimensions that fit `targetSize` points at `scale`, for a Fit tile
+    /// (#146): the limiting side is exactly the canvas and only the other side
+    /// rounds down, mirroring the cover rule, so `fittedRect` draws the capture at
+    /// exactly its own size (#130). Never more than twice the window's own size.
+    public static func pixelSize(windowSize: CGSize, fitting targetSize: CGSize, scale: CGFloat) -> CGSize {
+        guard windowSize.width > 0, windowSize.height > 0 else { return CGSize(width: 1, height: 1) }
+        let byWidth = targetSize.width * scale / windowSize.width
+        let byHeight = targetSize.height * scale / windowSize.height
+        guard min(byWidth, byHeight) < 2 else { return scaled(windowSize, by: 2, rounding: .down) }
+        return byWidth <= byHeight
+            ? CGSize(
+                width: targetSize.width * scale,
+                height: max(1, (windowSize.height * byWidth).rounded(.down)))
+            : CGSize(
+                width: max(1, (windowSize.width * byHeight).rounded(.down)),
+                height: targetSize.height * scale)
+    }
+
+    /// The capture size for a tile drawn with `scaling`.
+    public static func tilePixelSize(
+        windowSize: CGSize, target: CGSize, scale: CGFloat, scaling: PreviewScaling
+    ) -> CGSize {
+        switch scaling {
+        case .fill: return pixelSize(windowSize: windowSize, covering: target, scale: scale)
+        case .fit: return pixelSize(windowSize: windowSize, fitting: target, scale: scale)
+        }
+    }
+
+    /// The frame a tile draws an image of `imageSize` in with `scaling`. With
+    /// `tilePixelSize`, the only rule the tile and the capture share, so the
+    /// capture size and the draw size cannot disagree.
+    public static func tileRect(imageSize: CGSize?, in canvas: CGRect, scaling: PreviewScaling) -> CGRect {
+        switch scaling {
+        case .fill: return filledRect(imageSize: imageSize, in: canvas)
+        case .fit: return fittedRect(imageSize: imageSize, in: canvas)
+        }
+    }
+
     /// A fit rounds down so it never spills its target; a cover rounds up so it
     /// never falls a pixel short of its canvas.
     private static func scaled(
@@ -74,5 +112,37 @@ public enum PreviewCaptureSizing {
             x: (canvas.midX - filled.width / 2).rounded(),
             y: (canvas.midY - filled.height / 2).rounded(),
             width: filled.width, height: filled.height)
+    }
+
+    /// The frame that shows a whole image of `imageSize` inside `canvas`, centred
+    /// and scaled up or down to span the canvas on its limiting side (aspect-fit,
+    /// the rule #33 shipped). The preview surface shows in the unused bands, and
+    /// the origin is on whole points, as in `filledRect` (#130).
+    public static func fittedRect(imageSize: CGSize?, in canvas: CGRect) -> CGRect {
+        guard let imageSize, imageSize.width > 0, imageSize.height > 0 else { return canvas }
+        let scale = min(canvas.width / imageSize.width, canvas.height / imageSize.height)
+        let fitted = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
+        return CGRect(
+            x: (canvas.midX - fitted.width / 2).rounded(),
+            y: (canvas.midY - fitted.height / 2).rounded(),
+            width: fitted.width, height: fitted.height)
+    }
+}
+
+/// What a tile capture was taken for: the canvas size and the scaling (#140,
+/// #146). The cache returns a snapshot only for an equal spec, so a capture
+/// for one canvas width or scaling is never drawn in another.
+public struct TileCaptureSpec: Equatable, Sendable {
+    public let targetSize: CGSize
+    public let scaling: PreviewScaling
+
+    public init(targetSize: CGSize, scaling: PreviewScaling) {
+        self.targetSize = targetSize
+        self.scaling = scaling
+    }
+
+    public func pixelSize(windowSize: CGSize, scale: CGFloat) -> CGSize {
+        PreviewCaptureSizing.tilePixelSize(
+            windowSize: windowSize, target: targetSize, scale: scale, scaling: scaling)
     }
 }

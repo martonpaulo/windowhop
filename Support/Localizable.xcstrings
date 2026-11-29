@@ -589,12 +589,42 @@
         }
       }
     },
+    "Fill" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill"
+          }
+        }
+      }
+    },
+    "Fill covers each preview and crops the window's edges. Fit shows the whole window, with space around it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill covers each preview and crops the window's edges. Fit shows the whole window, with space around it."
+          }
+        }
+      }
+    },
     "Find" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Find"
+          }
+        }
+      }
+    },
+    "Fit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit"
           }
         }
       }
@@ -1237,6 +1267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press a shortcut. %@ cancels, %@ clears."
+          }
+        }
+      }
+    },
+    "Preview scaling" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview scaling"
           }
         }
       }

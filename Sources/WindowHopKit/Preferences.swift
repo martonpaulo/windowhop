@@ -152,6 +152,8 @@ public final class Preferences {
         case iconSize = "iconSize.v1"
         /// Added after schema 1, so it has no unversioned name to migrate.
         case titleTruncation = "titleTruncation.v1"
+        /// Added after schema 1, so it has no unversioned name to migrate.
+        case previewScaling = "previewScaling.v1"
         case showMenuBarItem = "showMenuBarItem.v1"
         case showDockIcon = "showDockIcon.v1"
         /// Sparkle's own name, which it reads and writes; never versioned.
@@ -190,6 +192,8 @@ public final class Preferences {
         public static let iconSize: Double = 88
         /// Today's rendering: titles are cut at the end (#144).
         public static let titleTruncation = TitleTruncation.end
+        /// Today's rendering: snapshots cover their canvas (#127, #146).
+        public static let previewScaling = PreviewScaling.fill
         public static let showMenuBarItem = false
         public static let showDockIcon = false
         public static let automaticUpdateChecks = true
@@ -221,6 +225,7 @@ public final class Preferences {
         .thumbnailWidth,
         .iconSize,
         .titleTruncation,
+        .previewScaling,
         .showMenuBarItem,
         .showDockIcon,
         .automaticUpdateChecks,
@@ -249,6 +254,7 @@ public final class Preferences {
         Key.thumbnailWidth.rawValue: Defaults.thumbnailWidth,
         Key.iconSize.rawValue: Defaults.iconSize,
         Key.titleTruncation.rawValue: Defaults.titleTruncation.rawValue,
+        Key.previewScaling.rawValue: Defaults.previewScaling.rawValue,
         Key.showMenuBarItem.rawValue: Defaults.showMenuBarItem,
         Key.showDockIcon.rawValue: Defaults.showDockIcon,
         Key.automaticUpdateChecks.rawValue: Defaults.automaticUpdateChecks,
@@ -409,6 +415,11 @@ public final class Preferences {
         didSet { defaults.set(titleTruncation.rawValue, forKey: Key.titleTruncation.rawValue) }
     }
 
+    /// How a Window Previews tile draws its snapshot (#146).
+    public var previewScaling: PreviewScaling {
+        didSet { defaults.set(previewScaling.rawValue, forKey: Key.previewScaling.rawValue) }
+    }
+
     public var showMenuBarItem: Bool {
         didSet { defaults.set(showMenuBarItem, forKey: Key.showMenuBarItem.rawValue) }
     }
@@ -517,9 +528,8 @@ public final class Preferences {
             fallback: Defaults.thumbnailWidth)
         storedIconSize = Self.point(
             defaults, .iconSize, PointSetting.iconSize, fallback: Defaults.iconSize)
-        titleTruncation =
-            TitleTruncation(rawValue: Self.string(defaults, .titleTruncation) ?? "")
-            ?? Defaults.titleTruncation
+        titleTruncation = Self.option(defaults, .titleTruncation, fallback: Defaults.titleTruncation)
+        previewScaling = Self.option(defaults, .previewScaling, fallback: Defaults.previewScaling)
         showMenuBarItem = Self.bool(
             defaults, .showMenuBarItem, fallback: Defaults.showMenuBarItem)
         showDockIcon = Self.bool(
@@ -539,6 +549,13 @@ public final class Preferences {
 
     private static func string(_ defaults: UserDefaults, _ key: Key) -> String? {
         defaults.object(forKey: key.rawValue) as? String
+    }
+
+    /// A stored raw value as its option; a missing or unknown one is `fallback`.
+    private static func option<Option: RawRepresentable>(
+        _ defaults: UserDefaults, _ key: Key, fallback: Option
+    ) -> Option where Option.RawValue == String {
+        string(defaults, key).flatMap(Option.init(rawValue:)) ?? fallback
     }
 
     /// An empty stored string means "no value", matching how the registration
@@ -649,6 +666,7 @@ public final class Preferences {
             case .thumbnailWidth: thumbnailWidth = Defaults.thumbnailWidth
             case .iconSize: iconSize = Defaults.iconSize
             case .titleTruncation: titleTruncation = Defaults.titleTruncation
+            case .previewScaling: previewScaling = Defaults.previewScaling
             case .showMenuBarItem: showMenuBarItem = Defaults.showMenuBarItem
             case .showDockIcon: showDockIcon = Defaults.showDockIcon
             case .automaticUpdateChecks:

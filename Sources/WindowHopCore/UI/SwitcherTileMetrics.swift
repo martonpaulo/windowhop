@@ -106,12 +106,15 @@ extension SwitcherTileView {
         let iconSize: CGFloat
         /// Part of the content so a setting change reconfigures a pooled tile (#144).
         let titleTruncation: TitleTruncation
+        /// Part of the content so a scaling change reconfigures a pooled tile (#146).
+        let previewScaling: PreviewScaling
         let shortcutLabel: String?
 
         init(
             item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool, canvasWidth: CGFloat,
             iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize),
-            titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation
+            titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation,
+            previewScaling: PreviewScaling = Preferences.Defaults.previewScaling
         ) {
             shortcutLabel = item.shortcut?.label
             displayTitle = item.displayTitle
@@ -123,6 +126,7 @@ extension SwitcherTileView {
             self.canvasWidth = canvasWidth
             self.iconSize = iconSize
             self.titleTruncation = titleTruncation
+            self.previewScaling = previewScaling
         }
 
         static func == (lhs: Content, rhs: Content) -> Bool {
@@ -133,6 +137,7 @@ extension SwitcherTileView {
                 && lhs.mode == rhs.mode && lhs.showTabCounts == rhs.showTabCounts
                 && lhs.canvasWidth == rhs.canvasWidth && lhs.iconSize == rhs.iconSize
                 && lhs.titleTruncation == rhs.titleTruncation
+                && lhs.previewScaling == rhs.previewScaling
                 && lhs.shortcutLabel == rhs.shortcutLabel
         }
     }

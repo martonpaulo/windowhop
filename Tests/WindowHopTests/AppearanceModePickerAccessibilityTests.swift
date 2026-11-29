@@ -20,15 +20,16 @@ extension SharedAppState {
     @MainActor
     struct AppearanceModePickerAccessibilityTests {
         /// One element as VoiceOver reads it.
-        private struct Element: Equatable {
+        struct Element: Equatable {
             let role: String?
             let label: String?
             let selected: Bool
+            var value: String? = nil
         }
 
         /// Finishes launching, then asks the app one question as an assistive
         /// client would, from another thread while the main run loop serves it.
-        private static func enableAccessibilityTree() {
+        static func enableAccessibilityTree() {
             let app = NSApplication.shared
             if app.activationPolicy() != .prohibited { app.setActivationPolicy(.prohibited) }
             app.finishLaunching()
@@ -50,18 +51,37 @@ extension SharedAppState {
         /// nodes answer the accessibility methods without conforming to
         /// `NSAccessibilityProtocol` in Swift, so they are asked dynamically.
         private static func elements(selecting mode: AppearanceMode) -> [Element] {
+            elements(of: AppearanceModePicker(selection: .constant(mode)))
+        }
+
+        /// Every element of `view` hosted off screen, depth first.
+        static func elements(
+            of view: some View, size: NSSize = NSSize(width: 520, height: 160)
+        ) -> [Element] {
             enableAccessibilityTree()
-            let hosting = NSHostingView(rootView: AppearanceModePicker(selection: .constant(mode)))
-            hosting.frame = NSRect(x: 0, y: 0, width: 520, height: 160)
+            let hosting = NSHostingView(rootView: view)
+            hosting.frame = NSRect(origin: .zero, size: size)
             hosting.layoutSubtreeIfNeeded()
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
             var found: [Element] = []
+            // a node of a full pane can answer with an attributed string, which a
+            // typed `String?` call cannot bridge; read the object and convert it
+            func text(_ node: AnyObject, _ selector: Selector) -> String? {
+                guard let object = node as? NSObject, object.responds(to: selector) else { return nil }
+                switch object.perform(selector)?.takeUnretainedValue() {
+                case let string as String: return string
+                case let attributed as NSAttributedString: return attributed.string
+                case let number as NSNumber: return number.stringValue
+                default: return nil
+                }
+            }
             func walk(_ node: AnyObject) {
                 found.append(
                     Element(
                         role: (node.accessibilityRole?() ?? nil)?.rawValue,
-                        label: node.accessibilityLabel?() ?? nil,
-                        selected: node.isAccessibilitySelected?() ?? false))
+                        label: text(node, #selector(NSAccessibilityProtocol.accessibilityLabel)),
+                        selected: node.isAccessibilitySelected?() ?? false,
+                        value: text(node, #selector(NSAccessibilityProtocol.accessibilityValue))))
                 for child in (node.accessibilityChildren?() ?? nil) ?? [] {
                     walk(child as AnyObject)
                 }
@@ -86,6 +106,57 @@ extension SharedAppState {
         func onlyTheChosenStyleIsSelected(_ mode: AppearanceMode) {
             let selected = Self.buttons(selecting: mode).map(\.selected)
             #expect(selected == AppearanceMode.allCases.map { $0 == mode })
+        }
+    }
+
+    /// What VoiceOver hears from the Preview scaling control (#146): a control
+    /// labelled "Preview scaling" whose value names the chosen option, shown
+    /// only in Window Previews.
+    @Suite(.enabled("needs Accessibility trust to ask the app") { AXIsProcessTrusted() })
+    @MainActor
+    struct PreviewScalingAccessibilityTests {
+        private func pane(_ mode: AppearanceMode, _ scaling: PreviewScaling) throws
+            -> (elements: [AppearanceModePickerAccessibilityTests.Element], isolated: IsolatedPreferences)
+        {
+            let isolated = try IsolatedPreferences()
+            isolated.preferences.appearanceMode = mode
+            isolated.preferences.previewScaling = scaling
+            let elements = AppearanceModePickerAccessibilityTests.elements(
+                of: AppearancePane(preferences: isolated.preferences, evictPreviews: {}),
+                size: NSSize(width: 620, height: 900))
+            return (elements, isolated)
+        }
+
+        @Test(arguments: PreviewScaling.allCases)
+        func windowPreviewsLabelsTheControlWithItsValue(_ scaling: PreviewScaling) throws {
+            let (elements, isolated) = try pane(.windowPreviews, scaling)
+            defer { isolated.remove() }
+            let control = elements.first { $0.label == "Preview scaling" }
+            #expect(control != nil, "\(elements.compactMap(\.label))")
+            #expect(control?.role == NSAccessibility.Role.radioGroup.rawValue)
+            // the sibling pickers keep their names, segmented and menu alike
+            #expect(
+                elements.contains {
+                    $0.label == "Enlarge preview after a pause"
+                        && $0.role == NSAccessibility.Role.popUpButton.rawValue
+                })
+            #expect(
+                elements.contains {
+                    $0.label == "Shorten long titles" && $0.role == NSAccessibility.Role.radioGroup.rawValue
+                })
+            // a radio button's value is 1 when it is the chosen option
+            let names = PreviewScaling.allCases.map(\.displayName)
+            let options = elements.filter {
+                $0.role == NSAccessibility.Role.radioButton.rawValue && names.contains($0.label ?? "")
+            }
+            #expect(options.map(\.label) == names)
+            #expect(options.map { $0.value == "1" } == PreviewScaling.allCases.map { $0 == scaling })
+        }
+
+        @Test func appIconsHasNoScalingControl() throws {
+            let (elements, isolated) = try pane(.appIcons, .fit)
+            defer { isolated.remove() }
+            #expect(!elements.contains { $0.label == "Preview scaling" })
         }
     }
 }

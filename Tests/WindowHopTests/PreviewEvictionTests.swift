@@ -42,14 +42,16 @@ extension SharedAppState {
             for id in ids {
                 previews.storeForTesting(
                     NSImage(size: NSSize(width: 8, height: 8)),
-                    for: id, targetSize: Self.canvas)
+                    for: id, spec: TileCaptureSpec(targetSize: Self.canvas, scaling: .fill))
             }
             seeded.append(contentsOf: ids)
             return ids
         }
 
         private func cached(_ ids: [AnyHashable]) -> [AnyHashable] {
-            ids.filter { previews.cachedPreview(for: $0, targetSize: Self.canvas) != nil }
+            ids.filter {
+                previews.cachedPreview(for: $0, spec: TileCaptureSpec(targetSize: Self.canvas, scaling: .fill)) != nil
+            }
         }
 
         @Test func closingTheSettingsWindowEvictsItsPreview() {
@@ -223,7 +225,7 @@ extension SharedAppState {
             seeded.append("b")
             previews.storeForTesting(
                 NSImage(size: NSSize(width: 40, height: 30)),
-                for: "b", targetSize: Self.canvas)
+                for: "b", spec: TileCaptureSpec(targetSize: Self.canvas, scaling: .fill))
 
             drained {
                 panel.hideExpandedPreview()

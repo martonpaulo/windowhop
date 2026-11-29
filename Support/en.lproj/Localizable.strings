@@ -118,8 +118,14 @@
 	<string>Expanded preview of %@, %@</string>
 	<key>Expanded window preview</key>
 	<string>Expanded window preview</string>
+	<key>Fill</key>
+	<string>Fill</string>
+	<key>Fill covers each preview and crops the window's edges. Fit shows the whole window, with space around it.</key>
+	<string>Fill covers each preview and crops the window's edges. Fit shows the whole window, with space around it.</string>
 	<key>Find</key>
 	<string>Find</string>
+	<key>Fit</key>
+	<string>Fit</string>
 	<key>Force Quit</key>
 	<string>Force Quit</string>
 	<key>Force Quit %@?</key>
@@ -246,6 +252,8 @@
 	<string>Press %@ to switch to this window</string>
 	<key>Press a shortcut. %@ cancels, %@ clears.</key>
 	<string>Press a shortcut. %@ cancels, %@ clears.</string>
+	<key>Preview scaling</key>
+	<string>Preview scaling</string>
 	<key>Previous window</key>
 	<string>Previous window</string>
 	<key>Print</key>

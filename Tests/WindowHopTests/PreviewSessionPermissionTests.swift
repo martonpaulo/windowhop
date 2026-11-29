@@ -56,13 +56,13 @@ extension SharedAppState {
 
         private func begin(_ status: ScreenRecordingPermission.Status) {
             provider.beginSession(
-                items: items(["a"]), targetSize: CGSize(width: 100, height: 60),
+                items: items(["a"]), spec: TileCaptureSpec(targetSize: CGSize(width: 100, height: 60), scaling: .fill),
                 scale: 2, permissionStatus: status)
         }
 
         private func join(_ ids: [String]) {
             provider.extendSession(
-                items: items(ids), targetSize: CGSize(width: 100, height: 60),
+                items: items(ids), spec: TileCaptureSpec(targetSize: CGSize(width: 100, height: 60), scaling: .fill),
                 scale: 2)
         }
 

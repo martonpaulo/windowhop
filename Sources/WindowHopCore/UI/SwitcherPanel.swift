@@ -136,6 +136,15 @@ public final class SwitcherPanel: NSPanel {
         NSSize(width: canvasWidth, height: DesignTokens.previewContentHeight(width: canvasWidth))
     }
 
+    /// What a tile capture is taken for under `preferences`: the canvas of the
+    /// thumbnail width (#140) and the scaling (#146). The panel's cache lookup
+    /// and both session starts read this one value.
+    public static func tileCaptureSpec(_ preferences: Preferences) -> TileCaptureSpec {
+        TileCaptureSpec(
+            targetSize: previewContentSize(canvasWidth: CGFloat(preferences.thumbnailWidth)),
+            scaling: preferences.previewScaling)
+    }
+
     public static var expandedPreviewContentSize: NSSize {
         NSSize(
             width: DesignTokens.expandedPreviewMinimumWidth
@@ -493,11 +502,11 @@ public final class SwitcherPanel: NSPanel {
         let canvasWidth = CGFloat(preferences.thumbnailWidth)
         let iconSize = CGFloat(preferences.iconSize)
         let titleTruncation = preferences.titleTruncation
-        let targetSize = Self.previewContentSize(canvasWidth: canvasWidth)
+        let spec = Self.tileCaptureSpec(preferences)
         let contents = items.map {
             SwitcherTileView.Content(
                 item: $0, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
-                iconSize: iconSize, titleTruncation: titleTruncation)
+                iconSize: iconSize, titleTruncation: titleTruncation, previewScaling: spec.scaling)
         }
         let plan = TileReusePlan.make(
             current: tilePool.map(\.shown),
@@ -508,7 +517,7 @@ public final class SwitcherPanel: NSPanel {
             let tile = assignment.slot < tilePool.count ? tilePool[assignment.slot] : makeTile()
             let item = items[index]
             if assignment.needsConfigure {
-                let cached = previews.cachedPreview(for: item.id, targetSize: targetSize)
+                let cached = previews.cachedPreview(for: item.id, spec: spec)
                 tile.configure(
                     item: item,
                     mode: mode,
@@ -516,6 +525,7 @@ public final class SwitcherPanel: NSPanel {
                     canvasWidth: canvasWidth,
                     iconSize: iconSize,
                     titleTruncation: titleTruncation,
+                    previewScaling: spec.scaling,
                     preview: cached,
                     presentation: availability.presentation(
                         for: item.id, hasImage: cached != nil))

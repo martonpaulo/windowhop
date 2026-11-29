@@ -64,6 +64,24 @@ public enum TitleTruncation: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// How a Window Previews tile draws its snapshot in the 16:10 canvas (#146).
+/// Fill covers the canvas and crops the overflow (#127); Fit shows the whole
+/// window, centred, with the preview surface in the unused bands (#13, #33).
+/// Stored as the raw value, never an index.
+public enum PreviewScaling: String, CaseIterable, Identifiable, Sendable {
+    case fill
+    case fit
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .fill: return String(localized: "Fill")
+        case .fit: return String(localized: "Fit")
+        }
+    }
+}
+
 /// Shortens a title in the middle or at the start so it fits a frame the
 /// caller measures (#144). AppKit's own middle and head truncation work on one
 /// line only, and the switcher tile keeps two, so the string itself is cut.

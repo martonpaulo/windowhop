@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Shorten long titles**: Settings › Appearance chooses where a window title that does not
   fit gives way: at the end, as before, in the middle, or at the start, so windows of one
   app that share a long name stay apart.
+- **Preview scaling**: in Window Previews, Settings › Appearance chooses Fill, as before, where
+  every card is a full picture, or Fit, which shows the whole window, so a tall or very wide
+  window keeps the edges you recognize it by.
 - **Switch between the windows of the current app**: ⌘` opens the switcher with only the
   front app's windows. Change or turn off the shortcut in Settings › Shortcuts.
 - **Jump to a window by its letter**: while the switcher is shown, each tile carries a

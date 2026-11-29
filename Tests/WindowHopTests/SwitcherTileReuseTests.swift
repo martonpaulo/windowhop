@@ -110,6 +110,14 @@ extension SharedAppState {
             #expect(!panel.tileShowsPreviewForTesting(at: 0))
         }
 
+        /// A pooled tile must take the new preview scaling, not keep the frame it
+        /// laid out for the previous one (#146).
+        @Test func previewScalingChangeReconfiguresEveryTile() throws {
+            let panel = panelAfterSettingChange { preferences.previewScaling = .fit }
+
+            #expect(!panel.tileShowsPreviewForTesting(at: 0))
+        }
+
         @Test func aNewSessionReconfiguresTilesItAlreadyShowed() throws {
             let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
             panel.show(items: [item("a")], selectedIndex: 0, presentationMode: .persistent)
