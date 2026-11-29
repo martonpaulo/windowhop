@@ -704,6 +704,15 @@ struct AppearancePane: View {
                     Text("Show tab counts")
                     Text("A badge with the number of tabs in a window.")
                 }
+                Picker(selection: $preferences.titleTruncation) {
+                    ForEach(TitleTruncation.allCases) { truncation in
+                        Text(truncation.displayName).tag(truncation)
+                    }
+                } label: {
+                    Text("Shorten long titles")
+                    Text("Where the “…” goes in a window title that is too long to show in full.")
+                }
+                .pickerStyle(.segmented)
                 // App Icons has no snapshot to enlarge and needs no extra
                 // permission; the stored delay is kept for a switch back
                 if previewsSelected {

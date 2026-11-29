@@ -334,7 +334,11 @@ lays out the grid for both the panel and the Settings miniature ([#142](https://
 Every tile keeps a 13 pt title and the reserved 11 pt tab-count line so nothing
 shifts as data arrives (all dimensions from `UI/DesignTokens.swift`). Titles
 wrap to two lines; a single-line title centers vertically in the same fixed
-zone. Horizontal and vertical spacing each have one shared token; the latter separates
+zone. A title that needs more is cut at its end by AppKit, or, with the `titleTruncation`
+preference at Middle or Start, shortened by `WindowHopKit/TitleElision` around one "…" to
+the longest string that still fits the two lines, measured with the label's own attributes;
+the expanded preview's one-line title uses AppKit's middle and head truncation. The
+accessibility label and value always carry the whole title ([#144](https://github.com/martonpaulo/windowhop/issues/144)). Horizontal and vertical spacing each have one shared token; the latter separates
 the complete card footprint, including overlays, title, and metadata. Unselected previews
 use the semantic surface and a shallow rounded shadow instead of a permanent gray frame.
 Selected and hovered states use one rounded background plate derived from AppKit's

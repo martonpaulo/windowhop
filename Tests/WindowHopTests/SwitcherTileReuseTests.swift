@@ -100,6 +100,20 @@ extension SharedAppState {
             #expect(try tile(panel, 0).previewCanvasFrameForTesting.width == 360)
         }
 
+        /// A pooled tile must take the new title shortening, not keep the
+        /// string it cut for the previous setting (#144).
+        @Test func titleTruncationChangeReconfiguresEveryTile() throws {
+            let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
+            panel.update(items: [item("a")], selectedIndex: 0)
+            panel.updatePreview(id: "a", image: image)
+
+            preferences.titleTruncation = .middle
+            panel.update(items: [item("a")], selectedIndex: 0)
+
+            // a reconfigure starts from the provider cache, which holds nothing
+            #expect(!panel.tileShowsPreviewForTesting(at: 0))
+        }
+
         @Test func aNewSessionReconfiguresTilesItAlreadyShowed() throws {
             let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
             panel.show(items: [item("a")], selectedIndex: 0, presentationMode: .persistent)

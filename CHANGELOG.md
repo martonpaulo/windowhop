@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Thumbnail size**: in Window Previews, Settings › Appearance sets how wide each window
   preview is, from 128 to 360 pt. Larger previews are captured at their full size, so they
   stay sharp.
+- **Shorten long titles**: Settings › Appearance chooses where a window title that does not
+  fit gives way: at the end, as before, in the middle, or at the start, so windows of one
+  app that share a long name stay apart.
 - **Switch between the windows of the current app**: ⌘` opens the switcher with only the
   front app's windows. Change or turn off the shortcut in Settings › Shortcuts.
 - **Jump to a window by its letter**: while the switcher is shown, each tile carries a

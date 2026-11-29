@@ -175,6 +175,32 @@ enum DebugHarness {
             finishOne()
         }
 
+        // Shorten long titles (#144): what showing 120 long-title tiles costs in
+        // each mode, as the overflow line above; Middle and Start measure each cut
+        let longTitles = longTitleDemoItems()
+        let manyLongTitles = (0..<120).map { index in
+            let item = longTitles[index % longTitles.count]
+            return SwitcherItem(
+                id: index, window: nil, title: item.title, displayTitle: item.displayTitle,
+                appName: item.appName, icon: item.icon, tabCount: item.tabCount)
+        }
+        for truncation in TitleTruncation.allCases {
+            let suite = preferencesSuiteName + ".titles-" + truncation.rawValue
+            let titlePreferences = makePreferences(suite: suite)
+            titlePreferences.appearanceMode = .windowPreviews
+            titlePreferences.titleTruncation = truncation
+            let titlePanel = SwitcherPanel(
+                preferences: titlePreferences, previews: PreviewProvider(preferences: titlePreferences),
+                rasterizableBackground: true)
+            let start = CFAbsoluteTimeGetCurrent()
+            titlePanel.show(items: manyLongTitles, selectedIndex: 0, presentationMode: .persistent)
+            writeLine(
+                "long titles \(truncation.rawValue): 120 tiles in "
+                    + "\(String(format: "%.1f", (CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
+            titlePanel.hide()
+            UserDefaults.standard.removePersistentDomain(forName: suite)
+        }
+
         // preview appearance, populated with synthetic window images (real
         // captures need Screen Recording; the layout under test is identical)
         for (suffix, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
@@ -262,6 +288,23 @@ enum DebugHarness {
                     ("switcher-previews-\(Int(value))", true, { $0.thumbnailWidth = value })
                 },
             begin: { pending += 1 }, write: write, finish: finishOne)
+        // Shorten long titles (#144): each mode in Window Previews, where the
+        // tile is narrowest for its text.
+        renderPanelVariants(
+            TitleTruncation.allCases.map { truncation in
+                ("switcher-titles-\(truncation.rawValue)", true, { $0.titleTruncation = truncation })
+            }
+                + [width.lowerBound, width.upperBound].map { value in
+                    (
+                        "switcher-titles-middle-\(Int(value))", true,
+                        {
+                            $0.titleTruncation = .middle
+                            $0.thumbnailWidth = value
+                        }
+                    )
+                },
+            items: longTitleDemoItems,
+            begin: { pending += 1 }, write: write, finish: finishOne)
         // The real multi-pane controller, so every render carries the window's
         // own title bar and pane toolbar rather than a bare content view.
         let settingsDependencies = makeSettingsDependencies(preferences)
@@ -332,6 +375,7 @@ enum DebugHarness {
     /// Previews variant gets synthetic snapshots and a four-column grid.
     private static func renderPanelVariants(
         _ variants: [(name: String, previews: Bool, configure: (Preferences) -> Void)],
+        items makeItems: @MainActor () -> [SwitcherItem] = demoItems,
         begin: () -> Void,
         write: @escaping (NSView, String) -> Void,
         finish: @escaping () -> Void
@@ -348,7 +392,7 @@ enum DebugHarness {
                     previews: PreviewProvider(preferences: preferences),
                     rasterizableBackground: true)
                 panel.appearance = NSAppearance(named: appearance)
-                let items = demoItems()
+                let items = makeItems()
                 panel.sharedColumnLimit = variant.previews ? 4 : items.count
                 panel.show(items: items, selectedIndex: 1, presentationMode: .persistent)
                 if variant.previews {
@@ -438,7 +482,7 @@ enum DebugHarness {
     /// The duplicate TextEdit pair carries documents in different folders, so the
     /// tiles show the CollisionLabel qualifier the store would produce.
     private static func demoItems() -> [SwitcherItem] {
-        let rows = [
+        items(from: [
             DemoRow("Project Plan", "Notes", "com.apple.Notes", nil, nil, false),
             DemoRow("Apple Design Resources", "Safari", "com.apple.Safari", 7, nil, false),
             DemoRow("Window Management Guide", "Safari", "com.apple.Safari", 12, nil, false),
@@ -447,7 +491,40 @@ enum DebugHarness {
             DemoRow("Notes.txt", "TextEdit", "com.apple.TextEdit", nil, "file:///Users/demo/Personal/Notes.txt", false),
             DemoRow("Terminal", "Terminal", "com.apple.Terminal", 2, nil, false),
             DemoRow("WindowHop Settings", "WindowHop", "WindowHop", nil, nil, true),
-        ]
+        ])
+    }
+
+    /// Long titles for the Shorten long titles renders (#144): a shared
+    /// editor suffix, a browser profile, a long #92 collision pair and an
+    /// emoji. `demoItems()` stays as it is, because the site's screenshots use it.
+    private static func longTitleDemoItems() -> [SwitcherItem] {
+        let code = "com.microsoft.VSCode"
+        return items(from: [
+            DemoRow(
+                "windowhop — Sources/WindowHopCore/UI/SwitcherTileView.swift — Visual Studio Code",
+                "Code", code, nil, nil, false),
+            DemoRow(
+                "windowhop — Sources/WindowHopKit/AppearanceOptions.swift — Visual Studio Code",
+                "Code", code, nil, nil, false),
+            DemoRow(
+                "Quarterly planning and budget review notes — Work — Google Chrome",
+                "Chrome", "com.google.Chrome", 9, nil, false),
+            DemoRow(
+                "Meeting notes for the design review of the onboarding flow.txt", "TextEdit",
+                "com.apple.TextEdit", nil,
+                "file:///Users/demo/Work/Meeting%20notes%20for%20the%20design%20review%20of%20the%20onboarding%20flow.txt",
+                false),
+            DemoRow(
+                "Meeting notes for the design review of the onboarding flow.txt", "TextEdit",
+                "com.apple.TextEdit", nil,
+                "file:///Users/demo/Personal/Meeting%20notes%20for%20the%20design%20review%20of%20the%20onboarding%20flow.txt",
+                false),
+            DemoRow(
+                "🎉 Launch checklist for the café opening weekend — Notes", "Notes", "com.apple.Notes", nil, nil, false),
+        ])
+    }
+
+    private static func items(from rows: [DemoRow]) -> [SwitcherItem] {
         let labels = CollisionLabel.labels(
             for: rows.map {
                 CollisionLabel.Entry(appId: $0.bundleID, title: $0.title, documentPath: $0.documentPath)

@@ -106,6 +106,8 @@
 	<string>Enable WindowHop</string>
 	<key>Enabled it but the toggle doesn't stick? An update can leave a stale entry behind — reset it and grant again:</key>
 	<string>Enabled it but the toggle doesn't stick? An update can leave a stale entry behind — reset it and grant again:</string>
+	<key>End</key>
+	<string>End</string>
 	<key>Enlarge preview after a pause</key>
 	<string>Enlarge preview after a pause</string>
 	<key>Enter</key>
@@ -170,6 +172,8 @@
 	<string>Letter on its tile</string>
 	<key>Menu bar</key>
 	<string>Menu bar</string>
+	<key>Middle</key>
+	<string>Middle</string>
 	<key>Minimize</key>
 	<string>Minimize</string>
 	<key>Minimized windows</key>
@@ -298,6 +302,8 @@
 	<string>Shortcuts</string>
 	<key>Shortcuts, appearance, window filters, update checks, and app visibility return to their original values. macOS permissions, launch at login and cached previews are unchanged.</key>
 	<string>Shortcuts, appearance, window filters, update checks, and app visibility return to their original values. macOS permissions, launch at login and cached previews are unchanged.</string>
+	<key>Shorten long titles</key>
+	<string>Shorten long titles</string>
 	<key>Show All</key>
 	<string>Show All</string>
 	<key>Show WindowHop in</key>
@@ -312,6 +318,8 @@
 	<string>Space</string>
 	<key>Spacing</key>
 	<string>Spacing</string>
+	<key>Start</key>
+	<string>Start</string>
 	<key>Stays open without holding a key. %@ or %@ switches.</key>
 	<string>Stays open without holding a key. %@ or %@ switches.</string>
 	<key>Style</key>
@@ -374,6 +382,8 @@
 	<string>Welcome to WindowHop</string>
 	<key>When both are off, open WindowHop again to show this window.</key>
 	<string>When both are off, open WindowHop again to show this window.</string>
+	<key>Where the “…” goes in a window title that is too long to show in full.</key>
+	<string>Where the “…” goes in a window title that is too long to show in full.</string>
 	<key>While WindowHop is running, it takes over %@ and macOS won't respond to it. You can change the macOS shortcut in System Settings → Keyboard → Keyboard Shortcuts.</key>
 	<string>While WindowHop is running, it takes over %@ and macOS won't respond to it. You can change the macOS shortcut in System Settings → Keyboard → Keyboard Shortcuts.</string>
 	<key>While a chosen display is disconnected, the switcher opens on the display with the pointer.</key>

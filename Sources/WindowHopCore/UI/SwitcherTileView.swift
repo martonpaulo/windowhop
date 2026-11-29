@@ -222,9 +222,14 @@ final class SwitcherTileView: NSView {
         /// Part of the content so a width change reconfigures a pooled tile
         /// instead of keeping its old metrics (#140).
         let canvasWidth: CGFloat
+        /// Part of the content so a setting change reconfigures a pooled tile (#144).
+        let titleTruncation: TitleTruncation
         let shortcutLabel: String?
 
-        init(item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool, canvasWidth: CGFloat) {
+        init(
+            item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool, canvasWidth: CGFloat,
+            titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation
+        ) {
             shortcutLabel = item.shortcut?.label
             displayTitle = item.displayTitle
             appName = item.appName
@@ -233,6 +238,7 @@ final class SwitcherTileView: NSView {
             self.mode = mode
             self.showTabCounts = showTabCounts
             self.canvasWidth = canvasWidth
+            self.titleTruncation = titleTruncation
         }
 
         static func == (lhs: Content, rhs: Content) -> Bool {
@@ -241,7 +247,8 @@ final class SwitcherTileView: NSView {
             lhs.displayTitle == rhs.displayTitle && lhs.appName == rhs.appName
                 && lhs.icon === rhs.icon && lhs.tabCount == rhs.tabCount
                 && lhs.mode == rhs.mode && lhs.showTabCounts == rhs.showTabCounts
-                && lhs.canvasWidth == rhs.canvasWidth && lhs.shortcutLabel == rhs.shortcutLabel
+                && lhs.canvasWidth == rhs.canvasWidth && lhs.titleTruncation == rhs.titleTruncation
+                && lhs.shortcutLabel == rhs.shortcutLabel
         }
     }
 
@@ -460,12 +467,15 @@ final class SwitcherTileView: NSView {
         mode: AppearanceMode,
         showTabCounts: Bool,
         canvasWidth: CGFloat,
+        titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation,
         preview: NSImage?,
         presentation: PreviewPresentationState = .loading
     ) {
         shown = (
             item.id,
-            Content(item: item, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth)
+            Content(
+                item: item, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
+                titleTruncation: titleTruncation)
         )
         self.mode = mode
         self.showTabCounts = showTabCounts
@@ -473,7 +483,7 @@ final class SwitcherTileView: NSView {
         let tabsText = Self.tabsText(for: item)
         iconView.image = item.icon
         badgeIconView.image = item.icon
-        setTypography(title: item.displayTitle, metadata: tabsText)
+        setTypography(title: item.displayTitle, truncation: titleTruncation, metadata: tabsText)
         tabsLabel.isHidden = !showTabCounts
         setAccessibilityLabel(Self.accessibilityText(for: item, showTabCounts: showTabCounts))
         // the hint, not the label: the selection announcement shares the label
@@ -619,7 +629,7 @@ final class SwitcherTileView: NSView {
             roundedRect: CGRect(origin: .zero, size: contentBox.size),
             cornerWidth: DesignTokens.previewCornerRadius,
             cornerHeight: DesignTokens.previewCornerRadius, transform: nil)
-        let labelWidth = size.width - DesignTokens.tileLabelInset * 2
+        let labelWidth = titleWidth
         // the zone is two lines tall; a single-line title centers within it so
         // one- and two-line cards read as the same layout
         let zone = NSRect(
@@ -692,20 +702,63 @@ final class SwitcherTileView: NSView {
         }
     }
 
-    private func setTypography(title: String, metadata: String) {
-        let titleParagraph = NSMutableParagraphStyle()
-        titleParagraph.alignment = .center
-        titleParagraph.lineBreakMode = .byWordWrapping
+    /// The width of the title zone, shared by `layout` and the measurement
+    /// that shortens a title in the middle or at the start (#144).
+    private var titleWidth: CGFloat { metrics.tileSize.width - DesignTokens.tileLabelInset * 2 }
+
+    private static let titleAttributes: [NSAttributedString.Key: Any] = {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineBreakMode = .byWordWrapping
+        return [
+            .font: NSFont.systemFont(
+                ofSize: DesignTokens.titleFontSize,
+                weight: DesignTokens.titleFontWeight),
+            .foregroundColor: NSColor.labelColor,
+            .kern: DesignTokens.titleLetterSpacing,
+            .paragraphStyle: paragraph,
+        ]
+    }()
+
+    /// Measures a candidate title with the label's attributes and wrapping,
+    /// with no line limit, so a title that needs a third line does not fit.
+    private static let measuringCell: NSTextFieldCell = {
+        let cell = NSTextFieldCell(textCell: "")
+        cell.wraps = true
+        cell.isScrollable = false
+        cell.lineBreakMode = .byWordWrapping
+        return cell
+    }()
+
+    /// `title` as the tile shows it: unchanged at End, where AppKit cuts the
+    /// second line at its end as before; shortened by `TitleElision` at Middle
+    /// and Start so it fits the two-line zone.
+    static func visibleTitle(_ title: String, truncation: TitleTruncation, width: CGFloat) -> String {
+        func height(_ text: String) -> CGFloat {
+            measuringCell.attributedStringValue = NSAttributedString(string: text, attributes: titleAttributes)
+            return measuringCell.cellSize(
+                forBounds: NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)
+            ).height
+        }
+        let oneLine = height("A")
+        return TitleElision.fit(
+            title, truncation: truncation,
+            fits: { height($0) <= DesignTokens.titleZoneHeight },
+            fitsFirstLine: { height($0) <= oneLine })
+    }
+
+    var titleHeightForTesting: CGFloat {
+        titleLabel.cell?.cellSize(
+            forBounds: NSRect(x: 0, y: 0, width: titleWidth, height: .greatestFiniteMagnitude)
+        ).height ?? .infinity
+    }
+
+    var visibleTitleForTesting: String { titleLabel.stringValue }
+
+    private func setTypography(title: String, truncation: TitleTruncation, metadata: String) {
         titleLabel.attributedStringValue = NSAttributedString(
-            string: title,
-            attributes: [
-                .font: NSFont.systemFont(
-                    ofSize: DesignTokens.titleFontSize,
-                    weight: DesignTokens.titleFontWeight),
-                .foregroundColor: NSColor.labelColor,
-                .kern: DesignTokens.titleLetterSpacing,
-                .paragraphStyle: titleParagraph,
-            ])
+            string: Self.visibleTitle(title, truncation: truncation, width: titleWidth),
+            attributes: Self.titleAttributes)
 
         let metadataParagraph = NSMutableParagraphStyle()
         metadataParagraph.alignment = .center

@@ -347,7 +347,8 @@ public final class SwitcherPanel: NSPanel {
         availability.retain(itemIds)
         rebuildTiles(items: items)
         if let stillExpanded {
-            expandedPreviewView.updateMetadata(item: stillExpanded)
+            expandedPreviewView.updateMetadata(
+                item: stillExpanded, titleTruncation: preferences.titleTruncation)
             layoutExpandedPreview()
         } else {
             collapseExpandedPreview()
@@ -409,7 +410,8 @@ public final class SwitcherPanel: NSPanel {
         else { return }
         let wasShowing = expandedPreviewID == id
         expandedPreviewID = id
-        expandedPreviewView.configure(item: item, image: image)
+        expandedPreviewView.configure(
+            item: item, image: image, titleTruncation: preferences.titleTruncation)
         if !wasShowing {
             expandedPreviewView.isHidden = false
             scrollView.isHidden = true
@@ -477,10 +479,12 @@ public final class SwitcherPanel: NSPanel {
     private func rebuildTiles(items: [SwitcherItem]) {
         let showTabCounts = preferences.showTabCounts
         let canvasWidth = CGFloat(preferences.thumbnailWidth)
+        let titleTruncation = preferences.titleTruncation
         let targetSize = Self.previewContentSize(canvasWidth: canvasWidth)
         let contents = items.map {
             SwitcherTileView.Content(
-                item: $0, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth)
+                item: $0, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
+                titleTruncation: titleTruncation)
         }
         let plan = TileReusePlan.make(
             current: tilePool.map(\.shown),
@@ -497,6 +501,7 @@ public final class SwitcherPanel: NSPanel {
                     mode: mode,
                     showTabCounts: showTabCounts,
                     canvasWidth: canvasWidth,
+                    titleTruncation: titleTruncation,
                     preview: cached,
                     presentation: availability.presentation(
                         for: item.id, hasImage: cached != nil))

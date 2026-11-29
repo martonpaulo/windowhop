@@ -39,3 +39,111 @@ public struct PointSetting: Sendable, Equatable {
     /// shape (#140).
     public static let thumbnailWidth = PointSetting(range: 128...360, step: 1)
 }
+
+/// Where a long window title gives way when it does not fit (#144). End is
+/// today's rendering; Middle and Start keep the end of the title, where an
+/// editor's project, a browser profile or the #92 folder qualifier sits.
+/// Stored as the raw value, never an index, so a reorder needs no migration.
+public enum TitleTruncation: String, CaseIterable, Identifiable, Sendable {
+    case end
+    case middle
+    case start
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .end: return String(localized: "End")
+        case .middle: return String(localized: "Middle")
+        case .start: return String(localized: "Start")
+        }
+    }
+}
+
+/// Shortens a title in the middle or at the start so it fits a frame the
+/// caller measures (#144). AppKit's own middle and head truncation work on one
+/// line only, and the switcher tile keeps two, so the string itself is cut.
+public enum TitleElision {
+    public static let ellipsis = "…"
+
+    /// `title` when it fits or `truncation` is End, else the longest cut found
+    /// by a binary search on the kept characters that `fits` accepts. Word wrap
+    /// is not strictly monotonic, so the result may keep a character or two
+    /// less than the true maximum; it always fits, or is the bare ellipsis.
+    ///
+    /// With `fitsFirstLine`, Middle keeps the head that fills the first line and
+    /// then the longest tail after the ellipsis, so the ellipsis sits at the line
+    /// break and the second line shows the end, where windows of one app differ;
+    /// an even split left a few letters on each side of it (#144 audit).
+    public static func fit(
+        _ title: String, truncation: TitleTruncation, fits: (String) -> Bool,
+        fitsFirstLine: ((String) -> Bool)? = nil
+    ) -> String {
+        guard truncation != .end, !fits(title) else { return title }
+        let characters = Array(title)
+        if truncation == .middle, let fitsFirstLine,
+            let lineFilled = headThenTail(characters, fits: fits, fitsFirstLine: fitsFirstLine)
+        {
+            return lineFilled
+        }
+        return longest(upTo: characters.count - 1, fallback: ellipsis) { kept in
+            let candidate = cut(characters, keeping: kept, truncation: truncation)
+            return fits(candidate) ? candidate : nil
+        }
+    }
+
+    /// The head that fits one line, then the longest tail; nil when no tail fits.
+    private static func headThenTail(
+        _ characters: [Character], fits: (String) -> Bool, fitsFirstLine: (String) -> Bool
+    ) -> String? {
+        let head = longest(upTo: characters.count - 1, fallback: "") { count in
+            let candidate = String(characters.prefix(count)).trimmingCharacters(in: .whitespaces)
+            return fitsFirstLine(candidate) ? candidate : nil
+        }
+        guard !head.isEmpty else { return nil }
+        let available = characters.count - head.count - 1
+        let result = longest(upTo: available, fallback: "") { count in
+            guard count > 0 else { return nil }
+            let tail = String(characters.suffix(count)).trimmingCharacters(in: .whitespaces)
+            let candidate = head + ellipsis + tail
+            return fits(candidate) ? candidate : nil
+        }
+        return result.isEmpty ? nil : result
+    }
+
+    /// The candidate of the largest count in 0...upper that `make` accepts, by
+    /// binary search, else `fallback`.
+    private static func longest(upTo upper: Int, fallback: String, _ make: (Int) -> String?) -> String {
+        var best = fallback
+        var low = 0
+        var high = upper
+        while low <= high {
+            let count = (low + high) / 2
+            if let candidate = make(count) {
+                best = candidate
+                low = count + 1
+            } else {
+                high = count - 1
+            }
+        }
+        return best
+    }
+
+    /// `kept` characters of `characters` around one ellipsis, with no space
+    /// next to it.
+    static func cut(_ characters: [Character], keeping kept: Int, truncation: TitleTruncation)
+        -> String
+    {
+        let trailingCount: Int
+        switch truncation {
+        case .end: trailingCount = 0
+        case .middle: trailingCount = kept / 2
+        case .start: trailingCount = kept
+        }
+        let leading = String(characters.prefix(kept - trailingCount))
+            .trimmingCharacters(in: .whitespaces)
+        let trailing = String(characters.suffix(trailingCount))
+            .trimmingCharacters(in: .whitespaces)
+        return leading + ellipsis + trailing
+    }
+}

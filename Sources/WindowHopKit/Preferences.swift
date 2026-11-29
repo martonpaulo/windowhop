@@ -135,6 +135,8 @@ public final class Preferences {
         /// Added after schema 1, so it has no unversioned name to migrate.
         case panelPadding = "panelPadding.v1"
         case thumbnailWidth = "thumbnailWidth.v1"
+        /// Added after schema 1, so it has no unversioned name to migrate.
+        case titleTruncation = "titleTruncation.v1"
         case showMenuBarItem = "showMenuBarItem.v1"
         case showDockIcon = "showDockIcon.v1"
         /// Sparkle's own name, which it reads and writes; never versioned.
@@ -168,6 +170,8 @@ public final class Preferences {
         /// Points, within `PointSetting.thumbnailWidth`: today's canvas, so an
         /// existing install sees no change (#140).
         public static let thumbnailWidth: Double = 188
+        /// Today's rendering: titles are cut at the end (#144).
+        public static let titleTruncation = TitleTruncation.end
         public static let showMenuBarItem = false
         public static let showDockIcon = false
         public static let automaticUpdateChecks = true
@@ -197,6 +201,7 @@ public final class Preferences {
         .showTabCounts,
         .panelPadding,
         .thumbnailWidth,
+        .titleTruncation,
         .showMenuBarItem,
         .showDockIcon,
         .automaticUpdateChecks,
@@ -223,6 +228,7 @@ public final class Preferences {
         Key.showTabCounts.rawValue: Defaults.showTabCounts,
         Key.panelPadding.rawValue: Defaults.panelPadding,
         Key.thumbnailWidth.rawValue: Defaults.thumbnailWidth,
+        Key.titleTruncation.rawValue: Defaults.titleTruncation.rawValue,
         Key.showMenuBarItem.rawValue: Defaults.showMenuBarItem,
         Key.showDockIcon.rawValue: Defaults.showDockIcon,
         Key.automaticUpdateChecks.rawValue: Defaults.automaticUpdateChecks,
@@ -366,6 +372,11 @@ public final class Preferences {
         }
     }
 
+    /// Where a long title in a tile or the expanded preview gives way (#144).
+    public var titleTruncation: TitleTruncation {
+        didSet { defaults.set(titleTruncation.rawValue, forKey: Key.titleTruncation.rawValue) }
+    }
+
     public var showMenuBarItem: Bool {
         didSet { defaults.set(showMenuBarItem, forKey: Key.showMenuBarItem.rawValue) }
     }
@@ -472,6 +483,9 @@ public final class Preferences {
         storedThumbnailWidth = Self.point(
             defaults, .thumbnailWidth, PointSetting.thumbnailWidth,
             fallback: Defaults.thumbnailWidth)
+        titleTruncation =
+            TitleTruncation(rawValue: Self.string(defaults, .titleTruncation) ?? "")
+            ?? Defaults.titleTruncation
         showMenuBarItem = Self.bool(
             defaults, .showMenuBarItem, fallback: Defaults.showMenuBarItem)
         showDockIcon = Self.bool(
@@ -599,6 +613,7 @@ public final class Preferences {
             case .showTabCounts: showTabCounts = Defaults.showTabCounts
             case .panelPadding: panelPadding = Defaults.panelPadding
             case .thumbnailWidth: thumbnailWidth = Defaults.thumbnailWidth
+            case .titleTruncation: titleTruncation = Defaults.titleTruncation
             case .showMenuBarItem: showMenuBarItem = Defaults.showMenuBarItem
             case .showDockIcon: showDockIcon = Defaults.showDockIcon
             case .automaticUpdateChecks:

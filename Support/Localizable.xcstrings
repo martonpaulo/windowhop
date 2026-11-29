@@ -528,6 +528,16 @@
         }
       }
     },
+    "End" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        }
+      }
+    },
     "Enlarge preview after a pause" : {
       "localizations" : {
         "en" : {
@@ -850,6 +860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu bar"
+          }
+        }
+      }
+    },
+    "Middle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Middle"
           }
         }
       }
@@ -1500,6 +1520,16 @@
         }
       }
     },
+    "Shorten long titles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorten long titles"
+          }
+        }
+      }
+    },
     "Show All" : {
       "localizations" : {
         "en" : {
@@ -1566,6 +1596,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spacing"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         }
       }
@@ -1878,6 +1918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When both are off, open WindowHop again to show this window."
+          }
+        }
+      }
+    },
+    "Where the “…” goes in a window title that is too long to show in full." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the “…” goes in a window title that is too long to show in full."
           }
         }
       }

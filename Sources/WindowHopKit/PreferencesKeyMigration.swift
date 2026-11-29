@@ -25,7 +25,7 @@ public enum PreferencesKeyMigration {
     /// Keys first added after schema 1: born versioned, they never had an
     /// unversioned name to move.
     public static let keysAddedAfterSchemaOne: Set<Preferences.Key> = [
-        .panelPadding, .currentAppShortcut, .thumbnailWidth,
+        .panelPadding, .currentAppShortcut, .thumbnailWidth, .titleTruncation,
     ]
 
     /// Every key that moved, with the name it had before schema 1.
@@ -79,6 +79,8 @@ public enum PreferencesKeyMigration {
             return (value as? String).flatMap(SwitcherDisplayPlacement.init(rawValue:)) != nil
         case .switcherDisplayID:
             return value is String
+        case .titleTruncation:
+            return (value as? String).flatMap(TitleTruncation.init(rawValue:)) != nil
         case .panelPadding, .thumbnailWidth:
             return PointSetting.storedLength(value) != nil
         case .navigationPreviewDelay:

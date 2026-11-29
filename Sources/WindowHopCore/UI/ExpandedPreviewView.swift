@@ -1,4 +1,5 @@
 import AppKit
+import WindowHopKit
 
 /// The dwell result shown entirely inside WindowHop. It presents the latest
 /// snapshot at a larger size without touching application focus or window order.
@@ -48,9 +49,12 @@ final class ExpandedPreviewView: NSView {
     /// The snapshot's own size, which the panel's canvas takes its shape from.
     var imageSize: CGSize? { imageView.image?.size }
 
-    func configure(item: SwitcherItem, image: NSImage) {
+    func configure(
+        item: SwitcherItem, image: NSImage,
+        titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation
+    ) {
         imageView.image = image
-        updateMetadata(item: item)
+        updateMetadata(item: item, titleTruncation: titleTruncation)
     }
 
     /// Drops the snapshot once the view is collapsed; `configure` always
@@ -61,12 +65,26 @@ final class ExpandedPreviewView: NSView {
 
     /// Refreshes everything but the snapshot, so a metadata-only store refresh
     /// keeps the image that is already on screen.
-    func updateMetadata(item: SwitcherItem) {
+    func updateMetadata(
+        item: SwitcherItem, titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation
+    ) {
         badgeView.image = item.icon
+        // one line, so AppKit's own middle and head truncation apply here (#144)
+        titleLabel.lineBreakMode = Self.lineBreakMode(for: titleTruncation)
         titleLabel.stringValue = item.displayTitle
         setAccessibilityValue(String(localized: "Expanded preview of \(item.displayTitle), \(item.appName)"))
         needsLayout = true
     }
+
+    static func lineBreakMode(for truncation: TitleTruncation) -> NSLineBreakMode {
+        switch truncation {
+        case .end: return .byTruncatingTail
+        case .middle: return .byTruncatingMiddle
+        case .start: return .byTruncatingHead
+        }
+    }
+
+    var titleLineBreakModeForTesting: NSLineBreakMode { titleLabel.lineBreakMode }
 
     override func layout() {
         super.layout()

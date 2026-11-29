@@ -793,3 +793,44 @@ extension SharedAppState.PreferencesTests {
         #expect(Preferences(defaults: defaults).thumbnailWidth == 188)
     }
 }
+
+// Title truncation (#144), apart so the suite stays inside SwiftLint's type length.
+extension SharedAppState.PreferencesTests {
+    @Test func titleTruncationDefaultsToEnd() {
+        #expect(preferences.titleTruncation == .end)
+        #expect(Preferences.Defaults.titleTruncation == .end)
+        #expect(Preferences.Key.titleTruncation.rawValue == "titleTruncation.v1")
+        #expect(Preferences.configurableKeys.contains(.titleTruncation))
+    }
+
+    @Test func titleTruncationRoundTripsAsItsRawValue() {
+        preferences.titleTruncation = .start
+
+        #expect(suite.persistentDomain?[Preferences.Key.titleTruncation.rawValue] as? String == "start")
+        #expect(Preferences(defaults: defaults).titleTruncation == .start)
+    }
+
+    @Test func anInvalidStoredTitleTruncationLoadsEnd() {
+        defaults.set("bogus", forKey: Preferences.Key.titleTruncation.rawValue)
+
+        #expect(Preferences(defaults: defaults).titleTruncation == .end)
+    }
+
+    @Test func titleTruncationIsObservable() {
+        let changes = ChangeCounter()
+        observeNextChange(changes) { _ = preferences.titleTruncation }
+
+        preferences.titleTruncation = .middle
+
+        #expect(changes.count == 1)
+    }
+
+    @Test func restoreDefaultsResetsTitleTruncation() {
+        preferences.titleTruncation = .middle
+
+        preferences.restoreDefaults()
+
+        #expect(preferences.titleTruncation == .end)
+        #expect(Preferences(defaults: defaults).titleTruncation == .end)
+    }
+}

@@ -94,6 +94,14 @@ git remote add upstream https://github.com/lwouis/alt-tab-macos
   `Engine/WindowStore.swift` (`snapshot(scope:)`) differ: the default is ⌘`, the key is
   fixed to key code 50, the pid is captured once at session start, and the native ⌘`
   hotkey is consumed in the tap rather than disabled (WindowHop issue [#138](https://github.com/martonpaulo/windowhop/issues/138)).
+- Title truncation. `317a485b:src/logic/MacroPreferences.swift` (`TitleTruncationPreference`:
+  start, middle, end, default end) sets the one-line title field's `lineBreakMode`
+  (`src/ui/main-window/TileTitleView.swift`), and stored the option's index, which
+  `src/logic/PreferencesMigrations.swift` had to swap when the menu was reordered. WindowHop
+  ports the three options and the End default, keeps its two-line tile title by shortening
+  the string itself (`TitleElision`), since AppKit's middle and head truncation collapse a
+  wrapped label to one line, and stores raw values (`titleTruncation.v1`; WindowHop issue
+  [#144](https://github.com/martonpaulo/windowhop/issues/144)).
 
 ## Removed
 
