@@ -19,27 +19,42 @@ public enum WindowActions {
         }
     }
 
-    /// Increases with every activation of another app's window; see activate.
-    private static var activationGeneration = 0
+    /// Increases with every activation, WindowHop's own window included, so
+    /// only the newest one's fall-back runs; see activate (#174).
+    private(set) static var activationGeneration = 0
+
+    /// Brings WindowHop's own window forward, then calls `completion` on the
+    /// main thread. A seam for tests, which must never show or key a window
+    /// nor make the test process frontmost.
+    static var presentOwnWindow: @MainActor (NSWindow, (@MainActor @Sendable () -> Void)?) -> Void = {
+        native, completion in
+        // cooperative NSApp.activate() is sometimes DENIED (macOS 14+ never
+        // saw "real" user input reach WindowHop — the tap consumed it),
+        // leaving the window ordered but behind. The AX frontmost attribute
+        // on our own process is permission-backed and always works — the
+        // same mechanism used for every other app.
+        NSApp.activate()
+        native.makeKeyAndOrderFront(nil)
+        native.orderFrontRegardless()
+        BackgroundWork.axActionsQueue.async {
+            let ownElement = AXUIElementCreateApplication(ProcessInfo.processInfo.processIdentifier)
+            try? ownElement.setAttribute(kAXFrontmostAttribute, true)
+            DispatchQueue.main.async { completion?() }
+        }
+    }
 
     public static func activate(
         _ window: TrackedWindow,
         completion: (@MainActor @Sendable () -> Void)? = nil
     ) {
-        // own Settings window: cooperative NSApp.activate() is sometimes DENIED
-        // (macOS 14+ never saw "real" user input reach WindowHop — the tap
-        // consumed it), leaving the window ordered but behind. The AX frontmost
-        // attribute on our own process is permission-backed and always works —
-        // the same mechanism used for every other app.
+        // Every activation makes the earlier ones' pending fall-backs stale,
+        // the own window's too: otherwise a switch to another app followed
+        // within the fall-back delay by one to Settings pulls that app back
+        // in front of Settings (#174).
+        activationGeneration &+= 1
         if let native = window.nativeWindow {
-            NSApp.activate()
-            native.makeKeyAndOrderFront(nil)
-            native.orderFrontRegardless()
-            BackgroundWork.axActionsQueue.async {
-                let ownElement = AXUIElementCreateApplication(ProcessInfo.processInfo.processIdentifier)
-                try? ownElement.setAttribute(kAXFrontmostAttribute, true)
-                DispatchQueue.main.async { completion?() }
-            }
+            // own Settings window (see presentOwnWindow)
+            presentOwnWindow(native, completion)
             return
         }
         guard let ax = window.ax, let app = window.app else {
@@ -54,7 +69,6 @@ public enum WindowActions {
         // when the app did not become frontmost in time.
         // Only the newest activation may fall back: after two quick switches, the
         // first one's check would otherwise pull focus back to its app.
-        activationGeneration &+= 1
         let generation = activationGeneration
         let pid = app.runningApplication.processIdentifier
         BackgroundWork.axActionsQueue.async {
