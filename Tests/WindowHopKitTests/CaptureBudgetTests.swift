@@ -55,9 +55,8 @@ struct CaptureBudgetTests {
         _ = startWorkers(4..<7, budget: budget, generation: 1, log: log)
         _ = startWorkers(7..<10, budget: budget, generation: 1, log: log)
 
-        await eventually { await log.started.count == 4 }
-        // timing-dependent (#172): a fixed wait proves an absence; #172 replaces it with a condition.
-        try? await Task.sleep(nanoseconds: 20_000_000)
+        // the six others are parked, so no further one can start
+        await eventually { await log.started.count == 4 && budget.waiting == 6 }
         let started = await log.started.count
         #expect(started == 4)
         #expect(budget.inFlight == 4)
@@ -73,8 +72,7 @@ struct CaptureBudgetTests {
         for id in 1...3 {
             _ = startWorkers(id..<id + 1, budget: budget, generation: 1, log: log)
             // let each waiter park before the next one arrives
-            // timing-dependent (#172): a fixed wait proves an absence; #172 replaces it with a condition.
-            try? await Task.sleep(nanoseconds: 10_000_000)
+            await eventually { budget.waiting == id }
         }
 
         budget.release()
@@ -93,13 +91,11 @@ struct CaptureBudgetTests {
         _ = startWorkers(0..<1, budget: budget, generation: 1, log: log)
         await eventually { await log.started == [0] }
         _ = startWorkers(1..<3, budget: budget, generation: 1, log: log)
-        // timing-dependent (#172): a fixed wait proves an absence; #172 replaces it with a condition.
-        try? await Task.sleep(nanoseconds: 20_000_000)
+        await eventually { budget.waiting == 2 }
         let dwell = Task {
             if await budget.acquire(generation: 1, jumpingQueue: true) { await log.start(99) }
         }
-        // timing-dependent (#172): a fixed wait proves an absence; #172 replaces it with a condition.
-        try? await Task.sleep(nanoseconds: 20_000_000)
+        await eventually { budget.waiting == 3 }
 
         budget.release()
         await dwell.value
@@ -114,9 +110,7 @@ struct CaptureBudgetTests {
         let log = Log()
         budget.advance(to: 1)
         _ = startWorkers(0..<5, budget: budget, generation: 1, log: log)
-        await eventually { await log.started.count == 2 }
-        // timing-dependent (#172): a fixed wait proves an absence; #172 replaces it with a condition.
-        try? await Task.sleep(nanoseconds: 20_000_000)
+        await eventually { await log.started.count == 2 && budget.waiting == 3 }
 
         budget.advance(to: 2)
 
@@ -149,8 +143,7 @@ struct CaptureBudgetTests {
         budget.advance(to: 2)
         let log = Log()
         _ = startWorkers(0..<1, budget: budget, generation: 2, log: log)
-        // timing-dependent (#172): a fixed wait proves an absence; #172 replaces it with a condition.
-        try? await Task.sleep(nanoseconds: 20_000_000)
+        await eventually { budget.waiting == 1 }
         let beforeRelease = await log.started
         #expect(beforeRelease == [], "the ceiling spans sessions")
 

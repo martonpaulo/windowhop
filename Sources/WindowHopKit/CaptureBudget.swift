@@ -39,6 +39,10 @@ public final class CaptureBudget {
     /// Captures currently holding a slot.
     public var inFlight: Int { inUse }
 
+    /// Requests parked for a slot, so a caller can observe that a request
+    /// waits instead of sleeping to prove it (#172).
+    public var waiting: Int { waiters.count }
+
     /// Waits for a free slot. Returns true with a slot held, which the caller
     /// must give back with `release()`, or false without one when `requested`
     /// is not, or stops being, the current generation. Work the user is
