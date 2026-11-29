@@ -43,6 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Menu bar item**: the menu now has one **Switch Windows with ⌥⇥** item, checked while
+  switching is on, in place of Disable and Enable; it names your own Open WindowHop shortcut
+  when you record another. A line at the top appears only when Accessibility access is off,
+  with the command that fixes it. Settings… shows ⌘, and Quit WindowHop shows ⌘Q. The menu
+  bar icon is now WindowHop's own two-window mark.
 - **About credit in two lines**: Settings › About now reads "© 2026 Marton Paulo. Licensed under
   GPL-3.0." and, below it, "Originally based on AltTab by lwouis and contributors."
 

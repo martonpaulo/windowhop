@@ -64,6 +64,13 @@ menu bar item. `UpdateManager`, `ConnectedDisplaysModel` and `LaunchAtLoginModel
 and their initializers. The menu bar item and the switcher reach the windows through
 closures, not by naming a global.
 
+`StatusItemController` builds the menu bar item's menu once and refreshes it in place on
+each open. What it shows comes from `WindowHopKit/StatusItemState`: the state, its glyph
+name and accessibility label, the problem row's text (only while Accessibility access is
+off) and the on/off item's one stable title, which names the recorded Open WindowHop
+shortcut ([#162](https://github.com/martonpaulo/windowhop/issues/162)). The controller only maps them to AppKit: the checkmark, key
+equivalents, order and separators.
+
 `WindowStore` has two change consumers. `onChange` is `SwitcherController`'s.
 `onDiagnosticsChange` belongs to Settings › Diagnostics ([#157](https://github.com/martonpaulo/windowhop/issues/157)), through `DiagnosticsSource`: the
 pane's `ListeningPaneController` sets it when the pane appears and clears it when the pane
