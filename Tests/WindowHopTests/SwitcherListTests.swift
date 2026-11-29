@@ -89,6 +89,20 @@ extension SharedAppState {
             #expect(tile.closeControlHitTest(NSPoint(x: close.maxX + 2, y: close.midY)) == nil)
         }
 
+        /// Close is destructive, so it turns red under the pointer, in every
+        /// style, and back when the pointer leaves.
+        @Test func closeTurnsRedUnderThePointer() {
+            for mode in AppearanceMode.allCases {
+                let tile = SwitcherTileView()
+                tile.configure(item: item("a"), mode: mode, showTabCounts: false, canvasWidth: 188, preview: nil)
+                #expect(tile.closeCircleColorForTesting == DesignTokens.overlayCircleColor, "\(mode)")
+                tile.setCloseHoverForTesting(true)
+                #expect(tile.closeCircleColorForTesting == DesignTokens.overlayDestructiveCircleColor, "\(mode)")
+                tile.resetHoverState()
+                #expect(tile.closeCircleColorForTesting == DesignTokens.overlayCircleColor, "\(mode)")
+            }
+        }
+
         /// Hover shows Close, never a second grey bar beside the selection.
         @Test func hoverAddsNoPlateToAnUnselectedRow() {
             let tile = row(item("a"))

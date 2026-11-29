@@ -354,6 +354,8 @@ enum DesignTokens {
     /// close): a filled gray circle with a white glyph — legible on any content.
     static var overlayGlyphColor: NSColor { .white }
     static var overlayCircleColor: NSColor { NSColor(white: 0.3, alpha: 0.85) }
+    /// The Close circle under the pointer: Close is destructive.
+    static var overlayDestructiveCircleColor: NSColor { .systemRed }
 
     // MARK: First-run permission onboarding
     static let onboardingStackSpacing: CGFloat = 16

@@ -7,6 +7,25 @@ private final class OverlayCloseButton: NSButton {
     /// A tile's circle and glyph; a List row draws a smaller one (#147).
     var visibleSize = DesignTokens.closeButtonVisibleSize { didSet { needsDisplay = true } }
     var glyphSize = DesignTokens.closeButtonGlyphSize { didSet { needsDisplay = true } }
+    /// A destructive control turns red under the pointer (interface standard,
+    /// rule 1; Apple HIG, Buttons: a destructive button uses system red).
+    var isPointerInside = false { didSet { if isPointerInside != oldValue { needsDisplay = true } } }
+    var circleColor: NSColor {
+        isPointerInside ? DesignTokens.overlayDestructiveCircleColor : DesignTokens.overlayCircleColor
+    }
+    private var pointerArea: NSTrackingArea?
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let pointerArea { removeTrackingArea(pointerArea) }
+        let area = NSTrackingArea(
+            rect: bounds, options: [.mouseEnteredAndExited, .activeAlways], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        pointerArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) { isPointerInside = true }
+    override func mouseExited(with event: NSEvent) { isPointerInside = false }
 
     override func draw(_ dirtyRect: NSRect) {
         let visible = visibleSize
@@ -14,7 +33,7 @@ private final class OverlayCloseButton: NSButton {
             x: bounds.midX - visible / 2,
             y: bounds.midY - visible / 2,
             width: visible, height: visible)
-        DesignTokens.overlayCircleColor.setFill()
+        circleColor.setFill()
         NSBezierPath(ovalIn: circleRect).fill()
         let configuration = NSImage.SymbolConfiguration(
             pointSize: glyphSize,
@@ -259,6 +278,8 @@ final class SwitcherTileView: NSView {
     var titleFrameForTesting: NSRect { titleLabel.frame }
     var metadataFrameForTesting: NSRect { tabsLabel.frame }
     var metadataCellWidthForTesting: CGFloat { tabsLabel.cell?.cellSize.width ?? 0 }
+    func setCloseHoverForTesting(_ inside: Bool) { closeButton.isPointerInside = inside }
+    var closeCircleColorForTesting: NSColor { closeButton.circleColor }
     var titleBaselineForTesting: CGFloat { titleLabel.frame.maxY - titleLabel.firstBaselineOffsetFromTop }
     var metadataBaselineForTesting: CGFloat { tabsLabel.frame.maxY - tabsLabel.firstBaselineOffsetFromTop }
     var titleFontForTesting: NSFont? { titleLabel.font }
@@ -852,12 +873,14 @@ final class SwitcherTileView: NSView {
     override func mouseExited(with event: NSEvent) {
         isHovered = false
         closeButton.isHidden = true
+        closeButton.isPointerInside = false
     }
 
     /// Pooled tiles can be hidden/reused while a stale hover state lingers.
     func resetHoverState() {
         isHovered = false
         closeButton.isHidden = true
+        closeButton.isPointerInside = false
     }
 
     /// Offscreen render harness hook. Production visibility continues to be
