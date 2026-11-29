@@ -1,4 +1,5 @@
 import AppKit
+import Synchronization
 import Testing
 
 @testable import WindowHopCore
@@ -42,7 +43,10 @@ extension SharedAppState {
             let isolated = try IsolatedPreferences()
             defer { isolated.remove() }
             let store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
-            let apps = (0..<40).map { _ in TrackedApp(process, router: store.router) }
+            let retries = HeldRetries()
+            let apps = (0..<40).map { _ in
+                TrackedApp(process, router: store.router, retryScheduler: retries.schedule)
+            }
             for (index, app) in apps.enumerated() {
                 app.startObserving()
                 app.startObserving()
@@ -55,10 +59,41 @@ extension SharedAppState {
             _ = await phases(of: apps)
             for app in apps { app.stopObserving() }
             for app in apps { app.startObserving() }
-            // outlive two retry delays: every pending retry must find its generation stale
-            // timing-dependent (#172): outlives the retry delays by wall clock; #172 injects a clock.
-            try await Task.sleep(for: .seconds(1.2))
+            // run every retry the observers scheduled, now, instead of outliving their
+            // delays (#172): each must find its generation stale and schedule no other
+            for _ in 0..<AppObserverRetryRounds.max {
+                guard retries.runAll(on: BackgroundWork.axReadsQueue) > 0 else { break }
+                _ = await phases(of: apps)
+            }
+            #expect(retries.pending == 0, "a stale retry scheduled another")
             #expect(await phases(of: apps) == Array(repeating: .stopped, count: apps.count))
         }
     }
+}
+
+/// Holds the observers' retries instead of waiting out their delays (#172).
+private final class HeldRetries: Sendable {
+    private let work = Mutex<[@Sendable () -> Void]>([])
+
+    var pending: Int { work.withLock { $0.count } }
+
+    /// The `AppObserver.RetryScheduler` the test injects: it ignores the delay.
+    var schedule: AppObserver.RetryScheduler {
+        { [self] _, retry in work.withLock { $0.append(retry) } }
+    }
+
+    /// Queues every held retry on `queue`, where retries run; returns how many.
+    func runAll(on queue: DispatchQueue) -> Int {
+        let due = work.withLock { held in
+            defer { held.removeAll() }
+            return held
+        }
+        for retry in due { queue.async(execute: retry) }
+        return due.count
+    }
+}
+
+/// A bound on retry rounds; a stale generation schedules none, so one round suffices.
+private enum AppObserverRetryRounds {
+    static let max = 3
 }

@@ -23,11 +23,15 @@ public final class TrackedApp {
     private var kvObservers: [NSKeyValueObservation] = []
     private var cachedIcon: NSImage?
 
-    init(_ runningApplication: NSRunningApplication, router: AXNotificationRouter) {
+    init(
+        _ runningApplication: NSRunningApplication, router: AXNotificationRouter,
+        retryScheduler: @escaping AppObserver.RetryScheduler = AppObserver.scheduleOnReadsQueue
+    ) {
         self.runningApplication = runningApplication
         pid = runningApplication.processIdentifier
         axElement = AXUIElementCreateApplication(pid)
-        observer = AppObserver(pid: pid, axElement: axElement, router: router)
+        observer = AppObserver(
+            pid: pid, axElement: axElement, router: router, retryScheduler: retryScheduler)
         name = runningApplication.localizedName
         bundleIdentifier = runningApplication.bundleIdentifier
         executablePath = runningApplication.executableURL?.path
@@ -116,7 +120,17 @@ actor AppObserver {
     private static let subscriptionRetries = 30
     private static let subscriptionRetryDelay = 0.5
 
+    /// Runs a retry after a delay. Production waits on the AX reads queue;
+    /// tests inject one that holds the work and runs it on demand, so no test
+    /// waits on the wall clock (#172). The work must run on the reads queue.
+    typealias RetryScheduler = @Sendable (_ delay: TimeInterval, _ work: @escaping @Sendable () -> Void) -> Void
+
+    static let scheduleOnReadsQueue: RetryScheduler = { delay, work in
+        BackgroundWork.axReadsQueue.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
     nonisolated let pid: pid_t
+    private nonisolated let retryScheduler: RetryScheduler
     private nonisolated let axElement: AXUIElement
     /// Held strongly: the AXObserver's notifications carry it as an unretained
     /// `refcon`, so it must outlive `axObserver`.
@@ -130,8 +144,12 @@ actor AppObserver {
         BackgroundWork.axReadsQueue.asUnownedSerialExecutor()
     }
 
-    init(pid: pid_t, axElement: AXUIElement, router: AXNotificationRouter) {
+    init(
+        pid: pid_t, axElement: AXUIElement, router: AXNotificationRouter,
+        retryScheduler: @escaping RetryScheduler = AppObserver.scheduleOnReadsQueue
+    ) {
         self.pid = pid
+        self.retryScheduler = retryScheduler
         self.axElement = axElement
         self.router = router
     }
@@ -164,7 +182,7 @@ actor AppObserver {
         case .subscribe(let generation):
             handle(subscribeFirstNotification(generation: generation))
         case .scheduleRetry(let generation, let delay):
-            BackgroundWork.axReadsQueue.asyncAfter(deadline: .now() + delay) { [weak self] in
+            retryScheduler(delay) { [weak self] in
                 self?.assumeIsolated { $0.handle(.retryDue(generation: generation)) }
             }
         case .subscribeRemainingNotifications(let generation):
@@ -254,9 +272,7 @@ actor AppObserver {
             try element.subscribe(axObserver, notification, refcon: router.refcon)
         } catch {
             guard attemptsLeft > 1 else { return }
-            BackgroundWork.axReadsQueue.asyncAfter(
-                deadline: .now() + AppObserver.subscriptionRetryDelay
-            ) { [weak self] in
+            retryScheduler(AppObserver.subscriptionRetryDelay) { [weak self] in
                 self?.assumeIsolated {
                     $0.subscribe(
                         element, to: notification, generation: generation,
