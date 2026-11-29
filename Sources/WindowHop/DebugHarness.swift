@@ -175,31 +175,7 @@ enum DebugHarness {
             finishOne()
         }
 
-        // Shorten long titles (#144): what showing 120 long-title tiles costs in
-        // each mode, as the overflow line above; Middle and Start measure each cut
-        let longTitles = longTitleDemoItems()
-        let manyLongTitles = (0..<120).map { index in
-            let item = longTitles[index % longTitles.count]
-            return SwitcherItem(
-                id: index, window: nil, title: item.title, displayTitle: item.displayTitle,
-                appName: item.appName, icon: item.icon, tabCount: item.tabCount)
-        }
-        for truncation in TitleTruncation.allCases {
-            let suite = preferencesSuiteName + ".titles-" + truncation.rawValue
-            let titlePreferences = makePreferences(suite: suite)
-            titlePreferences.appearanceMode = .windowPreviews
-            titlePreferences.titleTruncation = truncation
-            let titlePanel = SwitcherPanel(
-                preferences: titlePreferences, previews: PreviewProvider(preferences: titlePreferences),
-                rasterizableBackground: true)
-            let start = CFAbsoluteTimeGetCurrent()
-            titlePanel.show(items: manyLongTitles, selectedIndex: 0, presentationMode: .persistent)
-            writeLine(
-                "long titles \(truncation.rawValue): 120 tiles in "
-                    + "\(String(format: "%.1f", (CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
-            titlePanel.hide()
-            UserDefaults.standard.removePersistentDomain(forName: suite)
-        }
+        measureLongTitles()
 
         // preview appearance, populated with synthetic window images (real
         // captures need Screen Recording; the layout under test is identical)
@@ -291,19 +267,7 @@ enum DebugHarness {
         // Shorten long titles (#144): each mode in Window Previews, where the
         // tile is narrowest for its text.
         renderPanelVariants(
-            TitleTruncation.allCases.map { truncation in
-                ("switcher-titles-\(truncation.rawValue)", true, { $0.titleTruncation = truncation })
-            }
-                + [width.lowerBound, width.upperBound].map { value in
-                    (
-                        "switcher-titles-middle-\(Int(value))", true,
-                        {
-                            $0.titleTruncation = .middle
-                            $0.thumbnailWidth = value
-                        }
-                    )
-                },
-            items: longTitleDemoItems,
+            longTitleVariants(), items: longTitleDemoItems,
             begin: { pending += 1 }, write: write, finish: finishOne)
         // The real multi-pane controller, so every render carries the window's
         // own title bar and pane toolbar rather than a bare content view.
@@ -491,36 +455,6 @@ enum DebugHarness {
             DemoRow("Notes.txt", "TextEdit", "com.apple.TextEdit", nil, "file:///Users/demo/Personal/Notes.txt", false),
             DemoRow("Terminal", "Terminal", "com.apple.Terminal", 2, nil, false),
             DemoRow("WindowHop Settings", "WindowHop", "WindowHop", nil, nil, true),
-        ])
-    }
-
-    /// Long titles for the Shorten long titles renders (#144): a shared
-    /// editor suffix, a browser profile, a long #92 collision pair and an
-    /// emoji. `demoItems()` stays as it is, because the site's screenshots use it.
-    private static func longTitleDemoItems() -> [SwitcherItem] {
-        let code = "com.microsoft.VSCode"
-        return items(from: [
-            DemoRow(
-                "windowhop — Sources/WindowHopCore/UI/SwitcherTileView.swift — Visual Studio Code",
-                "Code", code, nil, nil, false),
-            DemoRow(
-                "windowhop — Sources/WindowHopKit/AppearanceOptions.swift — Visual Studio Code",
-                "Code", code, nil, nil, false),
-            DemoRow(
-                "Quarterly planning and budget review notes — Work — Google Chrome",
-                "Chrome", "com.google.Chrome", 9, nil, false),
-            DemoRow(
-                "Meeting notes for the design review of the onboarding flow.txt", "TextEdit",
-                "com.apple.TextEdit", nil,
-                "file:///Users/demo/Work/Meeting%20notes%20for%20the%20design%20review%20of%20the%20onboarding%20flow.txt",
-                false),
-            DemoRow(
-                "Meeting notes for the design review of the onboarding flow.txt", "TextEdit",
-                "com.apple.TextEdit", nil,
-                "file:///Users/demo/Personal/Meeting%20notes%20for%20the%20design%20review%20of%20the%20onboarding%20flow.txt",
-                false),
-            DemoRow(
-                "🎉 Launch checklist for the café opening weekend — Notes", "Notes", "com.apple.Notes", nil, nil, false),
         ])
     }
 
@@ -773,5 +707,85 @@ enum DebugHarness {
         }
         writeLine("accessibility=\(AccessibilityPermission.isGranted ? "authorized" : "unavailable")")
         writeLine("screen-recording=\(screenRecording)")
+    }
+}
+
+// Shorten long titles (#144), apart so the enum stays inside SwiftLint's type length.
+extension DebugHarness {
+    /// What showing 120 long-title tiles costs in each mode, as the overflow
+    /// line of `--render-ui`; Middle and Start measure each cut.
+    fileprivate static func measureLongTitles() {
+        let longTitles = longTitleDemoItems()
+        let manyLongTitles = (0..<120).map { index in
+            let item = longTitles[index % longTitles.count]
+            return SwitcherItem(
+                id: index, window: nil, title: item.title, displayTitle: item.displayTitle,
+                appName: item.appName, icon: item.icon, tabCount: item.tabCount)
+        }
+        for truncation in TitleTruncation.allCases {
+            let suite = preferencesSuiteName + ".titles-" + truncation.rawValue
+            let titlePreferences = makePreferences(suite: suite)
+            titlePreferences.appearanceMode = .windowPreviews
+            titlePreferences.titleTruncation = truncation
+            let titlePanel = SwitcherPanel(
+                preferences: titlePreferences, previews: PreviewProvider(preferences: titlePreferences),
+                rasterizableBackground: true)
+            let start = CFAbsoluteTimeGetCurrent()
+            titlePanel.show(items: manyLongTitles, selectedIndex: 0, presentationMode: .persistent)
+            writeLine(
+                "long titles \(truncation.rawValue): 120 tiles in "
+                    + "\(String(format: "%.1f", (CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
+            titlePanel.hide()
+            UserDefaults.standard.removePersistentDomain(forName: suite)
+        }
+    }
+
+    /// Each title mode, then Middle at the smallest and largest Thumbnail size.
+    fileprivate static func longTitleVariants() -> [(
+        name: String, previews: Bool, configure: (Preferences) -> Void
+    )] {
+        let width = PointSetting.thumbnailWidth.range
+        return TitleTruncation.allCases.map { truncation in
+            ("switcher-titles-\(truncation.rawValue)", true, { $0.titleTruncation = truncation })
+        }
+            + [width.lowerBound, width.upperBound].map { value in
+                (
+                    "switcher-titles-middle-\(Int(value))", true,
+                    {
+                        $0.titleTruncation = .middle
+                        $0.thumbnailWidth = value
+                    }
+                )
+            }
+    }
+
+    /// Long titles for the Shorten long titles renders (#144): a shared
+    /// editor suffix, a browser profile, a long #92 collision pair and an
+    /// emoji. `demoItems()` stays as it is, because the site's screenshots use it.
+    fileprivate static func longTitleDemoItems() -> [SwitcherItem] {
+        let code = "com.microsoft.VSCode"
+        return items(from: [
+            DemoRow(
+                "windowhop — Sources/WindowHopCore/UI/SwitcherTileView.swift — Visual Studio Code",
+                "Code", code, nil, nil, false),
+            DemoRow(
+                "windowhop — Sources/WindowHopKit/AppearanceOptions.swift — Visual Studio Code",
+                "Code", code, nil, nil, false),
+            DemoRow(
+                "Quarterly planning and budget review notes — Work — Google Chrome",
+                "Chrome", "com.google.Chrome", 9, nil, false),
+            DemoRow(
+                "Meeting notes for the design review of the onboarding flow.txt", "TextEdit",
+                "com.apple.TextEdit", nil,
+                "file:///Users/demo/Work/Meeting%20notes%20for%20the%20design%20review%20of%20the%20onboarding%20flow.txt",
+                false),
+            DemoRow(
+                "Meeting notes for the design review of the onboarding flow.txt", "TextEdit",
+                "com.apple.TextEdit", nil,
+                "file:///Users/demo/Personal/Meeting%20notes%20for%20the%20design%20review%20of%20the%20onboarding%20flow.txt",
+                false),
+            DemoRow(
+                "🎉 Launch checklist for the café opening weekend — Notes", "Notes", "com.apple.Notes", nil, nil, false),
+        ])
     }
 }
