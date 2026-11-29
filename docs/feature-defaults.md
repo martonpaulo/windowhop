@@ -5,6 +5,16 @@ user-facing key participates in `Preferences.configurableKeys`, except one that 
 system registration (launch at login), and a regression test fails when a new
 configurable key is omitted from Restore Defaults without that explicit exception.
 
+## Contents
+
+- [Key names](#key-names)
+- [Bundle identifier move](#bundle-identifier-move)
+- [WindowHop 1.3.1 decisions](#windowhop-131-decisions)
+- [WindowHop 1.4.0 decisions](#windowhop-140-decisions)
+- [WindowHop 1.5.0 decisions](#windowhop-150-decisions)
+- [WindowHop 1.6.0 decisions](#windowhop-160-decisions)
+- [Unreleased decisions](#unreleased-decisions)
+
 ## Key names
 
 Every `Preferences.Key` that WindowHop owns is stored under a constant, versioned name,
