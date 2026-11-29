@@ -892,6 +892,48 @@ extension SharedAppState.PreferencesTests {
     }
 }
 
+// The app badge (#141), apart so the suite stays inside SwiftLint's type length.
+extension SharedAppState.PreferencesTests {
+    @Test func theBadgeDefaultsToBottomRightAt48() {
+        #expect(preferences.previewBadgeStyle == PreviewBadgeStyle(placement: .bottomRight, size: 48))
+        for key in [Preferences.Key.previewBadgePlacement, .previewBadgeSize] {
+            #expect(Preferences.configurableKeys.contains(key))
+            #expect(PreferencesKeyMigration.keysAddedAfterSchemaOne.contains(key))
+        }
+        #expect(Preferences.Key.previewBadgePlacement.rawValue == "previewBadgePlacement.v1")
+        #expect(Preferences.Key.previewBadgeSize.rawValue == "previewBadgeSize.v1")
+    }
+
+    @Test func theBadgeSettingsRoundTrip() {
+        preferences.previewBadgePlacement = .center
+        preferences.previewBadgeSize = 60
+
+        #expect(suite.persistentDomain?[Preferences.Key.previewBadgePlacement.rawValue] as? String == "center")
+        #expect(Preferences(defaults: defaults).previewBadgeStyle == PreviewBadgeStyle(placement: .center, size: 60))
+    }
+
+    @Test func invalidStoredBadgeSettingsLoadRepaired() {
+        defaults.set("topLeft", forKey: Preferences.Key.previewBadgePlacement.rawValue)
+        defaults.set(90.0, forKey: Preferences.Key.previewBadgeSize.rawValue)
+
+        let loaded = Preferences(defaults: defaults)
+        #expect(loaded.previewBadgePlacement == .bottomRight)
+        #expect(loaded.previewBadgeSize == 64)
+        preferences.previewBadgeSize = 10
+        #expect(preferences.previewBadgeSize == 32)
+    }
+
+    @Test func restoreDefaultsResetsTheBadge() {
+        preferences.previewBadgePlacement = .center
+        preferences.previewBadgeSize = 33
+
+        preferences.restoreDefaults()
+
+        #expect(preferences.previewBadgeStyle == PreviewBadgeStyle())
+        #expect(Preferences(defaults: defaults).previewBadgeStyle == PreviewBadgeStyle())
+    }
+}
+
 // Icon size (#145), apart so the suite stays inside SwiftLint's type length.
 extension SharedAppState.PreferencesTests {
     @Test func iconSizeDefaultsToTodaysLargeIcon() {

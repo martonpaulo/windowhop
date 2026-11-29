@@ -431,6 +431,7 @@ public final class SwitcherPanel: NSPanel {
         else { return }
         let wasShowing = expandedPreviewID == id
         expandedPreviewID = id
+        expandedPreviewView.badgeStyle = preferences.previewBadgeStyle
         expandedPreviewView.configure(
             item: item, image: image, titleTruncation: preferences.titleTruncation)
         if !wasShowing {
@@ -503,10 +504,12 @@ public final class SwitcherPanel: NSPanel {
         let iconSize = CGFloat(preferences.iconSize)
         let titleTruncation = preferences.titleTruncation
         let spec = Self.tileCaptureSpec(preferences)
+        let badgeStyle = preferences.previewBadgeStyle
         let contents = items.map {
             SwitcherTileView.Content(
                 item: $0, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
-                iconSize: iconSize, titleTruncation: titleTruncation, previewScaling: spec.scaling)
+                iconSize: iconSize, titleTruncation: titleTruncation, previewScaling: spec.scaling,
+                badgeStyle: badgeStyle)
         }
         let plan = TileReusePlan.make(
             current: tilePool.map(\.shown),
@@ -526,6 +529,7 @@ public final class SwitcherPanel: NSPanel {
                     iconSize: iconSize,
                     titleTruncation: titleTruncation,
                     previewScaling: spec.scaling,
+                    badgeStyle: badgeStyle,
                     preview: cached,
                     presentation: availability.presentation(
                         for: item.id, hasImage: cached != nil))

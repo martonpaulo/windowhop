@@ -16,13 +16,14 @@ extension SharedAppState {
         ]
 
         private func tile(
-            _ imageSize: NSSize?, scaling: PreviewScaling, canvasWidth: CGFloat = 188
+            _ imageSize: NSSize?, scaling: PreviewScaling, canvasWidth: CGFloat = 188,
+            badgeStyle: PreviewBadgeStyle = PreviewBadgeStyle()
         ) -> SwitcherTileView {
             let tile = SwitcherTileView()
             tile.configure(
                 item: SwitcherItem(id: "t", window: nil, title: "Window", appName: "App", icon: nil, tabCount: nil),
                 mode: .windowPreviews, showTabCounts: false, canvasWidth: canvasWidth,
-                previewScaling: scaling, preview: imageSize.map(NSImage.init(size:)))
+                previewScaling: scaling, badgeStyle: badgeStyle, preview: imageSize.map(NSImage.init(size:)))
             tile.frame = NSRect(
                 origin: .zero,
                 size: SwitcherTileView.Metrics.metrics(
@@ -62,6 +63,35 @@ extension SharedAppState {
             #expect(
                 tile(Self.sources[1], scaling: .fill).previewImageFrameForTesting
                     != tile(Self.sources[1], scaling: .fit).previewImageFrameForTesting)
+        }
+
+        /// The tile's badge, loaded or still a placeholder, is the shared rule's
+        /// frame on the canvas at every thumbnail width and both placements (#141).
+        @Test(arguments: [128.0, 188.0, 360.0])
+        func theBadgeUsesTheSharedRule(width: Double) {
+            for placement in PreviewBadgePlacement.allCases {
+                for size in [32.0, 48.0, 64.0] {
+                    let style = PreviewBadgeStyle(placement: placement, size: size)
+                    for source in [Self.sources[0], nil] {
+                        let tile = tile(source, scaling: .fill, canvasWidth: width, badgeStyle: style)
+                        let canvas = tile.previewCanvasFrameForTesting
+                        let expected = PreviewBadgeLayout.frame(
+                            canvas: canvas, placement: placement,
+                            side: PreviewBadgeLayout.tileSide(size: size, canvasWidth: width),
+                            cornerOverlap: DesignTokens.previewOverlayOverlap)
+                        #expect(tile.badgeFrameForTesting == expected, "\(placement) \(size) at \(width)")
+                    }
+                }
+            }
+        }
+
+        /// The defaults keep the earlier 48 pt bottom-right badge at 188 pt.
+        @Test func theDefaultBadgeIsUnchanged() {
+            let tile = tile(Self.sources[0], scaling: .fill)
+            let canvas = tile.previewCanvasFrameForTesting
+            #expect(
+                tile.badgeFrameForTesting
+                    == NSRect(x: canvas.maxX - 48 + 8, y: canvas.minY - 8, width: 48, height: 48))
         }
 
         /// The bands show the existing semantic surface, resolved in each

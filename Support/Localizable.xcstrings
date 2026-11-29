@@ -319,6 +319,26 @@
         }
       }
     },
+    "App icon position" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App icon position"
+          }
+        }
+      }
+    },
+    "App icon size" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App icon size"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "en" : {
@@ -339,6 +359,16 @@
         }
       }
     },
+    "Bottom right" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom right"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "en" : {
@@ -355,6 +385,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Captured only while the switcher is open. Never saved to disk or sent."
+          }
+        }
+      }
+    },
+    "Center" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center"
           }
         }
       }
@@ -910,6 +950,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install Update…"
+          }
+        }
+      }
+    },
+    "Its size at the default %@ pt thumbnail. It grows and shrinks with the thumbnail, up to %@ pt. Now %@ pt." : {
+      "comment" : "The placeholders are point sizes: the default thumbnail width, the largest icon and the icon drawn now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its size at the default %@ pt thumbnail. It grows and shrinks with the thumbnail, up to %@ pt. Now %@ pt."
           }
         }
       }
@@ -2262,6 +2313,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When both are off, open WindowHop again to show this window."
+          }
+        }
+      }
+    },
+    "Where each preview shows its app's icon." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where each preview shows its app's icon."
           }
         }
       }

@@ -339,8 +339,11 @@ lays out the grid for both the panel and the Settings miniature ([#142](https://
   captures: `AppearanceMode.capturesWindowPreviews` is the one rule the provider, the panel's
   permission button and Settings read.
 - **Window Previews**: a window snapshot that covers its card, with the app icon as a
-  bottom-right badge overlapping the fixed preview canvas by the same amount on both
-  edges. Every canvas is the same fixed 16:10 shape
+  badge on the fixed preview canvas: at the bottom right, overlapping it by the same amount
+  on both edges, or at its center (App icon position). `PreviewBadgeLayout` is the one rule
+  for its size and frame in the tile and the expanded preview: App icon size is the badge at
+  the default 188 pt canvas, scaled in proportion to the canvas width and never above 64 pt;
+  the expanded badge is that size times 56/48 ([#141](https://github.com/martonpaulo/windowhop/issues/141)). Every canvas is the same fixed 16:10 shape
   (`DesignTokens.previewCanvasAspect`), `thumbnailWidth` wide (128–360 pt, default 188 pt;
   the tile adds `tileLabelInset` on each side). Captures are requested at that canvas size
   times the backing scale, and the cache tags each snapshot with the `TileCaptureSpec` it

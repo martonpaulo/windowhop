@@ -154,6 +154,10 @@ public final class Preferences {
         case titleTruncation = "titleTruncation.v1"
         /// Added after schema 1, so it has no unversioned name to migrate.
         case previewScaling = "previewScaling.v1"
+        /// Added after schema 1, so it has no unversioned name to migrate.
+        case previewBadgePlacement = "previewBadgePlacement.v1"
+        /// Added after schema 1, so it has no unversioned name to migrate.
+        case previewBadgeSize = "previewBadgeSize.v1"
         case showMenuBarItem = "showMenuBarItem.v1"
         case showDockIcon = "showDockIcon.v1"
         /// Sparkle's own name, which it reads and writes; never versioned.
@@ -194,6 +198,11 @@ public final class Preferences {
         public static let titleTruncation = TitleTruncation.end
         /// Today's rendering: snapshots cover their canvas (#127, #146).
         public static let previewScaling = PreviewScaling.fill
+        /// Today's corner anchor (#141).
+        public static let previewBadgePlacement = PreviewBadgePlacement.bottomRight
+        /// Points at the default thumbnail width, within
+        /// `PointSetting.previewBadgeSize`: today's badge (#141).
+        public static let previewBadgeSize: Double = 48
         public static let showMenuBarItem = false
         public static let showDockIcon = false
         public static let automaticUpdateChecks = true
@@ -226,6 +235,8 @@ public final class Preferences {
         .iconSize,
         .titleTruncation,
         .previewScaling,
+        .previewBadgePlacement,
+        .previewBadgeSize,
         .showMenuBarItem,
         .showDockIcon,
         .automaticUpdateChecks,
@@ -255,6 +266,8 @@ public final class Preferences {
         Key.iconSize.rawValue: Defaults.iconSize,
         Key.titleTruncation.rawValue: Defaults.titleTruncation.rawValue,
         Key.previewScaling.rawValue: Defaults.previewScaling.rawValue,
+        Key.previewBadgePlacement.rawValue: Defaults.previewBadgePlacement.rawValue,
+        Key.previewBadgeSize.rawValue: Defaults.previewBadgeSize,
         Key.showMenuBarItem.rawValue: Defaults.showMenuBarItem,
         Key.showDockIcon.rawValue: Defaults.showDockIcon,
         Key.automaticUpdateChecks.rawValue: Defaults.automaticUpdateChecks,
@@ -420,6 +433,32 @@ public final class Preferences {
         didSet { defaults.set(previewScaling.rawValue, forKey: Key.previewScaling.rawValue) }
     }
 
+    /// Where the Window Previews app badge sits (#141).
+    public var previewBadgePlacement: PreviewBadgePlacement {
+        didSet {
+            defaults.set(previewBadgePlacement.rawValue, forKey: Key.previewBadgePlacement.rawValue)
+        }
+    }
+
+    /// Always inside `PointSetting.previewBadgeSize`, as `storedPanelPadding`.
+    private var storedPreviewBadgeSize: Double
+
+    /// The Window Previews app badge in points at the default thumbnail width;
+    /// `PreviewBadgeLayout` scales it (#141).
+    public var previewBadgeSize: Double {
+        get { storedPreviewBadgeSize }
+        set {
+            storedPreviewBadgeSize = PointSetting.previewBadgeSize.clamped(
+                newValue, fallback: Defaults.previewBadgeSize)
+            defaults.set(storedPreviewBadgeSize, forKey: Key.previewBadgeSize.rawValue)
+        }
+    }
+
+    /// Both badge settings, as the tile and the expanded preview read them.
+    public var previewBadgeStyle: PreviewBadgeStyle {
+        PreviewBadgeStyle(placement: previewBadgePlacement, size: previewBadgeSize)
+    }
+
     public var showMenuBarItem: Bool {
         didSet { defaults.set(showMenuBarItem, forKey: Key.showMenuBarItem.rawValue) }
     }
@@ -530,6 +569,11 @@ public final class Preferences {
             defaults, .iconSize, PointSetting.iconSize, fallback: Defaults.iconSize)
         titleTruncation = Self.option(defaults, .titleTruncation, fallback: Defaults.titleTruncation)
         previewScaling = Self.option(defaults, .previewScaling, fallback: Defaults.previewScaling)
+        previewBadgePlacement = Self.option(
+            defaults, .previewBadgePlacement, fallback: Defaults.previewBadgePlacement)
+        storedPreviewBadgeSize = Self.point(
+            defaults, .previewBadgeSize, PointSetting.previewBadgeSize,
+            fallback: Defaults.previewBadgeSize)
         showMenuBarItem = Self.bool(
             defaults, .showMenuBarItem, fallback: Defaults.showMenuBarItem)
         showDockIcon = Self.bool(
@@ -667,6 +711,8 @@ public final class Preferences {
             case .iconSize: iconSize = Defaults.iconSize
             case .titleTruncation: titleTruncation = Defaults.titleTruncation
             case .previewScaling: previewScaling = Defaults.previewScaling
+            case .previewBadgePlacement: previewBadgePlacement = Defaults.previewBadgePlacement
+            case .previewBadgeSize: previewBadgeSize = Defaults.previewBadgeSize
             case .showMenuBarItem: showMenuBarItem = Defaults.showMenuBarItem
             case .showDockIcon: showDockIcon = Defaults.showDockIcon
             case .automaticUpdateChecks:

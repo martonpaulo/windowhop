@@ -118,6 +118,15 @@ extension SharedAppState {
             #expect(!panel.tileShowsPreviewForTesting(at: 0))
         }
 
+        /// A pooled tile must take the new badge settings, not keep the frame
+        /// it laid out for the previous ones (#141).
+        @Test func badgeChangeReconfiguresEveryTile() throws {
+            #expect(
+                !panelAfterSettingChange { preferences.previewBadgePlacement = .center }.tileShowsPreviewForTesting(
+                    at: 0))
+            #expect(!panelAfterSettingChange { preferences.previewBadgeSize = 32 }.tileShowsPreviewForTesting(at: 0))
+        }
+
         @Test func aNewSessionReconfiguresTilesItAlreadyShowed() throws {
             let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
             panel.show(items: [item("a")], selectedIndex: 0, presentationMode: .persistent)

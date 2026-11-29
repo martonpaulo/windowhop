@@ -263,6 +263,13 @@ enum DebugHarness {
                 if let contentView = previewPanel.contentView {
                     write(contentView, "switcher-expanded-\(suffix)")
                 }
+                // the expanded badge at Center (#141), then the default again
+                previewPreferences.previewBadgePlacement = .center
+                previewPanel.showExpandedPreview(id: previewItems[1].id, image: expandedImage)
+                if let contentView = previewPanel.contentView {
+                    write(contentView, "switcher-expanded-center-\(suffix)")
+                }
+                previewPreferences.previewBadgePlacement = Preferences.Defaults.previewBadgePlacement
                 previewPanel.hideExpandedPreview()
                 previewPanel.setPreviewPermissionStatus(.denied)
                 if let contentView = previewPanel.contentView {
@@ -783,6 +790,30 @@ extension DebugHarness {
             + [icon.lowerBound, icon.upperBound].map { value in
                 ("switcher-icons-\(Int(value))", false, { $0.iconSize = value })
             }
+            + badgeVariants()
+    }
+
+    /// The app badge (#141): Center at the smallest, default and largest
+    /// Thumbnail size, and the smallest and largest App icon size at the
+    /// default width. The proportional bottom-right badge at the width bounds
+    /// is in `switcher-previews-{128,360}`.
+    fileprivate static func badgeVariants() -> [(
+        name: String, previews: Bool, configure: (Preferences) -> Void
+    )] {
+        let width = PointSetting.thumbnailWidth.range
+        let size = PointSetting.previewBadgeSize.range
+        return [width.lowerBound, Preferences.Defaults.thumbnailWidth, width.upperBound].map { value in
+            (
+                "switcher-previews-badge-center-\(Int(value))", true,
+                {
+                    $0.previewBadgePlacement = .center
+                    $0.thumbnailWidth = value
+                }
+            )
+        }
+            + [size.lowerBound, size.upperBound].map { value in
+                ("switcher-previews-badge-\(Int(value))", true, { $0.previewBadgeSize = value })
+            }
     }
 
     /// Every variant render beside the defaults: sizes, long titles and List.
@@ -902,6 +933,7 @@ enum SizeBound {
         preferences.iconSize = value(.iconSize, Preferences.Defaults.iconSize)
         preferences.thumbnailWidth = value(.thumbnailWidth, Preferences.Defaults.thumbnailWidth)
         preferences.panelPadding = value(.panelPadding, Preferences.Defaults.panelPadding)
+        preferences.previewBadgeSize = value(.previewBadgeSize, Preferences.Defaults.previewBadgeSize)
     }
 }
 

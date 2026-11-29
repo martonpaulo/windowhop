@@ -64,14 +64,22 @@
 	<string>App Icons</string>
 	<key>App hidden</key>
 	<string>App hidden</string>
+	<key>App icon position</key>
+	<string>App icon position</string>
+	<key>App icon size</key>
+	<string>App icon size</string>
 	<key>Appearance</key>
 	<string>Appearance</string>
 	<key>Apps</key>
 	<string>Apps</string>
+	<key>Bottom right</key>
+	<string>Bottom right</string>
 	<key>Cancel</key>
 	<string>Cancel</string>
 	<key>Captured only while the switcher is open. Never saved to disk or sent.</key>
 	<string>Captured only while the switcher is open. Never saved to disk or sent.</string>
+	<key>Center</key>
+	<string>Center</string>
 	<key>Check for Updates…</key>
 	<string>Check for Updates…</string>
 	<key>Check for updates automatically</key>
@@ -182,6 +190,8 @@
 	<string>Include windows from</string>
 	<key>Install Update…</key>
 	<string>Install Update…</string>
+	<key>Its size at the default %@ pt thumbnail. It grows and shrinks with the thumbnail, up to %@ pt. Now %@ pt.</key>
+	<string>Its size at the default %@ pt thumbnail. It grows and shrinks with the thumbnail, up to %@ pt. Now %@ pt.</string>
 	<key>Key %@</key>
 	<string>Key %@</string>
 	<key>Last checked %@.</key>
@@ -450,6 +460,8 @@
 	<string>Welcome to WindowHop</string>
 	<key>When both are off, open WindowHop again to show this window.</key>
 	<string>When both are off, open WindowHop again to show this window.</string>
+	<key>Where each preview shows its app's icon.</key>
+	<string>Where each preview shows its app's icon.</string>
 	<key>Where the “…” goes in a window title that is too long to show in full.</key>
 	<string>Where the “…” goes in a window title that is too long to show in full.</string>
 	<key>While WindowHop is running, it takes over %@ and macOS won't respond to it. You can change the macOS shortcut in System Settings → Keyboard → Keyboard Shortcuts.</key>

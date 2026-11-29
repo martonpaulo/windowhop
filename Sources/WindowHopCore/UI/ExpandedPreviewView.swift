@@ -44,6 +44,13 @@ final class ExpandedPreviewView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    /// The badge settings, which `SwitcherPanel` sets from `Preferences` (#141).
+    var badgeStyle = PreviewBadgeStyle() {
+        didSet { if badgeStyle != oldValue { needsLayout = true } }
+    }
+
+    var badgeFrameForTesting: NSRect { badgeView.frame }
+
     /// The snapshot's own size, which the panel's canvas takes its shape from.
     var imageSize: CGSize? { imageView.image?.size }
 
@@ -120,11 +127,10 @@ final class ExpandedPreviewView: NSView {
         }
         imageView.layer?.cornerRadius = DesignTokens.expandedPreviewCornerRadius
 
-        let badge = DesignTokens.expandedPreviewBadgeSize
-        badgeView.frame = NSRect(
-            x: canvas.maxX - badge + DesignTokens.expandedPreviewBadgeInset,
-            y: canvas.minY - DesignTokens.expandedPreviewBadgeInset,
-            width: badge, height: badge)
+        badgeView.frame = PreviewBadgeLayout.frame(
+            canvas: canvas, placement: badgeStyle.placement,
+            side: PreviewBadgeLayout.expandedSide(size: badgeStyle.size),
+            cornerOverlap: DesignTokens.expandedPreviewBadgeInset)
         titleLabel.frame = NSRect(
             x: 0, y: 0,
             width: bounds.width,

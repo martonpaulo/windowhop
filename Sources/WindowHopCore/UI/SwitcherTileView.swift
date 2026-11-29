@@ -205,6 +205,7 @@ final class SwitcherTileView: NSView {
     private var previewState = PreviewPresentationState.loading
     private var showTabCounts = false
     private var previewScaling = Preferences.Defaults.previewScaling
+    private var badgeStyle = PreviewBadgeStyle()
     private var hasPreview: Bool { previewState == .loaded }
 
     private let selectionBackgroundView = NSView()
@@ -424,6 +425,7 @@ final class SwitcherTileView: NSView {
         iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize),
         titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation,
         previewScaling: PreviewScaling = Preferences.Defaults.previewScaling,
+        badgeStyle: PreviewBadgeStyle = PreviewBadgeStyle(),
         preview: NSImage?,
         presentation: PreviewPresentationState = .loading
     ) {
@@ -431,11 +433,13 @@ final class SwitcherTileView: NSView {
             item.id,
             Content(
                 item: item, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
-                iconSize: iconSize, titleTruncation: titleTruncation, previewScaling: previewScaling)
+                iconSize: iconSize, titleTruncation: titleTruncation, previewScaling: previewScaling,
+                badgeStyle: badgeStyle)
         )
         self.mode = mode
         self.showTabCounts = showTabCounts
         self.previewScaling = previewScaling
+        self.badgeStyle = badgeStyle
         let list = mode.usesListLayout
         closeButton.visibleSize = list ? DesignTokens.listCloseVisibleSize : DesignTokens.closeButtonVisibleSize
         closeButton.glyphSize = list ? DesignTokens.listCloseGlyphSize : DesignTokens.closeButtonGlyphSize
@@ -529,6 +533,15 @@ final class SwitcherTileView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    /// The app badge on the Window Previews canvas: the setting's size scaled
+    /// to the canvas width, placed by the rule the expanded preview shares (#141).
+    private func badgeFrame(canvas: NSRect) -> NSRect {
+        PreviewBadgeLayout.frame(
+            canvas: canvas, placement: badgeStyle.placement,
+            side: PreviewBadgeLayout.tileSide(size: badgeStyle.size, canvasWidth: canvas.width),
+            cornerOverlap: DesignTokens.previewOverlayOverlap)
+    }
+
     override func layout() {
         super.layout()
         if mode.usesListLayout {
@@ -568,19 +581,11 @@ final class SwitcherTileView: NSView {
                 cornerHeight: DesignTokens.previewCornerRadius, transform: nil)
             // Both overlays belong to the fixed display-aspect canvas, never
             // the source image's fitted bounds.
-            let badge = DesignTokens.previewBadgeSize
-            badgeIconView.frame = NSRect(
-                x: contentBox.maxX - badge + DesignTokens.previewOverlayOverlap,
-                y: contentBox.minY - DesignTokens.previewOverlayOverlap,
-                width: badge, height: badge)
+            badgeIconView.frame = badgeFrame(canvas: contentBox)
         } else if mode == .windowPreviews {
             // placeholder card keeps the geometry stable until a snapshot fades in
             previewSurfaceView.frame = contentBox
-            let badge = DesignTokens.previewBadgeSize
-            badgeIconView.frame = NSRect(
-                x: contentBox.maxX - badge + DesignTokens.previewOverlayOverlap,
-                y: contentBox.minY - DesignTokens.previewOverlayOverlap,
-                width: badge, height: badge)
+            badgeIconView.frame = badgeFrame(canvas: contentBox)
         } else {
             let iconSize = metrics.iconSize
             iconView.frame = NSRect(

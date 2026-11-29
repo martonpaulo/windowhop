@@ -26,7 +26,7 @@ public enum PreferencesKeyMigration {
     /// unversioned name to move.
     public static let keysAddedAfterSchemaOne: Set<Preferences.Key> = [
         .panelPadding, .currentAppShortcut, .thumbnailWidth, .titleTruncation, .iconSize,
-        .previewScaling,
+        .previewScaling, .previewBadgePlacement, .previewBadgeSize,
     ]
 
     /// Every key that moved, with the name it had before schema 1.
@@ -84,7 +84,9 @@ public enum PreferencesKeyMigration {
             return (value as? String).flatMap(TitleTruncation.init(rawValue:)) != nil
         case .previewScaling:
             return (value as? String).flatMap(PreviewScaling.init(rawValue:)) != nil
-        case .panelPadding, .thumbnailWidth, .iconSize:
+        case .previewBadgePlacement:
+            return (value as? String).flatMap(PreviewBadgePlacement.init(rawValue:)) != nil
+        case .panelPadding, .thumbnailWidth, .iconSize, .previewBadgeSize:
             return PointSetting.storedLength(value) != nil
         case .navigationPreviewDelay:
             return value is String

@@ -181,9 +181,9 @@ enum DesignTokens {
         (width / previewCanvasAspect).rounded()
     }
     static let previewCornerRadius = cardCornerRadius
-    /// The badge is 60% of its previous rendered size and overlaps the fixed
-    /// canvas corner, independent of the source image's own bounds.
-    static let previewBadgeSize: CGFloat = 48
+    /// How far a bottom-right badge overhangs the fixed canvas corner,
+    /// independent of the source image's own bounds. The badge's size is a
+    /// user choice: `Preferences.previewBadgeSize` (#141).
     static let previewOverlayOverlap: CGFloat = 8
     /// The snapshot's own soft shadow (the capture itself is shadow-free); the
     /// path follows the preview's rounded shape, never a plain rectangle.
@@ -300,7 +300,6 @@ enum DesignTokens {
     static let expandedPreviewMinimumHeight: CGFloat = 440
     static let expandedPreviewPanelInset: CGFloat = 24
     static let expandedPreviewTitleHeight: CGFloat = 34
-    static let expandedPreviewBadgeSize: CGFloat = 56
     static let expandedPreviewBadgeInset: CGFloat = 10
     static let expandedPreviewCornerRadius: CGFloat = 16
 

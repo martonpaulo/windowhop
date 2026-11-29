@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// The bounds of one user-chosen dimension in points: a closed range and a step.
@@ -42,6 +43,80 @@ public struct PointSetting: Sendable, Equatable {
     /// The App Icons icon. 48 pt still leaves a two-line title zone of
     /// readable width; text and controls never scale with it (#145).
     public static let iconSize = PointSetting(range: 48...128, step: 1)
+
+    /// The Window Previews app badge at the default thumbnail width; other
+    /// widths scale it (`PreviewBadgeLayout`, #141). The upper bound is also
+    /// the badge's largest drawn size.
+    public static let previewBadgeSize = PointSetting(range: 32...64, step: 1)
+}
+
+/// Where the app badge sits on a Window Previews canvas (#141). Bottom right
+/// is today's corner anchor. Stored as the raw value, never an index.
+public enum PreviewBadgePlacement: String, CaseIterable, Identifiable, Sendable {
+    case bottomRight
+    case center
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .bottomRight: return String(localized: "Bottom right")
+        case .center: return String(localized: "Center")
+        }
+    }
+}
+
+/// The two badge settings a tile and the expanded preview draw from (#141).
+public struct PreviewBadgeStyle: Equatable, Sendable {
+    public var placement: PreviewBadgePlacement
+    /// Points at the default thumbnail width.
+    public var size: Double
+
+    public init(
+        placement: PreviewBadgePlacement = Preferences.Defaults.previewBadgePlacement,
+        size: Double = Preferences.Defaults.previewBadgeSize
+    ) {
+        self.placement = placement
+        self.size = size
+    }
+}
+
+/// The one rule for the app badge's size and frame, shared by the tile and the
+/// expanded preview so they never drift (#141).
+public enum PreviewBadgeLayout {
+    /// The expanded badge at the default size, today's 56 pt.
+    static let expandedSideAtDefault = 56.0
+    static let expandedScale = expandedSideAtDefault / Preferences.Defaults.previewBadgeSize
+
+    /// A tile's badge side: `size` at the default thumbnail width, in
+    /// proportion to `canvasWidth`, never above the setting's upper bound
+    /// (owner, D3 A: 48 pt at 188 pt, about 33 pt at 128 pt, at most 64 pt).
+    public static func tileSide(size: Double, canvasWidth: Double) -> CGFloat {
+        let scaled = size * canvasWidth / Preferences.Defaults.thumbnailWidth
+        return CGFloat(min(scaled, PointSetting.previewBadgeSize.range.upperBound).rounded())
+    }
+
+    /// The expanded preview's badge side. Its canvas is not a thumbnail, so
+    /// only the setting scales it.
+    public static func expandedSide(size: Double) -> CGFloat {
+        CGFloat((size * expandedScale).rounded())
+    }
+
+    /// Bottom right overhangs the canvas corner by `cornerOverlap`; Center
+    /// sits on the canvas's midpoint, where no overlap applies.
+    public static func frame(
+        canvas: CGRect, placement: PreviewBadgePlacement, side: CGFloat, cornerOverlap: CGFloat
+    ) -> CGRect {
+        switch placement {
+        case .bottomRight:
+            return CGRect(
+                x: canvas.maxX - side + cornerOverlap, y: canvas.minY - cornerOverlap,
+                width: side, height: side)
+        case .center:
+            return CGRect(
+                x: canvas.midX - side / 2, y: canvas.midY - side / 2, width: side, height: side)
+        }
+    }
 }
 
 /// Where a long window title gives way when it does not fit (#144). End is

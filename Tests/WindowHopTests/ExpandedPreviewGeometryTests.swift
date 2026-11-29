@@ -2,6 +2,7 @@ import AppKit
 import Testing
 
 @testable import WindowHopCore
+@testable import WindowHopKit
 
 /// The expanded presentation wraps its snapshot instead of inheriting the grid
 /// panel's measured frame, which turned it into a letterbox on wide displays.
@@ -87,5 +88,28 @@ struct ExpandedPreviewGeometryTests {
             imageSize: CGSize(width: 1440, height: 900), visibleFrame: small)
 
         #expect(fits(panel, in: small))
+    }
+
+    /// The expanded badge uses the tile's placement rule with its own size and
+    /// inset: 48 pt is today's 56 pt bottom-right badge (#141).
+    @MainActor
+    @Test func theExpandedBadgeSharesTheTileRule() {
+        let view = ExpandedPreviewView(frame: NSRect(x: 0, y: 0, width: 720, height: 440))
+        for placement in PreviewBadgePlacement.allCases {
+            for size in [32.0, 48.0, 64.0] {
+                view.badgeStyle = PreviewBadgeStyle(placement: placement, size: size)
+                view.layoutSubtreeIfNeeded()
+                let side = PreviewBadgeLayout.expandedSide(size: size)
+                let badge = view.badgeFrameForTesting
+                #expect(badge.width == side && badge.height == side, "\(placement) \(size)")
+                if placement == .center {
+                    let canvasMidY = (DesignTokens.expandedPreviewTitleHeight + 440) / 2
+                    #expect(abs(badge.midX - 360) < 0.01 && abs(badge.midY - canvasMidY) < 0.01)
+                }
+            }
+        }
+        view.badgeStyle = PreviewBadgeStyle()
+        view.layoutSubtreeIfNeeded()
+        #expect(view.badgeFrameForTesting.width == 56)
     }
 }
