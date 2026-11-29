@@ -7,7 +7,7 @@ It has no backend, package manager, analytics, or runtime dependency.
 `site-source/site.json` holds the content: the product, the accent tokens, the navigation, the
 footer and every page as the library's section types. `site-source/fragments/` holds the HTML
 those types do not cover: the live demo's `<noscript>` stand-in, the card glyphs and visuals, the
-screenshot figures, the download section (a fragment until the library's download type can link the Homebrew label and show code in its note, [martonpaulo/workbench#2305](https://github.com/martonpaulo/workbench/issues/2305)), the help and comparison bodies and the 404. Workbench's `site.mjs` writes
+screenshot figures, the download section (a fragment, because its command marks `--cask` and `--adopt` as flags, which the library's download type does not), the help and comparison bodies and the 404. Workbench's `site.mjs` writes
 every page, `styles/main.css`, `styles/accent.css`, `scripts/main.js` and
 `site/.site-library.json` (the library revision and each file's SHA-256):
 

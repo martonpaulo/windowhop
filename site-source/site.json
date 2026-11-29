@@ -145,6 +145,7 @@
       "title": "WindowHop Help · Install and use the Mac window switcher",
       "description": "Install WindowHop on your Mac, learn the keys, turn on Window Previews, fix ⌘Tab when it still shows Apple’s switcher, and uninstall. Answers to common questions.",
       "crumb": "Help",
+      "ogType": "article",
       "sections": [
         {
           "type": "page-hero",
@@ -160,6 +161,7 @@
       "title": "WindowHop vs AltTab vs the Mac’s ⌘Tab · Compare Mac window switchers",
       "description": "An honest comparison of WindowHop, AltTab and the App Switcher built into macOS: what each one switches, permissions, price, privacy and which Macs they run on.",
       "crumb": "Compare",
+      "ogType": "article",
       "sections": [
         {
           "type": "page-hero",
