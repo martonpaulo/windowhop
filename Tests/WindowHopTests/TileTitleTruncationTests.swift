@@ -70,6 +70,14 @@ extension SharedAppState {
             #expect(shown.titleHeightForTesting == oneLine)
         }
 
+        /// A cut title shows in full on hover; a whole one needs no tooltip.
+        @Test(arguments: TitleTruncation.allCases)
+        func aCutTitleShowsInFullOnHover(truncation: TitleTruncation) {
+            #expect(tile(long, truncation).toolTip == long)
+            #expect(iconTile("Supercalifragilistic", truncation, iconSize: 48).toolTip == "Supercalifragilistic")
+            #expect(tile("Inbox", truncation).toolTip == nil)
+        }
+
         @Test(arguments: TitleTruncation.allCases)
         func aTitleWhoseWordsFitIsUnchangedAtTheDefaultSize(truncation: TitleTruncation) {
             for title in ["Downloads", "Notes.txt — Work", "WindowHop Settings"] {

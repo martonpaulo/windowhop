@@ -769,12 +769,7 @@ final class SwitcherTileView: NSView {
     /// two-line zone. In every mode a word wider than a line ends in the
     /// ellipsis instead of splitting across the lines (#180).
     static func visibleTitle(_ title: String, truncation: TitleTruncation, width: CGFloat) -> String {
-        func height(_ text: String) -> CGFloat {
-            measuringCell.attributedStringValue = NSAttributedString(string: text, attributes: titleAttributes)
-            return measuringCell.cellSize(
-                forBounds: NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)
-            ).height
-        }
+        func height(_ text: String) -> CGFloat { titleHeight(text, width: width) }
         let oneLine = height("A")
         let fitsLine = { (text: String) in height(text) <= oneLine }
         // a word wider than the zone is cut, never split across the lines (#180)
@@ -788,6 +783,15 @@ final class SwitcherTileView: NSView {
             fitsFirstLine: fitsLine)
         // a Middle or Start cut can join the ends of two words into one
         return truncation == .end ? shortened : cuttingOverlongWords(shortened)
+    }
+
+    /// The height `text` takes in the title's attributes and wrapping at
+    /// `width`, with no line limit.
+    private static func titleHeight(_ text: String, width: CGFloat) -> CGFloat {
+        measuringCell.attributedStringValue = NSAttributedString(string: text, attributes: titleAttributes)
+        return measuringCell.cellSize(
+            forBounds: NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)
+        ).height
     }
 
     /// The text system's last line-break opportunity within the first `count`
@@ -811,9 +815,12 @@ final class SwitcherTileView: NSView {
     var visibleTitleForTesting: String { titleLabel.stringValue }
 
     private func setTypography(title: String, truncation: TitleTruncation, metadata: String) {
+        let visible = Self.visibleTitle(title, truncation: truncation, width: titleWidth)
         titleLabel.attributedStringValue = NSAttributedString(
-            string: Self.visibleTitle(title, truncation: truncation, width: titleWidth),
-            attributes: Self.titleAttributes)
+            string: visible, attributes: Self.titleAttributes)
+        // a cut title shows in full on hover, as VoiceOver already reads it
+        let cut = visible != title || Self.titleHeight(title, width: titleWidth) > DesignTokens.titleZoneHeight
+        toolTip = cut ? title : nil
 
         let metadataParagraph = NSMutableParagraphStyle()
         metadataParagraph.alignment = .center
