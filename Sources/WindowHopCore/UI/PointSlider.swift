@@ -2,11 +2,13 @@ import SwiftUI
 import WindowHopKit
 
 /// One bounded length in points: its name, description and value, then a
-/// slider between the bounds. VoiceOver hears the slider alone, with the same
-/// name, value and description.
+/// slider between the bounds with one tick at the default (#181). VoiceOver
+/// hears the slider alone, with the same name, value and description.
 struct PointSlider: View {
     @Binding var value: Double
     let setting: PointSetting
+    /// The `Preferences.Defaults` value the one tick marks.
+    let defaultValue: Double
     let title: Text
     let detail: Text
 
@@ -37,6 +39,9 @@ struct PointSlider: View {
             bound(setting.range.lowerBound, alignment: .leading)
         } maximumValueLabel: {
             bound(setting.range.upperBound, alignment: .trailing)
+        } ticks: {
+            // a hint, not a detent: the value stays continuous
+            SliderTick(defaultValue)
         }
         .labelsHidden()
         .accessibilityValue(Self.points(value))
@@ -72,6 +77,11 @@ enum StyleSizeControl: Equatable {
 
     var setting: PointSetting {
         self == .thumbnailWidth ? .thumbnailWidth : .iconSize
+    }
+
+    /// The value the slider's tick marks, from `Preferences.Defaults` (#181).
+    var defaultValue: Double {
+        self == .thumbnailWidth ? Preferences.Defaults.thumbnailWidth : Preferences.Defaults.iconSize
     }
 
     var title: String {

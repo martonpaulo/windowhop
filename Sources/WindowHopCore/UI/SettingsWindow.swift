@@ -741,11 +741,12 @@ struct AppearancePane: View {
                 if let size = StyleSizeControl(mode: preferences.appearanceMode) {
                     PointSlider(
                         value: size.binding(preferences), setting: size.setting,
-                        title: Text(size.title), detail: Text(size.detail))
+                        defaultValue: size.defaultValue, title: Text(size.title), detail: Text(size.detail))
                 }
                 PointSlider(
                     value: $preferences.panelPadding,
                     setting: .panelPadding,
+                    defaultValue: Preferences.Defaults.panelPadding,
                     title: Text("Panel padding"),
                     detail: Text("The space inside the panel's edge, equal on all four sides."))
                 PanelSpacingPreview(

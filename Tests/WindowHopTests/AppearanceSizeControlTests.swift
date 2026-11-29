@@ -34,6 +34,17 @@ extension SharedAppState {
             #expect(isolated.preferences.thumbnailWidth == 300)
         }
 
+        /// Each slider's one tick sits at its `Preferences.Defaults` value,
+        /// inside its bounds (#181).
+        @Test func eachSliderMarksItsDefault() {
+            #expect(StyleSizeControl.iconSize.defaultValue == Preferences.Defaults.iconSize)
+            #expect(StyleSizeControl.thumbnailWidth.defaultValue == Preferences.Defaults.thumbnailWidth)
+            for control in [StyleSizeControl.iconSize, .thumbnailWidth] {
+                #expect(control.setting.range.contains(control.defaultValue))
+            }
+            #expect(PointSetting.panelPadding.range.contains(Preferences.Defaults.panelPadding))
+        }
+
         /// The slider's visible text and its accessibility value are one string.
         @Test func theValueReadsInPoints() {
             #expect(PointSlider.points(48) == "48 pt")
