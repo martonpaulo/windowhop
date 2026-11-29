@@ -298,6 +298,10 @@ a[href^="http"]::after {
   min-height: 1em;       /* gives it a height inside a flex button; inline text ignores it */
   background: currentColor;
   opacity: 0.8;
+  /* Forced colours would repaint the background as Canvas, hiding the arrow; keeping
+     the parent's forced colour paints it in the link's own system colour (#178). */
+  forced-color-adjust: none;  /* a browser without preserve-parent-color keeps this */
+  forced-color-adjust: preserve-parent-color;
   -webkit-mask: var(--external-arrow) right center / 0.7em no-repeat;
   mask: var(--external-arrow) right center / 0.7em no-repeat;
 }
@@ -463,6 +467,15 @@ main {
 
 .button:active {
   transform: none;
+}
+
+/* Forced colours drop a button's fill, so a filled button would read as a plain
+   link; an outline drawn only there keeps its edge, with no change to layout. */
+@media (forced-colors: active) {
+  .button {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 }
 
 .button.primary {

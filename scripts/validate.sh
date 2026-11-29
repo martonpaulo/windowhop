@@ -360,6 +360,18 @@ for path in sys.argv[1:]:
             start = index + 1
 sys.exit(1 if failed else 0)
 PY
+    # The outward-link arrow is a currentColor background behind a mask; forced colours
+    # repaint that background as Canvas, and `none` paints it in the author's colour,
+    # white on the light Canvas for the download button. Only preserve-parent-color keeps
+    # the link's own forced colour (#178).
+    python3 - site/styles/main.css <<'PY' || exit 1
+import re, sys
+text = re.sub(r"/\*.*?\*/", "", open(sys.argv[1]).read(), flags=re.S)
+block = re.search(r'a\[href\^="http"\]::after\s*\{([^}]*)\}', text)
+if not block or not re.search(r"forced-color-adjust\s*:\s*preserve-parent-color", block.group(1)):
+    print(f'{sys.argv[1]}: a[href^="http"]::after lacks forced-color-adjust: preserve-parent-color, so forced colours hide the arrow', file=sys.stderr)
+    sys.exit(1)
+PY
     # About (#123) and the site keep the AltTab credit as text; a bare "AltTab on GitHub"
     # link read as WindowHop's own repository.
     if grep -Fq 'AltTab on GitHub' "${pages[@]}"; then
