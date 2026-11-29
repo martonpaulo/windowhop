@@ -152,7 +152,7 @@ extension SharedAppState {
 
         @Test func aLetteredTileNamesItsLetterInTheHintNotTheLabel() {
             let tile = configuredTile(item: lettered("a", "J"))
-            #expect(tile.accessibilityHelp() == "Press J to select")
+            #expect(tile.accessibilityHelp() == "Press J to switch to this window")
             #expect(
                 tile.accessibilityLabel()
                     == SwitcherTileView.accessibilityText(for: lettered("a", "J"), showTabCounts: false))
@@ -162,7 +162,7 @@ extension SharedAppState {
         @Test func aReassignedPooledTileUpdatesOrClearsItsHint() {
             let tile = configuredTile(item: lettered("a", "J"))
             tile.configure(item: lettered("b", "K"), mode: .appIcons, showTabCounts: false, preview: nil)
-            #expect(tile.accessibilityHelp() == "Press K to select")
+            #expect(tile.accessibilityHelp() == "Press K to switch to this window")
             tile.configure(item: lettered("c", nil), mode: .appIcons, showTabCounts: false, preview: nil)
             #expect(tile.accessibilityHelp() == nil)
             tile.layoutSubtreeIfNeeded()
@@ -193,6 +193,24 @@ extension SharedAppState {
                     }
                 }
             }
+        }
+
+        /// Nothing moves VoiceOver into the panel, so the selection announcement
+        /// is what tells a VoiceOver user the letter.
+        @Test func theSelectionAnnouncementSpeaksTheLetter() throws {
+            let isolated = try IsolatedPreferences()
+            defer { isolated.remove() }
+            var spoken: [String] = []
+            let announcer = SelectionAnnouncer(preferences: isolated.preferences) { _, text in spoken.append(text) }
+            let keyed = lettered("a", "J")
+            announcer.announce(keyed)
+            announcer.announce(lettered("b", nil))
+            #expect(
+                spoken == [
+                    SwitcherTileView.accessibilityText(for: keyed, showTabCounts: false)
+                        + ". Press J to switch to this window",
+                    SwitcherTileView.accessibilityText(for: lettered("b", nil), showTabCounts: false),
+                ])
         }
 
         @Test func aLetterChangeIsContentAnUnchangedLetterIsNot() {

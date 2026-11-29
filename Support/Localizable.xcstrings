@@ -1178,13 +1178,13 @@
         }
       }
     },
-    "Press %@ to select" : {
+    "Press %@ to switch to this window" : {
       "comment" : "The placeholder is the letter key shown on the tile.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press %@ to select"
+            "value" : "Press %@ to switch to this window"
           }
         }
       }

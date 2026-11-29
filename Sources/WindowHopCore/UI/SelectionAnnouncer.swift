@@ -30,10 +30,8 @@ final class SelectionAnnouncer {
     /// target even when it did not move (a one-item wrap).
     func announce(_ item: SwitcherItem) {
         lastAnnouncedID = item.id
-        post(
-            item.id,
-            SwitcherTileView.accessibilityText(
-                for: item, showTabCounts: preferences.showTabCounts))
+        let text = SwitcherTileView.accessibilityText(for: item, showTabCounts: preferences.showTabCounts)
+        post(item.id, SwitcherTileView.shortcutHint(for: item).map { "\(text). \($0)" } ?? text)
     }
 
     /// Announces `item` only when it is a different window from the last one

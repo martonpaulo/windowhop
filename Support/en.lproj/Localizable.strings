@@ -234,8 +234,8 @@
 	<string>Picture in Picture</string>
 	<key>Placement</key>
 	<string>Placement</string>
-	<key>Press %@ to select</key>
-	<string>Press %@ to select</string>
+	<key>Press %@ to switch to this window</key>
+	<string>Press %@ to switch to this window</string>
 	<key>Press a shortcut. %@ cancels, %@ clears.</key>
 	<string>Press a shortcut. %@ cancels, %@ clears.</string>
 	<key>Previous window</key>

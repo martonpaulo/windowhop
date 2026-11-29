@@ -430,6 +430,17 @@ final class SwitcherTileView: NSView {
         return parts.joined(separator: ", ")
     }
 
+    /// How to reach `item` by its letter (#139), or nil when it has none. The
+    /// tile's hint and the selection announcement both speak it, because the
+    /// announcement is all VoiceOver hears while the switcher is open.
+    static func shortcutHint(for item: SwitcherItem) -> String? {
+        item.shortcut.map { shortcut in
+            String(
+                localized: "Press \(shortcut.label) to switch to this window",
+                comment: "The placeholder is the letter key shown on the tile.")
+        }
+    }
+
     private static func tabsText(for item: SwitcherItem) -> String {
         // String(count) keeps the digits unformatted, as before the catalog: an integer
         // interpolated into String(localized:) follows the locale's digit grouping
@@ -457,12 +468,7 @@ final class SwitcherTileView: NSView {
         setAccessibilityLabel(Self.accessibilityText(for: item, showTabCounts: showTabCounts))
         // the hint, not the label: the selection announcement shares the label
         keycapView.label = item.shortcut?.label
-        setAccessibilityHelp(
-            item.shortcut.map { shortcut in
-                String(
-                    localized: "Press \(shortcut.label) to select",
-                    comment: "The placeholder is the letter key shown on the tile.")
-            })
+        setAccessibilityHelp(Self.shortcutHint(for: item))
         needsLayout = true
         // a pooled tile may be re-representing another window: any in-flight
         // crossfade belongs to the previous occupant, never the next one
