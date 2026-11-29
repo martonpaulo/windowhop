@@ -173,11 +173,33 @@ struct CurrentAppShortcutTests {
             let spoken = ShortcutFormatter.spokenModifiers(option.holdModifier)
             #expect(
                 hint.display
-                    == "Hold \(glyph) and press \(grave) to go through the current app's windows. Release \(glyph) to switch."
+                    == "Hold \(glyph) and press the \(grave) key to step through the current app's windows. Release \(glyph) to switch."
             )
             #expect(hint.spoken.hasPrefix("Hold \(spoken) and press "), "\(hint.spoken)")
             #expect(!hint.spoken.contains(glyph), "the spoken form has no glyphs")
         }
+    }
+
+    /// The session key table lists ` as Previous window; in a current-app
+    /// session it goes forward, so a note says so while the shortcut is on.
+    @Test func keysNoteExplainsGraveInTheCurrentAppSessionOnlyWhileOn() {
+        let grave = ShortcutFormatter.keySymbol(for: KeyCode.grave)
+        let shiftGrave = ShortcutFormatter.chord(modifiers: .maskShift, keyCode: KeyCode.grave)
+        let note = guide(.commandGrave).currentAppKeysNote
+        #expect(
+            note?.display
+                == "In the current app's windows, \(grave) goes to the next window and \(shiftGrave) to the previous one."
+        )
+        #expect(note?.spoken.contains(shiftGrave) == false)
+        #expect(guide(nil).currentAppKeysNote == nil)
+    }
+
+    @Test func clearingOpenWindowHopNamesTheChordItLost() {
+        let optionGrave = PersistentShortcut(keyCode: KeyCode.grave, modifiers: .maskAlternate)
+        #expect(
+            optionGrave.clearedForCurrentAppExplanation
+                == "Open WindowHop used \(optionGrave.displayString), which now switches windows of the current app. Record a new shortcut for Open WindowHop."
+        )
     }
 
     @Test func offHintSaysTheNativeShortcutWorks() {

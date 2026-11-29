@@ -708,17 +708,6 @@
         }
       }
     },
-    "Hold %@ and press %@ to go through the current app's windows. Release %@ to switch." : {
-      "comment" : "Placeholders are key names or symbols: the held modifier, the key above Tab.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold %@ and press %@ to go through the current app's windows. Release %@ to switch."
-          }
-        }
-      }
-    },
     "Hold %@ and press %@. Release %@ to switch." : {
       "comment" : "Placeholders are key names or symbols: the held modifier, Tab.",
       "localizations" : {
@@ -730,12 +719,34 @@
         }
       }
     },
+    "Hold %@ and press the %@ key to step through the current app's windows. Release %@ to switch." : {
+      "comment" : "Placeholders are key names or symbols: the held modifier, the key above Tab.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold %@ and press the %@ key to step through the current app's windows. Release %@ to switch."
+          }
+        }
+      }
+    },
     "If the window has unsaved changes, %@ will ask about them." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "If the window has unsaved changes, %@ will ask about them."
+          }
+        }
+      }
+    },
+    "In the current app's windows, %@ goes to the next window and %@ to the previous one." : {
+      "comment" : "Placeholders are key names or symbols: the key above Tab, then Shift plus it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the current app's windows, %@ goes to the next window and %@ to the previous one."
           }
         }
       }
@@ -1041,6 +1052,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open WindowHop shortcut"
+          }
+        }
+      }
+    },
+    "Open WindowHop used %@, which now switches windows of the current app. Record a new shortcut for Open WindowHop." : {
+      "comment" : "The placeholder is the Open WindowHop shortcut that was cleared, such as ⌥`.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open WindowHop used %@, which now switches windows of the current app. Record a new shortcut for Open WindowHop."
           }
         }
       }
@@ -1667,12 +1689,12 @@
         }
       }
     },
-    "This is already the shortcut for the current app's windows. Choose a different combination." : {
+    "This already switches windows of the current app. Choose a different combination." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is already the shortcut for the current app's windows. Choose a different combination."
+            "value" : "This already switches windows of the current app. Choose a different combination."
           }
         }
       }

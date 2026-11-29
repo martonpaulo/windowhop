@@ -44,6 +44,8 @@ public struct SwitchingGuide: Equatable, Sendable {
     /// Under the current-app shortcut: how its held session works, or that
     /// native ⌘` keeps working while it is Off (#138).
     public let currentAppHint: Phrase
+    /// Under the session keys while the current-app shortcut is on; nil when Off.
+    public let currentAppKeysNote: Phrase?
     /// The keys that work in either session, one row per action. They describe
     /// the configured shortcuts whether or not WindowHop is enabled.
     public let sessionKeys: [KeyRow]
@@ -61,6 +63,7 @@ public struct SwitchingGuide: Equatable, Sendable {
         heldHint = Self.heldHint(switcherShortcut)
         persistentHint = Self.persistentHint(persistentShortcut)
         currentAppHint = Self.currentAppHint(currentAppShortcut)
+        currentAppKeysNote = Self.currentAppKeysNote(currentAppShortcut)
         sessionKeys = Self.sessionKeyRows()
     }
 
@@ -96,16 +99,11 @@ public struct SwitchingGuide: Equatable, Sendable {
     }()
 
     private static func heldHint(_ spec: ShortcutSpec) -> Phrase {
-        let modifier = key(modifiers: spec.holdModifier)
-        let tab = key(KeyCode.tab)
-        func sentence(_ modifier: String, _ tab: String) -> String {
+        phrase(key(modifiers: spec.holdModifier), key(KeyCode.tab)) { modifier, tab in
             String(
                 localized: "Hold \(modifier) and press \(tab). Release \(modifier) to switch.",
                 comment: "Placeholders are key names or symbols: the held modifier, Tab.")
         }
-        return Phrase(
-            display: sentence(modifier.display, tab.display),
-            spoken: sentence(modifier.spoken, tab.spoken))
     }
 
     private static func persistentHint(_ shortcut: PersistentShortcut?) -> Phrase {
@@ -113,39 +111,50 @@ public struct SwitchingGuide: Equatable, Sendable {
             let text = String(localized: "No shortcut. Record one to open the switcher without holding a key.")
             return Phrase(display: text, spoken: text)
         }
-        let returnKey = key(KeyCode.returnKey)
-        let space = key(KeyCode.space)
-        func sentence(_ returnKey: String, _ space: String) -> String {
+        return phrase(key(KeyCode.returnKey), key(KeyCode.space)) { returnKey, space in
             String(
                 localized: "Stays open without holding a key. \(returnKey) or \(space) switches.",
                 comment: "Placeholders are key names or symbols: Return, Space.")
         }
-        return Phrase(
-            display: sentence(returnKey.display, space.display),
-            spoken: sentence(returnKey.spoken, space.spoken))
     }
 
     private static func currentAppHint(_ shortcut: CurrentAppShortcut?) -> Phrase {
         guard let shortcut else {
             let native = chord(.maskCommand, KeyCode.grave)
-            func sentence(_ chord: String) -> String {
+            return phrase(native, native) { chord, _ in
                 String(
                     localized: "Off. \(chord) works as in macOS.",
                     comment: "The placeholder is the native next-window shortcut, ⌘`.")
             }
-            return Phrase(display: sentence(native.display), spoken: sentence(native.spoken))
         }
-        let modifier = key(modifiers: shortcut.holdModifier)
-        let grave = key(KeyCode.grave)
-        func sentence(_ modifier: String, _ grave: String) -> String {
+        return phrase(key(modifiers: shortcut.holdModifier), key(KeyCode.grave)) { modifier, grave in
             String(
                 localized:
-                    "Hold \(modifier) and press \(grave) to go through the current app's windows. Release \(modifier) to switch.",
+                    "Hold \(modifier) and press the \(grave) key to step through the current app's windows. Release \(modifier) to switch.",
                 comment: "Placeholders are key names or symbols: the held modifier, the key above Tab.")
         }
-        return Phrase(
-            display: sentence(modifier.display, grave.display),
-            spoken: sentence(modifier.spoken, grave.spoken))
+    }
+
+    /// Under the session keys while the current-app shortcut is on: in that
+    /// session `` ` `` is the trigger key, so it goes forward, not back (#138).
+    private static func currentAppKeysNote(_ shortcut: CurrentAppShortcut?) -> Phrase? {
+        guard shortcut != nil else { return nil }
+        return phrase(key(KeyCode.grave), chord(.maskShift, KeyCode.grave)) { grave, shiftGrave in
+            String(
+                localized:
+                    "In the current app's windows, \(grave) goes to the next window and \(shiftGrave) to the previous one.",
+                comment: "Placeholders are key names or symbols: the key above Tab, then Shift plus it.")
+        }
+    }
+
+    /// One sentence built twice from two keys: with their symbols for display,
+    /// with their names for VoiceOver.
+    private static func phrase(
+        _ first: Phrase, _ second: Phrase, _ sentence: (String, String) -> String
+    ) -> Phrase {
+        Phrase(
+            display: sentence(first.display, second.display),
+            spoken: sentence(first.spoken, second.spoken))
     }
 
     /// Mirrors the session keys `EventTap.sessionEvent` maps. Space is left out:

@@ -142,12 +142,14 @@
 	<string>Hide Others</string>
 	<key>Hide WindowHop</key>
 	<string>Hide WindowHop</string>
-	<key>Hold %@ and press %@ to go through the current app's windows. Release %@ to switch.</key>
-	<string>Hold %@ and press %@ to go through the current app's windows. Release %@ to switch.</string>
 	<key>Hold %@ and press %@. Release %@ to switch.</key>
 	<string>Hold %@ and press %@. Release %@ to switch.</string>
+	<key>Hold %@ and press the %@ key to step through the current app's windows. Release %@ to switch.</key>
+	<string>Hold %@ and press the %@ key to step through the current app's windows. Release %@ to switch.</string>
 	<key>If the window has unsaved changes, %@ will ask about them.</key>
 	<string>If the window has unsaved changes, %@ will ask about them.</string>
+	<key>In the current app's windows, %@ goes to the next window and %@ to the previous one.</key>
+	<string>In the current app's windows, %@ goes to the next window and %@ to the previous one.</string>
 	<key>Include windows from</key>
 	<string>Include windows from</string>
 	<key>Install Update…</key>
@@ -208,6 +210,8 @@
 	<string>Open WindowHop</string>
 	<key>Open WindowHop shortcut</key>
 	<string>Open WindowHop shortcut</string>
+	<key>Open WindowHop used %@, which now switches windows of the current app. Record a new shortcut for Open WindowHop.</key>
+	<string>Open WindowHop used %@, which now switches windows of the current app. Record a new shortcut for Open WindowHop.</string>
 	<key>Option</key>
 	<string>Option</string>
 	<key>Other Spaces</key>
@@ -332,8 +336,8 @@
 	<string>The space around the tiles, equal on all four sides.</string>
 	<key>The window is not activated until you confirm.</key>
 	<string>The window is not activated until you confirm.</string>
-	<key>This is already the shortcut for the current app's windows. Choose a different combination.</key>
-	<string>This is already the shortcut for the current app's windows. Choose a different combination.</string>
+	<key>This already switches windows of the current app. Choose a different combination.</key>
+	<string>This already switches windows of the current app. Choose a different combination.</string>
 	<key>This is already the switcher shortcut. Choose a different combination.</key>
 	<string>This is already the switcher shortcut. Choose a different combination.</string>
 	<key>Type shortcut… (%@ cancels, %@ clears)</key>

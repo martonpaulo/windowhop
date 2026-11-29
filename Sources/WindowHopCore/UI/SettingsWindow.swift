@@ -541,28 +541,9 @@ struct ShortcutsPane: View {
                         shortcutValidationMessage = error.explanation
                     }
                 }
-                Picker(selection: $preferences.currentAppShortcut) {
-                    Text("Off").tag(CurrentAppShortcut?.none)
-                    Divider()
-                    ForEach(CurrentAppShortcut.allCases) { option in
-                        Text(option.displayName).tag(CurrentAppShortcut?.some(option))
-                    }
-                } label: {
-                    Text("Switch windows of the current app")
-                    Text(guide.currentAppHint.display)
-                        .accessibilityLabel(guide.currentAppHint.spoken)
-                }
-                .pickerStyle(.menu)
-                .onChange(of: preferences.currentAppShortcut) { _, newValue in
-                    // the last explicit choice wins, explained, as for the
-                    // switcher shortcut above (#138)
-                    if let current = preferences.persistentShortcut,
-                        let error = current.validate(against: preferences.shortcut, currentApp: newValue)
-                    {
-                        preferences.persistentShortcut = nil
-                        shortcutValidationMessage = error.explanation
-                    }
-                }
+                CurrentAppShortcutPicker(
+                    preferences: preferences, hint: guide.currentAppHint,
+                    validationMessage: $shortcutValidationMessage)
                 LabeledContent {
                     ShortcutRecorderField(
                         shortcut: $preferences.persistentShortcut,
@@ -606,6 +587,12 @@ struct ShortcutsPane: View {
                 }
             } header: {
                 Text("While the switcher is open")
+            } footer: {
+                if let note = guide.currentAppKeysNote {
+                    Text(note.display)
+                        .settingsNote()
+                        .accessibilityLabel(note.spoken)
+                }
             }
         }
         .settingsPane()

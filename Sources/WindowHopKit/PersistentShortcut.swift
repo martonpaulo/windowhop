@@ -61,8 +61,7 @@ public struct PersistentShortcut: Equatable, Sendable {
                 return String(localized: "This is already the switcher shortcut. Choose a different combination.")
             case .conflictsWithCurrentAppShortcut:
                 return String(
-                    localized:
-                        "This is already the shortcut for the current app's windows. Choose a different combination.")
+                    localized: "This already switches windows of the current app. Choose a different combination.")
             case .reservedByMacOS(let chord):
                 return String(localized: "\(chord) is reserved by macOS. Choose a different combination.")
             case .standardApplicationCommand(let chord, let command):
@@ -99,6 +98,15 @@ public struct PersistentShortcut: Equatable, Sendable {
             return .conflictsWithCurrentAppShortcut
         }
         return nil
+    }
+
+    /// Why Open WindowHop lost this chord when the current-app shortcut was
+    /// set to it, naming the chord so the user can tell what changed (#138).
+    public var clearedForCurrentAppExplanation: String {
+        String(
+            localized:
+                "Open WindowHop used \(displayString), which now switches windows of the current app. Record a new shortcut for Open WindowHop.",
+            comment: "The placeholder is the Open WindowHop shortcut that was cleared, such as ⌥`.")
     }
 
     // MARK: - Persistence (UserDefaults string)
