@@ -1,0 +1,44 @@
+/* The site's accent and dark tokens, written by site.mjs from site-source/site.json (theme)
+   and the library's dark palette in main.css. Edit those, never this file. Dark applies under the
+   system preference unless the visitor chose Light, and whenever the visitor chose Dark. */
+:root {
+  --accent: #0067d6;
+  --accent-hover: #0b5fbb;
+  --button-primary-fg: #fff;
+  --button-primary-bg: #0a66c8;
+  --button-primary-bg-hover: #0b5fbb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08090b;
+    --surface: rgba(255, 255, 255, 0.055);
+    --surface-strong: #1b1d21;
+    --text: #f5f5f7;
+    --secondary: #a1a1a6;
+    --line: rgba(255, 255, 255, 0.11);
+    --accent: #57a9ff;
+    --accent-hover: #79baff;
+    --button-primary-fg: #07111f;
+    --button-primary-bg: #57a9ff;
+    --button-primary-bg-hover: #79baff;
+    --shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
+    --icon-shadow: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #08090b;
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-strong: #1b1d21;
+  --text: #f5f5f7;
+  --secondary: #a1a1a6;
+  --line: rgba(255, 255, 255, 0.11);
+  --accent: #57a9ff;
+  --accent-hover: #79baff;
+  --button-primary-fg: #07111f;
+  --button-primary-bg: #57a9ff;
+  --button-primary-bg-hover: #79baff;
+  --shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
+  --icon-shadow: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+}

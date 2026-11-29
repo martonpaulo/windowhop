@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta property="og:type" content="article">
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="WindowHop">
   <meta property="og:title" content="WindowHop vs AltTab vs the Mac’s ⌘Tab · Compare Mac window switchers">
   <meta property="og:description" content="An honest comparison of WindowHop, AltTab and the App Switcher built into macOS: what each one switches, permissions, price, privacy and which Macs they run on.">
@@ -26,18 +26,15 @@
   <meta name="twitter:title" content="WindowHop vs AltTab vs the Mac’s ⌘Tab · Compare Mac window switchers">
   <meta name="twitter:description" content="An honest comparison of WindowHop, AltTab and the App Switcher built into macOS: what each one switches, permissions, price, privacy and which Macs they run on.">
   <meta name="twitter:image" content="https://windowhop.martonpaulo.com/social-card.jpg">
+  <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
+       this ran, and a stored appearance choice applies without a flash (#420). -->
+  <script>(function () { var root = document.documentElement; root.classList.add("js"); try { var theme = localStorage.getItem("theme"); if (theme === "light" || theme === "dark") { root.setAttribute("data-theme", theme); var scheme = document.querySelector('meta[name="color-scheme"]'); if (scheme) scheme.setAttribute("content", theme); } } catch (error) {} })();</script>
   <link rel="stylesheet" href="/styles/main.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="/styles/accent.css">
+  <link rel="stylesheet" href="/styles/site.css">
   <script src="/scripts/main.js" defer></script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "WindowHop", "item": "https://windowhop.martonpaulo.com/" },
-      { "@type": "ListItem", "position": 2, "name": "Compare", "item": "https://windowhop.martonpaulo.com/alttab-alternative/" }
-    ]
-  }
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WindowHop","item":"https://windowhop.martonpaulo.com/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://windowhop.martonpaulo.com/alttab-alternative/"}]}
   </script>
 </head>
 <body>
@@ -55,6 +52,11 @@
         <a href="/release-notes/">Releases</a>
         <a href="/#download">Download</a>
       </nav>
+      <div class="theme-switch" role="radiogroup" aria-label="Appearance" data-theme-switch hidden>
+        <label><input type="radio" name="site-theme" value="system" checked><span>System</span></label>
+        <label><input type="radio" name="site-theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="site-theme" value="dark"><span>Dark</span></label>
+      </div>
     </div>
   </header>
 
@@ -181,7 +183,7 @@
           </tbody>
         </table>
       </div>
-      <p class="sources">Checked on 23 September 2026, with AltTab 11.7.1. Sources: <a target="_blank" href="https://support.apple.com/en-us/102650" rel="noopener">Mac keyboard shortcuts, Apple</a>, <a target="_blank" href="https://alt-tab.app/pricing" rel="noopener">AltTab pricing</a>, <a target="_blank" href="https://github.com/lwouis/alt-tab-macos" rel="noopener">AltTab source code</a>. Found something out of date? <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues" rel="noopener">Tell us</a>.</p>
+      <p class="sources">Checked on 23 September 2026, with AltTab 11.7.1. Sources: <a target="_blank" href="https://support.apple.com/en-us/102650" rel="noopener">Mac keyboard shortcuts, Apple<span class="visually-hidden"> (opens in a new tab)</span></a>, <a target="_blank" href="https://alt-tab.app/pricing" rel="noopener">AltTab pricing<span class="visually-hidden"> (opens in a new tab)</span></a>, <a target="_blank" href="https://github.com/lwouis/alt-tab-macos" rel="noopener">AltTab source code<span class="visually-hidden"> (opens in a new tab)</span></a>. Found something out of date? <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues" rel="noopener">Tell us<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
     </section>
 
     <section class="section" aria-labelledby="choose-title">
@@ -223,7 +225,7 @@
       <h2 id="try-title">See if WindowHop is enough for you.</h2>
       <p>Two minutes to install, one drag to remove, and nothing to pay.</p>
       <div class="actions">
-        <a target="_blank" class="button primary" href="https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-2.4.0.dmg" rel="noopener">Download WindowHop <span data-site-version>2.4.0</span></a>
+        <a target="_blank" class="button primary" href="https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-2.4.0.dmg" rel="noopener">Download WindowHop <span data-site-version>2.4.0</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         <a class="button secondary" href="/help/">Read the help</a>
       </div>
     </section>
@@ -233,8 +235,8 @@
     <div class="site-footer-inner">
       <p>Developed by Marton Paulo · GPL-3.0 licensed · © <span data-site-year>2026</span> WindowHop contributors.</p>
       <nav aria-label="Site links">
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an Issue…</a>
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">GitHub</a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an Issue…<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
       </nav>
     </div>
   </footer>

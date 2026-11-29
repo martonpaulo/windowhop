@@ -158,10 +158,13 @@ def chrome(site):
     header = re.search(r'  <header class="site-header".*?</header>\n', text, re.S).group(0)
     header = header.replace('<a href="/release-notes/">', '<a href="/release-notes/" aria-current="page">')
     footer = re.search(r'  <footer class="site-footer">.*?</footer>\n', text, re.S).group(0)
-    return header, footer
+    # The pre-paint script, the stylesheets and the site script that site.mjs writes into
+    # every page (#158): the appearance choice, the accent tokens and site.css's notes lists.
+    assets = re.search(r'  <!-- Before the first paint.*?<script src="/scripts/main.js" defer></script>\n', text, re.S).group(0)
+    return header, footer, assets
 
 
-def page(title, description, content, header="", footer="", body_class="notes-page"):
+def page(title, description, content, assets, header="", footer="", body_class="notes-page"):
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -172,10 +175,7 @@ def page(title, description, content, header="", footer="", body_class="notes-pa
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(description)}">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="stylesheet" href="/styles/main.css">
-  <script>document.documentElement.classList.add("js");</script>
-  <script src="/scripts/main.js" defer></script>
-</head>
+{assets}</head>
 <body class="{body_class}">
 {'  <a class="skip-link" href="#main">Skip to content</a>' + chr(10) if header else ''}{header}  <main id="main">
 {content}
@@ -209,7 +209,7 @@ def main():
     root = pathlib.Path(__file__).resolve().parent.parent
     site = pathlib.Path(sys.argv[1])
     released = list(entries((root / "CHANGELOG.md").read_text()))
-    header, footer = chrome(root / "site")
+    header, footer, assets = chrome(root / "site")
     if not released:
         sys.exit("render-release-notes: CHANGELOG.md has no released entry")
 
@@ -224,14 +224,14 @@ def main():
                 "Release notes", f"WindowHop {version}",
                 f'Released on {long_date(date)}. <a href="/release-notes/">All release notes</a>.')
             + "\n" + version_section(version, date, lines, link=False),
-            header, footer, body_class="notes-page",
+            assets, header, footer, body_class="notes-page",
         ))
         (target / "update").mkdir(exist_ok=True)
         (target / "update" / "index.html").write_text(page(
             f"What’s new in WindowHop {version}",
             f"The changes in WindowHop {version}.",
             version_section(version, date, lines, link=False),
-            body_class="notes-page is-update",
+            assets, body_class="notes-page is-update",
         ))
 
     listing = "\n".join(version_section(v, d, l, link=True) for v, d, l in released)
@@ -242,7 +242,7 @@ def main():
             "Releases", "Release notes.",
             "What changed in each version of WindowHop. The app shows the same notes when it updates.")
         + "\n" + listing,
-        header, footer,
+        assets, header, footer,
     ))
     print(f"release notes: {len(released)} versions, newest {released[0][0]}")
 

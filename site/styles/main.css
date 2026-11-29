@@ -1,10 +1,9 @@
 /* Fleet typography standard, 2026-09. This :root block is identical, in this
    order, in windowhop, mailbell, meantime, smart-desk and orbit: the five sites
-   share a design but no package, so copying is the cost and identical ordering
-   is what keeps the drift greppable. The three --measure tokens are gone: no text
-   on these sites takes a width cap (#171). The -apple-system stack is deliberate
-   and stays: these are landing pages for Mac apps, so the page wears the
-   platform's own face. */
+   share one design through the Skill Deck site library, so this block is part of
+   the copied file and the copies cannot drift. The -apple-system stack is deliberate and
+   stays: these are landing pages for Mac apps, so the page wears the platform's
+   own face. */
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --text-xs: 0.75rem;
@@ -27,7 +26,9 @@
 }
 
 /* ==========================================================================
-   WindowHop site styles
+   Product site styles: the Skill Deck shared site library (#448). Copied
+   unchanged into each site by site.mjs; a site's own rules live in
+   styles/site.css and its accent in styles/accent.css.
 
    1. Tokens       palette, spacing scale, radii, sizes, motion
    2. Base         element defaults, focus, skip link
@@ -35,7 +36,7 @@
    4. Components   button, card, keycap, pill, figure
    5. Site chrome  header, footer
    6. Sections     hero, hero stats, download, open source, inner pages
-   7. Live demo    the interactive switcher in the home page hero
+   7. Site-specific  in the site's own styles/site.css, never here
    8. Motion       scroll-in reveal, hero entrance
    9. Responsive   one block per breakpoint: 1024px, 820px, 640px, 520px
 
@@ -52,7 +53,7 @@
 
   /* Palette. Accent text (eyebrows, links) is small, so it needs 4.5:1 on
      --bg: #0067d6 gives 4.9:1. Filled buttons carry their own foreground and
-     background pair, because white on the dark-mode accent is only 2.46:1. */
+     background pair, because white on a light accent can miss 4.5:1. */
   --bg: #f5f5f7;
   --surface: rgba(255, 255, 255, 0.72);
   --surface-strong: #fff;
@@ -64,7 +65,9 @@
   --button-primary-fg: #fff;
   --button-primary-bg: #0a66c8;
   --button-primary-bg-hover: #0b5fbb;
-  --focus-ring: color-mix(in srgb, var(--accent) 70%, white);
+  /* The focus ring is the accent itself: the accent reaches 4.5:1 as text, so
+     the ring reaches the 3:1 a non-text indicator needs (site.mjs checks it). */
+  --focus-ring: var(--accent);
   --accent-tint: color-mix(in srgb, var(--accent) 12%, transparent);
   /* the "browser" app colour of the demo's drawn icons, reused by illustrations */
   --app-blue: #2f7df6;
@@ -98,9 +101,11 @@
   /* Sizes */
   --page-width: min(73.75rem, 100% - 2.5rem);   /* 1180px, 20px gutters */
   --width-demo: 65rem;                          /* 1040px */
-  /* Vertical padding every control keeps, so its text never touches its edge and
-     an inline control clears a 24px WCAG 2.2 target (docs/website.md). */
-  --control-padding-y: 0.375rem;  /*   6px */
+  /* Text fills its column, the page width: no paragraph, list or heading takes
+     a width of its own (workbench#2124). The one exception is the centred
+     subtitle under the hero title, .hero-summary, kept short for the title's
+     sake; text_width_check.py holds both. */
+  --width-subtitle: 44ch;
   --control-height: 3rem;
   --control-height-s: 2.25rem;
   --keycap-height: 3rem;
@@ -129,6 +134,15 @@
     border-color var(--duration-fast) ease,
     color var(--duration-fast) ease;
 
+  /* Interaction states (#2176): what press, focus and disabled look like on
+     every control family. A current or disabled control never takes the hover
+     or press look; see the state rules in section 4. */
+  --state-press-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 22%, transparent);
+  --state-press-scale: 0.98;
+  --state-disabled-opacity: 0.5;
+  --focus-width: 3px;
+  --focus-offset: var(--space-3xs);
+
   /* Stacking. The demo screen isolates its own layers (menu bar, windows,
      switcher, caption), so none of them can rise above the sticky header. */
   --z-header: 100;
@@ -144,8 +158,14 @@
   --shadow-s: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
+/* Appearance (#420): the visitor's choice sets data-theme on <html>: light,
+   dark, or none for System. The dark palette is written once, here, under the
+   system preference unless Light was chosen. site.mjs reads this block and
+   writes the same tokens under :root[data-theme="dark"] in styles/accent.css,
+   so an explicit Dark gets them too and the palette is never typed twice. Keep
+   the block to custom properties without comments, so site.mjs can read it. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #08090b;
     --surface: rgba(255, 255, 255, 0.055);
     --surface-strong: #1b1d21;
@@ -162,6 +182,15 @@
   }
 }
 
+/* Form controls and scrollbars follow an explicit choice too. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 /* --- 2. Base ------------------------------------------------------------------ */
 
 * {
@@ -170,7 +199,7 @@
 
 /* The scrollbar's space is always reserved, so a short page and a long page
    keep one content left edge and nothing shifts sideways between them
-   (martonpaulo/workbench#2124); a browser without scrollbar-gutter always shows the bar. */
+   (workbench#2124); a browser without scrollbar-gutter always shows the bar. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-height);
@@ -214,7 +243,7 @@ td a {
   transition: var(--transition-interactive);
 }
 
-/* Every text link darkens (or, in Dark Mode, brightens) the same way on hover. */
+/* Every text link changes to the hover accent the same way. */
 :where(p, li, td) a:hover,
 .text-link:hover {
   color: var(--accent-hover);
@@ -267,8 +296,8 @@ summary {
 }
 
 :where(a, button, summary, input, select, [tabindex]):focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: var(--space-3xs);
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
   border-radius: var(--radius-s);
 }
 
@@ -298,10 +327,6 @@ a[href^="http"]::after {
   min-height: 1em;       /* gives it a height inside a flex button; inline text ignores it */
   background: currentColor;
   opacity: 0.8;
-  /* Forced colours would repaint the background as Canvas, hiding the arrow; keeping
-     the parent's forced colour paints it in the link's own system colour (#178). */
-  forced-color-adjust: none;  /* a browser without preserve-parent-color keeps this */
-  forced-color-adjust: preserve-parent-color;
   -webkit-mask: var(--external-arrow) right center / 0.7em no-repeat;
   mask: var(--external-arrow) right center / 0.7em no-repeat;
 }
@@ -457,7 +482,7 @@ main {
   align-items: center;
   justify-content: center;
   min-height: var(--control-height);
-  padding: var(--control-padding-y) var(--space-m);
+  padding: 0 var(--space-m);
   border-radius: var(--radius-pill);
   font-size: 1rem;
   font-weight: var(--weight-strong);
@@ -465,17 +490,13 @@ main {
   transition: var(--transition-interactive);
 }
 
-.button:active {
-  transform: none;
+.button:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+  transform: translateY(var(--lift));
 }
 
-/* Forced colours drop a button's fill, so a filled button would read as a plain
-   link; an outline drawn only there keeps its edge, with no change to layout. */
-@media (forced-colors: active) {
-  .button {
-    outline: 1px solid;
-    outline-offset: -1px;
-  }
+.button:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
+  transform: scale(var(--state-press-scale));
+  box-shadow: var(--state-press-shadow);
 }
 
 .button.primary {
@@ -484,9 +505,13 @@ main {
   box-shadow: var(--shadow-button);
 }
 
-.button.primary:hover {
+.button.primary:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   background: var(--button-primary-bg-hover);
   box-shadow: var(--shadow-button-hover);
+}
+
+.button.primary:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
+  box-shadow: var(--state-press-shadow);
 }
 
 .button.secondary {
@@ -498,7 +523,7 @@ main {
 .button.small {
   gap: var(--space-2xs);
   min-height: var(--control-height-s);
-  padding: var(--control-padding-y) var(--space-s);
+  padding: 0 var(--space-s);
   font-size: var(--text-sm);
 }
 
@@ -511,7 +536,6 @@ main {
 .text-link {
   display: inline-flex;
   align-items: center;
-  padding-block: var(--control-padding-y);
   color: var(--accent);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
@@ -568,8 +592,9 @@ main {
   cursor: pointer;
 }
 
-.command.is-copyable:hover {
+.command.is-copyable:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  transform: translateY(var(--lift));
 }
 
 .command.is-copyable .command-action {
@@ -608,9 +633,10 @@ main {
   font-size: var(--text-sm);
 }
 
-/* The command is a <p>, so the section's paragraph rule (larger, secondary
-   text) would otherwise win. */
+/* The command is a <p>, so the section's paragraph rule (larger text)
+   would otherwise win and let it grow past a phone's width. */
 .section > p.command {
+  max-width: 100%;
   margin-top: var(--space-2xs);
   color: #e6e6e6;
   font-size: var(--text-sm);
@@ -668,22 +694,20 @@ main {
   transition: var(--transition-interactive);
 }
 
-.card-link:hover {
+.card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+  transform: translateY(var(--lift));
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
-/* Hover lifts only where a pointer hovers: a tap on a touch screen would leave the
-   element raised (#152). */
-@media (hover: hover) and (pointer: fine) {
-  .button:hover,
-  .card-link:hover,
-  .command.is-copyable:hover {
-    transform: translateY(var(--lift));
-  }
+.card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
+  transform: scale(var(--state-press-scale));
+  box-shadow: var(--state-press-shadow);
+}
 
-  .button:active {
-    transform: none;
-  }
+/* Disabled, for every control family: dimmed, and no pointer or hover look. */
+:where(.button, .card-link, .command.is-copyable):is([aria-disabled="true"], :disabled) {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
 }
 
 .card-link-label {
@@ -839,7 +863,6 @@ figcaption {
 .site-footer a {
   display: inline-flex;
   align-items: center;
-  padding-block: var(--control-padding-y);
   color: var(--secondary);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
@@ -850,6 +873,63 @@ figcaption {
 .site-footer a:hover,
 .site-header nav [aria-current] {
   color: var(--accent);
+}
+
+/* The appearance control (#420): System, Light and Dark as real radio buttons,
+   so the arrow keys move the choice. Each input covers its label invisibly; the
+   label's text shows the checked state and the keyboard focus ring. It stays
+   hidden until scripts/main.js wires it, so it never shows without JavaScript. */
+.site-header nav {
+  margin-left: auto;
+}
+
+.theme-switch:not([hidden]) {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-3xs);
+  padding: var(--space-3xs);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.theme-switch label {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.theme-switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-switch span {
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  color: var(--secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-body);
+  transition: var(--transition-interactive);
+}
+
+.theme-switch label:hover span {
+  color: var(--text);
+}
+
+.theme-switch input:checked + span {
+  background: var(--surface-strong);
+  color: var(--text);
+  box-shadow: var(--shadow-s);
+}
+
+.theme-switch input:focus-visible + span {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 
 .site-footer {
@@ -881,8 +961,12 @@ figcaption {
   text-align: center;
 }
 
+.hero-copy {
+  margin: 0 auto;
+}
+
 h1 {
-  margin: 0;
+  margin: 0 auto;
   font-size: var(--text-3xl);
   font-weight: var(--weight-display);
   line-height: var(--leading-tight);
@@ -897,6 +981,7 @@ h1 {
 }
 
 .hero-summary {
+  max-width: var(--width-subtitle);
   margin: var(--space-m) auto var(--space-l);
   color: var(--secondary);
   font-size: var(--text-lg);
@@ -1035,49 +1120,6 @@ h1 {
   margin: 0;
   color: var(--text);
   font-size: var(--text-sm);
-}
-
-/* Three small windows of one app, fanned out, each with the same app badge. */
-.mini-windows {
-  display: flex;
-  gap: var(--space-s);
-}
-
-.mini-window {
-  position: relative;
-  flex: 1;
-  max-width: 10rem;
-  aspect-ratio: 16 / 10;
-  padding: var(--space-xs);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: var(--surface-strong);
-  transform: rotate(calc((var(--i) - 1) * 2deg));
-}
-
-.mini-window i {
-  display: block;
-  height: var(--space-2xs);
-  margin-top: var(--space-2xs);
-  border-radius: var(--radius-pill);
-  background: var(--line);
-}
-
-.mini-window i:first-child {
-  width: 60%;
-  margin-top: 0;
-  background: color-mix(in srgb, var(--feature-color) 40%, transparent);
-}
-
-.mini-window b {
-  position: absolute;
-  right: calc(var(--space-2xs) * -1);
-  bottom: calc(var(--space-2xs) * -1);
-  width: var(--space-l);
-  height: var(--space-l);
-  border-radius: 22%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--app-blue) 72%, white), var(--app-blue));
-  box-shadow: var(--shadow-s);
 }
 
 /* Screenshots of the real app, stacked. */
@@ -1323,66 +1365,15 @@ h1 {
 }
 
 .page-hero h1 {
+  max-width: none;
   margin: 0;
   font-size: var(--text-2xl);
   text-align: left;
 }
 
 .page-hero .hero-summary {
+  max-width: none;
   margin: var(--space-m) 0 0;
-}
-
-/* The breadcrumb above an inner page's title (#134): quiet text at eyebrow size, one
-   line, the accent only on a hovered link. The chevron is drawn, so a screen reader
-   reads only the crumbs. With two crumbs, the current page is the one that truncates. */
-.breadcrumb ol {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--space-2xs);
-  margin: 0 0 var(--space-xs);
-  padding: 0;
-  list-style: none;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-
-.breadcrumb li {
-  display: flex;
-  align-items: center;
-}
-
-.breadcrumb li:first-child {
-  flex: none;
-}
-
-.breadcrumb li:last-child {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.breadcrumb li + li::before {
-  content: "";
-  display: inline-block;
-  flex: none;
-  width: 0.4em;
-  height: 0.4em;
-  margin-inline-end: var(--space-2xs);
-  border-top: 1px solid currentColor;
-  border-right: 1px solid currentColor;
-  transform: rotate(45deg);
-}
-
-.breadcrumb a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.breadcrumb a:hover {
-  color: var(--accent);
 }
 
 .keys-table {
@@ -1502,8 +1493,9 @@ h1 {
   color: var(--accent);
 }
 
-/* Small print under a full-width table. */
+/* Small print under a full-width table follows the table's width. */
 .section > p.sources {
+  max-width: none;
   font-size: var(--text-sm);
 }
 
@@ -1512,7 +1504,6 @@ h1 {
 }
 
 .faq summary {
-  padding-block: var(--control-padding-y);
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
 }
@@ -1548,9 +1539,8 @@ body.is-update {
   font-size: var(--text-xl);
 }
 
-/* Full lines on every notes page: a balanced item broke halfway across its column,
-   and WebKit's pretty wrapping shortened lines in the update window (#171). */
-.notes-list li {
+/* full lines: WebKit's pretty wrapping shortened them, and every line is window height */
+.is-update .notes-list li {
   text-wrap: wrap;
 }
 
@@ -1566,8 +1556,8 @@ body.is-update {
   margin-top: var(--space-xs);
 }
 
-/* Like all text on the site, the notes fill their column: no text takes a width
-   cap (#171). */
+/* No 80-character cap here: the items are short and uneven, and the cap read as
+   a margin that is not there. */
 .notes-list {
   padding-left: 1.2em;
   color: var(--secondary);
@@ -1577,11 +1567,13 @@ body.is-update {
   margin-top: var(--space-xs);
 }
 
-.notes-list strong {
+.notes-list strong,
+.notes-quote strong {
   color: var(--text);
 }
 
-.notes-list code {
+.notes-list code,
+.notes-quote code {
   padding: 0.1em 0.45em;
   border: 1px solid var(--line);
   border-radius: var(--radius-s);
@@ -1591,6 +1583,14 @@ body.is-update {
   font-size: 0.92em;
 }
 
+/* A "> " quote in the changelog, such as a notice above the changes. */
+.notes-quote {
+  margin: var(--space-m) 0 0;
+  padding-left: var(--space-m);
+  border-left: 3px solid var(--line);
+  color: var(--secondary);
+}
+
 .section h2 a {
   color: inherit;
   text-decoration: none;
@@ -1598,477 +1598,6 @@ body.is-update {
 
 .section h2 a:hover {
   color: var(--accent);
-}
-
-/* --- 7. Live demo (scripts/demo.js) ------------------------------------------------
-   A drawn desktop with WindowHop's switcher over it. Lengths inside the screen are
-   container units (cqi, a percentage of the screen's width), so the scene scales
-   like a picture while it stays real, interactive HTML. The scene's own sizes are
-   the --demo-* tokens below; a narrow screen overrides only those. */
-
-.demo {
-  width: min(var(--width-demo), 100%);
-  margin: var(--space-2xl) auto 0;
-}
-
-.demo > noscript img {
-  margin-inline: auto;
-}
-
-.demo-glyphs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-/* Above the screen: the one control, pause and play (WCAG 2.2.2), as a pill. */
-.demo-controls {
-  display: flex;
-  justify-content: center;
-  margin-bottom: var(--space-m);
-}
-
-.demo-play svg {
-  width: 0.875rem;
-  height: 0.875rem;
-  fill: currentColor;
-}
-
-.demo-play .icon-play,
-.demo-play.is-paused .icon-pause {
-  display: none;
-}
-
-.demo-play.is-paused .icon-play {
-  display: block;
-}
-
-.demo-screen {
-  /* colours of the drawn desktop */
-  --wall: linear-gradient(135deg, #8ab8ff 0%, #b6a6ff 48%, #ffc6a6 100%);
-  --window: #fff;
-  --window-bar: #f0f0f2;
-  --ink: rgba(0, 0, 0, 0.13);
-  --ink-strong: rgba(0, 0, 0, 0.22);
-  --panel: rgba(246, 246, 248, 0.74);
-  --panel-ink: #1d1d1f;
-  --tile-selected: rgba(0, 0, 0, 0.12);
-  --window-close: #ff5f57;
-  --window-minimize: #febc2e;
-  --window-zoom: #28c840;
-
-  /* sizes of the drawn desktop, in cqi */
-  --demo-menubar: 3.2cqi;
-  --demo-type: 1cqi;            /* 1em inside a desktop window */
-  --demo-time: 1.4cqi;
-  --demo-panel-gap: 1.2cqi;
-  --demo-panel-padding: 1.8cqi;
-  --demo-panel-radius: 2.6cqi;
-  --demo-tile: 10.4cqi;
-  --demo-tile-preview: 16cqi;
-  --demo-tile-radius: 1.6cqi;
-  --demo-icon: 7.6cqi;
-  --demo-badge: 4.4cqi;
-  --demo-title: 1.2cqi;
-  --demo-preview-type: 0.32cqi;  /* 1em inside a preview's window */
-
-  position: relative;
-  isolation: isolate;
-  container-type: inline-size;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--wall);
-  box-shadow: var(--shadow);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .demo-screen {
-    --wall: linear-gradient(135deg, #16294f 0%, #3a2c63 52%, #5a2f45 100%);
-    --window: #25262b;
-    --window-bar: #303137;
-    --ink: rgba(255, 255, 255, 0.13);
-    --ink-strong: rgba(255, 255, 255, 0.24);
-    --panel: rgba(30, 31, 36, 0.72);
-    --panel-ink: #f5f5f7;
-    --tile-selected: rgba(255, 255, 255, 0.16);
-  }
-}
-
-@container (max-width: 600px) {
-  .demo-screen > * {
-    --demo-menubar: 6cqi;
-    --demo-type: 1.6cqi;
-    --demo-time: 2.8cqi;
-    --demo-panel-gap: 2cqi;
-    --demo-panel-padding: 3cqi;
-    --demo-panel-radius: 5cqi;
-    --demo-tile: 21cqi;
-    --demo-tile-preview: 28cqi;
-    --demo-tile-radius: 3cqi;
-    --demo-icon: 14cqi;
-    --demo-badge: 8cqi;
-    --demo-title: 2.8cqi;
-    --demo-preview-type: 0.5cqi;
-  }
-}
-
-.demo-menubar {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: var(--z-demo-menubar);
-  display: flex;
-  align-items: center;
-  gap: 1.6cqi;
-  height: var(--demo-menubar);
-  padding: 0 2cqi;
-  background: color-mix(in srgb, var(--window) 55%, transparent);
-  backdrop-filter: blur(var(--blur-s));
-  -webkit-backdrop-filter: blur(var(--blur-s));
-}
-
-.demo-menubar b {
-  width: 1.3cqi;
-  height: 1.3cqi;
-  border-radius: 50%;
-  background: var(--panel-ink);
-  opacity: 0.8;
-}
-
-.demo-menubar span {
-  width: 5cqi;
-  height: 0.9cqi;
-  border-radius: 1cqi;
-  background: var(--ink-strong);
-}
-
-.demo-menubar time {
-  margin-left: auto;
-  color: var(--panel-ink);
-  font-size: var(--demo-time);
-  font-weight: var(--weight-strong);
-}
-
-/* Its own stacking context: demo.js orders the windows with z-index 1…n, and
-   those numbers must stay below the menu bar, the switcher and the caption. */
-.demo-desktop {
-  position: absolute;
-  inset: var(--demo-menubar) 0 0;
-  isolation: isolate;
-}
-
-/* A drawn window. Its parts are sized in em, so the same markup is a desktop
-   window at --demo-type and a preview at --demo-preview-type. */
-.demo-window {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 1.2em;
-  background: var(--window);
-  box-shadow: 0 1.2em 3.6em rgba(0, 0, 0, 0.26), 0 0 0 0.1em rgba(0, 0, 0, 0.08);
-  color: var(--panel-ink);
-  font-size: var(--demo-type);
-}
-
-.demo-desktop .demo-window {
-  position: absolute;
-  top: var(--y);
-  left: var(--x);
-  width: var(--w);
-  height: var(--h);
-  transition: filter var(--duration-medium) ease;
-}
-
-.demo-desktop .demo-window:not(.is-front) {
-  filter: saturate(0.8) brightness(0.96);
-}
-
-.demo-window-bar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.7em;
-  height: 2.6em;
-  padding: 0 1em;
-  background: var(--window-bar);
-}
-
-.demo-window-bar > span {
-  width: 1em;
-  height: 1em;
-  border-radius: 50%;
-  background: var(--window-close);
-}
-
-.demo-window-bar > span:nth-child(2) {
-  background: var(--window-minimize);
-}
-
-.demo-window-bar > span:nth-child(3) {
-  background: var(--window-zoom);
-}
-
-.demo-window-bar em {
-  flex: 1;
-  margin-right: 3em;
-  overflow: hidden;
-  font-size: 1.15em;
-  font-style: normal;
-  font-weight: var(--weight-strong);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0.7;
-}
-
-.demo-window-body {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* The window contents: bars that stand for text, blocks that stand for images. */
-.demo-window-body i {
-  display: block;
-  height: 0.8em;
-  margin: 0.95em 1.2em 0;
-  border-radius: 0.4em;
-  background: var(--ink);
-}
-
-.wb-address {
-  height: 1.8em;
-  margin: 0.9em 1.2em 0;
-  border-radius: 1em;
-  background: var(--ink);
-}
-
-.wb-hero {
-  height: 38%;
-  margin: 1em 1.2em 0;
-  border-radius: 0.8em;
-  background: linear-gradient(135deg, #3d8bff, #7a5cff);
-}
-
-.wb-split {
-  display: grid;
-  grid-template-columns: 40% 1fr;
-}
-
-.wb-photo {
-  height: 13em;
-  margin: 1em 0 0 1.2em;
-  border-radius: 0.8em;
-  background: linear-gradient(160deg, #ffb45e, #e2703a);
-}
-
-.wb-diff i:nth-child(3n + 1) {
-  background: rgba(40, 200, 64, 0.28);
-}
-
-.wb-diff i:nth-child(3n + 2) {
-  background: rgba(255, 95, 87, 0.26);
-}
-
-.w-terminal .demo-window-bar {
-  background: #24262c;
-  color: #e6e6e6;
-}
-
-.w-terminal .demo-window-body {
-  background: #15171c;
-}
-
-.wb-shell i {
-  background: rgba(126, 231, 135, 0.55);
-}
-
-.wb-shell i:nth-child(even) {
-  background: rgba(201, 209, 217, 0.32);
-}
-
-.wb-shell.is-logs i:nth-child(3n) {
-  background: rgba(254, 188, 46, 0.5);
-}
-
-.w-notes .demo-window-body {
-  background: color-mix(in srgb, #ffd54a 16%, var(--window));
-}
-
-.wb-notes i {
-  background: rgba(160, 120, 20, 0.28);
-}
-
-.wb-mail > div {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  padding: 1em 1.2em 0;
-}
-
-.wb-mail b {
-  flex: none;
-  width: 3em;
-  height: 3em;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #5ac8fa, #2f7df6);
-}
-
-.wb-mail > div > i {
-  flex: 1;
-  margin: 0;
-}
-
-.wb-mail > div > i + i {
-  display: none;
-}
-
-/* The switcher panel over the desktop. */
-.demo-panel {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  z-index: var(--z-demo-panel);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--demo-panel-gap);
-  width: max-content;
-  max-width: 92cqi;
-  padding: var(--demo-panel-padding);
-  border-radius: var(--demo-panel-radius);
-  background: var(--panel);
-  box-shadow: 0 2cqi 6cqi rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  color: var(--panel-ink);
-  outline: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, -50%) scale(0.96);
-  transition:
-    opacity var(--duration-fast) ease,
-    transform var(--duration-fast) ease,
-    visibility 0s linear var(--duration-fast);
-  backdrop-filter: blur(var(--blur-l)) saturate(1.6);
-  -webkit-backdrop-filter: blur(var(--blur-l)) saturate(1.6);
-}
-
-.demo-screen.is-open .demo-panel {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, -50%);
-  transition:
-    opacity var(--duration-fast) ease,
-    transform var(--duration-fast) ease;
-}
-
-.demo-panel:focus-visible {
-  box-shadow: 0 0 0 3px var(--focus-ring), 0 2cqi 6cqi rgba(0, 0, 0, 0.3);
-}
-
-.demo-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.8cqi;
-  width: var(--demo-tile);
-  padding: 0.8cqi 0.6cqi;
-  border-radius: var(--demo-tile-radius);
-}
-
-.demo-tile:hover:not(.is-selected) {
-  background: color-mix(in srgb, var(--tile-selected) 50%, transparent);
-}
-
-.demo-tile.is-selected {
-  background: var(--tile-selected);
-}
-
-.demo-icon {
-  display: grid;
-  place-items: center;
-  width: var(--demo-icon);
-  aspect-ratio: 1;
-  border-radius: 22%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--app) 72%, white), var(--app));
-  box-shadow: 0 0.4cqi 1cqi rgba(0, 0, 0, 0.22);
-}
-
-.demo-icon svg {
-  width: 62%;
-  height: 62%;
-}
-
-.demo-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  min-height: 2.6em;
-  overflow: hidden;
-  font-size: var(--demo-title);
-  font-weight: 500;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.demo-screen[data-mode="previews"] .demo-tile {
-  width: var(--demo-tile-preview);
-  padding: 0.4cqi 0.4cqi 0.8cqi;
-}
-
-/* Previews select with an accent plate, as the real panel does. */
-.demo-screen[data-mode="previews"] .demo-tile.is-selected {
-  background: color-mix(in srgb, var(--accent) 78%, transparent);
-  color: #fff;
-}
-
-.demo-preview {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-}
-
-.demo-preview .demo-window {
-  width: 100%;
-  height: 100%;
-  border-radius: 1cqi;
-  box-shadow: 0 0.3cqi 0.8cqi rgba(0, 0, 0, 0.2);
-  font-size: var(--demo-preview-type);
-}
-
-.demo-preview .demo-icon {
-  position: absolute;
-  right: -0.8cqi;
-  bottom: -0.8cqi;
-  width: var(--demo-badge);
-}
-
-/* Inside the screen, top right: the name of the style on show, one at a time;
-   it fades in each time the demo changes style. */
-.demo-caption {
-  position: absolute;
-  top: calc(var(--demo-menubar) + 2cqi);
-  right: 2cqi;
-  z-index: var(--z-demo-caption);
-  margin: 0;
-  padding: var(--space-3xs) var(--space-s);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--window) 62%, transparent);
-  box-shadow: var(--shadow-s), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-  color: var(--panel-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-strong);
-  backdrop-filter: blur(var(--blur-s));
-  -webkit-backdrop-filter: blur(var(--blur-s));
-}
-
-.demo-keys {
-  justify-content: center;
-  margin-top: var(--space-m);
 }
 
 /* --- 8. Motion ---------------------------------------------------------------------
@@ -2124,7 +1653,7 @@ body.is-update {
     transform: none;
   }
 
-  /* The hero's lines enter one after another, then the demo. */
+  /* The hero's lines enter one after another. */
   .hero-copy > * {
     animation: rise var(--duration-entrance) var(--ease-out) both;
     animation-delay: calc(var(--stagger) * var(--i, 0));
@@ -2134,18 +1663,6 @@ body.is-update {
   .hero-copy > :nth-child(3) { --i: 2; }
   .hero-copy > :nth-child(4) { --i: 3; }
   .hero-copy > :nth-child(n + 5) { --i: 4; }
-
-  .demo {
-    animation: rise var(--duration-entrance) calc(var(--stagger) * 5) var(--ease-out) both;
-  }
-
-  .demo-desktop .demo-window.is-landing {
-    animation: land var(--duration-slow) var(--ease-out);
-  }
-
-  .demo-caption.is-changing {
-    animation: rise var(--duration-slow) var(--ease-out);
-  }
 
   /* bento cards enter one after another */
   .bento > * { transition-delay: calc(var(--stagger) * var(--i, 0)); }
@@ -2166,15 +1683,6 @@ body.is-update {
   .feature .keycap:nth-child(4) { --k: 3; }
   .feature .keycap:nth-child(5) { --k: 4; }
 
-  /* the three windows fan out as the card appears */
-  .mini-window {
-    transition: transform var(--duration-slow) var(--ease-out);
-  }
-
-  .js .feature:not(.is-visible) .mini-window {
-    transform: none;
-  }
-
   /* each gesture card presses its keys twice as it appears */
   .gesture .is-visible .keycap {
     animation: keypress var(--duration-slow) ease var(--duration-medium) 2;
@@ -2194,9 +1702,8 @@ body.is-update {
     transition-duration: 0.01ms !important;
   }
 
-  .button:hover,
-  .card-link:hover,
-  .command.is-copyable:hover {
+  :where(.button, .card-link, .command.is-copyable):hover,
+  :where(.button, .card-link):active {
     transform: none;
   }
 }
@@ -2204,7 +1711,7 @@ body.is-update {
 /* --- 9. Responsive ------------------------------------------------------------------
    1024px: a half-width window or small laptop; three-column grids take two.
    820px: tablet and below, one column, the header nav on its own row.
-   640px: the demo screen becomes nearly square.
+   640px: the comparison table becomes one block per feature; a site's demo may use it too.
    520px: phone, full-width buttons and tighter cards. */
 
 @media (max-width: 1024px) {
@@ -2224,7 +1731,10 @@ body.is-update {
     justify-content: center;
   }
 
+  /* The nav wraps to a full-width second row. */
   .site-header nav {
+    order: 1;
+    margin-left: 0;
     justify-content: center;
     width: 100%;
     gap: var(--space-2xs) var(--space-m);
@@ -2279,12 +1789,6 @@ body.is-update {
     justify-self: center;
   }
 
-}
-
-@media (max-width: 640px) {
-  .demo-screen {
-    aspect-ratio: 1 / 1.05;
-  }
 }
 
 /* The comparison table becomes one block per feature on a phone: the feature
@@ -2366,10 +1870,16 @@ body.is-update {
 
 @media (max-width: 520px) {
   /* on a phone the whole command stays visible, wrapped, instead of scrolling
-     inside its box */
+     inside its box: at a space or at the <wbr> site.mjs puts after a package
+     name's separators, and inside a word only when one part is wider than the box (#2189) */
   .command code {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  /* a wrapped command keeps its $ prompt and copy icon on the first line (#2161) */
+  .command {
+    align-items: flex-start;
   }
 
   /* the keys column may wrap on a phone, or the table is wider than the page */

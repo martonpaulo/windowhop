@@ -7,12 +7,18 @@
   <title>Page not found · WindowHop</title>
   <meta name="description" content="The page you asked for does not exist on the WindowHop website.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="WindowHop">
+  <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
+       this ran, and a stored appearance choice applies without a flash (#420). -->
+  <script>(function () { var root = document.documentElement; root.classList.add("js"); try { var theme = localStorage.getItem("theme"); if (theme === "light" || theme === "dark") { root.setAttribute("data-theme", theme); var scheme = document.querySelector('meta[name="color-scheme"]'); if (scheme) scheme.setAttribute("content", theme); } } catch (error) {} })();</script>
   <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/accent.css">
+  <link rel="stylesheet" href="/styles/site.css">
   <script src="/scripts/main.js" defer></script>
 </head>
 <body>
@@ -30,6 +36,11 @@
         <a href="/release-notes/">Releases</a>
         <a href="/#download">Download</a>
       </nav>
+      <div class="theme-switch" role="radiogroup" aria-label="Appearance" data-theme-switch hidden>
+        <label><input type="radio" name="site-theme" value="system" checked><span>System</span></label>
+        <label><input type="radio" name="site-theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="site-theme" value="dark"><span>Dark</span></label>
+      </div>
     </div>
   </header>
 
@@ -52,8 +63,8 @@
     <div class="site-footer-inner">
       <p>Developed by Marton Paulo · GPL-3.0 licensed · © <span data-site-year>2026</span> WindowHop contributors.</p>
       <nav aria-label="Site links">
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an Issue…</a>
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">GitHub</a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an Issue…<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
       </nav>
     </div>
   </footer>

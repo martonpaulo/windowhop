@@ -6,6 +6,59 @@ document.querySelectorAll("[data-site-year]").forEach((element) => {
   element.textContent = new Date().getFullYear();
 });
 
+// Appearance (#420): the header's System / Light / Dark control. The inline
+// script in <head> already applied a stored choice before the first paint; this
+// shows the control, checks the stored option, stores each new choice, and makes
+// the media that names the system appearance follow the choice: theme-color
+// metas and <picture> sources whose media is exactly (prefers-color-scheme:
+// dark) or (prefers-color-scheme: light) become "all" or "not all" for Light or
+// Dark, and get their own media back for System.
+const THEME_KEY = "theme";
+const SCHEME_MEDIA = /^\(prefers-color-scheme: (light|dark)\)$/;
+const readTheme = () => {
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    return stored === "light" || stored === "dark" ? stored : "system";
+  } catch {
+    return "system";
+  }
+};
+const applyTheme = (theme) => {
+  const root = document.documentElement;
+  if (theme === "system") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", theme);
+  const scheme = document.querySelector('meta[name="color-scheme"]');
+  if (scheme) scheme.setAttribute("content", theme === "system" ? "light dark" : theme);
+  document.querySelectorAll('meta[name="theme-color"][media], picture source[media]').forEach((element) => {
+    if (!element.dataset.media) {
+      if (!SCHEME_MEDIA.test(element.getAttribute("media"))) return;
+      element.dataset.media = element.getAttribute("media");
+    }
+    const own = element.dataset.media;
+    const media = theme === "system" ? own : own.match(SCHEME_MEDIA)[1] === theme ? "all" : "not all";
+    element.setAttribute("media", media);
+  });
+};
+const themeSwitch = document.querySelector("[data-theme-switch]");
+if (themeSwitch) {
+  const current = readTheme();
+  applyTheme(current);
+  themeSwitch.querySelectorAll('input[type="radio"]').forEach((radio) => {
+    radio.checked = radio.value === current;
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      try {
+        if (radio.value === "system") localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, radio.value);
+      } catch {
+        // Storage can be blocked; the choice still applies to this page.
+      }
+      applyTheme(radio.value);
+    });
+  });
+  themeSwitch.hidden = false;
+}
+
 // No line of running text ends with only one or two words: the last three words
 // of each block are joined with non-breaking spaces, so they wrap together.
 // CSS text-wrap: pretty only prevents a single word, and only in some browsers.
@@ -47,19 +100,21 @@ document.querySelectorAll("[data-copy]").forEach((command) => {
   command.setAttribute("tabindex", "0");
   command.setAttribute("aria-label", `Copy the command ${text}`);
   command.classList.add("is-copyable");
+  // A command written without the live span (an older fragment) still copies (#2161).
+  const say = (message) => { if (status) status.textContent = message; };
   let timer;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
       command.classList.add("is-copied");
-      status.textContent = "Copied";
+      say("Copied");
     } catch {
-      status.textContent = "Could not copy; select the command instead";
+      say("Could not copy; select the command instead");
     }
     clearTimeout(timer);
     timer = setTimeout(() => {
       command.classList.remove("is-copied");
-      status.textContent = "";
+      say("");
     }, 1800);
   };
   command.addEventListener("click", copy);

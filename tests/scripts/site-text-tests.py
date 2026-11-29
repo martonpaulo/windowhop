@@ -67,6 +67,15 @@ check("the fixed 2.4.0 output passes the page check",
       html_check.page_problems("<li><strong><kbd>`</kbd> moves back</strong>: <kbd>`</kbd> selects</li>"), [])
 check("a stray backtick outside code fails", len(html_check.page_problems("<p>a ` b</p>")), 1)
 
+# --- release-notes head (#158) -------------------------------------------------------------------
+# The notes pages take site.mjs's pre-paint script and stylesheets from the generated 404, so they
+# follow the appearance choice and get the accent tokens and site.css's notes lists.
+_, _, assets = notes.chrome(SCRIPTS.parent / "site")
+for needed in ('localStorage.getItem("theme")', "/styles/accent.css", "/styles/site.css", "/scripts/main.js"):
+    check(f"the notes pages' head carries {needed}", needed in assets, True)
+check("the update page's head is the site's head",
+      notes.page("t", "d", "", assets, body_class="notes-page is-update").count(assets), 1)
+
 # --- text width ------------------------------------------------------------------------------
 good = (".container { width: var(--page-width); } img { max-width: 100%; } .x { max-width: none; }"
         ".mini-window { max-width: 10rem; } @media (max-width: 640px) { .a { width: 1rem; } }"

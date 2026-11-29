@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta property="og:type" content="article">
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="WindowHop">
   <meta property="og:title" content="WindowHop Help · Install and use the Mac window switcher">
   <meta property="og:description" content="Install WindowHop on your Mac, learn the keys, turn on Window Previews, fix ⌘Tab when it still shows Apple’s switcher, and uninstall. Answers to common questions.">
@@ -26,18 +26,15 @@
   <meta name="twitter:title" content="WindowHop Help · Install and use the Mac window switcher">
   <meta name="twitter:description" content="Install WindowHop on your Mac, learn the keys, turn on Window Previews, fix ⌘Tab when it still shows Apple’s switcher, and uninstall. Answers to common questions.">
   <meta name="twitter:image" content="https://windowhop.martonpaulo.com/social-card.jpg">
+  <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
+       this ran, and a stored appearance choice applies without a flash (#420). -->
+  <script>(function () { var root = document.documentElement; root.classList.add("js"); try { var theme = localStorage.getItem("theme"); if (theme === "light" || theme === "dark") { root.setAttribute("data-theme", theme); var scheme = document.querySelector('meta[name="color-scheme"]'); if (scheme) scheme.setAttribute("content", theme); } } catch (error) {} })();</script>
   <link rel="stylesheet" href="/styles/main.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="/styles/accent.css">
+  <link rel="stylesheet" href="/styles/site.css">
   <script src="/scripts/main.js" defer></script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "WindowHop", "item": "https://windowhop.martonpaulo.com/" },
-      { "@type": "ListItem", "position": 2, "name": "Help", "item": "https://windowhop.martonpaulo.com/help/" }
-    ]
-  }
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WindowHop","item":"https://windowhop.martonpaulo.com/"},{"@type":"ListItem","position":2,"name":"Help","item":"https://windowhop.martonpaulo.com/help/"}]}
   </script>
 </head>
 <body>
@@ -55,6 +52,11 @@
         <a href="/release-notes/">Releases</a>
         <a href="/#download">Download</a>
       </nav>
+      <div class="theme-switch" role="radiogroup" aria-label="Appearance" data-theme-switch hidden>
+        <label><input type="radio" name="site-theme" value="system" checked><span>System</span></label>
+        <label><input type="radio" name="site-theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="site-theme" value="dark"><span>Dark</span></label>
+      </div>
     </div>
   </header>
 
@@ -73,7 +75,7 @@
     <section class="install section" id="install" aria-labelledby="install-title">
       <p class="eyebrow">Install</p>
       <h2 id="install-title">From download to your first switch.</h2>
-      <p>Prefer <a target="_blank" href="https://github.com/martonpaulo/homebrew-tap" rel="noopener">Homebrew</a>? Run this in Terminal, then continue at step 4.</p>
+      <p>Prefer <a target="_blank" href="https://github.com/martonpaulo/homebrew-tap" rel="noopener">Homebrew<span class="visually-hidden"> (opens in a new tab)</span></a>? Run this in Terminal, then continue at step 4.</p>
       <p class="command" data-copy><span class="command-prompt" aria-hidden="true">$</span><code>brew install <span class="flag">--cask</span> martonpaulo/tap/windowhop</code><span class="command-action" aria-hidden="true"><span class="command-icon"></span><span class="command-done">Copied!</span></span><span class="visually-hidden" aria-live="polite"></span></p>
       <p>Already installed WindowHop from the disk image? Run <code>brew install <span class="flag">--cask</span> <span class="flag">--adopt</span> martonpaulo/tap/windowhop</code> instead: Homebrew then manages the app you have and keeps its settings. Its version must match the cask’s, so update WindowHop first if it is older.</p>
       <!-- role="list": WebKit drops list semantics from a list styled without markers. -->
@@ -81,7 +83,7 @@
         <li class="card step reveal">
           <div class="step-visual" aria-hidden="true"><div class="mock mock-download"><span class="mock-file">DMG</span><span class="mock-lines"><b>WindowHop-2.4.0.dmg</b><i class="mock-progress"></i></span></div></div>
           <h3>Download</h3>
-          <p>Choose <a target="_blank" href="https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-2.4.0.dmg" rel="noopener">Download WindowHop <span data-site-version>2.4.0</span></a>. Your browser saves a file ending in <strong>.dmg</strong> to your Downloads folder.</p>
+          <p>Choose <a target="_blank" href="https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-2.4.0.dmg" rel="noopener">Download WindowHop <span data-site-version>2.4.0</span><span class="visually-hidden"> (opens in a new tab)</span></a>. Your browser saves a file ending in <strong>.dmg</strong> to your Downloads folder.</p>
         </li>
         <li class="card step reveal">
           <div class="step-visual" aria-hidden="true"><div class="mock mock-finder"><span class="mock-bar"><i></i><i></i><i></i></span><span class="mock-row"><img class="mock-app" src="/assets/app-icon.png" alt="" width="40" height="40" loading="lazy"><span class="mock-caption">WindowHop</span></span><span class="mock-row"><svg class="mock-folder" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><span class="mock-caption">Applications</span></span></div></div>
@@ -179,7 +181,7 @@
         <details class="card"><summary>How does WindowHop update?</summary><p>It checks for new versions and asks before it installs one. The update check is the only network activity it has. You can turn automatic checks off in Settings › About.</p></details>
         <details class="card"><summary>Can I search windows by title?</summary><p>No. WindowHop keeps one simple gesture: hold ⌘ and press Tab. If you want to type to find a window, AltTab Pro or Raycast are better choices.</p></details>
       </div>
-      <p>Still stuck? <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an issue on GitHub</a>, or use <strong>Report an Issue…</strong> in Settings → About, which fills in your versions for you.</p>
+      <p>Still stuck? <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an issue on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>, or use <strong>Report an Issue…</strong> in Settings → About, which fills in your versions for you.</p>
     </section>
   </main>
 
@@ -187,8 +189,8 @@
     <div class="site-footer-inner">
       <p>Developed by Marton Paulo · GPL-3.0 licensed · © <span data-site-year>2026</span> WindowHop contributors.</p>
       <nav aria-label="Site links">
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an Issue…</a>
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">GitHub</a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an Issue…<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
       </nav>
     </div>
   </footer>

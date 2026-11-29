@@ -296,7 +296,8 @@ notes. A missing configurability decision is a review failure.
 - Close an issue resolved as `completed` only with one signed closing comment on the issue that
   names the resolving commit, what was verified (checks, tests, manual runs), and what was not
   verified. `skd-github-publishing-conventions` owns the format.
-- Release flow: bump the version and build number, move `CHANGELOG.md`'s `[Unreleased]` to
+- Release flow: bump the version and build number (and the site's version, as `docs/website.md`
+  describes: `site-source/site.json`, then `site.mjs build`), move `CHANGELOG.md`'s `[Unreleased]` to
   `[X.Y.Z] - date` (and its link reference), build and validate
   from a clean tree, rehearse signing and notarization locally with `scripts/` when needed,
   then tag `vX.Y.Z` → `.github/workflows/release.yml`, which signs, notarizes, publishes, and

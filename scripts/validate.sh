@@ -277,8 +277,12 @@ windowhop_site_checks() (
       site/help/index.html
       site/alttab-alternative/index.html
       site/styles/main.css
+      site/styles/accent.css
+      site/styles/site.css
       site/scripts/main.js
       site/scripts/demo.js
+      site/.site-library.json
+      site-source/site.json
       site/assets/app-icon.png
       site/favicon.ico
       site/favicon-192.png
@@ -356,7 +360,7 @@ windowhop_site_checks() (
                   'Developed by Marton Paulo' \
                   'Download WindowHop <span data-site-version>' 'a[href^="http"]::after' \
                   'id="alttab-alternative"' 'id="demo"'; do
-      grep -R -Fq "$marker" "${indexed[@]}" site/styles/main.css || {
+      grep -R -Fq "$marker" "${indexed[@]}" site/styles/main.css site/styles/site.css || {
         echo "website is missing required marker: $marker" >&2
         exit 1
       }
@@ -382,13 +386,23 @@ for path in sys.argv[1:]:
                 print(f"{path}:{line}: a rule's selector runs into an at-rule: {' '.join(stripped.split())}", file=sys.stderr)
                 failed = True
             start = index + 1
+    # A block left open swallows every later rule, as a cut-short rule in site.css did (#158).
+    depth = 0
+    for char in text:
+        depth += {"{": 1, "}": -1}.get(char, 0)
+        if depth < 0:
+            break
+    if depth:
+        print(f"{path}: its braces do not balance ({'an extra }' if depth < 0 else f'{depth} block(s) left open'})", file=sys.stderr)
+        failed = True
 sys.exit(1 if failed else 0)
 PY
     # The outward-link arrow is a currentColor background behind a mask; forced colours
     # repaint that background as Canvas, and `none` paints it in the author's colour,
     # white on the light Canvas for the download button. Only preserve-parent-color keeps
-    # the link's own forced colour (#178).
-    python3 - site/styles/main.css <<'PY' || exit 1
+    # the link's own forced colour (#178). The shared library lacks it, so WindowHop's
+    # own site.css adds it (#158).
+    python3 - site/styles/site.css <<'PY' || exit 1
 import re, sys
 text = re.sub(r"/\*.*?\*/", "", open(sys.argv[1]).read(), flags=re.S)
 block = re.search(r'a\[href\^="http"\]::after\s*\{([^}]*)\}', text)
@@ -462,7 +476,7 @@ print(" ".join(sorted(sizes, key=lambda s: int(s.split("x")[0]))))' "$1" ;;
         }
     done
 
-    # The footer is copied into every page (the site has no build step), so the copies
+    # site.mjs writes the footer into every page from site-source/site.json (#158), so the copies
     # stay identical byte for byte, stricter than the canonical check of its links.
     footer_of() { sed -n '/<footer class="site-footer">/,/<\/footer>/p' "$1"; }
     for page in "${pages[@]}"; do
