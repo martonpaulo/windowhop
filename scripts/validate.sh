@@ -127,6 +127,21 @@ case "$FEED" in
     *) fail "appcast feed is not HTTPS: $FEED" ;;
 esac
 
+# The About credit (#153) is two lines, the owner's first and AltTab's origin
+# second; the README's licence section repeats both, links aside.
+CREDIT=$(/usr/libexec/PlistBuddy -c 'Print :NSHumanReadableCopyright' Support/Info.plist 2>/dev/null || true)
+README_TEXT=$(sed -e 's/\[\([^]]*\)\]([^)]*)/\1/g' -e 's/\\$//' README.md)
+CREDIT_1=$(printf '%s\n' "$CREDIT" | sed -n 1p)
+CREDIT_2=$(printf '%s\n' "$CREDIT" | sed -n 2p)
+if printf '%s\n' "$CREDIT_1" | grep -Eq '^© [0-9]{4} Marton Paulo\. Licensed under GPL-3\.0\.$' \
+    && [ "$CREDIT_2" = 'Originally based on AltTab by lwouis and contributors.' ] \
+    && printf '%s\n' "$README_TEXT" | grep -Fxq "$CREDIT_1" \
+    && printf '%s\n' "$README_TEXT" | grep -Fxq "$CREDIT_2"; then
+    pass "About credit is the two-line form and the README repeats it"
+else
+    fail "NSHumanReadableCopyright must be the two-line credit, repeated in README.md's licence section"
+fi
+
 # the release date is stamped at packaging time (scripts/stamp-app-metadata.sh),
 # never typed into the source Info.plist
 if /usr/libexec/PlistBuddy -c 'Print :AppReleaseDate' Support/Info.plist >/dev/null 2>&1; then

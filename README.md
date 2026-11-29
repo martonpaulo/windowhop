@@ -169,7 +169,8 @@ Build instructions, commands, the release process and the project rules are in
 
 ## License and credits
 
-[GPL-3.0](LICENSE) © 2026 Marton Paulo.
+© 2026 Marton Paulo. Licensed under [GPL-3.0](LICENSE).\
+Originally based on AltTab by lwouis and contributors.
 
 WindowHop is derived from [AltTab](https://github.com/lwouis/alt-tab-macos) by Louis Pontoise
 (lwouis) and contributors, base tag `v10.12.0` (`317a485b`), with its history kept.

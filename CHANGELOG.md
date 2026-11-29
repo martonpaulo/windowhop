@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Jump to a window by its letter**: while the switcher is shown, each tile carries a
   letter; press it (with the key you hold, if any) to switch to that window at once.
 
+### Changed
+
+- **About credit in two lines**: Settings › About now reads "© 2026 Marton Paulo. Licensed under
+  GPL-3.0." and, below it, "Originally based on AltTab by lwouis and contributors."
+
 ### Fixed
 
 - **Slow apps no longer vanish from the switcher**: an app that did not respond while it

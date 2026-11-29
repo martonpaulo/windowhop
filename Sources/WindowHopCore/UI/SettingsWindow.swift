@@ -837,7 +837,8 @@ private struct AppearanceModePicker: View {
 struct AboutPane: View {
     @Bindable var preferences: Preferences
     let updateManager: UpdateManager
-    private let appVersion = AppVersion.main
+    /// The running build's metadata; a render or test passes its own.
+    var appVersion = AppVersion.main
 
     /// "Version 2.1.0 (20100) · 23 September 2026", or the version alone.
     private var versionLine: String {
@@ -927,8 +928,8 @@ struct AboutPane: View {
                             destination: ProjectLinks.issueReport(
                                 for: appVersion, macOS: ProcessInfo.processInfo.operatingSystemVersion))
                     }
-                    // the bundle's canonical line, with the AltTab credit as text
-                    // (#123); omitted rather than invented when no Info.plist is
+                    // the bundle's two-line credit (#153), the AltTab origin as
+                    // text (#123); omitted rather than invented when no Info.plist is
                     // embedded (swift build runs)
                     if let copyright = appVersion.copyright {
                         Text(copyright)

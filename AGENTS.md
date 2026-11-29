@@ -18,8 +18,9 @@
   published from `site/` by `.github/workflows/deploy.yml`. It lives in this repository;
   there is no separate site repo. `docs/` holds developer documentation and is never published.
 - License: `GPL-3.0-only`, with AltTab attribution recorded in `UPSTREAM.md`
-- Copyright: © 2026 Marton Paulo. GPL-3.0. Derived from AltTab, © lwouis and contributors
-  (`NSHumanReadableCopyright` in `Support/Info.plist` is the canonical string). Settings ›
+- Copyright: two lines, `© 2026 Marton Paulo. Licensed under GPL-3.0.` then
+  `Originally based on AltTab by lwouis and contributors.` (Decided on [#153](https://github.com/martonpaulo/windowhop/issues/153);
+  `NSHumanReadableCopyright` in `Support/Info.plist` is the canonical string). Settings ›
   About credits the developer only through that copyright line, in its footer, with no
   separate header credit (Decided on [#132](https://github.com/martonpaulo/windowhop/issues/132), superseding the header credit of [#123](https://github.com/martonpaulo/windowhop/issues/123)), and keeps
   the AltTab credit as text, without a link to the AltTab repository (Decided on [#123](https://github.com/martonpaulo/windowhop/issues/123)).
