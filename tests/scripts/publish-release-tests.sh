@@ -9,18 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-PASSED=0
-FAILED=0
-check() { # $1 label, $2 actual, $3 expected
-    if [ "$2" = "$3" ]; then
-        PASSED=$((PASSED + 1))
-    else
-        FAILED=$((FAILED + 1))
-        echo "FAIL: $1" >&2
-        echo "  expected: $3" >&2
-        echo "  actual:   $2" >&2
-    fi
-}
+. "$REPO_ROOT/tests/scripts/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
