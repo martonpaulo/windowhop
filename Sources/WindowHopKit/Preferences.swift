@@ -555,7 +555,7 @@ public final class Preferences {
     private static func option<Option: RawRepresentable>(
         _ defaults: UserDefaults, _ key: Key, fallback: Option
     ) -> Option where Option.RawValue == String {
-        string(defaults, key).flatMap(Option.init(rawValue:)) ?? fallback
+        string(defaults, key).flatMap { Option(rawValue: $0) } ?? fallback
     }
 
     /// An empty stored string means "no value", matching how the registration
