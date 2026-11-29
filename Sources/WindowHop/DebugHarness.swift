@@ -81,15 +81,25 @@ enum DebugHarness {
             runPermissionDump()
             return true
         }
-        if let flagIndex = arguments.firstIndex(of: "--render-ui"), arguments.count > flagIndex + 1 {
-            renderUI(to: arguments[flagIndex + 1])
-            return true
-        }
-        if let flagIndex = arguments.firstIndex(of: "--updater-e2e"), arguments.count > flagIndex + 1 {
-            UpdaterE2EHarness.run(feedURL: arguments[flagIndex + 1])
-            return true
+        for (flag, run) in [
+            ("--render-ui", { renderUI(to: $0) }),
+            ("--updater-e2e", { UpdaterE2EHarness.run(feedURL: $0) }),
+        ] as [(String, (String) -> Void)] {
+            switch HarnessArgument.parse(flag, in: arguments) {
+            case .absent: continue
+            case .missingValue: exitMissingValue(flag)
+            case .value(let value):
+                run(value)
+                return true
+            }
         }
         return false
+    }
+
+    /// A value flag without its value stops here instead of launching the app.
+    private static func exitMissingValue(_ flag: String) -> Never {
+        FileHandle.standardError.write(Data("\(flag) needs a value; the app was not started\n".utf8))
+        exit(64)
     }
 
     /// Renders the real switcher panel and Settings window to PNGs, in Light and
