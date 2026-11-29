@@ -4,7 +4,7 @@
 
 # WindowHop
 
-Switch between windows, not just apps. Fast, native macOS window switcher with large app icons or live previews — free, GPL, no telemetry.
+Switch between windows, not just apps. Fast, native macOS window switcher with large app icons, live previews or a compact list — free, GPL, no telemetry.
 
 **[Download WindowHop](https://github.com/martonpaulo/windowhop/releases/latest)** · [Website](https://windowhop.martonpaulo.com/) · [Help](https://windowhop.martonpaulo.com/help/)
 

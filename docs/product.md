@@ -134,6 +134,7 @@ restate it.
 | Current-app shortcut default | ⌘` is taken over while WindowHop runs, and is left unassigned when the Open WindowHop chord already uses it | [feature-defaults.md](feature-defaults.md), "Current-app shortcut" | [#138](https://github.com/martonpaulo/windowhop/issues/138) |
 | Letters during a session | Each shown tile carries a letter that activates it; not configurable, and Q, W and H are never used | [feature-defaults.md](feature-defaults.md), "Direct window selection by letter" | [#139](https://github.com/martonpaulo/windowhop/issues/139) |
 | How screenshots reach 2x without a Retina screen | A temporary virtual HiDPI display (`CGVirtualDisplay`, private) in local capture tooling only, never in the app | [testing.md](testing.md), screenshot requirements | [#116](https://github.com/martonpaulo/windowhop/issues/116) |
+| Benefit-first description | Names all three looks: large app icons, live previews or a compact list | [AGENTS.md](../AGENTS.md), "Project identity and policy" | [#183](https://github.com/martonpaulo/windowhop/issues/183) |
 
 ## Accepted evidence gaps
 

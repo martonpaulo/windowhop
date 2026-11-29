@@ -139,7 +139,6 @@
   ],
   "exclude": [],
   "repeated": {
-   "README.md": 1,
    "docs/website.md": 1
   }
  }

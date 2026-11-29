@@ -8,7 +8,8 @@
 - Identifier name: `windowhop`
 - Icon: `site/apple-touch-icon.png`
 - Benefit-first description: Switch between windows, not just apps. Fast, native macOS
-  window switcher with large app icons or live previews — free, GPL, no telemetry.
+  window switcher with large app icons, live previews or a compact list — free, GPL, no
+  telemetry (Decided on [#183](https://github.com/martonpaulo/windowhop/issues/183)).
 - Repository: `martonpaulo/windowhop` (public)
 - Public identifiers: bundle identifier `com.martonpaulo.windowhop` (Decided on [#43](https://github.com/martonpaulo/windowhop/issues/43); the
   previous identifier survives only in `LegacyDomainMigration`); SwiftPM package, executable
