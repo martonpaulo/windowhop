@@ -34,13 +34,19 @@ public enum StatusItemState: Equatable, CaseIterable, Sendable {
         }
     }
 
-    /// The disabled status row at the top of the menu; nil when nothing needs saying.
+    /// The disabled problem row at the top of the menu, only while something
+    /// needs the person; paused shows as the unchecked toggle instead (#162).
     public var statusText: String? {
         switch self {
-        case .active: return nil
-        case .paused: return String(localized: "Paused")
-        case .accessibilityRequired: return String(localized: "Accessibility access needed")
+        case .active, .paused: return nil
+        case .accessibilityRequired: return String(localized: "Accessibility access is off")
         }
+    }
+
+    /// The on/off item's one stable title, naming the recorded switch
+    /// shortcut; its checkmark, not its title, shows the state (#162, owner D6 A).
+    public static func toggleTitle(shortcut: ShortcutSpec) -> String {
+        String(localized: "Switch Windows with \(shortcut.displayName)")
     }
 
     /// Whether the menu offers the Accessibility setup recovery command.

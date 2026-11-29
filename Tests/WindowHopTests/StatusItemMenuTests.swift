@@ -82,17 +82,65 @@ extension SharedAppState {
             for _ in 0..<3 { controller.refresh(menu) }
             #expect(menu.items.count == countBefore)
             #expect(menu.items.filter { $0.title == "Check for Updates…" }.count == 1)
-            #expect(menu.items.filter { ["Enable", "Disable"].contains($0.title) }.count == 1)
+            #expect(menu.items.filter { $0.title == toggleTitle }.count == 1)
         }
 
-        @Test func toggleTitleFollowsSwitcherEnabled() {
+        // MARK: - Shared menu bar standard (#162)
+
+        private var toggleTitle: String { StatusItemState.toggleTitle(shortcut: preferences.shortcut) }
+
+        @Test func toggleKeepsOneTitleAndShowsStateByCheckmark() throws {
             let menu = controller.makeMenu()
             preferences.switcherEnabled = false
             controller.refresh(menu)
-            #expect(menu.items.contains { $0.title == "Enable" })
+            let item = try #require(menu.items.first { $0.title == "Switch Windows with ⌘⇥" })
+            #expect(item.state == .off)
             preferences.switcherEnabled = true
             controller.refresh(menu)
-            #expect(menu.items.contains { $0.title == "Disable" })
+            #expect(item.title == "Switch Windows with ⌘⇥")
+            #expect(item.state == .on)
+            #expect(!menu.items.contains { ["Enable", "Disable"].contains($0.title) })
+        }
+
+        @Test func toggleTitleFollowsTheRecordedShortcut() {
+            let menu = controller.makeMenu()
+            preferences.shortcut = .optionTab
+            controller.refresh(menu)
+            #expect(menu.items.contains { $0.title == "Switch Windows with ⌥⇥" })
+        }
+
+        /// Visible rows with each separator as "|", so the groups and their order show.
+        private func visibleLayout(_ menu: NSMenu) -> [String] {
+            menu.items.filter { !$0.isHidden }.map { $0.isSeparatorItem ? "|" : $0.title }
+        }
+
+        @Test func groupsFollowTheStandardOrder() {
+            updaterAvailable = true
+            accessibilityGranted = false
+            let menu = controller.makeMenu()
+            controller.refresh(menu)
+            #expect(
+                visibleLayout(menu) == [
+                    "Accessibility access is off", "Open Accessibility Settings…", "|",
+                    toggleTitle, "|",
+                    "Check for Updates…", "Settings…", "|",
+                    "Quit WindowHop",
+                ])
+        }
+
+        @Test func settingsAndQuitShowTheirKeyEquivalentsAndNoItemHasAnImage() throws {
+            let menu = controller.makeMenu()
+            controller.refresh(menu)
+            let settings = try #require(menu.items.first { $0.title == "Settings…" })
+            #expect(settings.keyEquivalent == "," && settings.keyEquivalentModifierMask == .command)
+            let quit = try #require(menu.items.first { $0.title == "Quit WindowHop" })
+            #expect(quit.keyEquivalent == "q" && quit.keyEquivalentModifierMask == .command)
+            // macOS 27 SDK and later; the menu hides every item's image there
+            #if compiler(>=6.4)
+                if #available(macOS 27, *) {
+                    #expect(menu.items.allSatisfy { $0.preferredImageVisibility == .hidden })
+                }
+            #endif
         }
 
         // MARK: - State presentation (#63)
@@ -104,31 +152,32 @@ extension SharedAppState {
         @Test func activeStateShowsNoStatusRow() {
             let menu = controller.makeMenu()
             controller.refresh(menu)
-            #expect(visibleTitles(menu) == ["Disable", "Settings…", "Quit WindowHop"])
+            #expect(visibleTitles(menu) == [toggleTitle, "Settings…", "Quit WindowHop"])
             #expect(menu.items.first { !$0.isHidden }?.isSeparatorItem == false)
         }
 
-        @Test func pausedStateShowsDisabledStatusRowFirst() throws {
+        /// Paused is the unchecked toggle, not a problem row: nothing needs the person.
+        @Test func pausedStateShowsNoProblemRow() {
             preferences.switcherEnabled = false
             let menu = controller.makeMenu()
             controller.refresh(menu)
-            #expect(visibleTitles(menu) == ["Paused", "Enable", "Settings…", "Quit WindowHop"])
-            let statusRow = try #require(menu.items.first { $0.title == "Paused" })
-            #expect(statusRow.action == nil)
-            #expect(!visibleTitles(menu).contains("Open Accessibility Setup…"))
+            #expect(visibleTitles(menu) == [toggleTitle, "Settings…", "Quit WindowHop"])
+            #expect(menu.items.first { !$0.isHidden }?.isSeparatorItem == false)
         }
 
-        @Test func missingAccessibilityOffersSetup() {
+        @Test func missingAccessibilityOffersSetup() throws {
             accessibilityGranted = false
             let menu = controller.makeMenu()
             controller.refresh(menu)
             #expect(
-                Array(visibleTitles(menu).prefix(2)) == ["Accessibility access needed", "Open Accessibility Setup…"])
+                Array(visibleTitles(menu).prefix(2)) == ["Accessibility access is off", "Open Accessibility Settings…"])
+            let problemRow = try #require(menu.items.first { $0.title == "Accessibility access is off" })
+            #expect(problemRow.action == nil)
 
             // granting access removes the status rows on the next refresh
             accessibilityGranted = true
             controller.refresh(menu)
-            #expect(visibleTitles(menu) == ["Disable", "Settings…", "Quit WindowHop"])
+            #expect(visibleTitles(menu) == [toggleTitle, "Settings…", "Quit WindowHop"])
         }
 
         @Test func buttonLabelCarriesState() {

@@ -126,7 +126,7 @@
    "scripts/skd/**"
   ],
   "counts": {
-   "Sources": 6,
+   "Sources": 4,
    "Tests": 16,
    "scripts": 2,
    "tests": 3

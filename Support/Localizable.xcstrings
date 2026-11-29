@@ -259,12 +259,12 @@
         }
       }
     },
-    "Accessibility access needed" : {
+    "Accessibility access is off" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accessibility access needed"
+            "value" : "Accessibility access is off"
           }
         }
       }
@@ -571,16 +571,6 @@
         }
       }
     },
-    "Disable" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disable"
-          }
-        }
-      }
-    },
     "Dock" : {
       "localizations" : {
         "en" : {
@@ -607,16 +597,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit"
-          }
-        }
-      }
-    },
-    "Enable" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enable"
           }
         }
       }
@@ -1291,16 +1271,6 @@
         }
       }
     },
-    "Open Accessibility Setup…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Accessibility Setup…"
-          }
-        }
-      }
-    },
     "Open Login Items Settings…" : {
       "localizations" : {
         "en" : {
@@ -1418,16 +1388,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paste"
-          }
-        }
-      }
-    },
-    "Paused" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paused"
           }
         }
       }
@@ -1992,6 +1952,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Style"
+          }
+        }
+      }
+    },
+    "Switch Windows with %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Windows with %@"
           }
         }
       }

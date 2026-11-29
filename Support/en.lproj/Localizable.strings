@@ -52,8 +52,8 @@
 	<string>About WindowHop</string>
 	<key>Accessibility</key>
 	<string>Accessibility</string>
-	<key>Accessibility access needed</key>
-	<string>Accessibility access needed</string>
+	<key>Accessibility access is off</key>
+	<string>Accessibility access is off</string>
 	<key>Add at least one modifier key (%@) so normal typing can't open WindowHop.</key>
 	<string>Add at least one modifier key (%@) so normal typing can't open WindowHop.</string>
 	<key>All displays</key>
@@ -114,16 +114,12 @@
 	<string>Development build</string>
 	<key>Diagnostics</key>
 	<string>Diagnostics</string>
-	<key>Disable</key>
-	<string>Disable</string>
 	<key>Dock</key>
 	<string>Dock</string>
 	<key>Down Arrow</key>
 	<string>Down Arrow</string>
 	<key>Edit</key>
 	<string>Edit</string>
-	<key>Enable</key>
-	<string>Enable</string>
 	<key>Enable WindowHop</key>
 	<string>Enable WindowHop</string>
 	<key>Enabled it but the toggle doesn't stick? An update can leave a stale entry behind — reset it and grant again:</key>
@@ -256,8 +252,6 @@
 	<string>Open</string>
 	<key>Open Accessibility Settings…</key>
 	<string>Open Accessibility Settings…</string>
-	<key>Open Accessibility Setup…</key>
-	<string>Open Accessibility Setup…</string>
 	<key>Open Login Items Settings…</key>
 	<string>Open Login Items Settings…</string>
 	<key>Open Settings</key>
@@ -282,8 +276,6 @@
 	<string>Panel padding</string>
 	<key>Paste</key>
 	<string>Paste</string>
-	<key>Paused</key>
-	<string>Paused</string>
 	<key>Permission reset — enable WindowHop in the list</key>
 	<string>Permission reset — enable WindowHop in the list</string>
 	<key>Permissions</key>
@@ -396,6 +388,8 @@
 	<string>Stays open without holding a key. %@ or %@ switches.</string>
 	<key>Style</key>
 	<string>Style</string>
+	<key>Switch Windows with %@</key>
+	<string>Switch Windows with %@</string>
 	<key>Switch between windows, not just apps.</key>
 	<string>Switch between windows, not just apps.</string>
 	<key>Switch to a window by its letter</key>

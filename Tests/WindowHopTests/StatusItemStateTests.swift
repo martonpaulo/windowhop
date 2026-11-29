@@ -36,9 +36,15 @@ struct StatusItemStateTests {
 
     @Test func onlyNonActiveStatesExplainThemselves() {
         #expect(StatusItemState.active.statusText == nil)
-        #expect(StatusItemState.paused.statusText != nil)
+        // paused shows as the unchecked toggle, not a problem row (#162)
+        #expect(StatusItemState.paused.statusText == nil)
         #expect(StatusItemState.accessibilityRequired.statusText != nil)
         #expect(StatusItemState.allCases.filter(\.offersAccessibilitySetup) == [.accessibilityRequired])
+    }
+
+    @Test func toggleTitleNamesTheShortcutAndNeverTheState() {
+        #expect(StatusItemState.toggleTitle(shortcut: .commandTab) == "Switch Windows with ⌘⇥")
+        #expect(StatusItemState.toggleTitle(shortcut: .controlTab) == "Switch Windows with ⌃⇥")
     }
 
     /// Guards the deployment floor: a symbol missing on the running macOS

@@ -481,9 +481,13 @@ Screen Recording permission.
 - [ ] Revoking Screen Recording during a session returns to the static fallback without a
       loop or stale preview substitution.
 - [ ] Accessibility revocation restores native ⌘Tab fail-safe behavior.
-- [ ] With the menu bar item shown, Disable, then revoke Accessibility: the item's shape and
+- [ ] With the menu bar item shown, uncheck Switch Windows with ⌘⇥, then revoke Accessibility: the item's shape and
       its accessibility label (Accessibility Inspector) change to paused, then to
       Accessibility access needed, before its menu is opened.
+- [ ] The menu bar item's menu, in a light and a dark menu bar: the Switch Windows with
+      <shortcut> item keeps its title and shows a checkmark only while switching is on; Check
+      for Updates… and Settings… (⌘,) sit together above Quit WindowHop (⌘Q); no item has an
+      icon ([#162](https://github.com/martonpaulo/windowhop/issues/162)).
 - [ ] Settings → General → Launch at login follows the real login item: turn it on and off
       and check System Settings › General › Login Items each time. With Settings left open,
       remove WindowHop in Login Items and return: the toggle is off without a click. When

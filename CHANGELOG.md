@@ -43,6 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Menu bar item menu**: the on/off item now always reads **Switch Windows with ⌘⇥** (or
+  the shortcut you chose), and a checkmark shows whether switching is on, instead of
+  turning between Disable and Enable. Check for Updates… and Settings… (⌘,) sit together
+  above Quit WindowHop (⌘Q), and the menu only adds a line at the top when Accessibility
+  access is off.
 - **About credit in two lines**: Settings › About now reads "© 2026 Marton Paulo. Licensed under
   GPL-3.0." and, below it, "Originally based on AltTab by lwouis and contributors."
 
