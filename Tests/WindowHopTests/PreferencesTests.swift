@@ -670,12 +670,8 @@ extension SharedAppState {
         }
 
         @Test func panelPaddingIsObservable() {
-            let changes = ChangeCounter()
-            observeNextChange(changes) { _ = preferences.panelPadding }
-
-            preferences.panelPadding = 30
-
-            #expect(changes.count == 1)
+            #expect(
+                changeCount(reading: { _ = preferences.panelPadding }, after: { preferences.panelPadding = 30 }) == 1)
         }
 
         @Test func restoreDefaultsResetsPanelPadding() {
@@ -719,6 +715,15 @@ private final class ChangeCounter: @unchecked Sendable {
 @MainActor
 private func observeNextChange(_ changes: ChangeCounter, _ read: () -> Void) {
     withObservationTracking(read, onChange: { changes.increment() })
+}
+
+/// How many changes an observer of `read` sees when `write` runs.
+@MainActor
+private func changeCount(reading read: () -> Void, after write: () -> Void) -> Int {
+    let changes = ChangeCounter()
+    observeNextChange(changes, read)
+    write()
+    return changes.count
 }
 
 // Thumbnail size (#140), apart so the suite stays inside SwiftLint's type length.
@@ -776,12 +781,8 @@ extension SharedAppState.PreferencesTests {
     }
 
     @Test func thumbnailWidthIsObservable() {
-        let changes = ChangeCounter()
-        observeNextChange(changes) { _ = preferences.thumbnailWidth }
-
-        preferences.thumbnailWidth = 240
-
-        #expect(changes.count == 1)
+        #expect(
+            changeCount(reading: { _ = preferences.thumbnailWidth }, after: { preferences.thumbnailWidth = 240 }) == 1)
     }
 
     @Test func restoreDefaultsResetsThumbnailWidth() {
@@ -817,12 +818,10 @@ extension SharedAppState.PreferencesTests {
     }
 
     @Test func titleTruncationIsObservable() {
-        let changes = ChangeCounter()
-        observeNextChange(changes) { _ = preferences.titleTruncation }
-
-        preferences.titleTruncation = .middle
-
-        #expect(changes.count == 1)
+        #expect(
+            changeCount(reading: { _ = preferences.titleTruncation }, after: { preferences.titleTruncation = .middle })
+                == 1
+        )
     }
 
     @Test func restoreDefaultsResetsTitleTruncation() {

@@ -75,13 +75,19 @@ extension SharedAppState {
             #expect(!panel.tileShowsPreviewForTesting(at: 1))
         }
 
-        @Test func appearanceChangeReconfiguresEveryTile() throws {
+        /// A panel that showed a snapshot on tile "a", then refreshed the same
+        /// list after `change` edited a setting.
+        private func panelAfterSettingChange(_ change: () -> Void) -> SwitcherPanel {
             let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
             panel.update(items: [item("a")], selectedIndex: 0)
             panel.updatePreview(id: "a", image: image)
-
-            preferences.appearanceMode = .appIcons
+            change()
             panel.update(items: [item("a")], selectedIndex: 0)
+            return panel
+        }
+
+        @Test func appearanceChangeReconfiguresEveryTile() throws {
+            let panel = panelAfterSettingChange { preferences.appearanceMode = .appIcons }
 
             #expect(!panel.tileShowsPreviewForTesting(at: 0))
         }
@@ -89,12 +95,7 @@ extension SharedAppState {
         /// A pooled tile must take the new canvas when the Thumbnail size
         /// changes, not keep the metrics of the width it was built for (#140).
         @Test func thumbnailWidthChangeReconfiguresEveryTile() throws {
-            let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
-            panel.update(items: [item("a")], selectedIndex: 0)
-            panel.updatePreview(id: "a", image: image)
-
-            preferences.thumbnailWidth = 360
-            panel.update(items: [item("a")], selectedIndex: 0)
+            let panel = panelAfterSettingChange { preferences.thumbnailWidth = 360 }
 
             #expect(!panel.tileShowsPreviewForTesting(at: 0))
             #expect(try tile(panel, 0).previewCanvasFrameForTesting.width == 360)
@@ -103,12 +104,7 @@ extension SharedAppState {
         /// A pooled tile must take the new title shortening, not keep the
         /// string it cut for the previous setting (#144).
         @Test func titleTruncationChangeReconfiguresEveryTile() throws {
-            let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
-            panel.update(items: [item("a")], selectedIndex: 0)
-            panel.updatePreview(id: "a", image: image)
-
-            preferences.titleTruncation = .middle
-            panel.update(items: [item("a")], selectedIndex: 0)
+            let panel = panelAfterSettingChange { preferences.titleTruncation = .middle }
 
             // a reconfigure starts from the provider cache, which holds nothing
             #expect(!panel.tileShowsPreviewForTesting(at: 0))
