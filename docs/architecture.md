@@ -292,8 +292,10 @@ unaffected by placement.
 
 ## Presentation
 
-Fixed-size tiles in one of two appearances (Settings → Switcher; changing it
-applies on the next session, no restart):
+Fixed-size tiles in one of two appearances (Settings → Appearance; changing it
+applies on the next session, no restart). The panel's padding around the tile grid is the
+`panelPadding` preference, 8–40 pt, equal on all four sides; `UI/SwitcherPanelGeometry.swift`
+lays out the grid for both the panel and the Settings miniature ([#142](https://github.com/martonpaulo/windowhop/issues/142)):
 
 - **App Icons** (default): a large application icon dominates a compact tile.
 - **Window Previews**: a window snapshot that covers its card, with the app icon as a
@@ -320,8 +322,10 @@ hover. Selection surrounds only the fixed content canvas
 — the title stays outside — and every overlay is excluded from layout measurement.
 Hovering a tile reveals an overlay close control (routed through the same
 confirmation as ⌫; also a VoiceOver custom action). Its center equals the canvas's
-top-left point; the scroll document reuses the panel's existing padding as a clip-safe,
-hit-testable overflow gutter, so the card and panel do not grow. A compact Settings
+top-left point; the scroll document uses the panel's padding as a clip-safe, hit-testable
+overflow gutter, so the card and panel do not grow. Below 14 pt of padding the part of the
+44 pt target beyond the panel's edge is clipped by the panel; the visible 28 pt circle stays
+inside the panel at every padding. A compact Settings
 control (⌘, works without a pointer) keeps most of its 44 pt target inside the panel and
 10 pt outside its top-right corner. A transparent host preserves that outside area;
 the control reserves no chrome row and cannot change the visible

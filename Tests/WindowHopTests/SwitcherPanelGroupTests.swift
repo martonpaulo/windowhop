@@ -132,6 +132,31 @@ extension SharedAppState {
             group.hide()
         }
 
+        /// The shared grid leaves room for the chosen padding (#142).
+        @Test(arguments: [8.0, 40.0])
+        func theSharedGridUsesThePanelPadding(padding: Double) throws {
+            isolated.preferences.panelPadding = padding
+            let list = items(60)
+            let tileSize = NSSize(width: 200, height: 160)
+            let displays = targets(2)
+            group.prepare(for: displays, tileCount: list.count, tileSize: tileSize)
+            let extent = try #require(SwitcherGridCapacity.mostConstrainedExtent(displays.map(\.descriptor)))
+
+            let panel = try #require(group.panelForTesting(at: 0))
+            #expect(
+                panel.sharedColumnLimit
+                    == SwitcherGridCapacity.columns(
+                        visibleWidth: extent.width, tileWidth: tileSize.width,
+                        spacing: DesignTokens.tileSpacing, padding: CGFloat(padding),
+                        maxWidthFraction: DesignTokens.panelMaxWidthFraction, tileCount: list.count))
+            #expect(
+                panel.sharedRowLimit
+                    == SwitcherGridCapacity.maxVisibleRows(
+                        visibleHeight: extent.height, tileHeight: tileSize.height,
+                        rowSpacing: DesignTokens.tileRowSpacing, padding: CGFloat(padding),
+                        maxHeightFraction: DesignTokens.panelMaxHeightFraction))
+        }
+
         @Test func captureScaleFollowsTheSharpestTargetDisplay() throws {
             var mixed = targets(1, scale: 1)
             mixed.append(contentsOf: targets(1, scale: 3))

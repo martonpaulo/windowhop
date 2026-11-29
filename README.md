@@ -108,7 +108,7 @@ WindowHop again from Applications. Settings has four panes:
 ## Window Previews
 
 App Icons, the default, needs no other permission. To see a small picture of each window
-instead, choose **Window Previews** in Settings → Switcher. macOS then asks for **Screen
+instead, choose **Window Previews** in Settings → Appearance. macOS then asks for **Screen
 Recording** permission.
 
 WindowHop takes the pictures only while the switcher is open. It keeps them in memory, and
@@ -131,7 +131,7 @@ per window, it works. If you see Apple's app switcher instead, read the next sec
   windows are not listed by default. Turn them on in Settings → Switcher. A window on another
   Space appears after you visit that Space once while WindowHop is running.
 - **Previews stay grey.** Screen Recording is not allowed. Use the button in the switcher
-  or in Settings → Switcher, turn on WindowHop in System Settings, then come back.
+  or in Settings → Appearance, turn on WindowHop in System Settings, then come back.
 - **The Accessibility switch does not stay on.** Remove WindowHop from System Settings →
   Privacy & Security → Accessibility, make sure WindowHop is in Applications, open it from
   there, and allow it again.

@@ -12,6 +12,8 @@
 	<string>%@ is reserved by macOS. Choose a different combination.</string>
 	<key>%@ is the %@ command in apps. Choose a combination that isn't a standard app command.</key>
 	<string>%@ is the %@ command in apps. Choose a combination that isn't a standard app command.</string>
+	<key>%@ pt</key>
+	<string>%@ pt</string>
 	<key>%@ tabs</key>
 	<string>%@ tabs</string>
 	<key>%@ was already asked to quit and is still running. Closing the window still uses the normal, safe path.</key>
@@ -58,6 +60,8 @@
 	<string>Allowed</string>
 	<key>App Icons</key>
 	<string>App Icons</string>
+	<key>Appearance</key>
+	<string>Appearance</string>
 	<key>Cancel</key>
 	<string>Cancel</string>
 	<key>Captured only while the switcher is open. Never saved to disk or sent.</key>
@@ -206,6 +210,8 @@
 	<string>Other Spaces</string>
 	<key>Other displays</key>
 	<string>Other displays</string>
+	<key>Panel padding</key>
+	<string>Panel padding</string>
 	<key>Paste</key>
 	<string>Paste</string>
 	<key>Paused</key>
@@ -290,6 +296,8 @@
 	<string>Show the switcher on</string>
 	<key>Space</key>
 	<string>Space</string>
+	<key>Spacing</key>
+	<string>Spacing</string>
 	<key>Stays open without holding a key. %@ or %@ switches.</key>
 	<string>Stays open without holding a key. %@ or %@ switches.</string>
 	<key>Style</key>
@@ -314,6 +322,8 @@
 	<string>The display with the pointer</string>
 	<key>The native %@ app switcher takes over until you open WindowHop again.</key>
 	<string>The native %@ app switcher takes over until you open WindowHop again.</string>
+	<key>The space around the tiles, equal on all four sides.</key>
+	<string>The space around the tiles, equal on all four sides.</string>
 	<key>The window is not activated until you confirm.</key>
 	<string>The window is not activated until you confirm.</string>
 	<key>This is already the switcher shortcut. Choose a different combination.</key>

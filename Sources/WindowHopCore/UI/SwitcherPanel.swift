@@ -529,9 +529,7 @@ public final class SwitcherPanel: NSPanel {
 
     private func layoutOnPlacementScreen(tileCount: Int) {
         guard let screen = layoutScreen else { return }
-        let padding = DesignTokens.panelPadding
-        let spacing = DesignTokens.tileSpacing
-        let rowSpacing = DesignTokens.tileRowSpacing
+        let padding = CGFloat(preferences.panelPadding)
         let tileSize = SwitcherTileView.Metrics.metrics(
             for: mode,
             showTabCounts: preferences.showTabCounts
@@ -544,70 +542,54 @@ public final class SwitcherPanel: NSPanel {
         let capacity = SwitcherGridCapacity.columns(
             visibleWidth: visibleFrame.width,
             tileWidth: tileSize.width,
-            spacing: spacing,
+            spacing: DesignTokens.tileSpacing,
             padding: padding,
             maxWidthFraction: DesignTokens.panelMaxWidthFraction,
             tileCount: tileCount)
         // a mirrored group imposes the most constrained display's grid on every
         // panel, so the same layout is guaranteed to fit on all of them
         let columns = max(1, min(capacity, sharedColumnLimit ?? capacity))
-        let rows = tileCount == 0 ? 1 : Int(ceil(Double(tileCount) / Double(columns)))
         columnsPerRow = columns
-
-        let visibleColumns = min(tileCount, columns)
-        let contentGridWidth =
-            CGFloat(visibleColumns) * tileSize.width
-            + CGFloat(max(0, visibleColumns - 1)) * spacing
-        let contentGridHeight =
-            CGFloat(rows) * tileSize.height
-            + CGFloat(max(0, rows - 1)) * rowSpacing
-        let leadingOverflow = DesignTokens.closeButtonLeadingOverflow
-        let topOverflow = DesignTokens.closeButtonTopOverflow
-        let documentWidth = contentGridWidth + leadingOverflow
-        let documentHeight = contentGridHeight + topOverflow
-        tilesContainer.frame = NSRect(
-            x: 0, y: 0,
-            width: documentWidth, height: documentHeight)
-        for (index, tile) in tilePool.prefix(tileCount).enumerated() {
-            let column = index % columns
-            let row = index / columns
-            // a partial row is centered, like the native switcher — never left-ragged
-            let tilesInRow = min(columns, tileCount - row * columns)
-            let rowWidth =
-                CGFloat(tilesInRow) * tileSize.width
-                + CGFloat(max(0, tilesInRow - 1)) * spacing
-            let rowOffset = (contentGridWidth - rowWidth) / 2
-            tile.frame = NSRect(
-                x: leadingOverflow + rowOffset
-                    + CGFloat(column) * (tileSize.width + spacing),
-                y: CGFloat(rows - 1 - row) * (tileSize.height + rowSpacing),
-                width: tileSize.width, height: tileSize.height)
-        }
-
         let rowCapacity = SwitcherGridCapacity.maxVisibleRows(
             visibleHeight: visibleFrame.height,
             tileHeight: tileSize.height,
-            rowSpacing: rowSpacing,
+            rowSpacing: DesignTokens.tileRowSpacing,
             padding: padding,
             maxHeightFraction: DesignTokens.panelMaxHeightFraction)
-        let maxVisibleRows = max(1, min(rowCapacity, sharedRowLimit ?? rowCapacity))
-        let visibleRows = min(rows, maxVisibleRows)
-        let visibleGridHeight =
-            CGFloat(visibleRows) * tileSize.height
-            + CGFloat(max(0, visibleRows - 1)) * rowSpacing
+        let geometry = SwitcherPanelGeometry(
+            tileSize: tileSize,
+            tileCount: tileCount,
+            columns: columns,
+            maxVisibleRows: max(1, min(rowCapacity, sharedRowLimit ?? rowCapacity)),
+            padding: padding)
+
+        // The Close control overflows the first tiles' leading and top edges;
+        // the document grows by that overflow so it is not clipped by the
+        // scroll view. Below 14 pt of padding the part of its hit target
+        // beyond the panel edge is clipped by the panel, outside the visible
+        // circle, which stays inside the panel at every padding (#142).
+        let leadingOverflow = DesignTokens.closeButtonLeadingOverflow
+        let topOverflow = DesignTokens.closeButtonTopOverflow
+        let documentWidth = geometry.gridSize.width + leadingOverflow
+        let documentHeight = geometry.gridSize.height + topOverflow
+        tilesContainer.frame = NSRect(
+            x: 0, y: 0,
+            width: documentWidth, height: documentHeight)
+        for (tile, frame) in zip(tilePool.prefix(tileCount), geometry.tileFrames) {
+            tile.frame = frame.offsetBy(dx: leadingOverflow, dy: 0)
+        }
+
         scrollView.frame = NSRect(
             x: padding - leadingOverflow, y: padding,
             width: documentWidth,
-            height: visibleGridHeight + topOverflow)
+            height: geometry.visibleGridHeight + topOverflow)
         // start reading from the first row (top of the grid)
         tilesContainer.scroll(
             NSPoint(
                 x: 0,
-                y: max(0, contentGridHeight - visibleGridHeight)))
+                y: max(0, geometry.gridSize.height - geometry.visibleGridHeight)))
 
-        let panelSize = NSSize(
-            width: contentGridWidth + padding * 2,
-            height: visibleGridHeight + padding * 2)
+        let panelSize = geometry.panelSize
         panelBackgroundView.frame = NSRect(origin: .zero, size: panelSize)
 
         // Keep most of the complete hit target inside the panel with only the

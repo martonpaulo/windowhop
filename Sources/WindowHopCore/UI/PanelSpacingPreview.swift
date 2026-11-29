@@ -1,0 +1,114 @@
+import SwiftUI
+import WindowHopKit
+
+/// A live miniature of the switcher panel for Settings › Appearance (#142):
+/// three tiles of the chosen style laid out by `SwitcherPanelGeometry`, the
+/// same geometry as the real panel, with the chosen padding. One fixed scale,
+/// taken at the largest padding, so a padding change shows as the panel
+/// growing or shrinking around the same tiles. No animation; hidden from
+/// VoiceOver, since the slider already speaks the value.
+struct PanelSpacingPreview: View {
+    let mode: AppearanceMode
+    let showTabCounts: Bool
+    let padding: Double
+
+    static let tileCount = 3
+
+    /// The miniature's layout in its own points: the panel size and the tile
+    /// frames, y down from the panel's top-left corner, both already scaled.
+    struct Layout: Equatable {
+        let scale: CGFloat
+        let panelSize: CGSize
+        let tileFrames: [CGRect]
+    }
+
+    static func layout(mode: AppearanceMode, showTabCounts: Bool, padding: Double) -> Layout {
+        let tileSize = SwitcherTileView.Metrics.metrics(
+            for: mode, showTabCounts: showTabCounts
+        ).tileSize
+        func geometry(_ padding: Double) -> SwitcherPanelGeometry {
+            SwitcherPanelGeometry(
+                tileSize: tileSize, tileCount: tileCount, columns: tileCount,
+                maxVisibleRows: 1, padding: CGFloat(padding))
+        }
+        let largest = geometry(PointSetting.panelPadding.range.upperBound).panelSize
+        let scale = min(
+            DesignTokens.settingsSpacingPreviewWidth / largest.width,
+            DesignTokens.settingsSpacingPreviewHeight / largest.height)
+        let current = geometry(padding)
+        let inset = CGFloat(padding)
+        return Layout(
+            scale: scale,
+            panelSize: CGSize(
+                width: current.panelSize.width * scale,
+                height: current.panelSize.height * scale),
+            tileFrames: current.tileFrames.map { frame in
+                // grid coordinates are y up; SwiftUI draws y down
+                CGRect(
+                    x: (inset + frame.minX) * scale,
+                    y: (current.panelSize.height - inset - frame.maxY) * scale,
+                    width: frame.width * scale,
+                    height: frame.height * scale)
+            })
+    }
+
+    var body: some View {
+        let layout = Self.layout(mode: mode, showTabCounts: showTabCounts, padding: padding)
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(
+                cornerRadius: DesignTokens.panelCornerRadius * layout.scale,
+                style: .continuous
+            )
+            .fill(.background.secondary)
+            .overlay(
+                RoundedRectangle(
+                    cornerRadius: DesignTokens.panelCornerRadius * layout.scale,
+                    style: .continuous
+                )
+                .strokeBorder(.separator))
+            ForEach(layout.tileFrames.indices, id: \.self) { index in
+                let frame = layout.tileFrames[index]
+                tile(index: index, scale: layout.scale)
+                    .frame(width: frame.width, height: frame.height)
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius * layout.scale)
+                            .fill(index == 1 ? selectionFill : .clear)
+                    )
+                    .offset(x: frame.minX, y: frame.minY)
+            }
+        }
+        .frame(width: layout.panelSize.width, height: layout.panelSize.height)
+        .frame(
+            width: DesignTokens.settingsSpacingPreviewWidth,
+            height: DesignTokens.settingsSpacingPreviewHeight
+        )
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+
+    /// One tile's content, at the real tile's proportions: the app icon, or
+    /// a window with the app's colour, above a title line.
+    private func tile(index: Int, scale: CGFloat) -> some View {
+        let metrics = SwitcherTileView.Metrics.metrics(for: mode, showTabCounts: showTabCounts)
+        let inset = DesignTokens.tileLabelInset * scale
+        let contentHeight = metrics.contentHeight * scale
+        let contentWidth =
+            mode == .appIcons ? contentHeight : (metrics.tileSize.width - DesignTokens.tileLabelInset * 2) * scale
+        let color = StyleThumbnail.apps[index % StyleThumbnail.apps.count].color
+        return VStack(spacing: inset) {
+            RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius * scale)
+                .fill(mode == .appIcons ? AnyShapeStyle(color.gradient) : AnyShapeStyle(color.opacity(0.35)))
+                .frame(width: contentWidth, height: contentHeight)
+            Capsule()
+                .fill(Color.secondary.opacity(0.5))
+                .frame(width: contentWidth * 0.6, height: max(1, inset * 0.75))
+            Spacer(minLength: 0)
+        }
+        .padding(.top, DesignTokens.contentTopInset * scale)
+    }
+
+    /// The real panel's selection, as `StyleThumbnail` draws it.
+    private var selectionFill: Color {
+        mode == .appIcons ? Color.primary.opacity(0.14) : Color.accentColor.opacity(0.78)
+    }
+}

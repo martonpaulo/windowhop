@@ -81,15 +81,20 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   this), which copies its settings domain once ([#43](https://github.com/martonpaulo/windowhop/issues/43)).
 - Closing a window always goes through the confirmation dialog (Cancel is default);
   Quit is graceful termination only; Force Quit requires its own second confirmation.
-- **Appearance is fixed**: icon size is Large, the only appearance options are App Icons
-  (default) and Window Previews, and theming is system Light/Dark only. No themes, no
-  custom sizes, no layout or opacity options. This rule governs how the panel *looks*.
-  Where the panel is drawn is display behavior, not appearance, and lives with the other
-  display settings in Settings → Switcher (see `WindowHopKit/PanelPlacement.swift`).
+- **Appearance is bounded** (Decided on [#142](https://github.com/martonpaulo/windowhop/issues/142)): the styles are the ones the Style picker
+  offers (App Icons is the default), sizes and spacing are bounded options, and theming is
+  system Light/Dark only. No themes, colors, fonts, opacity or free-form styling. A bounded
+  option is allowed only with a `Preferences.Defaults` value, Kit bounds (a `PointSetting` in
+  `WindowHopKit/AppearanceOptions.swift`), a control in Settings → Appearance, and Restore
+  Defaults coverage. This rule governs how the panel *looks*. Where the panel is drawn is
+  display behavior, not appearance, and lives with the other display settings in Settings →
+  Switcher (see `WindowHopKit/PanelPlacement.swift`).
 - All shortcut strings render through `WindowHopKit/ShortcutFormatter` — never hardcode a
   second representation of the same key.
 - All UI dimensions come from `UI/DesignTokens.swift` — no hardcoded sizes,
-  insets, radii, or font sizes in views.
+  insets, radii, or font sizes in views. A user-chosen dimension is the one exception: its
+  default lives in `Preferences.Defaults`, its bounds in its Kit `PointSetting`, and views read
+  it from `Preferences`, never from a token or a literal ([#142](https://github.com/martonpaulo/windowhop/issues/142)).
 - Official releases are signed with one stable Apple-issued Developer ID Application
   identity (`DEVELOPER_ID_CERT_P12`), notarized and stapled, so the TCC Accessibility
   grant survives updates — never ship ad-hoc, self-signed, or unnotarized releases.

@@ -42,9 +42,9 @@ keyboard flow.
 
 **The honest alternative.** [AltTab](https://github.com/lwouis/alt-tab-macos) already solves
 this job well, and WindowHop is derived from it. Anyone happy with AltTab has no reason to
-switch. WindowHop is the deliberately smaller answer: a fixed presentation, two appearance
-modes, and close to no configuration surface, for people who want the behavior without the
-settings screen. That is a positioning choice, not a claim of superiority.
+switch. WindowHop is the deliberately smaller answer: a small presentation with a few styles
+and bounded appearance options, for people who want the behavior without a long settings
+screen. That is a positioning choice, not a claim of superiority.
 
 ## What it does
 
@@ -85,9 +85,10 @@ to reopen the non-goal — an inconvenient feature request is not.
   `flagsChanged` events are never consumed. If WindowHop dies mid-keystroke, the user still has
   a working switcher. This is the fail-safe the whole design is arranged around.
 
-Appearance customization is deliberately *not* on this list. It is currently constrained to two
-modes and system Light/Dark by an implementation rule in `AGENTS.md`, which is a narrower and
-more reversible commitment than a product non-goal.
+Bounded appearance options are allowed: a few styles and sizes in Settings → Appearance, each
+with a default and fixed bounds. Themes and arbitrary styling stay out, with system Light/Dark the
+only theming. That is an implementation rule in [patterns.md](patterns.md), "Appearance is
+bounded", a narrower and more reversible commitment than a product non-goal.
 
 ## How you know it worked
 
@@ -127,6 +128,7 @@ restate it.
 | The bundle identifier | `com.martonpaulo.windowhop`, with a one-time copy of the previous identifier's settings; permissions are granted again | [feature-defaults.md](feature-defaults.md), "Bundle identifier move" | [#43](https://github.com/martonpaulo/windowhop/issues/43) |
 | Where UI text lives | One English-only String Catalog, `Support/Localizable.xcstrings`, compiled into a committed `Support/en.lproj`; no translations | [AGENTS.md](../AGENTS.md), "Product copy" | [#39](https://github.com/martonpaulo/windowhop/issues/39) |
 | Credit in Settings › About | The © line only, with the AltTab credit as text and no link to the AltTab repository; no separate header credit | [AGENTS.md](../AGENTS.md), "Copyright" | [#123](https://github.com/martonpaulo/windowhop/issues/123), [#132](https://github.com/martonpaulo/windowhop/issues/132) |
+| Appearance options | Bounded options in Settings › Appearance; no themes | [patterns.md](patterns.md), "Appearance is bounded" | [#142](https://github.com/martonpaulo/windowhop/issues/142) |
 | How screenshots reach 2x without a Retina screen | A temporary virtual HiDPI display (`CGVirtualDisplay`, private) in local capture tooling only, never in the app | [testing.md](testing.md), screenshot requirements | [#116](https://github.com/martonpaulo/windowhop/issues/116) |
 
 ## Accepted evidence gaps

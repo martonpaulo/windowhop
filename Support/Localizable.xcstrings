@@ -53,6 +53,17 @@
         }
       }
     },
+    "%@ pt" : {
+      "comment" : "A length in points.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pt"
+          }
+        }
+      }
+    },
     "%@ tabs" : {
       "comment" : "The placeholder is a tab count.",
       "localizations" : {
@@ -282,6 +293,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Icons"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
           }
         }
       }
@@ -1032,6 +1053,16 @@
         }
       }
     },
+    "Panel padding" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panel padding"
+          }
+        }
+      }
+    },
     "Paste" : {
       "localizations" : {
         "en" : {
@@ -1453,6 +1484,16 @@
         }
       }
     },
+    "Spacing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spacing"
+          }
+        }
+      }
+    },
     "Stays open without holding a key. %@ or %@ switches." : {
       "comment" : "Placeholders are key names or symbols: Return, Space.",
       "localizations" : {
@@ -1570,6 +1611,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The native %@ app switcher takes over until you open WindowHop again."
+          }
+        }
+      }
+    },
+    "The space around the tiles, equal on all four sides." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space around the tiles, equal on all four sides."
           }
         }
       }

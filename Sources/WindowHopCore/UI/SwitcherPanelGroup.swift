@@ -84,18 +84,20 @@ public final class SwitcherPanelGroup {
             // a single panel has nothing to agree with and keeps its own capacity
             return (nil, nil)
         }
+        // the same padding every panel lays out with (#142)
+        let padding = CGFloat(preferences.panelPadding)
         let columns = SwitcherGridCapacity.columns(
             visibleWidth: extent.width,
             tileWidth: tileSize.width,
             spacing: DesignTokens.tileSpacing,
-            padding: DesignTokens.panelPadding,
+            padding: padding,
             maxWidthFraction: DesignTokens.panelMaxWidthFraction,
             tileCount: tileCount)
         let rows = SwitcherGridCapacity.maxVisibleRows(
             visibleHeight: extent.height,
             tileHeight: tileSize.height,
             rowSpacing: DesignTokens.tileRowSpacing,
-            padding: DesignTokens.panelPadding,
+            padding: padding,
             maxHeightFraction: DesignTokens.panelMaxHeightFraction)
         return (columns, rows)
     }

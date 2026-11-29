@@ -5,7 +5,7 @@ import AppKit
 /// dimensions — change a token here and every surface follows.
 enum DesignTokens {
     // MARK: Panel chrome
-    static let panelPadding: CGFloat = 16
+    // The panel's padding is a user choice: `Preferences.panelPadding` (#142).
     static let panelCornerRadius: CGFloat = 28
     /// The grid may use up to this fraction of the screen's width/height.
     static let panelMaxWidthFraction: CGFloat = 0.88
@@ -48,7 +48,7 @@ enum DesignTokens {
     static let settingsKeyCapCornerRadius: CGFloat = 5
     static let settingsKeyCapStrokeWidth: CGFloat = 1
     static let settingsKeyCapSpacing: CGFloat = 4
-    /// The App Icons / Window Previews thumbnails in Switcher › Style.
+    /// The App Icons / Window Previews thumbnails in Appearance › Style.
     static let settingsStyleOptionSpacing: CGFloat = 24
     static let settingsStyleLabelSpacing: CGFloat = 6
     static let settingsStylePickerPadding: CGFloat = 6
@@ -56,6 +56,10 @@ enum DesignTokens {
     static let settingsStyleThumbnailHeight: CGFloat = 80
     static let settingsStyleThumbnailCornerRadius: CGFloat = 8
     static let settingsStyleThumbnailItemSpacing: CGFloat = 6
+    /// The Panel padding miniature in Appearance › Spacing: the box the panel
+    /// drawn at the largest padding fits, at one fixed scale (#142).
+    static let settingsSpacingPreviewWidth: CGFloat = 320
+    static let settingsSpacingPreviewHeight: CGFloat = 120
     /// The selected miniature tile's plate, as in the real panel.
     static let settingsStyleThumbnailSelectionPadding: CGFloat = 3
     static let settingsStyleThumbnailSelectionCornerRadius: CGFloat = 8
@@ -163,9 +167,8 @@ enum DesignTokens {
     static let closeButtonHitSize: CGFloat = 44
     static let closeButtonVisibleSize: CGFloat = 28
     static let closeButtonGlyphSize: CGFloat = 12
-    /// The centered control extends beyond the canvas. The panel reuses its
-    /// existing padding as clip-safe overflow, so neither cards nor the visible
-    /// panel grow to accommodate it.
+    /// The centered control extends beyond the canvas. The panel's padding
+    /// holds the overflow, so neither cards nor the visible panel grow for it.
     static let closeButtonLeadingOverflow = max(
         0, closeButtonHitSize / 2 - tileLabelInset)
     static let closeButtonTopOverflow = max(

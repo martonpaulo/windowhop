@@ -538,6 +538,72 @@ extension SharedAppState {
                 "A new configurable preference must be considered by Restore Defaults")
         }
 
+        // MARK: - Panel padding (#142)
+
+        private var storedPanelPadding: Any? {
+            suite.persistentDomain?[Preferences.Key.panelPadding.rawValue]
+        }
+
+        @Test func panelPaddingDefaultsToSixteenPoints() {
+            #expect(preferences.panelPadding == 16)
+            #expect(preferences.panelPadding == Preferences.Defaults.panelPadding)
+            #expect(PointSetting.panelPadding.range.contains(Preferences.Defaults.panelPadding))
+            #expect(Preferences.Key.panelPadding.rawValue == "panelPadding.v1")
+            #expect(Preferences.configurableKeys.contains(.panelPadding))
+        }
+
+        @Test func panelPaddingRoundTrips() {
+            preferences.panelPadding = 24
+
+            #expect(storedPanelPadding as? Double == 24)
+            #expect(Preferences(defaults: defaults).panelPadding == 24)
+        }
+
+        @Test func settingAPaddingOutsideTheBoundsStoresItClamped() {
+            preferences.panelPadding = 3
+            #expect(preferences.panelPadding == 8)
+            #expect(storedPanelPadding as? Double == 8)
+            preferences.panelPadding = 99
+            #expect(preferences.panelPadding == 40)
+            preferences.panelPadding = 20.4
+            #expect(preferences.panelPadding == 20)
+        }
+
+        @Test(arguments: [(3.0, 8.0), (99.0, 40.0)])
+        func aStoredPaddingOutsideTheBoundsLoadsClampedAndIsWrittenBack(
+            stored: Double, loaded: Double
+        ) {
+            defaults.set(stored, forKey: Preferences.Key.panelPadding.rawValue)
+
+            #expect(Preferences(defaults: defaults).panelPadding == loaded)
+            #expect(storedPanelPadding as? Double == loaded)
+        }
+
+        @Test func aStoredPaddingThatIsNotANumberLoadsTheDefault() {
+            defaults.set("wide", forKey: Preferences.Key.panelPadding.rawValue)
+            #expect(Preferences(defaults: defaults).panelPadding == 16)
+            defaults.set(Double.nan, forKey: Preferences.Key.panelPadding.rawValue)
+            #expect(Preferences(defaults: defaults).panelPadding == 16)
+        }
+
+        @Test func panelPaddingIsObservable() {
+            let changes = ChangeCounter()
+            observeNextChange(changes) { _ = preferences.panelPadding }
+
+            preferences.panelPadding = 30
+
+            #expect(changes.count == 1)
+        }
+
+        @Test func restoreDefaultsResetsPanelPadding() {
+            preferences.panelPadding = 40
+
+            preferences.restoreDefaults()
+
+            #expect(preferences.panelPadding == 16)
+            #expect(Preferences(defaults: defaults).panelPadding == 16)
+        }
+
         @Test func restoreDefaultsPublishesOneCoherentWindowFilterRefresh() {
             preferences.includeOtherSpaces = false
             preferences.includeOtherDisplays = false

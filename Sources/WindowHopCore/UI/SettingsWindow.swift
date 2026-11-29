@@ -152,19 +152,22 @@ public struct SettingsDependencies {
 }
 
 /// The Settings panes, in presentation order. General holds the app itself,
-/// Shortcuts the keys, Switcher everything about what the switcher shows and
-/// where, and About the version, updates, and credits (#121).
+/// Shortcuts the keys, Switcher which windows the switcher lists and where it
+/// opens, Appearance how it looks (#142), and About the version, updates, and
+/// credits (#121).
 enum SettingsPane: String, CaseIterable {
     case general
     case shortcuts
     case switcher
+    case appearance
     case about
 
     /// The pane a saved identifier names. 2.0.0 had six panes; a person who
     /// last used one of the merged ones reopens on the pane that now holds it.
+    /// Its `appearance` identifier names the Appearance pane again.
     init?(savedIdentifier: String) {
         switch savedIdentifier {
-        case "windows", "appearance": self = .switcher
+        case "windows": self = .switcher
         case "updates": self = .about
         default: self.init(rawValue: savedIdentifier)
         }
@@ -175,6 +178,7 @@ enum SettingsPane: String, CaseIterable {
         case .general: String(localized: "General")
         case .shortcuts: String(localized: "Shortcuts")
         case .switcher: String(localized: "Switcher")
+        case .appearance: String(localized: "Appearance")
         case .about: String(localized: "About")
         }
     }
@@ -184,6 +188,7 @@ enum SettingsPane: String, CaseIterable {
         case .general: "gearshape"
         case .shortcuts: "keyboard"
         case .switcher: "macwindow.on.rectangle"
+        case .appearance: "paintbrush"
         case .about: "info.circle"
         }
     }
@@ -198,7 +203,9 @@ enum SettingsPane: String, CaseIterable {
                 preferences: preferences,
                 setShortcutRecordingActive: dependencies.setShortcutRecordingActive)
         case .switcher:
-            SwitcherPane(preferences: preferences, evictPreviews: dependencies.evictPreviews)
+            SwitcherPane(preferences: preferences)
+        case .appearance:
+            AppearancePane(preferences: preferences, evictPreviews: dependencies.evictPreviews)
         case .about:
             AboutPane(preferences: preferences, updateManager: dependencies.updateManager)
         }
@@ -587,11 +594,7 @@ struct ShortcutsPane: View {
 
 struct SwitcherPane: View {
     @Bindable var preferences: Preferences
-    let evictPreviews: () -> Void
-    @State private var screenRecordingStatus = ScreenRecordingPermission.status
     @State private var connectedDisplays = ConnectedDisplaysModel()
-
-    private var previewsSelected: Bool { preferences.appearanceMode == .windowPreviews }
 
     /// UserDefaults holds a placement and a display identifier; the menu shows
     /// them as one choice (`SwitcherPlacementChoice`).
@@ -616,6 +619,62 @@ struct SwitcherPane: View {
             chosenDisplayID: preferences.switcherDisplayPlacement == .specificDisplay
                 ? preferences.switcherDisplayID : nil,
             disconnectedLabel: String(localized: "Selected display (disconnected)"))
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Other Spaces", isOn: $preferences.includeOtherSpaces)
+                Toggle("Other displays", isOn: $preferences.includeOtherDisplays)
+                Toggle("Minimized windows", isOn: $preferences.includeMinimizedWindows)
+                Toggle("Hidden apps", isOn: $preferences.includeHiddenApplicationWindows)
+                Toggle("Picture in Picture", isOn: $preferences.includePictureInPictureWindows)
+            } header: {
+                Text("Include windows from")
+            } footer: {
+                Text("Tabs of one window are one entry. Menus and system overlays are never listed.")
+                    .settingsNote()
+            }
+            Section {
+                Picker("Show the switcher on", selection: placementChoice) {
+                    Text(SwitcherDisplayPlacement.allDisplays.displayName)
+                        .tag(SwitcherPlacementChoice.allDisplays)
+                    Text(SwitcherDisplayPlacement.pointerDisplay.displayName)
+                        .tag(SwitcherPlacementChoice.pointerDisplay)
+                    if !displayEntries.isEmpty {
+                        Divider()
+                        ForEach(displayEntries) { entry in
+                            Text(entry.name).tag(SwitcherPlacementChoice.display(id: entry.id))
+                        }
+                    }
+                }
+                .pickerStyle(.menu)
+            } header: {
+                Text("Placement")
+            } footer: {
+                Text("While a chosen display is disconnected, the switcher opens on the display with the pointer.")
+                    .settingsNote()
+            }
+        }
+        .settingsPane()
+        .onAppear { connectedDisplays.startObserving() }
+        .onDisappear { connectedDisplays.stopObserving() }
+    }
+}
+
+// MARK: - Appearance
+
+/// How the switcher looks: its style, what a tile shows, and the panel's
+/// spacing (#142). Only bounded options, each covered by Restore Defaults.
+struct AppearancePane: View {
+    @Bindable var preferences: Preferences
+    let evictPreviews: () -> Void
+    @State private var screenRecordingStatus = ScreenRecordingPermission.status
+
+    private var previewsSelected: Bool { preferences.appearanceMode == .windowPreviews }
+
+    private var paddingLabel: String {
+        String(localized: "\(String(Int(preferences.panelPadding))) pt", comment: "A length in points.")
     }
 
     var body: some View {
@@ -674,41 +733,39 @@ struct SwitcherPane: View {
                 Text("Style")
             }
             Section {
-                Toggle("Other Spaces", isOn: $preferences.includeOtherSpaces)
-                Toggle("Other displays", isOn: $preferences.includeOtherDisplays)
-                Toggle("Minimized windows", isOn: $preferences.includeMinimizedWindows)
-                Toggle("Hidden apps", isOn: $preferences.includeHiddenApplicationWindows)
-                Toggle("Picture in Picture", isOn: $preferences.includePictureInPictureWindows)
-            } header: {
-                Text("Include windows from")
-            } footer: {
-                Text("Tabs of one window are one entry. Menus and system overlays are never listed.")
-                    .settingsNote()
-            }
-            Section {
-                Picker("Show the switcher on", selection: placementChoice) {
-                    Text(SwitcherDisplayPlacement.allDisplays.displayName)
-                        .tag(SwitcherPlacementChoice.allDisplays)
-                    Text(SwitcherDisplayPlacement.pointerDisplay.displayName)
-                        .tag(SwitcherPlacementChoice.pointerDisplay)
-                    if !displayEntries.isEmpty {
-                        Divider()
-                        ForEach(displayEntries) { entry in
-                            Text(entry.name).tag(SwitcherPlacementChoice.display(id: entry.id))
-                        }
-                    }
+                LabeledContent {
+                    Text(paddingLabel)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                } label: {
+                    Text("Panel padding")
+                    Text("The space around the tiles, equal on all four sides.")
                 }
-                .pickerStyle(.menu)
+                Slider(
+                    value: $preferences.panelPadding,
+                    // no `step:`, which draws a tick per point; the
+                    // preference rounds to the step itself
+                    in: PointSetting.panelPadding.range
+                ) {
+                    Text("Panel padding")
+                } minimumValueLabel: {
+                    Text(verbatim: String(Int(PointSetting.panelPadding.range.lowerBound)))
+                        .monospacedDigit()
+                } maximumValueLabel: {
+                    Text(verbatim: String(Int(PointSetting.panelPadding.range.upperBound)))
+                        .monospacedDigit()
+                }
+                .labelsHidden()
+                .accessibilityValue(paddingLabel)
+                PanelSpacingPreview(
+                    mode: preferences.appearanceMode,
+                    showTabCounts: preferences.showTabCounts,
+                    padding: preferences.panelPadding)
             } header: {
-                Text("Placement")
-            } footer: {
-                Text("While a chosen display is disconnected, the switcher opens on the display with the pointer.")
-                    .settingsNote()
+                Text("Spacing")
             }
         }
         .settingsPane()
-        .onAppear { connectedDisplays.startObserving() }
-        .onDisappear { connectedDisplays.stopObserving() }
         .onReceive(
             NotificationCenter.default.publisher(
                 for: NSApplication.didBecomeActiveNotification)

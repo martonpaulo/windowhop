@@ -3,7 +3,7 @@ import Observation
 
 /// The two switcher presentations. App Icons is the default and never needs
 /// Screen Recording permission; Window Previews shows live window snapshots.
-/// There are deliberately no further themes, styles, or size options.
+/// Other appearance options are bounded values (`PointSetting`), never themes.
 public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
     case appIcons
     case windowPreviews
@@ -130,6 +130,8 @@ public final class Preferences {
         case includeHiddenApplicationWindows = "includeHiddenApplicationWindows.v1"
         case includePictureInPictureWindows = "includePictureInPictureWindows.v1"
         case showTabCounts = "showTabCounts.v1"
+        /// Added after schema 1, so it has no unversioned name to migrate.
+        case panelPadding = "panelPadding.v1"
         case showMenuBarItem = "showMenuBarItem.v1"
         case showDockIcon = "showDockIcon.v1"
         /// Sparkle's own name, which it reads and writes; never versioned.
@@ -155,6 +157,8 @@ public final class Preferences {
         public static let includeHiddenApplicationWindows = false
         public static let includePictureInPictureWindows = false
         public static let showTabCounts = false
+        /// Points, within `PointSetting.panelPadding`.
+        public static let panelPadding: Double = 16
         public static let showMenuBarItem = false
         public static let showDockIcon = false
         public static let automaticUpdateChecks = true
@@ -181,6 +185,7 @@ public final class Preferences {
         .includeHiddenApplicationWindows,
         .includePictureInPictureWindows,
         .showTabCounts,
+        .panelPadding,
         .showMenuBarItem,
         .showDockIcon,
         .automaticUpdateChecks,
@@ -204,6 +209,7 @@ public final class Preferences {
         Key.includeHiddenApplicationWindows.rawValue: Defaults.includeHiddenApplicationWindows,
         Key.includePictureInPictureWindows.rawValue: Defaults.includePictureInPictureWindows,
         Key.showTabCounts.rawValue: Defaults.showTabCounts,
+        Key.panelPadding.rawValue: Defaults.panelPadding,
         Key.showMenuBarItem.rawValue: Defaults.showMenuBarItem,
         Key.showDockIcon.rawValue: Defaults.showDockIcon,
         Key.automaticUpdateChecks.rawValue: Defaults.automaticUpdateChecks,
@@ -312,6 +318,20 @@ public final class Preferences {
         didSet { defaults.set(showTabCounts, forKey: Key.showTabCounts.rawValue) }
     }
 
+    /// The stored value is always inside `PointSetting.panelPadding`: the
+    /// public setter clamps before it stores, so no `didSet` reassigns itself.
+    private var storedPanelPadding: Double
+
+    /// The panel's outer inset in points, equal on all four sides (#142).
+    public var panelPadding: Double {
+        get { storedPanelPadding }
+        set {
+            storedPanelPadding = PointSetting.panelPadding.clamped(
+                newValue, fallback: Defaults.panelPadding)
+            defaults.set(storedPanelPadding, forKey: Key.panelPadding.rawValue)
+        }
+    }
+
     public var showMenuBarItem: Bool {
         didSet { defaults.set(showMenuBarItem, forKey: Key.showMenuBarItem.rawValue) }
     }
@@ -397,6 +417,7 @@ public final class Preferences {
             fallback: Defaults.includePictureInPictureWindows)
         showTabCounts = Self.bool(
             defaults, .showTabCounts, fallback: Defaults.showTabCounts)
+        storedPanelPadding = Self.panelPadding(from: defaults)
         showMenuBarItem = Self.bool(
             defaults, .showMenuBarItem, fallback: Defaults.showMenuBarItem)
         showDockIcon = Self.bool(
@@ -446,6 +467,20 @@ public final class Preferences {
         guard let encoded = storedValue as? String else { return Defaults.persistentShortcut }
         guard !encoded.isEmpty else { return nil }
         return PersistentShortcut(encoded: encoded) ?? Defaults.persistentShortcut
+    }
+
+    /// The stored padding, clamped into its bounds. A value outside them is
+    /// written back clamped, so later launches read it unchanged; a value that
+    /// is not a finite number takes the default.
+    private static func panelPadding(from defaults: UserDefaults) -> Double {
+        guard let stored = defaults.object(forKey: Key.panelPadding.rawValue) as? Double,
+            stored.isFinite
+        else { return Defaults.panelPadding }
+        let clamped = PointSetting.panelPadding.clamped(stored, fallback: Defaults.panelPadding)
+        if clamped != stored {
+            defaults.set(clamped, forKey: Key.panelPadding.rawValue)
+        }
+        return clamped
     }
 
     /// Migrates the 1.1.2 temporary-activation presets to the closest expanded
@@ -499,6 +534,7 @@ public final class Preferences {
             case .includePictureInPictureWindows:
                 includePictureInPictureWindows = Defaults.includePictureInPictureWindows
             case .showTabCounts: showTabCounts = Defaults.showTabCounts
+            case .panelPadding: panelPadding = Defaults.panelPadding
             case .showMenuBarItem: showMenuBarItem = Defaults.showMenuBarItem
             case .showDockIcon: showDockIcon = Defaults.showDockIcon
             case .automaticUpdateChecks:

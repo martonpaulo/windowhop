@@ -58,9 +58,12 @@ final class PreferencesKeyMigrationTests {
         for (old, key) in PreferencesKeyMigration.renamedKeys {
             #expect(key.rawValue == "\(old).v1")
         }
-        // the two names that keep their spelling, and why, are in the migration's doc
+        // why the two names keep their spelling is in the migration's doc
+        // the two names that keep their spelling, and the keys born versioned
         #expect(
-            Set(Preferences.Key.allCases).subtracting(migrated) == [.automaticUpdateChecks, .navigationPreviewDelay])
+            Set(Preferences.Key.allCases).subtracting(migrated)
+                == Set([.automaticUpdateChecks, .navigationPreviewDelay])
+                .union(PreferencesKeyMigration.keysAddedAfterSchemaOne))
         #expect(Preferences.Key.automaticUpdateChecks.rawValue == "SUEnableAutomaticChecks")
     }
 

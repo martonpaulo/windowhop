@@ -65,8 +65,13 @@ extension SharedAppState {
         }
 
         @Test func aPaneSavedByTwoPointZeroOpensWhereItsControlsMoved() throws {
-            UserDefaults.standard.set("appearance", forKey: Self.selectedPaneKey)
+            UserDefaults.standard.set("windows", forKey: Self.selectedPaneKey)
             #expect(try prepare(makeController(), selecting: nil).selectedPane == .switcher)
+        }
+
+        @Test func aSavedAppearancePaneReopensOnAppearance() throws {
+            UserDefaults.standard.set("appearance", forKey: Self.selectedPaneKey)
+            #expect(try prepare(makeController(), selecting: nil).selectedPane == .appearance)
         }
 
         @Test func plainShowKeepsTheLastSelectedPane() throws {

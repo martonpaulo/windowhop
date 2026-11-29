@@ -22,10 +22,16 @@ public enum PreferencesKeyMigration {
     public static let schemaKey = "preferences.schema"
     static let versionSuffix = ".v1"
 
+    /// Keys first added after schema 1: born versioned, they never had an
+    /// unversioned name to move.
+    public static let keysAddedAfterSchemaOne: Set<Preferences.Key> = [.panelPadding]
+
     /// Every key that moved, with the name it had before schema 1.
     public static let renamedKeys: [(old: String, new: Preferences.Key)] =
         Preferences.Key.allCases.compactMap { key in
-            guard key.rawValue.hasSuffix(versionSuffix) else { return nil }
+            guard key.rawValue.hasSuffix(versionSuffix),
+                !keysAddedAfterSchemaOne.contains(key)
+            else { return nil }
             return (String(key.rawValue.dropLast(versionSuffix.count)), key)
         }
 
@@ -67,6 +73,8 @@ public enum PreferencesKeyMigration {
             return (value as? String).flatMap(SwitcherDisplayPlacement.init(rawValue:)) != nil
         case .switcherDisplayID:
             return value is String
+        case .panelPadding:
+            return (value as? Double)?.isFinite == true
         case .navigationPreviewDelay:
             return value is String
         }

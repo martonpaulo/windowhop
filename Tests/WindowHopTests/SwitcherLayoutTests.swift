@@ -216,7 +216,7 @@ extension SharedAppState {
             #expect(
                 panel.panelBackgroundFrameForTesting.height == panel.gridFrameForTesting.height
                     - DesignTokens.closeButtonTopOverflow
-                    + DesignTokens.panelPadding * 2)
+                    + CGFloat(preferences.panelPadding) * 2)
             #expect(
                 panel.settingsButtonFrameForTesting.maxX == panel.panelBackgroundFrameForTesting.maxX
                     + DesignTokens.chromeButtonOutsideOverlap)
@@ -233,6 +233,73 @@ extension SharedAppState {
             #expect(
                 panel.frame.height == panel.panelBackgroundFrameForTesting.height
                     + DesignTokens.chromeButtonOutsideOverlap)
+        }
+
+        /// The chosen padding surrounds the grid on all four sides (#142). The
+        /// visible Close circle stays inside the panel at every padding; its
+        /// full hit target fits once the padding holds its overflow.
+        @Test(arguments: [8.0, 16.0, 40.0])
+        func panelPaddingSurroundsTheGridOnAllFourSides(padding: Double) throws {
+            preferences.panelPadding = padding
+            let inset = CGFloat(padding)
+            let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
+            panel.update(items: [item("a"), item("b"), item("c")], selectedIndex: 0)
+            let background = panel.panelBackgroundFrameForTesting
+            let first = try #require(panel.tileFrameForTesting(at: 0))
+            let last = try #require(panel.tileFrameForTesting(at: 2))
+            let grid = panel.gridFrameForTesting
+            // tile frames are in the grid's document, whose origin is the scroll view's
+            let leading = grid.minX + first.minX
+            let trailing = background.width - (grid.minX + last.maxX)
+            let bottom = grid.minY + first.minY
+            let top = background.height - (grid.minY + first.maxY)
+
+            #expect(leading == inset)
+            #expect(trailing == inset)
+            #expect(bottom == inset)
+            #expect(top == inset)
+            let close = try #require(panel.closeFrameForTesting(at: 0))
+            let visible = close.insetBy(
+                dx: (close.width - DesignTokens.closeButtonVisibleSize) / 2,
+                dy: (close.height - DesignTokens.closeButtonVisibleSize) / 2)
+            #expect(background.contains(visible), "the visible Close circle at \(padding) pt")
+            if inset >= DesignTokens.closeButtonLeadingOverflow {
+                #expect(background.contains(close), "the Close hit target at \(padding) pt")
+            }
+            #expect(panel.frame.width == background.width + DesignTokens.chromeButtonOutsideOverlap)
+        }
+
+        @Test func aPaddingChangeAppliesToTheNextLayout() {
+            let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)
+            preferences.panelPadding = 8
+            panel.update(items: [item("a")], selectedIndex: 0)
+            let narrow = panel.panelBackgroundFrameForTesting.width
+            preferences.panelPadding = 40
+            panel.update(items: [item("a")], selectedIndex: 0)
+
+            #expect(panel.panelBackgroundFrameForTesting.width == narrow + 64)
+        }
+
+        @Test func theSettingsMiniatureUsesThePanelGeometry() {
+            for padding in [8.0, 16.0, 40.0] {
+                let layout = PanelSpacingPreview.layout(
+                    mode: .windowPreviews, showTabCounts: false, padding: padding)
+                let geometry = SwitcherPanelGeometry(
+                    tileSize: SwitcherTileView.Metrics.metrics(
+                        for: .windowPreviews, showTabCounts: false
+                    ).tileSize,
+                    tileCount: PanelSpacingPreview.tileCount,
+                    columns: PanelSpacingPreview.tileCount,
+                    maxVisibleRows: 1, padding: CGFloat(padding))
+                #expect(layout.panelSize.width == geometry.panelSize.width * layout.scale)
+                #expect(layout.panelSize.height == geometry.panelSize.height * layout.scale)
+                for (mini, real) in zip(layout.tileFrames, geometry.tileFrames) {
+                    #expect(abs(mini.minX - (real.minX + CGFloat(padding)) * layout.scale) < 0.001)
+                    #expect(abs(mini.width - real.width * layout.scale) < 0.001)
+                }
+                #expect(layout.panelSize.width <= DesignTokens.settingsSpacingPreviewWidth)
+                #expect(layout.panelSize.height <= DesignTokens.settingsSpacingPreviewHeight)
+            }
         }
 
         @Test func settingsButtonIsContextualInCyclingAndPersistentModes() {

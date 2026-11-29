@@ -58,18 +58,35 @@ extension SharedAppState {
         /// The preview-only rows appear in Window Previews and nowhere else. On
         /// a display too short for the App Icons layout (a CI runner), both
         /// layouts stop at the cap and scroll instead.
-        @Test func switcherPaneGrowsForWindowPreviews() throws {
+        @Test func appearancePaneGrowsForWindowPreviews() throws {
             _ = NSApplication.shared
             let cap = try heightCap()
             isolated.preferences.appearanceMode = .appIcons
-            let icons = size(of: .switcher).height
+            let icons = size(of: .appearance).height
             isolated.preferences.appearanceMode = .windowPreviews
-            let previews = size(of: .switcher).height
+            let previews = size(of: .appearance).height
             if icons < cap {
                 #expect(previews > icons)
             } else {
                 #expect(previews == cap)
             }
+        }
+
+        /// The style moved to Appearance (#142): Switcher no longer changes
+        /// with it.
+        @Test func switcherPaneNoLongerDependsOnTheStyle() {
+            _ = NSApplication.shared
+            isolated.preferences.appearanceMode = .appIcons
+            let icons = size(of: .switcher).height
+            isolated.preferences.appearanceMode = .windowPreviews
+            #expect(size(of: .switcher).height == icons)
+        }
+
+        @Test func panesAreInPresentationOrder() {
+            #expect(
+                SettingsPane.allCases.map(\.rawValue)
+                    == ["general", "shortcuts", "switcher", "appearance", "about"])
+            #expect(SettingsPane.appearance.title == "Appearance")
         }
 
         @Test func paneIdentifiersAreUnique() {
@@ -80,11 +97,11 @@ extension SharedAppState {
         }
 
         /// 2.0.0 saved one of six identifiers; each reopens the pane that holds
-        /// its controls now.
+        /// its controls now, and `appearance` names the Appearance pane again (#142).
         @Test func savedIdentifiersFromTwoPointZeroMapToTheirNewPanes() {
             let expected: [String: SettingsPane] = [
                 "general": .general, "shortcuts": .shortcuts, "windows": .switcher,
-                "appearance": .switcher, "updates": .about, "about": .about, "switcher": .switcher,
+                "appearance": .appearance, "updates": .about, "about": .about, "switcher": .switcher,
             ]
             for (saved, pane) in expected {
                 #expect(SettingsPane(savedIdentifier: saved) == pane, "\(saved)")

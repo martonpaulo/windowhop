@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Appearance settings**: a new Appearance pane in Settings holds the switcher style, tab
+  counts and the Window Previews options, and adds **Panel padding**: the space around the
+  tiles, from 8 to 40 pt, with a live miniature of the panel. Switcher keeps which windows
+  are listed and where the switcher opens.
+
 ### Fixed
 
 - **Slow apps no longer vanish from the switcher**: an app that did not respond while it

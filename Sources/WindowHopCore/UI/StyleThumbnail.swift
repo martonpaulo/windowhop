@@ -9,8 +9,9 @@ struct StyleThumbnail: View {
     let mode: AppearanceMode
 
     /// One colour and glyph per miniature app, shared by the icons and the
-    /// preview badges so both drawings show the same three apps.
-    private static let apps: [(color: Color, symbol: String)] = [
+    /// preview badges so both drawings show the same three apps, and by the
+    /// Panel padding miniature.
+    static let apps: [(color: Color, symbol: String)] = [
         (.blue, "globe"), (.orange, "note.text"), (.gray, "terminal.fill"),
     ]
 

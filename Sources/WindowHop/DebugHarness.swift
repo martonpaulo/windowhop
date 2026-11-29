@@ -249,6 +249,35 @@ enum DebugHarness {
                 finishOne()
             }
         }
+        // The smallest and largest Panel padding (#142), each from its own
+        // settings domain, so the other renders keep the 16 pt default.
+        let paddings = [PointSetting.panelPadding.range.lowerBound, PointSetting.panelPadding.range.upperBound]
+        for padding in paddings {
+            for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                let name = "switcher-padding-\(Int(padding))-\(suffix)"
+                let suite = preferencesSuiteName + "." + name
+                let paddingPreferences = makePreferences(suite: suite)
+                paddingPreferences.panelPadding = padding
+                let panel = SwitcherPanel(
+                    preferences: paddingPreferences,
+                    previews: PreviewProvider(preferences: paddingPreferences),
+                    rasterizableBackground: true)
+                panel.appearance = NSAppearance(named: appearance)
+                panel.sharedColumnLimit = demoItems().count
+                panel.show(items: demoItems(), selectedIndex: 1, presentationMode: .persistent)
+                pending += 1
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    // the first tile's Close control sits closest to the panel corner
+                    panel.prepareCloseForRendering(at: 0)
+                    if let contentView = panel.contentView {
+                        write(contentView, name)
+                    }
+                    panel.hide()
+                    UserDefaults.standard.removePersistentDomain(forName: suite)
+                    finishOne()
+                }
+            }
+        }
         // The real multi-pane controller, so every render carries the window's
         // own title bar and pane toolbar rather than a bare content view.
         let settingsDependencies = makeSettingsDependencies(preferences)
