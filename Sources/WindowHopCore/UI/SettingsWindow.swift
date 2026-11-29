@@ -772,7 +772,7 @@ struct AppearancePane: View {
 /// App Icons, Window Previews or List, chosen by a thumbnail of each, like the
 /// appearance picker in System Settings. It is one control for VoiceOver, with
 /// each option a selectable button.
-private struct AppearanceModePicker: View {
+struct AppearanceModePicker: View {
     @Binding var selection: AppearanceMode
 
     var body: some View {

@@ -67,6 +67,13 @@ swift test --sanitize=thread   # must report no "WARNING: ThreadSanitizer"
 `TrackedAppLifecycleTests` overlaps start/stop requests on real observers (it observes
 Finder and skips without it); `ObserverLifecycleTests` pins the generation rules.
 
+A SwiftUI view's accessibility tree is read in-process, with no window, as
+`AppearanceModePickerAccessibilityTests` does ([#182](https://github.com/martonpaulo/windowhop/issues/182)): SwiftUI builds the
+nodes only after `NSApplication.finishLaunching()` (activation policy `.prohibited`) and
+one Accessibility API question to the test's own process, and its `AccessibilityNode`s do
+not cast to `NSAccessibilityProtocol`, so they are asked through `AnyObject`. The question
+needs Accessibility trust, so the suite is skipped on a hosted runner.
+
 Preview regressions pin:
 
 - authorized, denied, restricted, not-determined, and revoked-during-use permission
