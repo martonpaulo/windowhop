@@ -1,4 +1,5 @@
 import AppKit
+import WindowHopKit
 
 /// Every size, inset, radius, and font size the switcher UI uses, in one place.
 /// Tuned against the native macOS ⌘⇥ switcher's proportions. Views never hardcode
@@ -197,6 +198,19 @@ enum DesignTokens {
     static let tileKeycapFontSize: CGFloat = 12
     static let tileKeycapFontWeight: NSFont.Weight = .semibold
     static let tileKeycapCanvasInset: CGFloat = 4
+    /// Below the default Icon size the App Icons keycap moves sideways out from
+    /// the canvas corner, so it covers the same share of a small icon as of the
+    /// default one (#180): its overlap with the icon's trailing edge shrinks with
+    /// the icon's area. It moves only sideways, because the Settings control sits
+    /// above the last tile's corner. At the default and above it stays put.
+    static func tileKeycapOutwardShift(iconSize: CGFloat, keycapWidth: CGFloat) -> CGFloat {
+        let standard = CGFloat(Preferences.Defaults.iconSize)
+        guard iconSize < standard else { return 0 }
+        let iconInset = appIconsTileHorizontalAllowance / 2 - tileLabelInset
+        let overlapAtDefault = keycapWidth + tileKeycapCanvasInset - iconInset
+        let scale = iconSize / standard
+        return overlapAtDefault * (1 - scale * scale)
+    }
 
     // MARK: Preview skeleton (while loading or unavailable)
     static let previewFillInFadeDuration: TimeInterval = 0.15

@@ -687,8 +687,14 @@ final class SwitcherTileView: NSView {
             width: button, height: button)
         // outside the title zone, so a letter never changes the title's width
         let keycap = keycapView.fittingSize
+        // never past the tile's edge, where the last column's clip would cut it
+        let shift =
+            mode == .appIcons
+            ? min(
+                DesignTokens.tileKeycapOutwardShift(iconSize: metrics.iconSize, keycapWidth: keycap.width),
+                DesignTokens.tileLabelInset + DesignTokens.tileKeycapCanvasInset) : 0
         keycapView.frame = NSRect(
-            x: contentBox.maxX - DesignTokens.tileKeycapCanvasInset - keycap.width,
+            x: contentBox.maxX - DesignTokens.tileKeycapCanvasInset + shift - keycap.width,
             y: contentBox.maxY - DesignTokens.tileKeycapCanvasInset - keycap.height,
             width: keycap.width, height: keycap.height)
     }
@@ -758,9 +764,10 @@ final class SwitcherTileView: NSView {
         return cell
     }()
 
-    /// `title` as the tile shows it: unchanged at End, where AppKit cuts the
-    /// second line at its end as before; shortened by `TitleElision` at Middle
-    /// and Start so it fits the two-line zone.
+    /// `title` as the tile shows it: at End, AppKit cuts the second line at its
+    /// end as before; at Middle and Start, `TitleElision` shortens it to fit the
+    /// two-line zone. In every mode a word wider than a line ends in the
+    /// ellipsis instead of splitting across the lines (#180).
     static func visibleTitle(_ title: String, truncation: TitleTruncation, width: CGFloat) -> String {
         func height(_ text: String) -> CGFloat {
             measuringCell.attributedStringValue = NSAttributedString(string: text, attributes: titleAttributes)
@@ -769,10 +776,30 @@ final class SwitcherTileView: NSView {
             ).height
         }
         let oneLine = height("A")
-        return TitleElision.fit(
-            title, truncation: truncation,
+        let fitsLine = { (text: String) in height(text) <= oneLine }
+        // a word wider than the zone is cut, never split across the lines (#180)
+        func cuttingOverlongWords(_ text: String) -> String {
+            TitleElision.cuttingOverlongWords(text, fitsLine: fitsLine,
+                lastBreak: { lastLineBreak(in: $0, within: $1) })
+        }
+        let shortened = TitleElision.fit(
+            cuttingOverlongWords(title), truncation: truncation,
             fits: { height($0) <= DesignTokens.titleZoneHeight },
-            fitsFirstLine: { height($0) <= oneLine })
+            fitsFirstLine: fitsLine)
+        // a Middle or Start cut can join the ends of two words into one
+        return truncation == .end ? shortened : cuttingOverlongWords(shortened)
+    }
+
+    /// The text system's last line-break opportunity within the first `count`
+    /// characters of `word`, in characters, or nil: the place word wrap would
+    /// break the word on its own, such as after a `/`.
+    private static func lastLineBreak(in word: String, within count: Int) -> Int? {
+        let text = NSAttributedString(string: word, attributes: titleAttributes)
+        let before = word.utf16.distance(
+            from: word.startIndex, to: word.index(word.startIndex, offsetBy: count))
+        let found = text.lineBreak(before: before, within: NSRange(location: 0, length: text.length))
+        guard found != NSNotFound, found > 0, found <= before else { return nil }
+        return word.distance(from: word.startIndex, to: String.Index(utf16Offset: found, in: word))
     }
 
     var titleHeightForTesting: CGFloat {

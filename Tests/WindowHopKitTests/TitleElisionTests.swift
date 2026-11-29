@@ -83,4 +83,39 @@ struct TitleElisionTests {
         #expect(result == "windowhop —…Studio Code")
         #expect(result.count <= 24)
     }
+
+    // MARK: Words wider than a line (#180)
+
+    /// A line holds `count` characters; a break is allowed after each `/`.
+    private func cutWords(_ title: String, line count: Int) -> String {
+        TitleElision.cuttingOverlongWords(
+            title, fitsLine: budget(count),
+            lastBreak: { word, within in
+                let slashes = Array(word.prefix(within)).indices.filter { Array(word)[$0] == "/" }
+                return slashes.last.map { $0 + 1 }
+            })
+    }
+
+    @Test func aWordWiderThanALineIsCutWithAnEllipsisInsteadOfSplit() {
+        #expect(cutWords("Downloads", line: 7) == "Downlo…")
+        #expect(cutWords("Notes.txt — Work", line: 8) == "Notes.t… — Work")
+    }
+
+    @Test func wordsThatFitAndTheirSpacingAreUnchanged() {
+        #expect(cutWords("Inbox — Work", line: 8) == "Inbox — Work")
+        #expect(cutWords(" two  spaces ", line: 8) == " two  spaces ")
+    }
+
+    @Test func aWordKeepsTheBreaksTheTextSystemAllowsInsideIt() {
+        // wraps after each `/`; only the piece with no break left is cut
+        #expect(cutWords("src/ui/tiles", line: 7) == "src/ui/tiles")
+        #expect(cutWords("src/Switcher", line: 7) == "src/Switch…")
+    }
+
+    @Test func everyPieceOfACutWordFitsALine() {
+        let line = 5
+        let result = cutWords("abcdefghijkl", line: line)
+        #expect(result == "abcd…")
+        #expect(result.count <= line)
+    }
 }

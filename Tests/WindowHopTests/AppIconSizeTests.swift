@@ -131,6 +131,52 @@ extension SharedAppState {
             #expect(!keycap.intersects(tile.titleFrameForTesting), "the keycap and the title at \(size) pt")
         }
 
+        /// The keycap covers no larger share of the smallest icon than of the
+        /// default one, and stays inside the tile (#180).
+        @Test func theKeycapCoversNoMoreOfASmallIconThanOfTheDefault() throws {
+            func coveredShare(_ size: CGFloat) throws -> CGFloat {
+                let tile = tile(iconSize: size, shortcut: "K")
+                let keycap = try #require(tile.keycapFrameForTesting)
+                let icon = tile.iconFrameForTesting
+                #expect(tile.bounds.contains(keycap), "the keycap inside the tile at \(size) pt")
+                let covered = keycap.intersection(icon)
+                return covered.width * covered.height / (icon.width * icon.height)
+            }
+            let small = try coveredShare(CGFloat(PointSetting.iconSize.range.lowerBound))
+            let standard = try coveredShare(CGFloat(Preferences.Defaults.iconSize))
+            #expect(small <= standard + 0.0001, "\(small) of the smallest icon, \(standard) of the default")
+            #expect(standard > 0)
+        }
+
+        /// It moves only sideways: the Settings control sits above the last
+        /// tile's top-trailing corner (#180 render).
+        @Test func theKeycapKeepsItsHeightAtTheSmallestSize() throws {
+            let size = CGFloat(PointSetting.iconSize.range.lowerBound)
+            let tile = tile(iconSize: size, shortcut: "K")
+            let keycap = try #require(tile.keycapFrameForTesting)
+            let content = tile.iconFrameForTesting.insetBy(dx: -10, dy: -2)
+            #expect(keycap.maxY == content.maxY - DesignTokens.tileKeycapCanvasInset)
+        }
+
+        /// A wide letter stays inside the tile: the last column clips anything
+        /// beyond it (#180 render).
+        @Test(arguments: ["W", "M", "I"])
+        func aWideLetterStaysInsideTheSmallestTile(letter: String) throws {
+            let tile = tile(iconSize: CGFloat(PointSetting.iconSize.range.lowerBound), shortcut: letter)
+            let keycap = try #require(tile.keycapFrameForTesting)
+            #expect(tile.bounds.contains(keycap), "\(letter)")
+        }
+
+        @Test func theKeycapStaysAtTheCanvasCornerFromTheDefaultSizeUp() throws {
+            for size in [CGFloat(Preferences.Defaults.iconSize), 128] {
+                let tile = tile(iconSize: size, shortcut: "K")
+                let keycap = try #require(tile.keycapFrameForTesting)
+                let content = tile.iconFrameForTesting.insetBy(dx: -10, dy: -2)
+                #expect(keycap.maxX == content.maxX - DesignTokens.tileKeycapCanvasInset, "\(size) pt")
+                #expect(keycap.maxY == content.maxY - DesignTokens.tileKeycapCanvasInset, "\(size) pt")
+            }
+        }
+
         /// A pooled tile takes the new size instead of keeping its old metrics.
         @Test func anIconSizeChangeReconfiguresEveryTile() throws {
             let panel = SwitcherPanel(preferences: preferences, previews: previews, rasterizableBackground: true)

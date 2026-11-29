@@ -42,7 +42,39 @@ extension SharedAppState {
         }
 
         @Test func endShowsTheWholeStringForAppKitToCut() {
+            // every word fits a line, or breaks after a `/`, so nothing is cut
             #expect(tile(long, .end).visibleTitleForTesting == long)
+        }
+
+        private func iconTile(_ title: String, _ truncation: TitleTruncation, iconSize: CGFloat)
+            -> SwitcherTileView
+        {
+            let tile = SwitcherTileView()
+            tile.configure(
+                item: item(title), mode: .appIcons, showTabCounts: false, canvasWidth: 188,
+                iconSize: iconSize, titleTruncation: truncation, preview: nil)
+            tile.layoutSubtreeIfNeeded()
+            return tile
+        }
+
+        /// At the smallest Icon size a word wider than the title zone ends in
+        /// the ellipsis on one line instead of splitting across two (#180).
+        @Test(arguments: TitleTruncation.allCases)
+        func aWordWiderThanTheZoneIsCutNotSplit(truncation: TitleTruncation) {
+            let word = "Supercalifragilistic"
+            let shown = iconTile(word, truncation, iconSize: 48)
+            let oneLine = iconTile("A", truncation, iconSize: 48).titleHeightForTesting
+
+            #expect(shown.visibleTitleForTesting.hasSuffix(TitleElision.ellipsis))
+            #expect(word.hasPrefix(shown.visibleTitleForTesting.dropLast()))
+            #expect(shown.titleHeightForTesting == oneLine)
+        }
+
+        @Test(arguments: TitleTruncation.allCases)
+        func aTitleWhoseWordsFitIsUnchangedAtTheDefaultSize(truncation: TitleTruncation) {
+            for title in ["Downloads", "Notes.txt — Work", "WindowHop Settings"] {
+                #expect(iconTile(title, truncation, iconSize: 88).visibleTitleForTesting == title)
+            }
         }
 
         @Test(arguments: [TitleTruncation.middle, .start], [CGFloat(128), 188, 360])

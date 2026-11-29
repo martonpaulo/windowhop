@@ -96,6 +96,46 @@ public enum TitleElision {
         }
     }
 
+    /// `title` with each space-separated word that the text system would split
+    /// inside a line cut with the ellipsis instead (#180). Word wrap splits a
+    /// word wider than its line at any character, so a narrow tile showed
+    /// «Downloa / ds». A word keeps the line-break opportunities the text system
+    /// has inside it, such as after a `/` in a path: `lastBreak(word, count)`
+    /// answers the last one within the first `count` characters, or nil. Only
+    /// where none fits is the word cut to the longest prefix that fits one line
+    /// with the ellipsis, and the rest of that word dropped.
+    public static func cuttingOverlongWords(
+        _ title: String, fitsLine: (String) -> Bool, lastBreak: (String, Int) -> Int?
+    ) -> String {
+        title.split(separator: " ", omittingEmptySubsequences: false)
+            .map { cuttingForcedSplit(String($0), fitsLine: fitsLine, lastBreak: lastBreak) }
+            .joined(separator: " ")
+    }
+
+    private static func cuttingForcedSplit(
+        _ word: String, fitsLine: (String) -> Bool, lastBreak: (String, Int) -> Int?
+    ) -> String {
+        var kept = ""
+        var rest = Array(word)
+        while !rest.isEmpty, !fitsLine(String(rest)) {
+            let line = longest(upTo: rest.count - 1, fallback: "") { count in
+                let candidate = String(rest.prefix(count))
+                return fitsLine(candidate) ? candidate : nil
+            }.count
+            if let breakAt = lastBreak(String(rest), line), breakAt > 0, breakAt < rest.count {
+                kept += String(rest.prefix(breakAt))
+                rest = Array(rest.dropFirst(breakAt))
+                continue
+            }
+            let cut = longest(upTo: line, fallback: ellipsis) { count in
+                let candidate = String(rest.prefix(count)) + ellipsis
+                return fitsLine(candidate) ? candidate : nil
+            }
+            return kept + cut
+        }
+        return kept + String(rest)
+    }
+
     /// The head that fits one line, then the longest tail; nil when no tail fits.
     private static func headThenTail(
         _ characters: [Character], fits: (String) -> Bool, fitsFirstLine: (String) -> Bool
