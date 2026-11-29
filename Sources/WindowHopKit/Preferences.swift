@@ -391,11 +391,7 @@ public final class Preferences {
     /// The panel's outer inset in points, equal on all four sides (#142).
     public var panelPadding: Double {
         get { storedPanelPadding }
-        set {
-            storedPanelPadding = PointSetting.panelPadding.clamped(
-                newValue, fallback: Defaults.panelPadding)
-            defaults.set(storedPanelPadding, forKey: Key.panelPadding.rawValue)
-        }
+        set { storedPanelPadding = storePoint(newValue, .panelPadding, .panelPadding, fallback: Defaults.panelPadding) }
     }
 
     /// Always inside `PointSetting.thumbnailWidth`, as `storedPanelPadding`.
@@ -405,9 +401,8 @@ public final class Preferences {
     public var thumbnailWidth: Double {
         get { storedThumbnailWidth }
         set {
-            storedThumbnailWidth = PointSetting.thumbnailWidth.clamped(
-                newValue, fallback: Defaults.thumbnailWidth)
-            defaults.set(storedThumbnailWidth, forKey: Key.thumbnailWidth.rawValue)
+            storedThumbnailWidth = storePoint(
+                newValue, .thumbnailWidth, .thumbnailWidth, fallback: Defaults.thumbnailWidth)
         }
     }
 
@@ -417,10 +412,7 @@ public final class Preferences {
     /// The App Icons icon in points (#145). Window Previews ignores it.
     public var iconSize: Double {
         get { storedIconSize }
-        set {
-            storedIconSize = PointSetting.iconSize.clamped(newValue, fallback: Defaults.iconSize)
-            defaults.set(storedIconSize, forKey: Key.iconSize.rawValue)
-        }
+        set { storedIconSize = storePoint(newValue, .iconSize, .iconSize, fallback: Defaults.iconSize) }
     }
 
     /// Where a long title in a tile or the expanded preview gives way (#144).
@@ -448,10 +440,18 @@ public final class Preferences {
     public var previewBadgeSize: Double {
         get { storedPreviewBadgeSize }
         set {
-            storedPreviewBadgeSize = PointSetting.previewBadgeSize.clamped(
-                newValue, fallback: Defaults.previewBadgeSize)
-            defaults.set(storedPreviewBadgeSize, forKey: Key.previewBadgeSize.rawValue)
+            storedPreviewBadgeSize = storePoint(
+                newValue, .previewBadgeSize, .previewBadgeSize, fallback: Defaults.previewBadgeSize)
         }
+    }
+
+    /// `value` clamped into `setting`, stored under `key` and returned, for a
+    /// length setter to keep: the setters clamp before they store, so no
+    /// `didSet` reassigns itself.
+    private func storePoint(_ value: Double, _ key: Key, _ setting: PointSetting, fallback: Double) -> Double {
+        let clamped = setting.clamped(value, fallback: fallback)
+        defaults.set(clamped, forKey: key.rawValue)
+        return clamped
     }
 
     /// Both badge settings, as the tile and the expanded preview read them.
@@ -569,11 +569,9 @@ public final class Preferences {
             defaults, .iconSize, PointSetting.iconSize, fallback: Defaults.iconSize)
         titleTruncation = Self.option(defaults, .titleTruncation, fallback: Defaults.titleTruncation)
         previewScaling = Self.option(defaults, .previewScaling, fallback: Defaults.previewScaling)
-        previewBadgePlacement = Self.option(
-            defaults, .previewBadgePlacement, fallback: Defaults.previewBadgePlacement)
-        storedPreviewBadgeSize = Self.point(
-            defaults, .previewBadgeSize, PointSetting.previewBadgeSize,
-            fallback: Defaults.previewBadgeSize)
+        previewBadgePlacement = Self.option(defaults, .previewBadgePlacement, fallback: Defaults.previewBadgePlacement)
+        let badgeSize = PointSetting.previewBadgeSize
+        storedPreviewBadgeSize = Self.point(defaults, .previewBadgeSize, badgeSize, fallback: Defaults.previewBadgeSize)
         showMenuBarItem = Self.bool(
             defaults, .showMenuBarItem, fallback: Defaults.showMenuBarItem)
         showDockIcon = Self.bool(

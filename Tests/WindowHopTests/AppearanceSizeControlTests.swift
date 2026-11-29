@@ -74,5 +74,16 @@ extension SharedAppState {
             preferences.appearanceMode = .appIcons
             #expect(preferences.iconSize == 60)
         }
+
+        /// App icon size says what it means and the size drawn now, which the
+        /// thumbnail scales (#141).
+        @Test func appIconSizeNamesTheSizeDrawnNow() {
+            let atDefault = PreviewBadgeControls.sizeDetail(size: 48, thumbnailWidth: 188)
+            #expect(
+                atDefault.contains("default 188 pt") && atDefault.contains("up to 64 pt")
+                    && atDefault.hasSuffix("Now 48 pt."))
+            #expect(PreviewBadgeControls.sizeDetail(size: 48, thumbnailWidth: 128).hasSuffix("Now 33 pt."))
+            #expect(PreviewBadgeControls.sizeDetail(size: 32, thumbnailWidth: 360).hasSuffix("Now 61 pt."))
+        }
     }
 }

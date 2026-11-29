@@ -674,23 +674,6 @@ struct AppearancePane: View {
 
     private var previewsSelected: Bool { preferences.appearanceMode == .windowPreviews }
 
-    /// What App icon size means, and the size drawn at the chosen Thumbnail
-    /// size, since the slider's value is the size at the default one (#141).
-    private var badgeSizeDetail: String {
-        let reference = String(Int(Preferences.Defaults.thumbnailWidth))
-        let largest = String(Int(PointSetting.previewBadgeSize.range.upperBound))
-        let drawn = String(
-            Int(
-                PreviewBadgeLayout.tileSide(size: preferences.previewBadgeSize, canvasWidth: preferences.thumbnailWidth)
-            ))
-        return String(
-            localized:
-                "Its size at the default \(reference) pt thumbnail. It grows and shrinks with the thumbnail, up to \(largest) pt. Now \(drawn) pt.",
-            comment:
-                "The placeholders are point sizes: the default thumbnail width, the largest icon and the icon drawn now."
-        )
-    }
-
     var body: some View {
         Form {
             Section {
@@ -763,17 +746,7 @@ struct AppearancePane: View {
                     )
                     .pickerStyle(.segmented)
                     // the badge sits on that canvas, so its controls follow (#141)
-                    OptionPicker(
-                        selection: $preferences.previewBadgePlacement, title: Text("App icon position"),
-                        detail: Text("Where each preview shows its app's icon.")
-                    )
-                    .pickerStyle(.segmented)
-                    PointSlider(
-                        value: $preferences.previewBadgeSize,
-                        setting: .previewBadgeSize,
-                        defaultValue: Preferences.Defaults.previewBadgeSize,
-                        title: Text("App icon size"),
-                        detail: Text(badgeSizeDetail))
+                    PreviewBadgeControls(preferences: preferences)
                 }
                 PointSlider(
                     value: $preferences.panelPadding,
@@ -968,7 +941,7 @@ extension PreviewBadgePlacement: NamedOption {}
 /// A segmented one in a Form row exposed its segments but not the row's title,
 /// so the picker carries the title as its accessibility label (#146); a menu
 /// picker reads the same name it had.
-private struct OptionPicker<Option: NamedOption>: View {
+struct OptionPicker<Option: NamedOption>: View {
     @Binding var selection: Option
     let title: Text
     let detail: Text
