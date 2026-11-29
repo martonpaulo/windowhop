@@ -314,8 +314,9 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           # The checksum comes from the published asset, never from a local rebuild (#159).
+          # A failed call prints its error body on stdout, so only a 64-digit hex digest passes.
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" --jq '.assets[] | select(.name == "WindowHop-'"$VERSION"'.dmg") | .digest' | sed 's/^sha256://')
-          if [ -z "$SHA" ]; then echo "no digest for WindowHop-$VERSION.dmg on v$VERSION" >&2; exit 1; fi
+          if ! printf '%s' "$SHA" | grep -Eqx '[0-9a-f]{64}'; then echo "no sha256 digest for WindowHop-$VERSION.dmg on v$VERSION" >&2; exit 1; fi
           git clone --depth 1 "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/martonpaulo/homebrew-tap.git" "$RUNNER_TEMP/tap"
           cd "$RUNNER_TEMP/tap"
           perl -pi -e "s/^  version \".*\"/  version \"$VERSION\"/; s/^  sha256 \".*\"/  sha256 \"$SHA\"/" Casks/windowhop.rb

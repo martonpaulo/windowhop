@@ -383,6 +383,9 @@ and answers `--help`; `check_repository_conventions.py` reports a drifted copy.
 `tests/scripts/publish-release-tests.sh`, which `scripts/validate.sh` also runs, pins the
 publication counterexamples WindowHop's audit found against the real script and a fake
 `gh` — no network, no token, no signing material, no real release.
+`tests/scripts/cask-digest-tests.sh` runs the checksum lines of `release.yml`'s Homebrew cask
+step against a stub `gh`: the cask takes the published asset's 64-digit hex digest, and an
+empty digest or a failed call's error body stops the step ([#159](https://github.com/martonpaulo/windowhop/issues/159)).
 
 ### Release rehearsal
 
