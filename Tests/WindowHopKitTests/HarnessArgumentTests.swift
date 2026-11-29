@@ -15,7 +15,9 @@ struct HarnessArgumentTests {
         #expect(HarnessArgument.parse(flag, in: ["WindowHop", flag, "/tmp/shots"]) == .value("/tmp/shots"))
     }
 
-    @Test(arguments: [["WindowHop", "--render-ui"], ["WindowHop", "--render-ui", ""], ["WindowHop", "--render-ui", "--dark"]])
+    @Test(arguments: [
+        ["WindowHop", "--render-ui"], ["WindowHop", "--render-ui", ""], ["WindowHop", "--render-ui", "--dark"],
+    ])
     func aFlagWithoutAUsableValueIsMissingItsValue(arguments: [String]) {
         #expect(HarnessArgument.parse(flag, in: arguments) == .missingValue)
     }

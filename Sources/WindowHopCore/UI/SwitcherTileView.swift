@@ -774,7 +774,8 @@ final class SwitcherTileView: NSView {
         let fitsLine = { (text: String) in height(text) <= oneLine }
         // a word wider than the zone is cut, never split across the lines (#180)
         func cuttingOverlongWords(_ text: String) -> String {
-            TitleElision.cuttingOverlongWords(text, fitsLine: fitsLine,
+            TitleElision.cuttingOverlongWords(
+                text, fitsLine: fitsLine,
                 lastBreak: { lastLineBreak(in: $0, within: $1) })
         }
         let shortened = TitleElision.fit(
