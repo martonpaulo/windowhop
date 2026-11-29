@@ -133,6 +133,6 @@ while IFS= read -r nested; do
   codesign --verify --strict "$nested" >&2 || fail "nested code fails verification: $nested"
   nested_signature=$(codesign -dvvv "$nested" 2>&1) || fail "codesign could not display $nested"
   grep -Fqx "TeamIdentifier=$team" <<<"$nested_signature" || fail "nested code uses another team: $nested"
-done < <(find "$app/Contents" -type f -perm -111 -print)
+done < <(find "$app/Contents" -type f \( -perm -100 -o -perm -010 -o -perm -001 \) -print)
 
 echo "release identity: ok ($identifier, team $team, stable certificate and requirement)"

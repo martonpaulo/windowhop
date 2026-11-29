@@ -544,7 +544,8 @@ fi
 # `gh`: no network, no token, no signing material, no real release.
 for fixture in tests/scripts/publish-release-tests.sh tests/scripts/release-notes-tests.sh \
     tests/scripts/site-text-tests.py \
-    tests/scripts/stamp-app-metadata-tests.sh tests/scripts/verify-update-continuity-tests.sh; do
+    tests/scripts/stamp-app-metadata-tests.sh tests/scripts/verify-update-continuity-tests.sh \
+    tests/scripts/verify-release-identity-tests.sh; do
     if output=$("$fixture" 2>&1); then
         pass "$(printf '%s' "$output" | tail -1)"
     else

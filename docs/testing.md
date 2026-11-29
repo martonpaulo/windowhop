@@ -104,7 +104,10 @@ scripts/verify-dmg-branding.sh --dmg artifacts/WindowHop-1.3.1.dmg
   (`Support/ReleaseCertificate.cer`);
 - the exact expected designated requirement;
 - hardened runtime and the expected entitlement set;
-- a valid deep signature and no nested executable signed by another team.
+- a valid deep signature and no nested executable signed by another team. A nested file
+  counts as executable when any execute bit is set, owner-only included;
+  `tests/scripts/verify-release-identity-tests.sh` (run by `make validate`) covers it with a
+  fake `codesign` ([#167](https://github.com/martonpaulo/windowhop/issues/167)).
 
 `verify-update-continuity.sh` applies the same contract to both releases and compares
 their effective designated requirements, identifiers, teams, and entitlements.
