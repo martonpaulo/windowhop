@@ -34,11 +34,35 @@ struct StatusItemStateTests {
                 .localizedCaseInsensitiveContains("Accessibility"))
     }
 
-    @Test func onlyNonActiveStatesExplainThemselves() {
+    /// Only a problem gets a row; paused shows as the unchecked toggle (#162).
+    @Test func onlyMissingAccessibilityExplainsItself() {
         #expect(StatusItemState.active.statusText == nil)
-        #expect(StatusItemState.paused.statusText != nil)
-        #expect(StatusItemState.accessibilityRequired.statusText != nil)
+        #expect(StatusItemState.paused.statusText == nil)
+        #expect(StatusItemState.accessibilityRequired.statusText == "Accessibility access is off")
         #expect(StatusItemState.allCases.filter(\.offersAccessibilitySetup) == [.accessibilityRequired])
+    }
+
+    @Test func statesHaveDistinctGlyphs() {
+        let states = StatusItemState.allCases
+        #expect(Set(states.map(\.glyphName)).count == states.count)
+        for state in states {
+            #expect(state.glyphName.hasPrefix("MenuBarGlyph"))
+        }
+    }
+
+    /// One stable title that follows the recorded shortcut (owner decisions D5 A, D6 A).
+    @Test func toggleTitleNamesTheRecordedShortcut() {
+        #expect(StatusItemState.toggleTitle(persistentShortcut: .optionTab) == "Switch Windows with ⌥⇥")
+        let custom = PersistentShortcut(keyCode: KeyCode.space, modifiers: [.maskControl, .maskAlternate])
+        #expect(
+            StatusItemState.toggleTitle(persistentShortcut: custom) == "Switch Windows with \(custom.displayString)")
+        #expect(StatusItemState.toggleTitle(persistentShortcut: nil) == "Switch Windows")
+        for title in [
+            StatusItemState.toggleTitle(persistentShortcut: .optionTab),
+            StatusItemState.toggleTitle(persistentShortcut: nil),
+        ] {
+            #expect(!title.contains("Enable") && !title.contains("Disable"))
+        }
     }
 
     /// Guards the deployment floor: a symbol missing on the running macOS

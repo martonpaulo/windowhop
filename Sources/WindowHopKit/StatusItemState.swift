@@ -34,13 +34,34 @@ public enum StatusItemState: Equatable, CaseIterable, Sendable {
         }
     }
 
-    /// The disabled status row at the top of the menu; nil when nothing needs saying.
+    /// Template glyph in the app's asset catalog, drawn by `scripts/make-icon.swift`
+    /// from the app icon's two-window mark (#162). `symbolName` stays the fallback
+    /// for a build without the catalog.
+    public var glyphName: String {
+        switch self {
+        case .active: return "MenuBarGlyph"
+        case .paused: return "MenuBarGlyphPaused"
+        case .accessibilityRequired: return "MenuBarGlyphAttention"
+        }
+    }
+
+    /// The problem row at the top of the menu: shown only while something needs
+    /// the person. Paused is no problem; the unchecked toggle shows it (#162).
     public var statusText: String? {
         switch self {
-        case .active: return nil
-        case .paused: return String(localized: "Paused")
-        case .accessibilityRequired: return String(localized: "Accessibility access needed")
+        case .active, .paused: return nil
+        case .accessibilityRequired: return String(localized: "Accessibility access is off")
         }
+    }
+
+    /// The on/off item's one stable title, checked while switching is on, never
+    /// swapped between Enable and Disable. It names the recorded Open WindowHop
+    /// shortcut, so a custom chord shows in it (owner decisions D5 A and D6 A, #162).
+    public static func toggleTitle(persistentShortcut: PersistentShortcut?) -> String {
+        guard let persistentShortcut else { return String(localized: "Switch Windows") }
+        return String(
+            localized: "Switch Windows with \(persistentShortcut.displayString)",
+            comment: "The placeholder is the recorded Open WindowHop shortcut, such as ⌥⇥.")
     }
 
     /// Whether the menu offers the Accessibility setup recovery command.

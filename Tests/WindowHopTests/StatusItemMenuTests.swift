@@ -108,13 +108,13 @@ extension SharedAppState {
             #expect(menu.items.first { !$0.isHidden }?.isSeparatorItem == false)
         }
 
-        @Test func pausedStateShowsDisabledStatusRowFirst() throws {
+        /// Paused is no problem, so it gets no status row (#162).
+        @Test func pausedStateShowsNoStatusRow() {
             preferences.switcherEnabled = false
             let menu = controller.makeMenu()
             controller.refresh(menu)
-            #expect(visibleTitles(menu) == ["Paused", "Enable", "Settings…", "Quit WindowHop"])
-            let statusRow = try #require(menu.items.first { $0.title == "Paused" })
-            #expect(statusRow.action == nil)
+            #expect(visibleTitles(menu) == ["Enable", "Settings…", "Quit WindowHop"])
+            #expect(menu.items.first { !$0.isHidden }?.isSeparatorItem == false)
             #expect(!visibleTitles(menu).contains("Open Accessibility Setup…"))
         }
 
@@ -123,7 +123,7 @@ extension SharedAppState {
             let menu = controller.makeMenu()
             controller.refresh(menu)
             #expect(
-                Array(visibleTitles(menu).prefix(2)) == ["Accessibility access needed", "Open Accessibility Setup…"])
+                Array(visibleTitles(menu).prefix(2)) == ["Accessibility access is off", "Open Accessibility Setup…"])
 
             // granting access removes the status rows on the next refresh
             accessibilityGranted = true
