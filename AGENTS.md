@@ -44,6 +44,7 @@
   without being asked — Conventional Commits, one commit per concern, diff inspected first.
   Do not commit a task that is unfinished, unvalidated, or failing.
 - Gate: `make check`
+- Gates on CI: `gate` by `.github/workflows/validate.yml`: its `build-and-test` job runs `make check` on a hosted macOS runner for every Swift-relevant push and its `validate` job runs `make validate` for every push, so `land.py finish` leaves the gate to that run and the issue closes only on it green; the Mac keeps signing, notarization and checks in the owner's apps ([#176](https://github.com/martonpaulo/windowhop/issues/176)).
 - Push policy: automatic. Push to `origin/main` right after creating those commits. `main` A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there, and never for a change under a `mac_paths` entry of `.github/cloud.json`, which needs the Mac's Swift and Xcode toolchain and is handed off (owner, 2026-11-27). Cloud setup command: `bash scripts/cloud-setup.sh`.
   drives CI and the Pages deploy, so never push a red or unvalidated tree, and never
   force-push.
@@ -60,8 +61,8 @@
 - Default-branch approving review: not required under the direct-to-`main` policy.
   Do not add a pull-request-only protection rule without reopening that policy.
 - Default-branch required status check: none. `main` has no branch protection and no
-  ruleset, because commits land on it directly; the gate is running `make check` (build,
-  lint, test, validate, strings-check) before each push, and `Validate` on `main` right after it.
+  ruleset, because commits land on it directly; the gate is `make check` (build, lint, test,
+  validate, strings-check), which `Validate` runs on `main` right after each push (`Gates on CI` above).
 - Secret protection: GitHub secret scanning and push protection enabled. These are
   backstops, not substitutes for inspecting the exact publication payload.
 - Release, signing, and secret-storage policy: direct download, outside the Mac App Store.
