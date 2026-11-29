@@ -347,6 +347,17 @@
         }
       }
     },
+    "Close %@" : {
+      "comment" : "Spoken label of a tile's Close control. The placeholder is the window title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close %@"
+          }
+        }
+      }
+    },
     "Close Window" : {
       "localizations" : {
         "en" : {

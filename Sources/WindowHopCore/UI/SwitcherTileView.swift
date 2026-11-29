@@ -250,6 +250,7 @@ final class SwitcherTileView: NSView {
     var previewClipFrameForTesting: NSRect { previewClipView.frame }
     var badgeFrameForTesting: NSRect { badgeIconView.frame }
     var closeFrameForTesting: NSRect { closeButton.frame }
+    var closeControlForTesting: NSButton { closeButton }
     var iconFrameForTesting: NSRect { iconView.frame }
     var keycapFrameForTesting: NSRect? { keycapView.isHidden ? nil : keycapView.frame }
     var previewSurfaceColorForTesting: NSColor? {
@@ -355,7 +356,10 @@ final class SwitcherTileView: NSView {
         closeButton.target = self
         closeButton.action = #selector(closeClicked)
         closeButton.toolTip = String(localized: "Close Window")
-        closeButton.setAccessibilityLabel(String(localized: "Close Window"))
+        // drawn by hand with no title or image, the control reads as AXUnknown
+        // unless it states its role; hidden, AppKit still leaves it out of the tree
+        closeButton.setAccessibilityElement(true)
+        closeButton.setAccessibilityRole(.button)
         closeButton.isHidden = true
         addSubview(closeButton)
         keycapView.isHidden = true
@@ -383,6 +387,13 @@ final class SwitcherTileView: NSView {
         let tabsText = tabsText(for: item)
         if showTabCounts, !tabsText.isEmpty { parts.append(tabsText) }
         return parts.joined(separator: ", ")
+    }
+
+    /// What a screen reader says for the hover Close control of `item`.
+    static func closeAccessibilityLabel(for item: SwitcherItem) -> String {
+        String(
+            localized: "Close \(item.displayTitle)",
+            comment: "Spoken label of a tile's Close control. The placeholder is the window title.")
     }
 
     /// How to reach `item` by its letter (#139), or nil when it has none. The
@@ -433,6 +444,9 @@ final class SwitcherTileView: NSView {
         setTypography(title: item.displayTitle, truncation: titleTruncation, metadata: tabsText)
         tabsLabel.isHidden = !showTabCounts
         setAccessibilityLabel(Self.accessibilityText(for: item, showTabCounts: showTabCounts))
+        // the hover control is its own AXButton: it names the window it closes,
+        // so VoiceOver never hears a bare "Close Window" among several tiles
+        closeButton.setAccessibilityLabel(Self.closeAccessibilityLabel(for: item))
         // the hint, not the label: the selection announcement shares the label
         keycapView.label = item.shortcut?.label
         setAccessibilityHelp(Self.shortcutHint(for: item))

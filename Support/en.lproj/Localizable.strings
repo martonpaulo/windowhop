@@ -70,6 +70,8 @@
 	<string>Check for updates automatically</string>
 	<key>Close</key>
 	<string>Close</string>
+	<key>Close %@</key>
+	<string>Close %@</string>
 	<key>Close Window</key>
 	<string>Close Window</string>
 	<key>Close the selected window…</key>

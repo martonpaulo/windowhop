@@ -112,6 +112,25 @@ extension SharedAppState {
                 (preview.accessibilityValue() as? String) == "Expanded preview of Notes.txt — Work, TextEdit")
         }
 
+        /// The hover Close control is a button that names the window it closes, in
+        /// every style, and a pooled tile renames it for its current window (#147).
+        /// Unbordered and drawn by hand, it read as AXUnknown before it set its role.
+        @Test func closeControlIsAButtonNamingItsWindow() {
+            for mode in AppearanceMode.allCases {
+                let tile = configuredTile(item: makeItem(id: "a", title: "Notes.txt — Work"), mode: mode)
+                let close = tile.closeControlForTesting
+
+                #expect(close.isAccessibilityElement(), "\(mode)")
+                #expect(close.accessibilityRole() == .button, "\(mode)")
+                #expect(close.accessibilityLabel() == "Close Notes.txt — Work", "\(mode)")
+
+                tile.configure(
+                    item: makeItem(id: "b", title: "Inbox"), mode: mode, showTabCounts: false,
+                    canvasWidth: 188, preview: nil)
+                #expect(close.accessibilityLabel() == "Close Inbox", "\(mode)")
+            }
+        }
+
         @Test func displayTitleDefaultsToTheRawTitle() {
             let item = makeItem(id: "a", title: "Untitled")
             #expect(item.displayTitle == "Untitled")
