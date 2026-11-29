@@ -70,6 +70,15 @@ if grep -rn "UserDefaults(suiteName\|windowhop-tests-" Tests/ 2>/dev/null \
 else
     pass "test UserDefaults suites confined to TestDefaults"
 fi
+# an app or harness suite named without a path leaks a plist into ~/Library/Preferences;
+# every file in Sources/ that makes a suite names it through ScratchDefaults (#184)
+leaky_sources="$(grep -rl "UserDefaults(suiteName" Sources/ 2>/dev/null | xargs grep -L "ScratchDefaults.suiteName" 2>/dev/null || true)"
+if [[ -n "$leaky_sources" ]]; then
+    echo "$leaky_sources"
+    fail "a source makes a UserDefaults suite without ScratchDefaults"
+else
+    pass "source UserDefaults suites named through ScratchDefaults"
+fi
 # WindowHopKit holds the pure rules: value-type frameworks only (AGENTS.md, Kit import
 # contract), and no AX, workspace or capture reference even through a transitive import
 KIT_IMPORTS='^(Foundation|CoreGraphics|Observation|Synchronization)$'

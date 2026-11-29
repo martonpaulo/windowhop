@@ -23,8 +23,9 @@ import WindowHopKit
 enum DebugHarness {
     /// The harness's own settings domain, cleared on every run, so a render or a
     /// dump starts from `Preferences.Defaults` and never reads or changes the
-    /// person's real preferences.
-    private static let preferencesSuiteName = "WindowHop.DebugHarness"
+    /// person's real preferences. Its suites live under `$TMPDIR`, never in
+    /// ~/Library/Preferences (#184).
+    private static let preferencesSuiteName = ScratchDefaults.suiteName("WindowHop.DebugHarness")
 
     /// One Settings render: the pane, the file name, the appearance, and the
     /// Appearance style and slider bound it sets first, if any.
