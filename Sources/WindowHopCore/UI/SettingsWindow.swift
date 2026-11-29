@@ -673,8 +673,10 @@ struct AppearancePane: View {
 
     private var previewsSelected: Bool { preferences.appearanceMode == .windowPreviews }
 
-    private var paddingLabel: String {
-        String(localized: "\(String(Int(preferences.panelPadding))) pt", comment: "A length in points.")
+    private var paddingLabel: String { Self.points(preferences.panelPadding) }
+
+    private static func points(_ value: Double) -> String {
+        String(localized: "\(String(Int(value))) pt", comment: "A length in points.")
     }
 
     var body: some View {
@@ -741,6 +743,8 @@ struct AppearancePane: View {
                     Text("Panel padding")
                     Text("The space around the tiles, equal on all four sides.")
                 }
+                // the slider below says the same name and value to VoiceOver
+                .accessibilityHidden(true)
                 Slider(
                     value: $preferences.panelPadding,
                     // no `step:`, which draws a tick per point; the
@@ -749,14 +753,15 @@ struct AppearancePane: View {
                 ) {
                     Text("Panel padding")
                 } minimumValueLabel: {
-                    Text(verbatim: String(Int(PointSetting.panelPadding.range.lowerBound)))
+                    Text(Self.points(PointSetting.panelPadding.range.lowerBound))
                         .monospacedDigit()
                 } maximumValueLabel: {
-                    Text(verbatim: String(Int(PointSetting.panelPadding.range.upperBound)))
+                    Text(Self.points(PointSetting.panelPadding.range.upperBound))
                         .monospacedDigit()
                 }
                 .labelsHidden()
                 .accessibilityValue(paddingLabel)
+                .accessibilityHint("The space around the tiles, equal on all four sides.")
                 PanelSpacingPreview(
                     mode: preferences.appearanceMode,
                     showTabCounts: preferences.showTabCounts,

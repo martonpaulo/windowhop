@@ -566,8 +566,9 @@ public final class SwitcherPanel: NSPanel {
         // The Close control overflows the first tiles' leading and top edges;
         // the document grows by that overflow so it is not clipped by the
         // scroll view. Below 14 pt of padding the part of its hit target
-        // beyond the panel edge is clipped by the panel, outside the visible
-        // circle, which stays inside the panel at every padding (#142).
+        // beyond the panel edge is clipped by the panel. The visible circle
+        // stays inside the panel's frame at every padding; at the smallest
+        // ones its outer edge meets the rounded corner (#142).
         let leadingOverflow = DesignTokens.closeButtonLeadingOverflow
         let topOverflow = DesignTokens.closeButtonTopOverflow
         let documentWidth = geometry.gridSize.width + leadingOverflow
@@ -595,15 +596,19 @@ public final class SwitcherPanel: NSPanel {
         // Keep most of the complete hit target inside the panel with only the
         // named overlap outside. The transparent host preserves that overflow;
         // the panel background and preview layout retain their exact size.
+        // Below the padding the controls were drawn for, they move outward by
+        // the difference, so a smaller padding never lets them cover more of
+        // the last tile (#142).
         let controlSize = DesignTokens.chromeButtonHitSize
-        let overflow = DesignTokens.chromeButtonOutsideOverlap
+        let shift = max(0, DesignTokens.chromeButtonDesignPadding - padding)
+        let overflow = DesignTokens.chromeButtonOutsideOverlap + shift
         settingsButton.frame = NSRect(
             x: panelSize.width - controlSize + overflow,
             y: panelSize.height - controlSize + overflow,
             width: controlSize, height: controlSize)
         permissionButton.frame = NSRect(
-            x: panelSize.width - controlSize * 2,
-            y: panelSize.height - controlSize,
+            x: panelSize.width - controlSize * 2 + shift,
+            y: panelSize.height - controlSize + shift,
             width: controlSize, height: controlSize)
         let hostSize = NSSize(
             width: panelSize.width + overflow,

@@ -325,7 +325,9 @@ confirmation as ⌫; also a VoiceOver custom action). Its center equals the canv
 top-left point; the scroll document uses the panel's padding as a clip-safe, hit-testable
 overflow gutter, so the card and panel do not grow. Below 14 pt of padding the part of the
 44 pt target beyond the panel's edge is clipped by the panel; the visible 28 pt circle stays
-inside the panel at every padding. A compact Settings
+inside the panel's frame at every padding, its outer edge meeting the rounded corner at the
+smallest ones. The Settings control's target reaches further into the last tile's corner as the
+padding shrinks; it appears only on hover or in an Open WindowHop session. A compact Settings
 control (⌘, works without a pointer) keeps most of its 44 pt target inside the panel and
 10 pt outside its top-right corner. A transparent host preserves that outside area;
 the control reserves no chrome row and cannot change the visible

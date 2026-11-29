@@ -266,7 +266,17 @@ extension SharedAppState {
             if inset >= DesignTokens.closeButtonLeadingOverflow {
                 #expect(background.contains(close), "the Close hit target at \(padding) pt")
             }
-            #expect(panel.frame.width == background.width + DesignTokens.chromeButtonOutsideOverlap)
+            let shift = max(0, DesignTokens.chromeButtonDesignPadding - inset)
+            #expect(panel.frame.width == background.width + DesignTokens.chromeButtonOutsideOverlap + shift)
+            // the Settings control never covers more of the last tile than at 16 pt
+            let gear = panel.settingsButtonFrameForTesting
+            let lastTile = NSRect(
+                x: grid.minX + last.minX, y: grid.minY + last.minY, width: last.width, height: last.height)
+            let covered = gear.intersection(lastTile)
+            let coveredAtDefault =
+                DesignTokens.chromeButtonHitSize - DesignTokens.chromeButtonOutsideOverlap
+                - DesignTokens.chromeButtonDesignPadding
+            #expect(covered.isNull || (covered.width <= coveredAtDefault && covered.height <= coveredAtDefault))
         }
 
         @Test func aPaddingChangeAppliesToTheNextLayout() {

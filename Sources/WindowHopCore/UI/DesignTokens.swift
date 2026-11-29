@@ -19,6 +19,9 @@ enum DesignTokens {
     /// reads as a status badge, so it is deliberately smaller.
     static let permissionGlyphSymbolSize: CGFloat = chromeButtonSymbolSize * 0.72
     static let chromeButtonOutsideOverlap: CGFloat = 10
+    /// The panel padding the chrome controls were placed for; a smaller one
+    /// moves them outward by the difference (#142).
+    static let chromeButtonDesignPadding: CGFloat = 16
 
     // MARK: Settings window
     /// Every pane has this width and is as tall as its content, so the window
