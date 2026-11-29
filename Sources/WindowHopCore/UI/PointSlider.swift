@@ -10,7 +10,8 @@ struct PointSlider: View {
     let title: Text
     let detail: Text
 
-    private static func points(_ value: Double) -> String {
+    /// The visible value and the accessibility value, one text for both.
+    static func points(_ value: Double) -> String {
         String(localized: "\(String(Int(value))) pt", comment: "A length in points.")
     }
 
@@ -50,5 +51,45 @@ struct PointSlider: View {
             Text(Self.points(value))
         }
         .monospacedDigit()
+    }
+}
+
+/// The size control each style shows in Settings › Appearance: Thumbnail
+/// size for Window Previews (#140), Icon size for App Icons (#145). Only the
+/// chosen style's control appears; the other stored value is kept for a
+/// switch back.
+enum StyleSizeControl: Equatable {
+    case thumbnailWidth
+    case iconSize
+
+    init(mode: AppearanceMode) {
+        self = mode == .windowPreviews ? .thumbnailWidth : .iconSize
+    }
+
+    var setting: PointSetting {
+        self == .thumbnailWidth ? .thumbnailWidth : .iconSize
+    }
+
+    var title: String {
+        switch self {
+        case .thumbnailWidth: String(localized: "Thumbnail size")
+        case .iconSize: String(localized: "Icon size")
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .thumbnailWidth:
+            String(localized: "The width of each window preview. The height keeps a 16:10 shape.")
+        case .iconSize: String(localized: "Smaller icons fit more windows on screen. Titles keep their size.")
+        }
+    }
+
+    @MainActor
+    func binding(_ preferences: Preferences) -> Binding<Double> {
+        switch self {
+        case .thumbnailWidth: Bindable(preferences).thumbnailWidth
+        case .iconSize: Bindable(preferences).iconSize
+        }
     }
 }

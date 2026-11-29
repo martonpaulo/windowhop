@@ -833,3 +833,34 @@ extension SharedAppState.PreferencesTests {
         #expect(Preferences(defaults: defaults).titleTruncation == .end)
     }
 }
+
+// Icon size (#145), apart so the suite stays inside SwiftLint's type length.
+extension SharedAppState.PreferencesTests {
+    @Test func iconSizeDefaultsToTodaysLargeIcon() {
+        #expect(preferences.iconSize == 88)
+        #expect(PointSetting.iconSize.range == 48...128)
+        #expect(PointSetting.iconSize.step == 1)
+        #expect(Preferences.Key.iconSize.rawValue == "iconSize.v1")
+        #expect(Preferences.configurableKeys.contains(.iconSize))
+        #expect(PreferencesKeyMigration.keysAddedAfterSchemaOne.contains(.iconSize))
+    }
+
+    @Test func iconSizeClampsWhenSetAndWhenLoaded() {
+        preferences.iconSize = 10
+        #expect(preferences.iconSize == 48)
+        preferences.iconSize = 87.6
+        #expect(Preferences(defaults: defaults).iconSize == 88)
+        defaults.set(200.0, forKey: Preferences.Key.iconSize.rawValue)
+        #expect(Preferences(defaults: defaults).iconSize == 128)
+        #expect(suite.persistentDomain?[Preferences.Key.iconSize.rawValue] as? Double == 128)
+        defaults.set("large", forKey: Preferences.Key.iconSize.rawValue)
+        #expect(Preferences(defaults: defaults).iconSize == 88)
+    }
+
+    @Test func iconSizeIsObservableAndRestored() {
+        #expect(changeCount(reading: { _ = preferences.iconSize }, after: { preferences.iconSize = 60 }) == 1)
+        preferences.restoreDefaults()
+        #expect(preferences.iconSize == 88)
+        #expect(Preferences(defaults: defaults).iconSize == 88)
+    }
+}

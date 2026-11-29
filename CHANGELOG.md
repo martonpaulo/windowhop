@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Thumbnail size**: in Window Previews, Settings › Appearance sets how wide each window
   preview is, from 128 to 360 pt. Larger previews are captured at their full size, so they
   stay sharp.
+- **Icon size**: in App Icons, Settings › Appearance sets the icon from 48 to 128 pt. Smaller
+  icons fit more windows on screen; titles keep their size.
 - **Shorten long titles**: Settings › Appearance chooses where a window title that does not
   fit gives way: at the end, as before, in the middle, or at the start, so windows of one
   app that share a long name stay apart.

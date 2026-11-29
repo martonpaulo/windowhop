@@ -140,9 +140,19 @@ enum DesignTokens {
     }
 
     // MARK: App Icons appearance (density matched to the native switcher)
-    static let appIconsTileWidth: CGFloat = 124
-    static let appIconsContentHeight: CGFloat = 92
-    static let largeIconSize: CGFloat = 88
+    // The icon size is a user choice: `Preferences.iconSize` (#145). The tile
+    // and its content area follow it, so the icon sits 10 pt inside each side
+    // and 2 pt above and below; the default 88 pt gives a 124 × 92 pt tile.
+    static let appIconsTileHorizontalAllowance: CGFloat = 36
+    static let appIconsContentVerticalAllowance: CGFloat = 4
+
+    static func appIconsTileWidth(iconSize: CGFloat) -> CGFloat {
+        iconSize + appIconsTileHorizontalAllowance
+    }
+
+    static func appIconsContentHeight(iconSize: CGFloat) -> CGFloat {
+        iconSize + appIconsContentVerticalAllowance
+    }
 
     // MARK: Window Previews appearance
     // The canvas width is a user choice: `Preferences.thumbnailWidth` (#140).

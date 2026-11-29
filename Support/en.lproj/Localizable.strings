@@ -148,6 +148,8 @@
 	<string>Hold %@ and press %@. Release %@ to switch.</string>
 	<key>Hold %@ and press the %@ key to step through the current app's windows. Release %@ to switch.</key>
 	<string>Hold %@ and press the %@ key to step through the current app's windows. Release %@ to switch.</string>
+	<key>Icon size</key>
+	<string>Icon size</string>
 	<key>If the window has unsaved changes, %@ will ask about them.</key>
 	<string>If the window has unsaved changes, %@ will ask about them.</string>
 	<key>In the current app's windows, %@ goes to the next window and %@ to the previous one.</key>
@@ -314,10 +316,10 @@
 	<string>Show the switcher on</string>
 	<key>Size and spacing</key>
 	<string>Size and spacing</string>
+	<key>Smaller icons fit more windows on screen. Titles keep their size.</key>
+	<string>Smaller icons fit more windows on screen. Titles keep their size.</string>
 	<key>Space</key>
 	<string>Space</string>
-	<key>Spacing</key>
-	<string>Spacing</string>
 	<key>Start</key>
 	<string>Start</string>
 	<key>Stays open without holding a key. %@ or %@ switches.</key>

@@ -315,7 +315,10 @@ applies on the next session, no restart). The panel's padding around the tile gr
 `panelPadding` preference, 8–40 pt, equal on all four sides; `UI/SwitcherPanelGeometry.swift`
 lays out the grid for both the panel and the Settings miniature ([#142](https://github.com/martonpaulo/windowhop/issues/142)):
 
-- **App Icons** (default): a large application icon dominates a compact tile.
+- **App Icons** (default): an application icon dominates a compact tile. The icon is
+  `iconSize` (48–128 pt, default 88 pt); the tile is the icon plus 36 pt wide and its content
+  area the icon plus 4 pt tall, while the title, tab count, Close control and keycap keep
+  their size ([#145](https://github.com/martonpaulo/windowhop/issues/145)).
 - **Window Previews**: a window snapshot that covers its card, with the app icon as a
   bottom-right badge overlapping the fixed preview canvas by the same amount on both
   edges. Every canvas is the same fixed 16:10 shape

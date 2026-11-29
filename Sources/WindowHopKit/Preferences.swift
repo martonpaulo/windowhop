@@ -136,6 +136,8 @@ public final class Preferences {
         case panelPadding = "panelPadding.v1"
         case thumbnailWidth = "thumbnailWidth.v1"
         /// Added after schema 1, so it has no unversioned name to migrate.
+        case iconSize = "iconSize.v1"
+        /// Added after schema 1, so it has no unversioned name to migrate.
         case titleTruncation = "titleTruncation.v1"
         case showMenuBarItem = "showMenuBarItem.v1"
         case showDockIcon = "showDockIcon.v1"
@@ -170,6 +172,9 @@ public final class Preferences {
         /// Points, within `PointSetting.thumbnailWidth`: today's canvas, so an
         /// existing install sees no change (#140).
         public static let thumbnailWidth: Double = 188
+        /// Points, within `PointSetting.iconSize`: today's Large icon, so an
+        /// existing install sees no change (#145).
+        public static let iconSize: Double = 88
         /// Today's rendering: titles are cut at the end (#144).
         public static let titleTruncation = TitleTruncation.end
         public static let showMenuBarItem = false
@@ -201,6 +206,7 @@ public final class Preferences {
         .showTabCounts,
         .panelPadding,
         .thumbnailWidth,
+        .iconSize,
         .titleTruncation,
         .showMenuBarItem,
         .showDockIcon,
@@ -228,6 +234,7 @@ public final class Preferences {
         Key.showTabCounts.rawValue: Defaults.showTabCounts,
         Key.panelPadding.rawValue: Defaults.panelPadding,
         Key.thumbnailWidth.rawValue: Defaults.thumbnailWidth,
+        Key.iconSize.rawValue: Defaults.iconSize,
         Key.titleTruncation.rawValue: Defaults.titleTruncation.rawValue,
         Key.showMenuBarItem.rawValue: Defaults.showMenuBarItem,
         Key.showDockIcon.rawValue: Defaults.showDockIcon,
@@ -372,6 +379,18 @@ public final class Preferences {
         }
     }
 
+    /// Always inside `PointSetting.iconSize`, as `storedPanelPadding`.
+    private var storedIconSize: Double
+
+    /// The App Icons icon in points (#145). Window Previews ignores it.
+    public var iconSize: Double {
+        get { storedIconSize }
+        set {
+            storedIconSize = PointSetting.iconSize.clamped(newValue, fallback: Defaults.iconSize)
+            defaults.set(storedIconSize, forKey: Key.iconSize.rawValue)
+        }
+    }
+
     /// Where a long title in a tile or the expanded preview gives way (#144).
     public var titleTruncation: TitleTruncation {
         didSet { defaults.set(titleTruncation.rawValue, forKey: Key.titleTruncation.rawValue) }
@@ -483,6 +502,8 @@ public final class Preferences {
         storedThumbnailWidth = Self.point(
             defaults, .thumbnailWidth, PointSetting.thumbnailWidth,
             fallback: Defaults.thumbnailWidth)
+        storedIconSize = Self.point(
+            defaults, .iconSize, PointSetting.iconSize, fallback: Defaults.iconSize)
         titleTruncation =
             TitleTruncation(rawValue: Self.string(defaults, .titleTruncation) ?? "")
             ?? Defaults.titleTruncation
@@ -613,6 +634,7 @@ public final class Preferences {
             case .showTabCounts: showTabCounts = Defaults.showTabCounts
             case .panelPadding: panelPadding = Defaults.panelPadding
             case .thumbnailWidth: thumbnailWidth = Defaults.thumbnailWidth
+            case .iconSize: iconSize = Defaults.iconSize
             case .titleTruncation: titleTruncation = Defaults.titleTruncation
             case .showMenuBarItem: showMenuBarItem = Defaults.showMenuBarItem
             case .showDockIcon: showDockIcon = Defaults.showDockIcon

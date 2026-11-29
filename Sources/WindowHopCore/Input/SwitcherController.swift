@@ -510,15 +510,14 @@ public final class SwitcherController {
                 pointerDisplayID: DisplayRegistry.pointerDisplayID()
             ).map(\.id))
         let targets = connected.filter { targetIDs.contains($0.descriptor.id) }
-        let metrics = SwitcherTileView.Metrics.metrics(
-            for: preferences.appearanceMode,
-            showTabCounts: preferences.showTabCounts,
-            canvasWidth: CGFloat(preferences.thumbnailWidth))
+        let metrics = SwitcherTileView.Metrics.current(preferences)
         panels.prepare(for: targets, tileCount: tileCount, tileSize: metrics.tileSize)
         Log.panel.debug(
             """
             panels prepared: \(targets.count, privacy: .public) display(s), \
-            placement \(self.preferences.switcherDisplayPlacement.rawValue, privacy: .public)
+            placement \(self.preferences.switcherDisplayPlacement.rawValue, privacy: .public), \
+            tile \(Int(metrics.tileSize.width), privacy: .public)x\(Int(metrics.tileSize.height), privacy: .public) pt, \
+            icon \(Int(self.preferences.iconSize), privacy: .public) pt
             """)
     }
 

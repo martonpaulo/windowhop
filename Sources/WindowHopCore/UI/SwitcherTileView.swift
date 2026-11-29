@@ -171,15 +171,21 @@ final class SwitcherTileView: NSView {
     struct Metrics {
         let tileSize: NSSize
         let contentHeight: CGFloat  // icon or preview area height
+        /// The App Icons icon's side; Window Previews draws no icon there.
+        var iconSize: CGFloat = 0
 
-        static func appIcons(showTabCounts: Bool) -> Metrics {
-            Metrics(
+        /// `iconSize` is `Preferences.iconSize` (#145).
+        static func appIcons(
+            iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize), showTabCounts: Bool
+        ) -> Metrics {
+            let contentHeight = DesignTokens.appIconsContentHeight(iconSize: iconSize)
+            return Metrics(
                 tileSize: NSSize(
-                    width: DesignTokens.appIconsTileWidth,
+                    width: DesignTokens.appIconsTileWidth(iconSize: iconSize),
                     height: DesignTokens.tileHeight(
-                        contentHeight: DesignTokens.appIconsContentHeight,
-                        showMetadata: showTabCounts)),
-                contentHeight: DesignTokens.appIconsContentHeight)
+                        contentHeight: contentHeight, showMetadata: showTabCounts)),
+                contentHeight: contentHeight,
+                iconSize: iconSize)
         }
 
         /// Preview containers share one fixed canvas shape, so every card is
@@ -196,15 +202,28 @@ final class SwitcherTileView: NSView {
                 contentHeight: contentHeight)
         }
 
-        /// App Icons ignores `canvasWidth`.
+        /// App Icons ignores `canvasWidth`, and Window Previews `iconSize`.
         static func metrics(
             for mode: AppearanceMode,
             showTabCounts: Bool,
-            canvasWidth: CGFloat
+            canvasWidth: CGFloat,
+            iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize)
         ) -> Metrics {
             mode == .appIcons
-                ? .appIcons(showTabCounts: showTabCounts)
+                ? .appIcons(iconSize: iconSize, showTabCounts: showTabCounts)
                 : .windowPreviews(canvasWidth: canvasWidth, showTabCounts: showTabCounts)
+        }
+
+        /// The metrics `preferences` asks for now. The controller's shared
+        /// multi-display limits and each panel's own grid read this one place,
+        /// so they never size tiles differently (#145).
+        @MainActor
+        static func current(_ preferences: Preferences, mode: AppearanceMode? = nil) -> Metrics {
+            metrics(
+                for: mode ?? preferences.appearanceMode,
+                showTabCounts: preferences.showTabCounts,
+                canvasWidth: CGFloat(preferences.thumbnailWidth),
+                iconSize: CGFloat(preferences.iconSize))
         }
     }
 
@@ -222,12 +241,16 @@ final class SwitcherTileView: NSView {
         /// Part of the content so a width change reconfigures a pooled tile
         /// instead of keeping its old metrics (#140).
         let canvasWidth: CGFloat
+        /// Part of the content so an icon-size change reconfigures a pooled
+        /// tile instead of keeping its old metrics (#145).
+        let iconSize: CGFloat
         /// Part of the content so a setting change reconfigures a pooled tile (#144).
         let titleTruncation: TitleTruncation
         let shortcutLabel: String?
 
         init(
             item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool, canvasWidth: CGFloat,
+            iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize),
             titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation
         ) {
             shortcutLabel = item.shortcut?.label
@@ -238,6 +261,7 @@ final class SwitcherTileView: NSView {
             self.mode = mode
             self.showTabCounts = showTabCounts
             self.canvasWidth = canvasWidth
+            self.iconSize = iconSize
             self.titleTruncation = titleTruncation
         }
 
@@ -247,7 +271,8 @@ final class SwitcherTileView: NSView {
             lhs.displayTitle == rhs.displayTitle && lhs.appName == rhs.appName
                 && lhs.icon === rhs.icon && lhs.tabCount == rhs.tabCount
                 && lhs.mode == rhs.mode && lhs.showTabCounts == rhs.showTabCounts
-                && lhs.canvasWidth == rhs.canvasWidth && lhs.titleTruncation == rhs.titleTruncation
+                && lhs.canvasWidth == rhs.canvasWidth && lhs.iconSize == rhs.iconSize
+                && lhs.titleTruncation == rhs.titleTruncation
                 && lhs.shortcutLabel == rhs.shortcutLabel
         }
     }
@@ -310,6 +335,7 @@ final class SwitcherTileView: NSView {
     var previewClipFrameForTesting: NSRect { previewClipView.frame }
     var badgeFrameForTesting: NSRect { badgeIconView.frame }
     var closeFrameForTesting: NSRect { closeButton.frame }
+    var iconFrameForTesting: NSRect { iconView.frame }
     var keycapFrameForTesting: NSRect? { keycapView.isHidden ? nil : keycapView.frame }
     var previewSurfaceColorForTesting: NSColor? {
         guard let color = previewSurfaceView.layer?.backgroundColor else { return nil }
@@ -467,6 +493,7 @@ final class SwitcherTileView: NSView {
         mode: AppearanceMode,
         showTabCounts: Bool,
         canvasWidth: CGFloat,
+        iconSize: CGFloat = CGFloat(Preferences.Defaults.iconSize),
         titleTruncation: TitleTruncation = Preferences.Defaults.titleTruncation,
         preview: NSImage?,
         presentation: PreviewPresentationState = .loading
@@ -475,11 +502,12 @@ final class SwitcherTileView: NSView {
             item.id,
             Content(
                 item: item, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
-                titleTruncation: titleTruncation)
+                iconSize: iconSize, titleTruncation: titleTruncation)
         )
         self.mode = mode
         self.showTabCounts = showTabCounts
-        metrics = Metrics.metrics(for: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth)
+        metrics = Metrics.metrics(
+            for: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth, iconSize: iconSize)
         let tabsText = Self.tabsText(for: item)
         iconView.image = item.icon
         badgeIconView.image = item.icon
@@ -612,7 +640,7 @@ final class SwitcherTileView: NSView {
                 y: contentBox.minY - DesignTokens.previewOverlayOverlap,
                 width: badge, height: badge)
         } else {
-            let iconSize = DesignTokens.largeIconSize
+            let iconSize = metrics.iconSize
             iconView.frame = NSRect(
                 x: contentBox.midX - iconSize / 2,
                 y: contentBox.midY - iconSize / 2,

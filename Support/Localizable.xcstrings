@@ -740,6 +740,16 @@
         }
       }
     },
+    "Icon size" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon size"
+          }
+        }
+      }
+    },
     "If the window has unsaved changes, %@ will ask about them." : {
       "localizations" : {
         "en" : {
@@ -1580,22 +1590,22 @@
         }
       }
     },
+    "Smaller icons fit more windows on screen. Titles keep their size." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller icons fit more windows on screen. Titles keep their size."
+          }
+        }
+      }
+    },
     "Space" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Space"
-          }
-        }
-      }
-    },
-    "Spacing" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spacing"
           }
         }
       }

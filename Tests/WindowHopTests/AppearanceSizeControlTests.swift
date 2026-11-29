@@ -1,0 +1,62 @@
+import CoreGraphics
+import Testing
+
+@testable import WindowHopCore
+@testable import WindowHopKit
+
+extension SharedAppState {
+    /// Settings › Appearance shows each style's own size control (#140, #145).
+    @MainActor
+    struct AppearanceSizeControlTests {
+        @Test func appIconsShowsIconSizeAndWindowPreviewsThumbnailSize() {
+            let icons = StyleSizeControl(mode: .appIcons)
+            #expect(icons == .iconSize)
+            #expect(icons.title == "Icon size")
+            #expect(icons.setting == .iconSize)
+            let previews = StyleSizeControl(mode: .windowPreviews)
+            #expect(previews == .thumbnailWidth)
+            #expect(previews.title == "Thumbnail size")
+            #expect(previews.setting == .thumbnailWidth)
+        }
+
+        /// The slider drives the chosen style's own stored value.
+        @Test func eachControlWritesItsOwnValue() throws {
+            let isolated = try IsolatedPreferences()
+            defer { isolated.remove() }
+            StyleSizeControl.iconSize.binding(isolated.preferences).wrappedValue = 60
+            StyleSizeControl.thumbnailWidth.binding(isolated.preferences).wrappedValue = 300
+            #expect(isolated.preferences.iconSize == 60)
+            #expect(isolated.preferences.thumbnailWidth == 300)
+        }
+
+        /// The slider's visible text and its accessibility value are one string.
+        @Test func theValueReadsInPoints() {
+            #expect(PointSlider.points(48) == "48 pt")
+            #expect(PointSlider.points(128) == "128 pt")
+        }
+
+        /// The miniature's tiles follow the icon size, at one scale up to the
+        /// default and smaller only as far as a larger icon needs.
+        @Test func theMiniatureFollowsTheIconSize() throws {
+            func tileWidth(_ iconSize: Double) throws -> CGFloat {
+                let layout = PanelSpacingPreview.layout(
+                    mode: .appIcons, showTabCounts: false, padding: 16, canvasWidth: 188, iconSize: iconSize)
+                return try #require(layout.tileFrames.first).width / layout.scale
+            }
+            #expect(try tileWidth(48) == 84)
+            #expect(try tileWidth(88) == 124)
+            #expect(try tileWidth(128) == 164)
+        }
+
+        /// The icon size outlives a switch to Window Previews and back.
+        @Test func theIconSizeIsKeptWhileWindowPreviewsIsSelected() throws {
+            let isolated = try IsolatedPreferences()
+            defer { isolated.remove() }
+            let preferences = isolated.preferences
+            preferences.iconSize = 60
+            preferences.appearanceMode = .windowPreviews
+            preferences.appearanceMode = .appIcons
+            #expect(preferences.iconSize == 60)
+        }
+    }
+}

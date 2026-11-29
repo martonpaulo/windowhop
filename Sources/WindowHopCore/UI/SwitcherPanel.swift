@@ -479,12 +479,13 @@ public final class SwitcherPanel: NSPanel {
     private func rebuildTiles(items: [SwitcherItem]) {
         let showTabCounts = preferences.showTabCounts
         let canvasWidth = CGFloat(preferences.thumbnailWidth)
+        let iconSize = CGFloat(preferences.iconSize)
         let titleTruncation = preferences.titleTruncation
         let targetSize = Self.previewContentSize(canvasWidth: canvasWidth)
         let contents = items.map {
             SwitcherTileView.Content(
                 item: $0, mode: mode, showTabCounts: showTabCounts, canvasWidth: canvasWidth,
-                titleTruncation: titleTruncation)
+                iconSize: iconSize, titleTruncation: titleTruncation)
         }
         let plan = TileReusePlan.make(
             current: tilePool.map(\.shown),
@@ -501,6 +502,7 @@ public final class SwitcherPanel: NSPanel {
                     mode: mode,
                     showTabCounts: showTabCounts,
                     canvasWidth: canvasWidth,
+                    iconSize: iconSize,
                     titleTruncation: titleTruncation,
                     preview: cached,
                     presentation: availability.presentation(
@@ -535,11 +537,7 @@ public final class SwitcherPanel: NSPanel {
     private func layoutOnPlacementScreen(tileCount: Int) {
         guard let screen = layoutScreen else { return }
         let padding = CGFloat(preferences.panelPadding)
-        let tileSize = SwitcherTileView.Metrics.metrics(
-            for: mode,
-            showTabCounts: preferences.showTabCounts,
-            canvasWidth: CGFloat(preferences.thumbnailWidth)
-        ).tileSize
+        let tileSize = SwitcherTileView.Metrics.current(preferences, mode: mode).tileSize
         let visibleFrame = screen.visibleFrame
 
         // tiles wrap into rows instead of scrolling horizontally (the AltTab

@@ -38,6 +38,10 @@ public struct PointSetting: Sendable, Equatable {
     /// The Window Previews canvas width; its height follows the fixed 16:10
     /// shape (#140).
     public static let thumbnailWidth = PointSetting(range: 128...360, step: 1)
+
+    /// The App Icons icon. 48 pt still leaves a two-line title zone of
+    /// readable width; text and controls never scale with it (#145).
+    public static let iconSize = PointSetting(range: 48...128, step: 1)
 }
 
 /// Where a long window title gives way when it does not fit (#144). End is

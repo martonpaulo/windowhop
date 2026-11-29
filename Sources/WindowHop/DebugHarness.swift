@@ -251,18 +251,8 @@ enum DebugHarness {
                 finishOne()
             }
         }
-        // The smallest and largest Panel padding (#142) in App Icons, and the
-        // smallest and largest Thumbnail size (#140) in Window Previews; 188 pt
-        // is the `switcher-previews-*` render above.
-        let padding = PointSetting.panelPadding.range
-        let width = PointSetting.thumbnailWidth.range
         renderPanelVariants(
-            [padding.lowerBound, padding.upperBound].map { value in
-                ("switcher-padding-\(Int(value))", false, { $0.panelPadding = value })
-            }
-                + [width.lowerBound, width.upperBound].map { value in
-                    ("switcher-previews-\(Int(value))", true, { $0.thumbnailWidth = value })
-                },
+            sizeVariants(),
             begin: { pending += 1 }, write: write, finish: finishOne)
         // Shorten long titles (#144): each mode in Window Previews, where the
         // tile is narrowest for its text.
@@ -710,7 +700,8 @@ enum DebugHarness {
     }
 }
 
-// Shorten long titles (#144), apart so the enum stays inside SwiftLint's type length.
+// Render variants and the long-title timing (#144, #145), apart so the enum
+// stays inside SwiftLint's type length.
 extension DebugHarness {
     /// What showing 120 long-title tiles costs in each mode, as the overflow
     /// line of `--render-ui`; Middle and Start measure each cut.
@@ -738,6 +729,27 @@ extension DebugHarness {
             titlePanel.hide()
             UserDefaults.standard.removePersistentDomain(forName: suite)
         }
+    }
+
+    /// The smallest and largest Panel padding (#142) and Icon size (#145) in
+    /// App Icons, and the smallest and largest Thumbnail size (#140) in Window
+    /// Previews; the defaults are `switcher-{light,dark}` and
+    /// `switcher-previews-*`.
+    fileprivate static func sizeVariants() -> [(
+        name: String, previews: Bool, configure: (Preferences) -> Void
+    )] {
+        let padding = PointSetting.panelPadding.range
+        let width = PointSetting.thumbnailWidth.range
+        let icon = PointSetting.iconSize.range
+        return [padding.lowerBound, padding.upperBound].map { value in
+            ("switcher-padding-\(Int(value))", false, { $0.panelPadding = value })
+        }
+            + [width.lowerBound, width.upperBound].map { value in
+                ("switcher-previews-\(Int(value))", true, { $0.thumbnailWidth = value })
+            }
+            + [icon.lowerBound, icon.upperBound].map { value in
+                ("switcher-icons-\(Int(value))", false, { $0.iconSize = value })
+            }
     }
 
     /// Each title mode, then Middle at the smallest and largest Thumbnail size.

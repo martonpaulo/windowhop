@@ -738,15 +738,10 @@ struct AppearancePane: View {
                 Text("Style")
             }
             Section {
-                // App Icons keeps its fixed icon size; the stored width is
-                // kept for a switch back (#140)
-                if previewsSelected {
-                    PointSlider(
-                        value: $preferences.thumbnailWidth,
-                        setting: .thumbnailWidth,
-                        title: Text("Thumbnail size"),
-                        detail: Text("The width of each window preview. The height keeps a 16:10 shape."))
-                }
+                let size = StyleSizeControl(mode: preferences.appearanceMode)
+                PointSlider(
+                    value: size.binding(preferences), setting: size.setting,
+                    title: Text(size.title), detail: Text(size.detail))
                 PointSlider(
                     value: $preferences.panelPadding,
                     setting: .panelPadding,
@@ -756,9 +751,10 @@ struct AppearancePane: View {
                     mode: preferences.appearanceMode,
                     showTabCounts: preferences.showTabCounts,
                     padding: preferences.panelPadding,
-                    canvasWidth: preferences.thumbnailWidth)
+                    canvasWidth: preferences.thumbnailWidth,
+                    iconSize: preferences.iconSize)
             } header: {
-                previewsSelected ? Text("Size and spacing") : Text("Spacing")
+                Text("Size and spacing")
             }
         }
         .settingsPane()
