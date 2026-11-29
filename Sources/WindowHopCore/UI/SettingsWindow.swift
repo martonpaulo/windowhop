@@ -563,14 +563,10 @@ struct ShortcutsPane: View {
                         .settingsNote()
                 }
                 // the delay belongs to the held shortcut, so it sits under it
-                Picker(selection: $preferences.switcherRevealDelay) {
-                    ForEach(SwitcherRevealDelay.allCases) { delay in
-                        Text(delay.displayName).tag(delay)
-                    }
-                } label: {
-                    Text("Delay before showing")
-                    Text("A quicker press switches without showing the switcher.")
-                }
+                OptionPicker(
+                    selection: $preferences.switcherRevealDelay, title: Text("Delay before showing"),
+                    detail: Text("A quicker press switches without showing the switcher.")
+                )
                 .pickerStyle(.menu)
             }
             Section {
@@ -704,26 +700,18 @@ struct AppearancePane: View {
                     Text("Show tab counts")
                     Text("A badge with the number of tabs in a window.")
                 }
-                Picker(selection: $preferences.titleTruncation) {
-                    ForEach(TitleTruncation.allCases) { truncation in
-                        Text(truncation.displayName).tag(truncation)
-                    }
-                } label: {
-                    Text("Shorten long titles")
-                    Text("Where the “…” goes in a window title that is too long to show in full.")
-                }
+                OptionPicker(
+                    selection: $preferences.titleTruncation, title: Text("Shorten long titles"),
+                    detail: Text("Where the “…” goes in a window title that is too long to show in full.")
+                )
                 .pickerStyle(.segmented)
                 // App Icons has no snapshot to enlarge and needs no extra
                 // permission; the stored delay is kept for a switch back
                 if previewsSelected {
-                    Picker(selection: $preferences.expandedPreviewDelay) {
-                        ForEach(ExpandedPreviewDelay.allCases) { delay in
-                            Text(delay.displayName).tag(delay)
-                        }
-                    } label: {
-                        Text("Enlarge preview after a pause")
-                        Text("The window is not activated until you confirm.")
-                    }
+                    OptionPicker(
+                        selection: $preferences.expandedPreviewDelay, title: Text("Enlarge preview after a pause"),
+                        detail: Text("The window is not activated until you confirm.")
+                    )
                     .pickerStyle(.menu)
                     LabeledContent {
                         PermissionStatus(granted: screenRecordingStatus.isAuthorized)
@@ -932,5 +920,32 @@ struct AboutPane: View {
             }
         }
         .settingsPane()
+    }
+}
+
+/// An option of a Settings picker: each case shows its own name (#144).
+protocol NamedOption: CaseIterable, Identifiable, Hashable where AllCases: RandomAccessCollection {
+    var displayName: String { get }
+}
+
+extension SwitcherRevealDelay: NamedOption {}
+extension ExpandedPreviewDelay: NamedOption {}
+extension TitleTruncation: NamedOption {}
+
+/// One picker over every case of an option, with a title and a detail line.
+private struct OptionPicker<Option: NamedOption>: View {
+    @Binding var selection: Option
+    let title: Text
+    let detail: Text
+
+    var body: some View {
+        Picker(selection: $selection) {
+            ForEach(Option.allCases) { option in
+                Text(option.displayName).tag(option)
+            }
+        } label: {
+            title
+            detail
+        }
     }
 }
