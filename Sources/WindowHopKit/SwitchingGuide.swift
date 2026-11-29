@@ -172,6 +172,9 @@ public struct SwitchingGuide: Equatable, Sendable {
                 action: String(localized: "Switch to the selected window"),
                 keys: [key(KeyCode.returnKey)]),
             KeyRow(
+                action: String(localized: "Switch to a window by its letter"),
+                keys: [letterOnTile]),
+            KeyRow(
                 action: String(localized: "Close the selected window…"),
                 keys: [key(KeyCode.delete)]),
             KeyRow(
@@ -181,6 +184,13 @@ public struct SwitchingGuide: Equatable, Sendable {
                 action: String(localized: "Cancel"),
                 keys: [key(KeyCode.escape)]),
         ]
+    }
+
+    /// The key cap that stands for every tile's own letter (#139).
+    private static var letterOnTile: Phrase {
+        let text = String(
+            localized: "Letter on its tile", comment: "Stands for the letter key shown on each switcher tile.")
+        return Phrase(display: text, spoken: text)
     }
 
     private static func key(_ keyCode: Int64) -> Phrase {

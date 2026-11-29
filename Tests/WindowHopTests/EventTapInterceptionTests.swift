@@ -613,3 +613,63 @@ extension EventTapInterceptionTests {
                 == EventTapDecision(disposition: .consume, input: .triggerCurrentApp(backward: false)))
     }
 }
+
+// MARK: - Window letters (#139)
+
+extension EventTapInterceptionTests {
+    private static let keyJ: Int64 = 38
+
+    private func lettersSession(_ letters: Set<Int64> = [38]) -> EventTapInterceptionState {
+        var state = EventTapInterceptionState(
+            mode: .watching, holdModifier: .maskCommand, persistentShortcut: .optionTab)
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
+        _ = state.decide(type: .keyUp, keyCode: KeyCode.tab, flags: .maskCommand)
+        state.windowShortcutKeyCodes = letters
+        return state
+    }
+
+    @Test func aShownLetterIsConsumedWithItsKeyUp() {
+        for flags: CGEventFlags in [.maskCommand, [.maskCommand, .maskShift]] {
+            var state = lettersSession()
+            #expect(
+                state.decide(type: .keyDown, keyCode: Self.keyJ, flags: flags)
+                    == EventTapDecision(disposition: .consume, input: .windowShortcut(keyCode: Self.keyJ)))
+            #expect(state.decide(type: .keyUp, keyCode: Self.keyJ, flags: flags) == .consume)
+        }
+    }
+
+    @Test func aLetterWithAForeignModifierOrNotShownPasses() {
+        var foreign = lettersSession()
+        #expect(foreign.decide(type: .keyDown, keyCode: Self.keyJ, flags: [.maskCommand, .maskAlternate]) == .pass)
+        var beforeReveal = lettersSession([])
+        #expect(beforeReveal.decide(type: .keyDown, keyCode: Self.keyJ, flags: .maskCommand) == .pass)
+        var quit = lettersSession()
+        #expect(quit.decide(type: .keyDown, keyCode: 12, flags: .maskCommand) == .pass, "⌘Q stays the app's")
+    }
+
+    @Test func stickySessionsTakeAPlainLetter() {
+        var state = EventTapInterceptionState(
+            mode: .watching, holdModifier: .maskCommand, persistentShortcut: .optionTab)
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskAlternate)
+        state.windowShortcutKeyCodes = [Self.keyJ]
+        #expect(
+            state.decide(type: .keyDown, keyCode: Self.keyJ, flags: [])
+                == EventTapDecision(disposition: .consume, input: .windowShortcut(keyCode: Self.keyJ)))
+    }
+
+    @Test func lettersNeverWorkOutsideASessionAndNeverOutliveOne() {
+        for mode: TapMode in [.watching, .off, .passthrough] {
+            var state = EventTapInterceptionState(
+                mode: mode, holdModifier: .maskCommand, persistentShortcut: .optionTab,
+                windowShortcutKeyCodes: [Self.keyJ])
+            #expect(state.decide(type: .keyDown, keyCode: Self.keyJ, flags: .maskCommand) == .pass, "\(mode)")
+        }
+        var next = lettersSession()
+        next.mode = .watching
+        _ = next.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
+        #expect(next.windowShortcutKeyCodes.isEmpty, "a new session starts without letters")
+        var reset = lettersSession()
+        reset.reset()
+        #expect(reset.windowShortcutKeyCodes.isEmpty)
+    }
+}

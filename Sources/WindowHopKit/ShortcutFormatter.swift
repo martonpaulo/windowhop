@@ -51,8 +51,10 @@ public enum ShortcutFormatter {
         return symbols
     }
 
-    public static func keySymbol(for keyCode: Int64) -> String {
-        printableCharacter(for: keyCode).map(displayForm) ?? KeyCodeNames.name(for: keyCode)
+    public static func keySymbol(
+        for keyCode: Int64, using labels: KeyLabelSource = ShortcutFormatter.keyLabels
+    ) -> String {
+        printableCharacter(for: keyCode, using: labels).map(displayForm) ?? KeyCodeNames.name(for: keyCode)
     }
 
     /// The character a printable key types on the current layout, as the

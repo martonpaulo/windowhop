@@ -30,6 +30,8 @@ public final class SwitcherController {
     /// False from session start until the panels are drawn. Before that, panel
     /// and capture work is skipped so a quick tap never draws or announces anything.
     private var isRevealed = false
+    /// The letters of the revealed session (#139); nil before the reveal.
+    private var windowShortcuts: WindowShortcutSession<AnyHashable>?
     private var configuredEnabled = false
 
     /// Owned by `AppDelegate`.
@@ -154,6 +156,11 @@ public final class SwitcherController {
             perform(state.deleteKey())
         case .openSettings:
             openSettingsFromSession()
+        case .windowShortcut(let keyCode):
+            // an unknown code (a tile reconciled away) is a consumed no-op
+            if let index = items.firstIndex(where: { $0.shortcut?.keyCode == keyCode }) {
+                perform(state.shortcutPressed(index: index))
+            }
         }
     }
 
@@ -404,6 +411,7 @@ public final class SwitcherController {
             freshIds: fresh.map(\.id),
             preserving: preserved)
         items = plan.ids.compactMap { freshById[$0] ?? sessionById[$0] }
+        if isRevealed { assignWindowShortcuts() }
         // a window that appeared mid-session has no capture in flight yet; without
         // this its tile would stay a placeholder for the rest of the session.
         // Before the reveal no capture session exists; revealing captures them all.
@@ -542,6 +550,7 @@ public final class SwitcherController {
         isRevealed = true
         let selectedIndex = state.selectedIndex
         let request = expandedPreview.begin(targetedWindowID: itemID(at: selectedIndex))
+        assignWindowShortcuts()
         preparePanels(tileCount: items.count)
         panels.show(
             items: items,
@@ -561,6 +570,30 @@ public final class SwitcherController {
                 showTabCounts: preferences.showTabCounts),
             scale: panels.captureScale,
             permissionStatus: permissionStatus)
+    }
+
+    /// Gives each shown tile its letter and hands the keys to the tap. The
+    /// layout is read once per reveal, on main; the Open WindowHop key is left
+    /// out because the tap matches that chord first.
+    private func assignWindowShortcuts() {
+        if windowShortcuts == nil {
+            let start = CFAbsoluteTimeGetCurrent()
+            let keys = WindowShortcutAllocator.availableKeys(
+                excluding: Set([preferences.persistentShortcut?.keyCode].compactMap { $0 }))
+            windowShortcuts = WindowShortcutSession(keys: keys)
+            Log.session.debug(
+                """
+                window shortcuts: \(keys.count, privacy: .public) keys in \
+                \((CFAbsoluteTimeGetCurrent() - start) * 1000, format: .fixed(precision: 2), privacy: .public)ms
+                """)
+        }
+        guard var session = windowShortcuts else { return }
+        let assigned = session.assign(items.map(\.id))
+        windowShortcuts = session
+        for index in items.indices {
+            items[index].shortcut = assigned[items[index].id]
+        }
+        tap.windowShortcutKeyCodes = Set(assigned.values.map(\.keyCode))
     }
 
     private func cancelRevealTimer() {
@@ -587,6 +620,8 @@ public final class SwitcherController {
         }
         heldModifierGuard?.invalidate()
         heldModifierGuard = nil
+        windowShortcuts = nil
+        tap.windowShortcutKeyCodes = []
         tap.mode = configuredEnabled ? .watching : .off
     }
 

@@ -196,6 +196,12 @@ through plain AppKit.
    on ⌥, never on the switcher's ⌘. In a current-app session `` ` `` is the trigger key:
    it steps forward and ⇧` back, even after the session turns sticky. In an all-windows
    session the current-app chord with another modifier held is swallowed with no input.
+   Once the panel is shown, each tile's letter is a session key too ([#139](https://github.com/martonpaulo/windowhop/issues/139)): main hands
+   the tap the set of allocated key codes (`windowShortcutKeyCodes`, under the same mutex
+   as the mode) at the reveal and at each reconciliation, and the tap posts
+   `.windowShortcut(keyCode:)`. Main resolves the code against its own assignment, so a
+   reconciliation between the two threads cannot activate the wrong window. The set is
+   cleared when a session starts and ends, so letters pass through before the reveal.
    While the Settings shortcut recorder records, `isRecordingShortcut` makes `watching`
    pass every key, so a chord already in use reaches the recorder. The recorder owns the
    flag through `onRecordingChanged` → `SwitcherController.setShortcutRecordingActive`;

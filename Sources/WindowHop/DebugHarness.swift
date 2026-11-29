@@ -409,7 +409,7 @@ enum DebugHarness {
             for: rows.map {
                 CollisionLabel.Entry(appId: $0.bundleID, title: $0.title, documentPath: $0.documentPath)
             })
-        return rows.enumerated().map { index, row in
+        let items = rows.enumerated().map { index, row in
             let tileIcon =
                 row.isOwnSettings
                 ? (NSImage(contentsOfFile: "Support/AppIcon.icns")
@@ -418,6 +418,20 @@ enum DebugHarness {
             return SwitcherItem(
                 id: index, window: nil, title: row.title, displayTitle: labels[index],
                 appName: row.appName, icon: tileIcon, tabCount: row.tabCount)
+        }
+        return withWindowShortcuts(items)
+    }
+
+    /// The letters a revealed session gives these tiles (#139), from the ANSI
+    /// table so every render and screenshot is the same on any layout.
+    private static func withWindowShortcuts(_ items: [SwitcherItem]) -> [SwitcherItem] {
+        var session = WindowShortcutSession<AnyHashable>(
+            keys: WindowShortcutAllocator.availableKeys(labels: ANSIKeyLabels()))
+        let assigned = session.assign(items.map(\.id))
+        return items.map { item in
+            var item = item
+            item.shortcut = assigned[item.id]
+            return item
         }
     }
 
@@ -428,14 +442,15 @@ enum DebugHarness {
             ("Terminal", "com.apple.Terminal"), ("Notes", "com.apple.Notes"),
             ("TextEdit", "com.apple.TextEdit"), ("Mail", "com.apple.mail"),
         ]
-        return (0..<120).map { index in
-            let app = apps[index % apps.count]
-            return SwitcherItem(
-                id: index, window: nil,
-                title: "Window \(index + 1) — \(app.0)",
-                appName: app.0, icon: icon(app.1),
-                tabCount: index % 7 == 0 ? (index % 9) + 2 : nil)
-        }
+        return withWindowShortcuts(
+            (0..<120).map { index in
+                let app = apps[index % apps.count]
+                return SwitcherItem(
+                    id: index, window: nil,
+                    title: "Window \(index + 1) — \(app.0)",
+                    appName: app.0, icon: icon(app.1),
+                    tabCount: index % 7 == 0 ? (index % 9) + 2 : nil)
+            })
     }
 
     /// Shows the real switcher panel on screen and keeps it up.

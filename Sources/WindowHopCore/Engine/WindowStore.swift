@@ -16,6 +16,9 @@ public struct SwitcherItem {
     public let appName: String
     public let icon: NSImage?
     public let tabCount: Int?
+    /// The tile's letter while a revealed session shows it (#139); the
+    /// controller sets it, the store never does.
+    public var shortcut: WindowShortcut?
 
     public init(
         id: AnyHashable, window: TrackedWindow?, title: String,

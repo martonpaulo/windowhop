@@ -54,7 +54,7 @@ struct ShortcutFormatterLayoutTests {
 
     private func labels(_ keyCodes: [Int64], under layout: KeyLabelSource) -> [String] {
         ShortcutFormatter.keyLabels = layout
-        return keyCodes.map(ShortcutFormatter.keySymbol(for:))
+        return keyCodes.map { ShortcutFormatter.keySymbol(for: $0) }
     }
 
     @Test func printableKeysFollowTheLayout() {

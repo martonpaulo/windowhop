@@ -66,12 +66,12 @@ struct SwitchingGuideTests {
         #expect(
             rows.map(\.action) == [
                 "Next window", "Previous window", "Switch to the selected window",
-                "Close the selected window…", "Open Settings", "Cancel",
+                "Switch to a window by its letter", "Close the selected window…", "Open Settings", "Cancel",
             ])
         #expect(
             rows[1].keys.map(\.display)
                 == ["⇧⇥", ShortcutFormatter.keySymbol(for: KeyCode.grave), "←"])
-        #expect(rows[5].spoken == "Cancel: Escape")
+        #expect(rows[6].spoken == "Cancel: Escape")
         #expect(rows[0].spoken == "Next window: Tab or Right Arrow")
     }
 
@@ -86,7 +86,7 @@ struct SwitchingGuideTests {
                     KeyCode.tab, KeyCode.returnKey, KeyCode.escape, KeyCode.delete, KeyCode.forwardDelete,
                     KeyCode.leftArrow, KeyCode.rightArrow, KeyCode.upArrow, KeyCode.downArrow,
                 ]
-                .map(ShortcutFormatter.keySymbol))
+                .map { ShortcutFormatter.keySymbol(for: $0) })
         func glyphs(in text: String) -> Set<String> {
             Set(text.map(String.init)).intersection(formatterGlyphs)
         }
@@ -105,7 +105,7 @@ struct SwitchingGuideTests {
                     + [
                         KeyCode.tab, KeyCode.rightArrow, KeyCode.leftArrow, KeyCode.delete,
                         KeyCode.escape,
-                    ].map(ShortcutFormatter.keySymbol)
+                    ].map { ShortcutFormatter.keySymbol(for: $0) }
                     + (persistent == nil ? [] : [ShortcutFormatter.keySymbol(for: KeyCode.returnKey)])
                     + [ShortcutFormatter.keySymbol(for: KeyCode.returnKey)]
                 let text = phrases.map(\.display).joined(separator: " ")

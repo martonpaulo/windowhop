@@ -181,6 +181,14 @@ public struct SwitcherState: Sendable {
         return finish(.activate(index: index))
     }
 
+    /// A tile's letter was pressed (#139): select that tile and activate it,
+    /// in a held or a sticky session, never while a close confirmation is up.
+    public mutating func shortcutPressed(index: Int) -> Command {
+        guard phase == .held || phase == .sticky, index >= 0, index < itemCount else { return .none }
+        selectedIndex = index
+        return finish(.activate(index: index))
+    }
+
     public mutating func outsideClick() -> Command {
         guard phase == .held || phase == .sticky else { return .none }
         return finish(.cancel)

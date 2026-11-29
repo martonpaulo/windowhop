@@ -166,6 +166,8 @@
 	<string>Launch at login is available when WindowHop runs from the Applications folder.</string>
 	<key>Left Arrow</key>
 	<string>Left Arrow</string>
+	<key>Letter on its tile</key>
+	<string>Letter on its tile</string>
 	<key>Menu bar</key>
 	<string>Menu bar</string>
 	<key>Minimize</key>
@@ -232,6 +234,8 @@
 	<string>Picture in Picture</string>
 	<key>Placement</key>
 	<string>Placement</string>
+	<key>Press %@ to select</key>
+	<string>Press %@ to select</string>
 	<key>Press a shortcut. %@ cancels, %@ clears.</key>
 	<string>Press a shortcut. %@ cancels, %@ clears.</string>
 	<key>Previous window</key>
@@ -312,6 +316,8 @@
 	<string>Style</string>
 	<key>Switch between windows, not just apps.</key>
 	<string>Switch between windows, not just apps.</string>
+	<key>Switch to a window by its letter</key>
+	<string>Switch to a window by its letter</string>
 	<key>Switch to the selected window</key>
 	<string>Switch to the selected window</string>
 	<key>Switch windows</key>

@@ -833,6 +833,17 @@
         }
       }
     },
+    "Letter on its tile" : {
+      "comment" : "Stands for the letter key shown on each switcher tile.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letter on its tile"
+          }
+        }
+      }
+    },
     "Menu bar" : {
       "localizations" : {
         "en" : {
@@ -1163,6 +1174,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Placement"
+          }
+        }
+      }
+    },
+    "Press %@ to select" : {
+      "comment" : "The placeholder is the letter key shown on the tile.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press %@ to select"
           }
         }
       }
@@ -1565,6 +1587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch between windows, not just apps."
+          }
+        }
+      }
+    },
+    "Switch to a window by its letter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to a window by its letter"
           }
         }
       }

@@ -17,6 +17,10 @@ public enum SwitcherInputEvent: Equatable, Sendable {
     case arrow(SwitcherState.ArrowDirection)
     case deleteKey
     case openSettings
+    /// A tile's letter (#139). The controller resolves the key code against its
+    /// own assignment on main, so a reconciliation between the tap's decision
+    /// and main can never activate the wrong window.
+    case windowShortcut(keyCode: Int64)
 }
 
 /// What the tap callback is allowed to consume right now. Kept in a tiny
@@ -74,6 +78,10 @@ struct EventTapInterceptionState: Sendable {
     /// The modifier whose release ends the held session: the hold modifier of
     /// the shortcut that opened it, so a ⌥` session never releases on ⌘.
     var sessionHoldModifier: CGEventFlags { openedHoldModifier ?? holdModifier }
+    /// The letter keys the shown tiles carry (#139). Main sets it when the panel
+    /// is revealed and on each reconciliation; it is empty before the reveal,
+    /// so letters pass through until the tiles show them.
+    var windowShortcutKeyCodes: Set<Int64> = []
     /// True while the Settings shortcut recorder is recording. Owned by the
     /// recorder, not the tap lifecycle, so `reset()` keeps it: while it is set,
     /// `watching` passes every key so an already-active chord reaches the
@@ -87,6 +95,7 @@ struct EventTapInterceptionState: Sendable {
         suppressedKeyUps.removeAll()
         openedHoldModifier = nil
         sessionKind = .allWindows
+        windowShortcutKeyCodes.removeAll()
     }
 
     mutating func decide(
@@ -180,6 +189,8 @@ struct EventTapInterceptionState: Sendable {
         mode = newMode
         sessionKind = kind
         openedHoldModifier = modifier
+        // a new session never inherits the previous one's letters
+        windowShortcutKeyCodes.removeAll()
         suppressedKeyUps.insert(keyCode)
     }
 
@@ -251,7 +262,7 @@ struct EventTapInterceptionState: Sendable {
         case KeyCode.grave:
             return .step(backward: sessionKind == .allWindows || flags.contains(.maskShift))
         default:
-            return nil
+            return windowShortcutKeyCodes.contains(keyCode) ? .windowShortcut(keyCode: keyCode) : nil
         }
     }
 
@@ -320,6 +331,12 @@ public final class EventTap {
     public var currentAppShortcut: CurrentAppShortcut? {
         get { tapThreadState.withLock { $0.interception.currentAppShortcut } }
         set { tapThreadState.withLock { $0.interception.currentAppShortcut = newValue } }
+    }
+
+    /// The letters the shown tiles carry; only main writes it (#139).
+    public var windowShortcutKeyCodes: Set<Int64> {
+        get { tapThreadState.withLock { $0.interception.windowShortcutKeyCodes } }
+        set { tapThreadState.withLock { $0.interception.windowShortcutKeyCodes = newValue } }
     }
 
     /// The modifier whose release ends the current held session; the tap is

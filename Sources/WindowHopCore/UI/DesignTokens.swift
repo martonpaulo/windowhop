@@ -176,6 +176,17 @@ enum DesignTokens {
         0, closeButtonHitSize / 2 - tileLabelInset)
     static let closeButtonTopOverflow = max(
         0, closeButtonHitSize / 2 - contentTopInset)
+
+    // A tile's letter keycap (#139), at the canvas's top-trailing corner,
+    // inside it, opposite Close and above the Window Previews app badge.
+    static let tileKeycapHeight: CGFloat = 20
+    static let tileKeycapMinWidth: CGFloat = 20
+    static let tileKeycapHorizontalPadding: CGFloat = 5
+    static let tileKeycapCornerRadius: CGFloat = 5
+    static let tileKeycapFontSize: CGFloat = 12
+    static let tileKeycapFontWeight: NSFont.Weight = .semibold
+    static let tileKeycapCanvasInset: CGFloat = 4
+
     // MARK: Preview skeleton (while loading or unavailable)
     static let previewFillInFadeDuration: TimeInterval = 0.15
     /// Crossfade used when a fresh capture replaces a cached snapshot mid-session.

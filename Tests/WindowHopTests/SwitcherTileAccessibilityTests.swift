@@ -141,5 +141,65 @@ extension SharedAppState {
             #expect(
                 SwitcherTileView.accessibilityText(for: item, showTabCounts: true) == "Docs, Browser, 1200 tabs")
         }
+
+        // MARK: - Window letters (#139)
+
+        private func lettered(_ id: String, _ label: String?) -> SwitcherItem {
+            var item = makeItem(id: id, title: "A window with a fairly long title that wraps")
+            item.shortcut = label.map { WindowShortcut(keyCode: 38, label: $0) }
+            return item
+        }
+
+        @Test func aLetteredTileNamesItsLetterInTheHintNotTheLabel() {
+            let tile = configuredTile(item: lettered("a", "J"))
+            #expect(tile.accessibilityHelp() == "Press J to select")
+            #expect(
+                tile.accessibilityLabel()
+                    == SwitcherTileView.accessibilityText(for: lettered("a", "J"), showTabCounts: false))
+            #expect(configuredTile(item: lettered("b", nil)).accessibilityHelp() == nil)
+        }
+
+        @Test func aReassignedPooledTileUpdatesOrClearsItsHint() {
+            let tile = configuredTile(item: lettered("a", "J"))
+            tile.configure(item: lettered("b", "K"), mode: .appIcons, showTabCounts: false, preview: nil)
+            #expect(tile.accessibilityHelp() == "Press K to select")
+            tile.configure(item: lettered("c", nil), mode: .appIcons, showTabCounts: false, preview: nil)
+            #expect(tile.accessibilityHelp() == nil)
+            tile.layoutSubtreeIfNeeded()
+            #expect(tile.keycapFrameForTesting == nil)
+        }
+
+        /// The keycap sits on the canvas, never in the title zone: the title's
+        /// frame is the same with and without a letter, in both appearances.
+        @Test func theKeycapNeverMovesTheTitleOrOverlapsTheOverlays() {
+            for mode in AppearanceMode.allCases {
+                let plain = configuredTile(item: lettered("a", nil), mode: mode)
+                let keyed = configuredTile(item: lettered("a", "W"), mode: mode)
+                for tile in [plain, keyed] {
+                    tile.frame = NSRect(
+                        origin: .zero,
+                        size: SwitcherTileView.Metrics.metrics(for: mode, showTabCounts: false).tileSize)
+                    tile.layoutSubtreeIfNeeded()
+                }
+                let keycap = keyed.keycapFrameForTesting
+                #expect(keycap != nil, "\(mode)")
+                #expect(plain.titleFrameForTesting == keyed.titleFrameForTesting, "\(mode)")
+                if let keycap {
+                    #expect(keyed.bounds.contains(keycap), "\(mode)")
+                    #expect(!keycap.intersects(keyed.titleFrameForTesting), "\(mode)")
+                    #expect(!keycap.intersects(keyed.closeFrameForTesting), "\(mode)")
+                    if mode == .windowPreviews {
+                        #expect(!keycap.intersects(keyed.badgeFrameForTesting), "\(mode)")
+                    }
+                }
+            }
+        }
+
+        @Test func aLetterChangeIsContentAnUnchangedLetterIsNot() {
+            let j = SwitcherTileView.Content(item: lettered("a", "J"), mode: .appIcons, showTabCounts: false)
+            let k = SwitcherTileView.Content(item: lettered("a", "K"), mode: .appIcons, showTabCounts: false)
+            #expect(j != k)
+            #expect(j == SwitcherTileView.Content(item: lettered("a", "J"), mode: .appIcons, showTabCounts: false))
+        }
     }
 }

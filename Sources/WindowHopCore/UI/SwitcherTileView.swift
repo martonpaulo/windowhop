@@ -217,8 +217,10 @@ final class SwitcherTileView: NSView {
         let tabCount: Int?
         let mode: AppearanceMode
         let showTabCounts: Bool
+        let shortcutLabel: String?
 
         init(item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool) {
+            shortcutLabel = item.shortcut?.label
             displayTitle = item.displayTitle
             appName = item.appName
             icon = item.icon
@@ -233,6 +235,7 @@ final class SwitcherTileView: NSView {
             lhs.displayTitle == rhs.displayTitle && lhs.appName == rhs.appName
                 && lhs.icon === rhs.icon && lhs.tabCount == rhs.tabCount
                 && lhs.mode == rhs.mode && lhs.showTabCounts == rhs.showTabCounts
+                && lhs.shortcutLabel == rhs.shortcutLabel
         }
     }
 
@@ -268,6 +271,7 @@ final class SwitcherTileView: NSView {
     private let titleLabel = NSTextField(labelWithString: "")
     private let tabsLabel = NSTextField(labelWithString: "")
     private let closeButton = OverlayCloseButton()
+    private let keycapView = TileKeycapView()
     private var trackingArea: NSTrackingArea?
     private var suppressHoverForRendering = false
 
@@ -293,6 +297,7 @@ final class SwitcherTileView: NSView {
     var previewClipFrameForTesting: NSRect { previewClipView.frame }
     var badgeFrameForTesting: NSRect { badgeIconView.frame }
     var closeFrameForTesting: NSRect { closeButton.frame }
+    var keycapFrameForTesting: NSRect? { keycapView.isHidden ? nil : keycapView.frame }
     var previewSurfaceColorForTesting: NSColor? {
         guard let color = previewSurfaceView.layer?.backgroundColor else { return nil }
         return NSColor(cgColor: color)
@@ -398,6 +403,8 @@ final class SwitcherTileView: NSView {
         closeButton.setAccessibilityLabel(String(localized: "Close Window"))
         closeButton.isHidden = true
         addSubview(closeButton)
+        keycapView.isHidden = true
+        addSubview(keycapView)
 
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
@@ -448,6 +455,15 @@ final class SwitcherTileView: NSView {
         setTypography(title: item.displayTitle, metadata: tabsText)
         tabsLabel.isHidden = !showTabCounts
         setAccessibilityLabel(Self.accessibilityText(for: item, showTabCounts: showTabCounts))
+        // the hint, not the label: the selection announcement shares the label
+        keycapView.label = item.shortcut?.label
+        setAccessibilityHelp(
+            item.shortcut.map { shortcut in
+                String(
+                    localized: "Press \(shortcut.label) to select",
+                    comment: "The placeholder is the letter key shown on the tile.")
+            })
+        needsLayout = true
         // a pooled tile may be re-representing another window: any in-flight
         // crossfade belongs to the previous occupant, never the next one
         previewView.layer?.removeAllAnimations()
@@ -615,6 +631,12 @@ final class SwitcherTileView: NSView {
             x: contentBox.minX - button / 2,
             y: contentBox.maxY - button / 2,
             width: button, height: button)
+        // outside the title zone, so a letter never changes the title's width
+        let keycap = keycapView.fittingSize
+        keycapView.frame = NSRect(
+            x: contentBox.maxX - DesignTokens.tileKeycapCanvasInset - keycap.width,
+            y: contentBox.maxY - DesignTokens.tileKeycapCanvasInset - keycap.height,
+            width: keycap.width, height: keycap.height)
     }
 
     private func applySelectionStyle() {
@@ -759,4 +781,58 @@ final class SwitcherTileView: NSView {
     override func mouseDown(with event: NSEvent) {
         onClick?()
     }
+}
+
+/// The letter that selects a tile (#139), drawn as a small key cap in the
+/// overlay colors Close uses, legible over any snapshot in Light and Dark. It
+/// is decoration: the tile's accessibility help names the letter instead.
+private final class TileKeycapView: NSView {
+    private let textField = NSTextField(labelWithString: "")
+
+    var label: String? {
+        didSet {
+            textField.stringValue = label ?? ""
+            isHidden = label == nil
+        }
+    }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.cornerRadius = DesignTokens.tileKeycapCornerRadius
+        layer?.cornerCurve = .continuous
+        textField.font = .systemFont(
+            ofSize: DesignTokens.tileKeycapFontSize, weight: DesignTokens.tileKeycapFontWeight)
+        textField.alignment = .center
+        textField.textColor = DesignTokens.overlayGlyphColor
+        addSubview(textField)
+        setAccessibilityElement(false)
+        textField.setAccessibilityElement(false)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    override var fittingSize: NSSize {
+        let text = textField.intrinsicContentSize
+        return NSSize(
+            width: max(
+                DesignTokens.tileKeycapMinWidth,
+                ceil(text.width) + DesignTokens.tileKeycapHorizontalPadding * 2),
+            height: DesignTokens.tileKeycapHeight)
+    }
+
+    override func layout() {
+        super.layout()
+        let height = textField.intrinsicContentSize.height
+        textField.frame = NSRect(
+            x: 0, y: ((bounds.height - height) / 2).rounded(.down),
+            width: bounds.width, height: height)
+    }
+
+    override func updateLayer() {
+        layer?.backgroundColor = DesignTokens.overlayCircleColor.cgColor
+    }
+
+    override var wantsUpdateLayer: Bool { true }
 }
