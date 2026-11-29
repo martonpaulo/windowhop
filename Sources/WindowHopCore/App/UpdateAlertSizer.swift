@@ -15,9 +15,11 @@ final class UpdateAlertSizer {
     /// `SUUpdateAlert`'s frame autosave name in Sparkle 2.
     static let windowAutosaveName = "SUUpdateAlert2"
 
-    /// The update page sets no minimum height (`body.is-update`), so the
-    /// document is exactly as tall as the notes, margins included.
-    private static let contentHeightScript = "document.documentElement.scrollHeight"
+    /// The bottom of the notes, in document coordinates. Not the root's
+    /// `scrollHeight`, which is never less than the viewport: a window Sparkle
+    /// restored taller than its notes would then never shrink (#179).
+    private static let contentHeightScript =
+        "Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + window.scrollY)"
 
     private var loading: NSKeyValueObservation?
     private var closing: (any NSObjectProtocol)?
