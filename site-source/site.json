@@ -63,7 +63,7 @@
   "pages": [
     {
       "path": "index.html",
-      "title": "WindowHop · Free Mac window switcher and AltTab alternative",
+      "title": "WindowHop | Free Mac window switcher and AltTab alternative",
       "description": "Switch to the exact window you need with a native Mac window switcher, a simpler AltTab alternative for macOS 26 on Apple Silicon. Free and open source.",
       "sections": [
         {
@@ -142,8 +142,8 @@
     },
     {
       "path": "help/index.html",
-      "title": "WindowHop Help · Install and use the Mac window switcher",
-      "description": "Install WindowHop on your Mac, learn the keys, turn on Window Previews, fix ⌘Tab when it still shows Apple’s switcher, and uninstall. Answers to common questions.",
+      "title": "WindowHop Help | Install and use the Mac window switcher",
+      "description": "Install WindowHop on your Mac, learn the keys, turn on Window Previews, fix ⌘Tab when it still shows Apple’s switcher, uninstall, and find common answers.",
       "crumb": "Help",
       "ogType": "article",
       "sections": [
@@ -158,7 +158,7 @@
     },
     {
       "path": "alttab-alternative/index.html",
-      "title": "WindowHop vs AltTab vs the Mac’s ⌘Tab · Compare Mac window switchers",
+      "title": "WindowHop vs AltTab vs the Mac’s ⌘Tab | Mac window switchers",
       "description": "An honest comparison of WindowHop, AltTab and the App Switcher built into macOS: what each one switches, permissions, price, privacy and which Macs they run on.",
       "crumb": "Compare",
       "ogType": "article",
@@ -174,7 +174,7 @@
     },
     {
       "path": "404.html",
-      "title": "Page not found · WindowHop",
+      "title": "Page not found | WindowHop",
       "description": "The page you asked for does not exist on the WindowHop website.",
       "noindex": true,
       "sections": [{ "type": "fragment", "name": "not-found" }]
