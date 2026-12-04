@@ -329,6 +329,7 @@ a[href^="http"]::after {
   opacity: 0.8;
   -webkit-mask: var(--external-arrow) right center / 0.7em no-repeat;
   mask: var(--external-arrow) right center / 0.7em no-repeat;
+  forced-color-adjust: preserve-parent-color;  /* not none: author colour (#2276) */
 }
 
 :root {

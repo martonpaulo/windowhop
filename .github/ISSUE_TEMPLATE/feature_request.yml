@@ -1,6 +1,6 @@
 name: Feature request
 description: Suggest an improvement
-labels: [enhancement]
+labels: ["type: feature"]
 body:
   - type: textarea
     id: problem
@@ -20,5 +20,5 @@ body:
       label: Scope check
       description: WindowHop deliberately excludes some features (see CONTRIBUTING.md).
       options:
-        - label: This is not previews/thumbnails, search, tiling, app launching, themes, or telemetry
+        - label: This is not search or type-to-filter, tiling or layout management, app launching, themes, telemetry, or anything that needs an online account
           required: true

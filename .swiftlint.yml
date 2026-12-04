@@ -4,11 +4,16 @@
 # serves the SwiftPM layout (Sources, Tests) and the Xcode layout alike.
 
 excluded:
-  - .build
+  # Build output: SwiftPM's .build and any second build folder (.build-tsan) hold dependency checkouts.
+  - .build*
   - build
   - artifacts
   - DerivedData
-  # agent worktrees and disposable prototypes live inside the checkout, gitignored
+  # The same folders inside a local package (Pkg/.build/index-build is an editor's index cache).
+  # Quoted, because YAML reads a leading * as an alias. SwiftLint 0.65.1 matches ** here.
+  - "**/.build*"
+  - "**/DerivedData"
+  # Agent worktrees and disposable prototypes live inside the checkout and are ignored by Git.
   - .claude
   - .scratch
 
@@ -81,12 +86,13 @@ type_body_length:
 
 custom_rules:
   no_production_print:
-    # A Swift script under scripts/ writes its product to stdout, so it may print.
+    # A Swift script under scripts/ writes its product to stdout, so it may print. A command-line
+    # mode inside the app writes its product with FileHandle.standardOutput.write, never print.
     excluded:
       - "/scripts/"
     name: "No Production Print"
     regex: "\\bprint\\s*\\("
-    message: "Use os.Logger for production diagnostics."
+    message: "Use os.Logger for diagnostics; a command-line mode writes its product with FileHandle.standardOutput.write."
     severity: error
 
   no_combine:
@@ -94,3 +100,14 @@ custom_rules:
     regex: "^import Combine$"
     message: "Use Observation and Swift Concurrency; do not introduce Combine."
     severity: error
+
+  # Opt-in, for an app that sets a global .tint: copy it, uncommented, into the app's nested
+  # .swiftlint.yml. A plain Label inside Button(role: .destructive) then fails, because the tint
+  # colours its icon while the role colours only its title (swift-apps.md, Icon and title colour).
+  # It is not on by default: an app without a global tint, or one with no shared destructive label
+  # view, would fail on code that draws correctly.
+  # destructive_label:
+  #   name: "Destructive Label"
+  #   regex: "role:\\s*\\.destructive[^{}]*\\)\\s*(\\{[^{}]*\\}\\s*label:\\s*)?\\{(\\s*//[^\\n]*)*\\s*Label\\b"
+  #   message: "Draw a destructive action's label with the app's shared view (for example DestructiveLabel), so its icon and title share one red, the app's destructive colour."
+  #   severity: error
