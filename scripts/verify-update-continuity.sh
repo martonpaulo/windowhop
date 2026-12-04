@@ -10,12 +10,17 @@
 # differ only in the `identifier "…"` clause: the team, the leaf certificate
 # and every other clause must still match. Users still grant Accessibility
 # again after that update, because TCC keys the grant to the identifier.
+#
+# --previous-expect <dir> is for a release after a certificate renewal (#160): the
+# previous app is checked against the fixtures it was signed with, kept in
+# Support/ReleaseIdentity/<version>/, and the candidate against Support/. The
+# canonical verify-release-identity.sh --previous then compares the two.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 usage() {
-    echo "usage: scripts/verify-update-continuity.sh [--identifier-transition <old> <new>]" \
-        "<previous.app> <candidate.app>" >&2
+    echo "usage: scripts/verify-update-continuity.sh [--previous-expect <dir>]" \
+        "[--identifier-transition <old> <new>] <previous.app> <candidate.app>" >&2
     exit 2
 }
 fail() {
@@ -25,6 +30,12 @@ fail() {
 
 OLD_ID=''
 NEW_ID=''
+PREVIOUS_EXPECT=Support
+if [ "${1:-}" = --previous-expect ]; then
+    [ "$#" -ge 2 ] && [ -d "$2" ] || usage
+    PREVIOUS_EXPECT=$2
+    shift 2
+fi
 if [ "${1:-}" = --identifier-transition ]; then
     [ "$#" -eq 5 ] || usage
     OLD_ID=$2
@@ -55,15 +66,15 @@ team() {
     codesign -dvvv "$1" 2>&1 | sed -n 's/^TeamIdentifier=//p'
 }
 
-scripts/verify-release-identity.sh --app "$CANDIDATE"
-
 if [ -z "$OLD_ID" ]; then
-    scripts/verify-release-identity.sh --app "$PREVIOUS"
+    scripts/verify-release-identity.sh --app "$CANDIDATE" \
+        --previous "$PREVIOUS" --previous-expect "$PREVIOUS_EXPECT"
     [ "$(requirement "$PREVIOUS")" = "$(requirement "$CANDIDATE")" ] \
         || fail "designated requirements differ."
     [ "$(identifier "$PREVIOUS")" = "$(identifier "$CANDIDATE")" ] \
         || fail "signing identifiers differ."
 else
+    scripts/verify-release-identity.sh --app "$CANDIDATE"
     # The previous app gets the full release-identity contract as it stood under
     # <old>: a throwaway copy of the fixtures with only the identifier swapped.
     expected=$(tr -d '\n' <Support/ExpectedDesignatedRequirement.txt)
@@ -71,8 +82,9 @@ else
         || fail "Support/ExpectedDesignatedRequirement.txt does not start with identifier \"$NEW_ID\""
     fixtures=$(mktemp -d)
     trap 'rm -rf "$fixtures"' EXIT
-    mkdir -p "$fixtures/scripts" "$fixtures/Support"
+    mkdir -p "$fixtures/scripts/lib" "$fixtures/Support"
     cp scripts/verify-release-identity.sh "$fixtures/scripts/"
+    cp scripts/lib/cli.sh "$fixtures/scripts/lib/"
     cp Support/Info.plist Support/ReleaseCertificate.cer "$fixtures/Support/"
     /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $OLD_ID" "$fixtures/Support/Info.plist"
     printf '%s\n' "identifier \"$OLD_ID\" ${expected#"identifier \"$NEW_ID\" "}" \

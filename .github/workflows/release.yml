@@ -159,6 +159,33 @@ jobs:
           git checkout -- Support/Info.plist
           scripts/verify-release-identity.sh --app build/WindowHop.app
 
+      # Update continuity (#160): the latest published release is checked against the fixtures
+      # it was signed with (Support/ReleaseIdentity/<version>/ after a certificate renewal, else
+      # Support/), the candidate against Support/, and the candidate must satisfy the previous
+      # release's designated requirement, which is what keeps the Accessibility grant.
+      - name: Check update continuity from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          PREV_TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          PREV=${PREV_TAG#v}
+          if [ "$PREV" = "$VERSION" ]; then
+            echo "v$VERSION is already the latest release; no previous release to compare"
+            exit 0
+          fi
+          EXPECT=Support
+          if [ -d "Support/ReleaseIdentity/$PREV" ]; then EXPECT="Support/ReleaseIdentity/$PREV"; fi
+          PREV_DIR=$(mktemp -d)
+          gh release download "$PREV_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "WindowHop-$PREV.dmg" --dir "$PREV_DIR"
+          mkdir "$PREV_DIR/mount"
+          hdiutil attach "$PREV_DIR/WindowHop-$PREV.dmg" -nobrowse -readonly -mountpoint "$PREV_DIR/mount"
+          trap 'hdiutil detach "$PREV_DIR/mount" -quiet || true' EXIT
+          echo "previous release $PREV, checked against $EXPECT"
+          scripts/verify-update-continuity.sh --previous-expect "$EXPECT" \
+            "$PREV_DIR/mount/WindowHop.app" build/WindowHop.app
+
       # The team App Store Connect API key is written to a private temporary file
       # for scripts/notarize.sh and removed by the always-run step at the end.
       - name: Write notary API key

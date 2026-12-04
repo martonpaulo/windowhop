@@ -27,6 +27,7 @@ case $1 in
             echo "CodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1+0 location=embedded"
             echo "Authority=$(cat "$fake/authority")"
             echo "TeamIdentifier=$(cat "$fake/team")"
+            echo "Timestamp=Dec 5, 2026 at 12:00:00"
         } >&2
         ;;
     -dr) echo "designated => $(cat "$fake/requirement")" ;;
@@ -53,7 +54,7 @@ AUTHORITY=$(openssl x509 -inform DER -in Support/ReleaseCertificate.cer -noout -
 TEAM=$(openssl x509 -inform DER -in Support/ReleaseCertificate.cer -noout -subject \
     -nameopt sep_multiline,utf8,-esc_msb | sed -n 's/^ *OU=//p')
 
-# make_app <name> <identifier> <requirement>
+# make_app <name> <identifier> <requirement> [leaf]: leaf defaults to Support's certificate.
 make_app() {
     local app="$SANDBOX/$1/WindowHop.app"
     mkdir -p "$app/Contents/MacOS" "$app/fake"
@@ -63,19 +64,30 @@ make_app() {
     printf '%s' "$3" >"$app/fake/requirement"
     printf '%s' "$AUTHORITY" >"$app/fake/authority"
     printf '%s' "$TEAM" >"$app/fake/team"
-    cp Support/ReleaseCertificate.cer "$app/fake/leaf"
+    cp "${4:-Support/ReleaseCertificate.cer}" "$app/fake/leaf"
     echo "$app"
 }
 continuity() { "$REPO_ROOT/scripts/verify-update-continuity.sh" "$@" >/dev/null 2>&1; echo $?; }
 
 CURRENT=$(make_app current "$NEW_ID" "$REQUIREMENT")
 CURRENT_TOO=$(make_app current-too "$NEW_ID" "$REQUIREMENT")
+# 2.4.0 was signed by the leaf the G2 renewal replaced (#160); its fixtures are kept here.
+RENEWED_FROM=Support/ReleaseIdentity/2.4.0
+BEFORE_RENEWAL=$(make_app before-renewal "$NEW_ID" "$REQUIREMENT" "$RENEWED_FROM/ReleaseCertificate.cer")
 LEGACY=$(make_app legacy "$OLD_ID" "identifier \"$OLD_ID\" $REST")
 DRIFTED=$(make_app drifted "$OLD_ID" "identifier \"$OLD_ID\" $REST and info[CFBundleVersion] exists")
 
 # --- the normal gate --------------------------------------------------------------
 check "same identity passes" "$(continuity "$CURRENT_TOO" "$CURRENT")" "0"
 check "an identifier change fails without the transition" "$(continuity "$LEGACY" "$CURRENT")" "1"
+
+# --- a certificate renewal (#160) --------------------------------------------------------
+check "a release signed by the previous leaf passes against its own fixtures" \
+    "$(continuity --previous-expect "$RENEWED_FROM" "$BEFORE_RENEWAL" "$CURRENT")" "0"
+check "a release signed by the previous leaf fails against the new leaf" \
+    "$(continuity "$BEFORE_RENEWAL" "$CURRENT")" "1"
+check "a missing --previous-expect directory is a usage error" \
+    "$(continuity --previous-expect "$SANDBOX/none" "$BEFORE_RENEWAL" "$CURRENT")" "2"
 
 # --- the one-time transition ---------------------------------------------------------
 check "old -> new passes in transition mode" \

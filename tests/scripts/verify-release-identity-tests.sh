@@ -28,6 +28,7 @@ case $1 in
             echo "CodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1+0 location=embedded"
             echo "Authority=$(cat "$fake/authority")"
             echo "TeamIdentifier=$(cat "$fake/team")"
+            echo "Timestamp=Dec 5, 2026 at 12:00:00"
         } >&2
         ;;
     -dr) echo "designated => $(cat "$fake/requirement")" ;;

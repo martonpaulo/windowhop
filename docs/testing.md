@@ -119,7 +119,14 @@ scripts/verify-dmg-branding.sh --dmg artifacts/WindowHop-1.3.1.dmg
 `verify-update-continuity.sh` applies the same contract to both releases and compares
 their effective designated requirements, identifiers, teams, and entitlements.
 `tests/scripts/verify-update-continuity-tests.sh` (run by `make validate`) covers it with a
-fake `codesign`.
+fake `codesign`. The release workflow runs it against the latest published release's disk
+image before notarization.
+
+After a certificate renewal the previous release was signed by the previous leaf, so its
+fixtures move to `Support/ReleaseIdentity/<last version>/` and the check takes
+`--previous-expect Support/ReleaseIdentity/<last version>`; the workflow picks that directory
+when it exists. 2.4.0 is the last release signed by the leaf the G2 renewal replaced
+([#160](https://github.com/martonpaulo/windowhop/issues/160)).
 
 The first release after the identifier move ([#43](https://github.com/martonpaulo/windowhop/issues/43)) is the one exception. Its previous
 release is signed with the old identifier, so the plain comparison fails by design. For
