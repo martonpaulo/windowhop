@@ -122,6 +122,22 @@ else
 fi
 rm -rf "$STRINGS_TMP"
 
+# --- privacy manifest (#186) ---------------------------------------------------
+# package-app.sh copies it into Contents/Resources; it declares no tracking and the
+# one required-reason API WindowHop uses, UserDefaults (CA92.1).
+if [ "$(/usr/libexec/PlistBuddy -c "Print :NSPrivacyTracking" Support/PrivacyInfo.xcprivacy 2>/dev/null || true)" = "false" ] \
+    && /usr/libexec/PlistBuddy -c "Print :NSPrivacyAccessedAPITypes" Support/PrivacyInfo.xcprivacy 2>/dev/null \
+        | grep -q "NSPrivacyAccessedAPICategoryUserDefaults"; then
+    pass "Support/PrivacyInfo.xcprivacy declares no tracking and its UserDefaults reason"
+else
+    fail "Support/PrivacyInfo.xcprivacy must declare NSPrivacyTracking false and UserDefaults (CA92.1)"
+fi
+if grep -q 'Support/PrivacyInfo.xcprivacy' scripts/package-app.sh; then
+    pass "package-app.sh copies the privacy manifest"
+else
+    fail "scripts/package-app.sh must copy Support/PrivacyInfo.xcprivacy into Contents/Resources"
+fi
+
 # --- updater configuration ---------------------------------------------------
 for key in SUFeedURL SUPublicEDKey SUEnableAutomaticChecks; do
     if /usr/libexec/PlistBuddy -c "Print :$key" Support/Info.plist >/dev/null 2>&1; then

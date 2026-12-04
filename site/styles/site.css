@@ -719,3 +719,32 @@ a[href^="http"]::after {
     padding-inline: var(--space-3xs);
   }
 }
+
+/* --- The privacy policy page (#186) ------------------------------------------------- */
+
+/* One section of short headed paragraphs: the library has no policy style yet. */
+.section.policy h2 {
+  margin: var(--space-2xl) 0 0;
+  font-size: var(--text-lg);
+}
+
+.section.policy > h2:first-child {
+  margin-top: 0;
+}
+
+.policy-list {
+  margin: var(--space-s) 0 0;
+  padding-left: 1.25em;
+  color: var(--secondary);
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+}
+
+.policy-list li {
+  text-wrap: pretty;
+}
+
+/* The home card's link to the policy, below its facts. */
+.card .privacy-link {
+  margin-top: var(--space-s);
+}

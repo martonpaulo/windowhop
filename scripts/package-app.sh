@@ -88,6 +88,11 @@ bin_path=$(swift build -c release --arch "$arch" --product "$executable" --show-
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Frameworks"
 cp "$bin_path/$executable" "$app/Contents/MacOS/$executable"
 cp "$PLIST" "$app/Contents/Info.plist"
+# The privacy manifest is optional; the metadata check reads it from Contents/Resources (#641).
+privacy=Support/PrivacyInfo.xcprivacy
+if [[ -f $privacy ]]; then
+  cp "$privacy" "$app/Contents/Resources/PrivacyInfo.xcprivacy"
+fi
 if [[ -f Support/AppIcon.icns ]]; then
   cp Support/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 fi

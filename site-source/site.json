@@ -56,7 +56,8 @@
   "footer": {
     "html": "Developed by Marton Paulo · GPL-3.0 licensed · © <span data-site-year>2026</span> WindowHop contributors.",
     "links": [
-      { "label": "Report an Issue…", "href": "https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" },
+      { "label": "Privacy", "href": "/privacy/" },
+      { "label": "Report a bug", "href": "https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml&title=WindowHop%3A%20" },
       { "label": "GitHub", "href": "https://github.com/martonpaulo/windowhop" }
     ]
   },
@@ -105,7 +106,7 @@
             { "title": "Native look", "text": "System fonts, Light and Dark appearance, and a clear selection. Nothing to theme and nothing to learn.", "glyph": "glyph-native" },
             { "title": "One tile per window", "text": "Three browser windows are three tiles. A window with ten tabs is still one tile.", "glyph": "glyph-tile", "visual": "visual-mini-windows", "wide": true },
             { "title": "Larger preview", "text": "Stay on one window for a moment to see a bigger picture of it, without moving the real window.", "glyph": "glyph-preview" },
-            { "title": "Safe and private by design", "text": "If WindowHop is not running, ⌘Tab works as it always did. Nothing leaves your Mac except the update check.", "glyph": "glyph-private", "visual": "visual-privacy", "wide": true }
+            { "title": "Safe and private by design", "text": "If WindowHop is not running, ⌘Tab works as it always did. Nothing leaves your Mac except the update check, which reads WindowHop’s update feed on GitHub.", "glyph": "glyph-private", "visual": "visual-privacy", "wide": true }
           ]
         },
         {
@@ -170,6 +171,22 @@
           "summary": "The Mac’s ⌘Tab stops at the app. AltTab reaches every window, with search and some styles in a paid Pro version. WindowHop reaches every window with everything free, no Screen Recording for its default style, and no telemetry."
         },
         { "type": "fragment", "name": "compare-body" }
+      ]
+    },
+    {
+      "path": "privacy/index.html",
+      "title": "Privacy policy | WindowHop",
+      "description": "What WindowHop reads on your Mac, where it keeps it, and the one network request it makes: the update check on GitHub.",
+      "crumb": "Privacy policy",
+      "ogType": "article",
+      "sections": [
+        {
+          "type": "page-hero",
+          "id": "privacy",
+          "title": "Privacy policy",
+          "summary": "WindowHop collects nothing and sends nothing about you. Everything it reads stays on your Mac. Last updated: 4 December 2026."
+        },
+        { "type": "fragment", "name": "privacy-body" }
       ]
     },
     {
