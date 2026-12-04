@@ -7,8 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.5.0] - 2026-12-05
-
 ### Added
 
 - **Diagnostics**: a new Settings pane shows why a window may be missing from the switcher.
@@ -38,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Preview scaling**: in Window Previews, Settings › Appearance chooses Fill, as before, where
   every card is a full picture, or Fit, which shows the whole window, so a tall or very wide
   window keeps the edges you recognize it by.
-- **Switch between the windows of the current app**: ⌘`` ` `` opens the switcher with only the
+- **Switch between the windows of the current app**: ⌘` opens the switcher with only the
   front app's windows. Change or turn off the shortcut in Settings › Shortcuts.
 - **Jump to a window by its letter**: while the switcher is shown, each tile carries a
   letter; press it (with the key you hold, if any) to switch to that window at once.
@@ -59,15 +57,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   launched, such as a browser that opens at login, stayed out of the switcher until you
   restarted it or WindowHop. WindowHop now tries again when you open the switcher or switch
   to that app.
-- **Long titles read better**: a word too long for its tile is cut with an ellipsis instead
-  of being split mid-word, and pointing at a shortened title shows it in full.
-- **Close control on a tile**: it turns red under the pointer, and VoiceOver reads it as a
-  button named after its window.
-- **VoiceOver hears the letter**: the selection announcement now ends with the letter that
-  switches to that window.
-- **Settings no longer pulls the previous app back**: opening Settings right after switching
-  to another app keeps Settings in front.
-- **Shorter update window**: the update window shrinks to fit short release notes.
 
 ## [2.4.0] - 2026-09-25
 
@@ -761,8 +750,7 @@ apps exposing native tab groups; English-only interface.
   app's only network activity. No telemetry, no accounts.
 - Derived from AltTab v10.12.0 (GPL-3.0), rebuilt on public Apple APIs only.
 
-[Unreleased]: https://github.com/martonpaulo/windowhop/compare/v2.5.0...HEAD
-[2.5.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.5.0
+[Unreleased]: https://github.com/martonpaulo/windowhop/compare/v2.4.0...HEAD
 [2.4.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.4.0
 [2.3.3]: https://github.com/martonpaulo/windowhop/releases/tag/v2.3.3
 [2.3.2]: https://github.com/martonpaulo/windowhop/releases/tag/v2.3.2
