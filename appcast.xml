@@ -6,6 +6,17 @@
     <description>Most recent updates to WindowHop</description>
     <language>en</language>
     <item>
+      <title>2.5.0</title>
+      <pubDate>Sat, 05 Dec 2026 00:13:10 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://windowhop.martonpaulo.com/release-notes/2.5.0/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://windowhop.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
+      <sparkle:version>20500</sparkle:version>
+      <sparkle:shortVersionString>2.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <enclosure url="https://github.com/martonpaulo/windowhop/releases/download/v2.5.0/WindowHop-2.5.0.zip" sparkle:edSignature="UtqZGCPcircwyX7iKNQAr/G4m8K1tF9AUCxGLBeHH8wutQQBVGzdN2fk+QnyMhXzW6RtLF8skWpKEan+kWtIAA==" length="2364199" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>2.4.0</title>
       <pubDate>Fri, 25 Sep 2026 10:49:38 +0000</pubDate>
       <sparkle:releaseNotesLink>https://windowhop.martonpaulo.com/release-notes/2.4.0/update/</sparkle:releaseNotesLink>
