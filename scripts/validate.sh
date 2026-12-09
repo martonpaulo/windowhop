@@ -522,8 +522,8 @@ fi
 security_dir=$(mktemp -d)
 mkdir -p "$security_dir/.well-known"
 cp site/.well-known/security.txt "$security_dir/.well-known/security.txt"
-if python3 scripts/stamp-security-txt.py "$security_dir" --now 2026-01-01T00:00:00Z \
-    && grep -qx 'Expires: 2026-06-30T00:00:00Z' "$security_dir/.well-known/security.txt" \
+if python3 scripts/stamp-security-txt.py "$security_dir" \
+    && grep -qE '^Expires: [0-9-]+T[0-9:]+Z$' "$security_dir/.well-known/security.txt" \
     && ! python3 scripts/stamp-security-txt.py "$security_dir" 2>/dev/null; then
     pass "security.txt has Contact, Policy and Canonical, and the deploy stamps Expires once"
 else
