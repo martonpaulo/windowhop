@@ -1,7 +1,8 @@
 #!/bin/bash
 # Writes WindowHop's installer download total and GitHub star count into a staged
 # copy of the site: "Downloaded N times" in the download section, and the same two
-# numbers in one line under the hero's buttons.
+# numbers in one line under the hero's buttons, each a link opened in a new tab: the
+# download count to the releases page, the star count to the repository's home page.
 #
 #   scripts/render-download-count.sh <staged-site-dir>
 #
@@ -18,12 +19,20 @@
 # Any failure to get a number (no gh, no token, API error, a total of zero) leaves
 # that number out, and an element with no number stays hidden; the script exits 0
 # either way: a missing count must never block a deploy.
+#
+# The page shows a count only from its threshold, the one rule every site of the
+# owner follows (Workbench's landing-page standard): stars from 10, downloads from
+# 100. A count below it is left out of the page; with both below, the hero line
+# stays hidden. stats.json keeps both numbers for the README badges.
 set -euo pipefail
 
 site_dir=${1:?usage: render-download-count.sh <staged-site-dir>}
 page="$site_dir/index.html"
 placeholder='<p class="download-count" id="download-count" hidden></p>'
 repo=${WINDOWHOP_REPOSITORY:-martonpaulo/windowhop}
+repo_url="https://github.com/$repo"
+STARS_SHOWN_FROM=10
+DOWNLOADS_SHOWN_FROM=100
 
 test -f "$page" || { echo "no index.html in $site_dir" >&2; exit 1; }
 grep -Fq "$placeholder" "$page" || {
@@ -87,18 +96,22 @@ total=$(downloads)
 star_count=$(stars)
 
 parts=()
-if [ -n "$total" ]; then
+if [ -n "$total" ] && [ "$total" -lt "$DOWNLOADS_SHOWN_FROM" ]; then
+  echo "download count $total not shown: under $DOWNLOADS_SHOWN_FROM"
+elif [ -n "$total" ]; then
   grouped=$(group "$total")
   if [ "$total" -eq 1 ]; then noun="time"; else noun="times"; fi
   replace "$placeholder" "<p class=\"download-count\" id=\"download-count\">Downloaded $grouped $noun</p>"
   if [ "$total" -eq 1 ]; then noun="download"; else noun="downloads"; fi
-  parts+=("<span>$grouped $noun</span>")
+  parts+=("<a target=\"_blank\" href=\"$repo_url/releases\" rel=\"noopener\">$grouped $noun</a>")
   echo "download count: $grouped"
 fi
-if [ -n "$star_count" ]; then
+if [ -n "$star_count" ] && [ "$star_count" -lt "$STARS_SHOWN_FROM" ]; then
+  echo "star count $star_count not shown: under $STARS_SHOWN_FROM"
+elif [ -n "$star_count" ]; then
   grouped=$(group "$star_count")
   if [ "$star_count" -eq 1 ]; then noun="star"; else noun="stars"; fi
-  parts+=("<a target=\"_blank\" href=\"https://github.com/$repo\" rel=\"noopener\">★ $grouped $noun on GitHub</a>")
+  parts+=("<a target=\"_blank\" href=\"$repo_url\" rel=\"noopener\">★ $grouped $noun on GitHub</a>")
   echo "star count: $grouped"
 fi
 # The same two numbers as JSON, for the README's shields.io badges: the downloads
@@ -113,6 +126,6 @@ fi
 } > "$site_dir/stats.json"
 
 if [ ${#parts[@]} -gt 0 ]; then
-  joined=$(printf '%s' "${parts[0]}"; [ ${#parts[@]} -gt 1 ] && printf '%s' "${parts[1]}")
+  joined=$(printf '%s' "${parts[@]}")
   replace "$stats_placeholder" "<p class=\"hero-stats\" id=\"hero-stats\">$joined</p>"
 fi

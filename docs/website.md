@@ -140,8 +140,14 @@ icon) and `WindowHop-<version>.zip` (the Sparkle update archive); the site links
 or another version.
 
 The download section shows "Downloaded N times", and the hero shows the same total and the
-repository's GitHub star count as two small pills under the buttons (the star pill links to
-the stargazers). The same step writes `/stats.json` (`{"downloads": N, "stars": N}`), which the README's
+repository's GitHub star count in one quiet line of text under the buttons, «N downloads ·
+★ M stars on GitHub». Each count is its own link, opened in a new tab: the download count
+to the releases page, `https://github.com/martonpaulo/windowhop/releases`, and the star count
+to the repository's home page, `https://github.com/martonpaulo/windowhop`, where the Star
+button is ([#188](https://github.com/martonpaulo/windowhop/issues/188)). The page shows a
+count only from its threshold, the rule of Workbench's landing-page standard: stars from 10,
+downloads from 100; a count below it is left out with its separator, and with both below,
+the line stays hidden. The same step writes `/stats.json` (`{"downloads": N, "stars": N}`), which the README's
 shields.io downloads badge reads, so the README shows the site's count rather than GitHub's
 total, which also counts Sparkle update archives. The number is the sum of GitHub's
 `download_count` over every release's `WindowHop-<version>.dmg` and
