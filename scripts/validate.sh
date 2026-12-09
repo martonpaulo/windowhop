@@ -516,6 +516,27 @@ else
     fail "a site page or stylesheet caps text width or lacks scrollbar-gutter: stable (#171)"
 fi
 
+# --- security.txt (#190) -------------------------------------------------------
+# The committed file has no Expires; the deploy stamps one on its staged copy and must upload
+# the dot folder, which actions/upload-pages-artifact leaves out by default.
+security_dir=$(mktemp -d)
+mkdir -p "$security_dir/.well-known"
+cp site/.well-known/security.txt "$security_dir/.well-known/security.txt"
+if python3 scripts/stamp-security-txt.py "$security_dir" --now 2026-01-01T00:00:00Z \
+    && grep -qx 'Expires: 2026-06-30T00:00:00Z' "$security_dir/.well-known/security.txt" \
+    && ! python3 scripts/stamp-security-txt.py "$security_dir" 2>/dev/null; then
+    pass "security.txt has Contact, Policy and Canonical, and the deploy stamps Expires once"
+else
+    fail "site/.well-known/security.txt or scripts/stamp-security-txt.py is wrong (RFC 9116, #190)"
+fi
+rm -rf "$security_dir"
+if grep -q 'stamp-security-txt.py "$RUNNER_TEMP/site"' .github/workflows/deploy.yml \
+    && grep -q 'include-hidden-files: true' .github/workflows/deploy.yml; then
+    pass "deploy.yml stamps security.txt and uploads /.well-known/"
+else
+    fail "deploy.yml must run stamp-security-txt.py and upload with include-hidden-files: true (#190)"
+fi
+
 # --- release notes pages (#128) ------------------------------------------------
 # Sparkle's update window shows the site's notes page for each version, written at
 # deploy time from CHANGELOG.md. The script must render the current changelog, and
