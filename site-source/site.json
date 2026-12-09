@@ -15,9 +15,9 @@
       "alt": "The words Free for Mac, open source, WindowHop, Switch between windows, not just apps, beside a drawing of the switcher panel with eight window previews."
     },
     "screenshots": [
-      "/screenshots/switcher-previews-light.webp",
-      "/screenshots/switcher-light.webp",
-      "/screenshots/settings-switcher-light.webp"
+      "/screenshots/switcher-previews.webp",
+      "/screenshots/switcher.webp",
+      "/screenshots/settings-switcher.webp"
     ]
   },
   "theme": {
@@ -91,7 +91,7 @@
           "id": "screenshots",
           "eyebrow": "The real app",
           "title": "Large app icons or live previews.",
-          "lead": "Choose the look in Settings. Both follow your Mac’s Light or Dark appearance, as these screenshots do.",
+          "lead": "Choose the look in Settings. Both follow your Mac’s Light or Dark appearance.",
           "figures": ["figure-previews", "figure-icons"]
         },
         {

@@ -75,9 +75,11 @@ transition; every external link gets its arrow from one `a[href^="http"]::after`
 from markup. `site.mjs` writes the same header and footer into each page, and
 `make validate` fails when a copy drifts.
 
-**Screenshots follow the appearance.** Every image in `site/screenshots/` exists as `-light`
-and `-dark` (validate.sh fails on a missing twin), and each page shows it through a
-`<picture>` whose `(prefers-color-scheme: dark)` source serves the dark one.
+**Screenshots are light for every visitor.** A product shows best in light pictures
+(workbench#2706), so `site/screenshots/` holds one light capture of each view, with no
+appearance in its name, and every page shows it in both appearances; the page itself still
+follows the visitor's appearance ([#189](https://github.com/martonpaulo/windowhop/issues/189)).
+`make validate` fails on a file named `-light` or `-dark`.
 
 ## Local preview
 

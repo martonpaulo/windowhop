@@ -126,20 +126,16 @@ variants() {
     rm -rf "$tmp"
 }
 
-capture switcher-light            1660 --demo-switcher --columns 8
-capture switcher-dark             1660 --demo-switcher --dark --columns 8
-capture switcher-previews-light   native --demo-switcher --previews --columns 4
-capture switcher-previews-dark    native --demo-switcher --previews --dark --columns 4
+# Every screenshot is light, for every visitor: a product shows best in light pictures
+# (#189, workbench#2706). The page may still follow the visitor's appearance.
+capture switcher                  1660 --demo-switcher --columns 8
+capture switcher-previews         native --demo-switcher --previews --columns 4
 # The argument domain pins overlay scroll bars for this one process, so the operator's
 # "Show scroll bars: Always" setting does not draw a scroller track into the image.
-# The site shows the capture that matches the visitor's appearance, so both are taken.
-capture settings-switcher-light   native --demo-settings switcher --light \
-    -AppleShowScrollBars WhenScrolling
-capture settings-switcher-dark    native --demo-settings switcher --dark \
+capture settings-switcher         native --demo-settings switcher --light \
     -AppleShowScrollBars WhenScrolling
 
 # The hero's srcset and imagesrcset in site/index.html list exactly these widths.
-variants switcher-previews-light 480 720 958 1200
-variants switcher-previews-dark  480 720 958 1200
+variants switcher-previews 480 720 958 1200
 
 echo "captured into $OUTPUT"

@@ -488,16 +488,12 @@ print(" ".join(sorted(sizes, key=lambda s: int(s.split("x")[0]))))' "$1" ;;
       }
     done
 
-    # Every published screenshot is used, and each one exists in a light and a dark
-    # version: the pages show the one that matches the visitor's appearance.
-    for shot in site/screenshots/*.webp; do
-      name=$(basename "$shot")
-      case "$name" in
-        *-light*) twin=${name/-light/-dark} ;;
-        *-dark*) twin=${name/-dark/-light} ;;
-        *) echo "screenshot without a light or dark twin: $shot" >&2; exit 1 ;;
+    # Every screenshot is light for every visitor (#189): no dark capture is published,
+    # and a name carries no appearance, so the canonical twin check asks for none.
+    for shot in site/screenshots/*; do
+      case "$(basename "$shot")" in
+        *-light*|*-dark*) echo "screenshot named for an appearance: $shot; publish one light capture" >&2; exit 1 ;;
       esac
-      test -f "site/screenshots/$twin" || { echo "$shot has no $twin" >&2; exit 1; }
     done
 
     if grep -RinE 'codex-clipboard|annotation|red arrow|private repository' "${pages[@]}" site/styles site/scripts; then

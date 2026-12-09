@@ -1,11 +1,11 @@
 {
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
-  "revision": "4569b04968797a5b3bf798d0d2462045bb7ce79f",
+  "revision": "d581e4f0c52c0ba03e907bc3af231a0d63ea7b82",
   "files": {
     "404.html": "bacd730f348416c6139b8d4866d30b1c3b4bb6c16f6398799052664a7bece729",
     "alttab-alternative/index.html": "7b47a85ab7a06a8e188363d9c8e6ed269823b82ce8b42713dff70d74907ac645",
     "help/index.html": "0b40da88d70c9d518a8be42b267613d1997f89638900c405dbe2e9fcb2e31896",
-    "index.html": "b27cc08ce3f34a459b3adceea697b92232758cf8c446e4f223db71fdad50e91a",
+    "index.html": "c247849d23f0861a4cf71f4afdaebac0a4cef043919d74f6fb9245a56e5d8a1c",
     "scripts/main.js": "9f236187f0c4e0c94883e21cae80def90b2e8c95600adcde69d0851ae40f9dcb",
     "styles/accent.css": "fa1d7b1fb37ec2ab5c1e3260e672db8015981db3b4789627a88dc21f45b65488",
     "styles/main.css": "4c650b80d68cfb0bd0e49eb5619dc7044eebce2fcf3a463ca47721ea723dd3ee"

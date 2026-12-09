@@ -324,11 +324,11 @@ Requirements and constraints:
   operator happens to use.
 - The Settings demo re-activates its window before announcing readiness; a capture taken
   while it is not key documents a greyed-out title bar and inactive controls.
-- The Settings captures pass `--light` or `--dark`, which pins the window's appearance.
+- The Settings capture passes `--light`, which pins the window's appearance.
   Without it the window follows the operator's system setting, so the published images would
-  change with whoever ran the script. Every published image exists in both appearances, and
-  the site shows the one that matches the visitor's. For the same reason
-  they pass `-AppleShowScrollBars WhenScrolling`, an argument-domain override for that one
+  change with whoever ran the script. Every published image is light, and the site shows it
+  to every visitor ([#189](https://github.com/martonpaulo/windowhop/issues/189)). For the same reason
+  it passes `-AppleShowScrollBars WhenScrolling`, an argument-domain override for that one
   process, so an operator's "Show scroll bars: Always" does not draw a scroller track.
 - The Settings demo hides the window title (`titleVisibility = .hidden`): published images keep the
   traffic lights and the toolbar, and the product name is already beside every image.
