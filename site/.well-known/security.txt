@@ -1,0 +1,6 @@
+# WindowHop security contact (RFC 9116). The deploy adds the Expires line:
+# scripts/stamp-security-txt.py.
+Contact: https://github.com/martonpaulo/windowhop/security/advisories/new
+Policy: https://github.com/martonpaulo/windowhop/blob/main/SECURITY.md
+Canonical: https://windowhop.martonpaulo.com/.well-known/security.txt
+Preferred-Languages: en
