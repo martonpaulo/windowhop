@@ -103,6 +103,11 @@ page's JSON-LD description, no stylesheet rule whose selector runs into an at-ru
 ([#133](https://github.com/martonpaulo/windowhop/issues/133)), favicon sizes, 404 parity, the
 footer byte for byte, and screenshot twins ([#134](https://github.com/martonpaulo/windowhop/issues/134)).
 
+`site/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) holds
+`Contact`, `Policy` and `Canonical`. A fixed `Expires` would go stale, so the deploy adds one,
+180 days after the deploy, with `scripts/stamp-security-txt.py`, and uploads the dot folder with
+`include-hidden-files: true` ([#190](https://github.com/martonpaulo/windowhop/issues/190)).
+
 CI currently performs static site validation; it does not run either browser engine.
 Use existing browser tooling for interaction and computed-style checks, and record the
 browser/version and outcome for each engine. Visual appearance judgment remains human
