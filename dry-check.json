@@ -55,9 +55,6 @@
    "scripts/social-card.sh": {
     "number": 1
    },
-   "scripts/stamp-app-metadata.sh": {
-    "path": 5
-   },
    "scripts/strings.sh": {
     "repeated": 1
    },

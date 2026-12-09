@@ -151,13 +151,15 @@ else
     fail "NSHumanReadableCopyright must be the two-line credit, repeated in README.md's licence section"
 fi
 
-# the release date is stamped at packaging time (scripts/stamp-app-metadata.sh),
-# never typed into the source Info.plist
-if /usr/libexec/PlistBuddy -c 'Print :AppReleaseDate' Support/Info.plist >/dev/null 2>&1; then
-    fail "Support/Info.plist must not contain AppReleaseDate; packaging stamps it"
-else
-    pass "release date is left to packaging"
-fi
+# the release date and the packaged commit are stamped at packaging time
+# (scripts/stamp-app-metadata.sh), never typed into the source Info.plist
+for stamped_key in AppReleaseDate AppBuildCommit; do
+    if /usr/libexec/PlistBuddy -c "Print :$stamped_key" Support/Info.plist >/dev/null 2>&1; then
+        fail "Support/Info.plist must not contain $stamped_key; packaging stamps it"
+    else
+        pass "$stamped_key is left to packaging"
+    fi
+done
 
 # "Report an Issue…" prefills these bug-report inputs by id (WindowHopKit/ProjectLinks.swift);
 # renaming one would silently drop the prefill

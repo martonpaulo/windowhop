@@ -608,6 +608,11 @@ commit's committer date (`git log -1 --format=%cs`), written as `AppReleaseDate`
 copy of `Support/Info.plist` right before the canonical `scripts/package-app.sh` copies that
 plist into the bundle and signs it; the repository copy never carries the key
 (`scripts/validate.sh` checks), so local packages and development builds have no date.
+The same step writes `AppBuildCommit`, the packaged commit's 8-digit short hash, which
+Workbench's `bench installed` reads to tell which commit runs on the Mac; it refuses a
+checkout with uncommitted changes to tracked files, so the stamp always names the commit the
+app was built from ([#187](https://github.com/martonpaulo/windowhop/issues/187)). The app
+itself does not read it.
 
 Official tag builds are fail-closed: the workflow accepts only the current `main` commit,
 requires an Apple-issued Developer ID Application identity plus a team App Store
