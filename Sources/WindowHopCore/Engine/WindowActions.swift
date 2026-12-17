@@ -74,20 +74,26 @@ public enum WindowActions {
         // first one's check would otherwise pull focus back to its app.
         let generation = activationGeneration
         let pid = app.runningApplication.processIdentifier
-        BackgroundWork.axActionsQueue.async {
-            // read before anything changes, to tell a refused switch from a third
-            // app that the person brought forward meanwhile (#197)
-            let previousPID = focusedApplicationPID()
-            try? ax.setAttribute(kAXMainAttribute, true)
-            try? ax.performAction(kAXRaiseAction)
-            // after the raise: each native tab is a window of its own, and raising
-            // the group's earlier window would select its tab again. A tab that is
-            // already selected is left alone, and a closed one answers with an error.
-            if let tab, (try? tab.attributes([kAXValueAttribute]))?.number != 1 {
-                try? tab.performAction(kAXPressAction)
-            }
-            DispatchQueue.main.async {
-                app.runningApplication.activate()
+        // The app's activation is requested first and never waits for the target
+        // app: each Accessibility call below can wait for the messaging timeout
+        // when that app is busy, which delayed the switch by up to about 2 s (#196).
+        // The raise follows on the actions queue; activate() fronts the app's main
+        // and key windows, so a same-app window on another display stays put (#41).
+        // Read before anything changes, to tell a refused switch from a third
+        // app that the person brought forward meanwhile (#197).
+        let previousPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        ActivationSequence.run(
+            requestActivation: { app.runningApplication.activate() },
+            enqueue: { BackgroundWork.axActionsQueue.async(execute: $0) },
+            accessibilitySteps: {
+                try? ax.setAttribute(kAXMainAttribute, true)
+                try? ax.performAction(kAXRaiseAction)
+                // after the raise: each native tab is a window of its own, and raising
+                // the group's earlier window would select its tab again. A tab that is
+                // already selected is left alone, and a closed one answers with an error.
+                if let tab, (try? tab.attributes([kAXValueAttribute]))?.number != 1 {
+                    try? tab.performAction(kAXPressAction)
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + ActivationFallback.delay) {
                     guard generation == activationGeneration else {
                         completion?()
@@ -103,8 +109,7 @@ public enum WindowActions {
                         DispatchQueue.main.async { completion?() }
                     }
                 }
-            }
-        }
+            })
     }
 
     /// The process macOS reports as focused right now, read through the
