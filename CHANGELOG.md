@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it on and record its shortcut in Settings › Shortcuts. The switcher still shows one entry per
   window.
 
+### Fixed
+
+- A window you choose right after a switch stays in front. Before, WindowHop could bring the
+  first app back over a third app that you opened within a fraction of a second.
+
 ## [2.5.0] - 2026-12-05
 
 ### Added

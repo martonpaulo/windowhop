@@ -69,12 +69,15 @@ public enum WindowActions {
         // same-app window on another display jumped in front too (#41, measured with
         // a two-display probe). activate() raises only the main and key windows. It is
         // cooperative and can be refused, so the AX attribute stays as a fall-back
-        // when the app did not become frontmost in time.
+        // when the app in front before the switch still is after a short wait.
         // Only the newest activation may fall back: after two quick switches, the
         // first one's check would otherwise pull focus back to its app.
         let generation = activationGeneration
         let pid = app.runningApplication.processIdentifier
         BackgroundWork.axActionsQueue.async {
+            // read before anything changes, to tell a refused switch from a third
+            // app that the person brought forward meanwhile (#197)
+            let previousPID = focusedApplicationPID()
             try? ax.setAttribute(kAXMainAttribute, true)
             try? ax.performAction(kAXRaiseAction)
             // after the raise: each native tab is a window of its own, and raising
@@ -92,7 +95,7 @@ public enum WindowActions {
                     }
                     BackgroundWork.axActionsQueue.async {
                         if ActivationFallback.isNeeded(
-                            focusedPID: focusedApplicationPID(), targetPID: pid)
+                            focusedPID: focusedApplicationPID(), previousPID: previousPID, targetPID: pid)
                         {
                             try? app.axElement.setAttribute(kAXFrontmostAttribute, true)
                         }

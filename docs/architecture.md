@@ -665,7 +665,7 @@ identity validation is explicitly inapplicable.
 | Concern | AltTab (private) | WindowHop (public) |
 |---|---|---|
 | Suppress native Cmd-Tab | `CGSSetSymbolicHotKeyEnabled` | consuming event tap; nothing to restore on quit/crash |
-| Focus a window | `_SLPSSetFrontProcessWithOptions` + `SLPSPostEventRecordTo` | `kAXMainAttribute` + `kAXRaiseAction`, then `NSRunningApplication.activate()`; the settable `kAXFrontmostAttribute` only as a fall-back when the app is not focused 150 ms later, because it fronts the app's windows on every display ([#41](https://github.com/martonpaulo/windowhop/issues/41)) |
+| Focus a window | `_SLPSSetFrontProcessWithOptions` + `SLPSPostEventRecordTo` | `kAXMainAttribute` + `kAXRaiseAction`, then `NSRunningApplication.activate()`; the settable `kAXFrontmostAttribute` only as a fall-back when the app in front before the switch still is 150 ms later, because it fronts the app's windows on every display ([#41](https://github.com/martonpaulo/windowhop/issues/41)); never when a third app came forward meanwhile ([#197](https://github.com/martonpaulo/windowhop/issues/197)) |
 | Window identity | `_AXUIElementGetWindow` (CGWindowID) | the `AXUIElement` itself (CFEqual/CFHash) |
 | Other-Space windows | `_AXUIElementCreateWithRemoteToken` brute force + `CGSCopySpaces*` | persistent store + re-enumeration on Space change (see limitation in README) |
 | Tab-group siblings | CGWindowID matching | object-identity matching in pure `TabGroupResolver` |
