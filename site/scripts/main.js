@@ -112,6 +112,9 @@ document.querySelectorAll("[data-copy]").forEach((command) => {
   command.setAttribute("tabindex", "0");
   command.setAttribute("aria-label", `Copy the command ${text}`);
   command.classList.add("is-copyable");
+  // The status stands beside the button, not in it: a button's children are only its
+  // name, so VoiceOver on iOS may not say what changes inside one (#2189).
+  if (status) command.after(status);
   // A command written without the live span (an older fragment) still copies (#2161).
   const say = (message) => { if (status) status.textContent = message; };
   let timer;

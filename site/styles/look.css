@@ -67,6 +67,25 @@ main > * {
   background: var(--band);
 }
 
+/* A product may give its first screen a strong ground of its own (#2957): the header
+   and the hero then take their own roles, so every block inside them follows. */
+.has-hero-colors :is(.site-header, .hero) {
+  --bg: var(--hero-bg);
+  --surface: var(--hero-surface);
+  --surface-strong: var(--hero-surface);
+  --text: var(--hero-text);
+  --secondary: var(--hero-secondary);
+  --accent: var(--hero-accent);
+  --button-primary-bg: var(--hero-button);
+  --button-primary-fg: var(--hero-button-text);
+  --button-primary-bg-hover: color-mix(in srgb, var(--hero-button) 86%, var(--hero-button-text));
+  --focus-ring: var(--hero-focus);
+  --line: color-mix(in srgb, var(--hero-text) 16%, transparent);
+
+  background: var(--bg);
+  color: var(--text);
+}
+
 /* An inner page is for reading: one title band, then one calm ground to the end. */
 body:not(.home) main {
   background: var(--band);
@@ -279,6 +298,13 @@ body:not(.home):has(main > :nth-child(2)) .site-footer {
   border-radius: var(--radius-m);
   font-size: var(--text-md);
   font-weight: var(--weight-display);
+}
+
+/* A download is a file, and a count is its own source: neither is one more site to
+   go to, so neither has the outward symbol, which would also set the line off center. */
+a.button.primary[href]::after,
+.hero-stats a[href][target]::after {
+  content: none;
 }
 
 .button.primary,

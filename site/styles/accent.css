@@ -21,6 +21,14 @@
   --key-text: #14203f;
   --shadow: none;
   --icon-shadow: none;
+  --hero-bg: #2558cc;
+  --hero-surface: #1d48ac;
+  --hero-text: #ffffff;
+  --hero-secondary: #dbe6ff;
+  --hero-accent: #ffffff;
+  --hero-button: #ffd54a;
+  --hero-button-text: #14203f;
+  --hero-focus: #ffd54a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -44,6 +52,14 @@
     --stage-text: #eef3ff;
     --key: #ffffff;
     --key-text: #14203f;
+    --hero-bg: #0f1c40;
+    --hero-surface: #1b2d60;
+    --hero-text: #eef3ff;
+    --hero-secondary: #a9b9e6;
+    --hero-accent: #eef3ff;
+    --hero-button: #ffd54a;
+    --hero-button-text: #14203f;
+    --hero-focus: #ffd54a;
   }
 }
 
@@ -67,6 +83,14 @@
   --stage-text: #eef3ff;
   --key: #ffffff;
   --key-text: #14203f;
+  --hero-bg: #0f1c40;
+  --hero-surface: #1b2d60;
+  --hero-text: #eef3ff;
+  --hero-secondary: #a9b9e6;
+  --hero-accent: #eef3ff;
+  --hero-button: #ffd54a;
+  --hero-button-text: #14203f;
+  --hero-focus: #ffd54a;
 }
 
 @font-face {

@@ -41,7 +41,17 @@
           "buttonText": "#ffffff",
           "focus": "#1d48ac",
           "key": "#ffffff",
-          "keyText": "#14203f"
+          "keyText": "#14203f",
+          "hero": {
+            "page": "#2558cc",
+            "surface": "#1d48ac",
+            "text": "#ffffff",
+            "muted": "#dbe6ff",
+            "accent": "#ffffff",
+            "button": "#ffd54a",
+            "buttonText": "#14203f",
+            "focus": "#ffd54a"
+          }
         },
         "dark": {
           "page": "#0f1c40",
@@ -54,7 +64,17 @@
           "buttonText": "#14203f",
           "focus": "#ffd54a",
           "key": "#ffffff",
-          "keyText": "#14203f"
+          "keyText": "#14203f",
+          "hero": {
+            "page": "#0f1c40",
+            "surface": "#1b2d60",
+            "text": "#eef3ff",
+            "muted": "#a9b9e6",
+            "accent": "#eef3ff",
+            "button": "#ffd54a",
+            "buttonText": "#14203f",
+            "focus": "#ffd54a"
+          }
         }
       },
       "font": {

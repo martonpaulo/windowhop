@@ -2,30 +2,14 @@
    that window, or a button that leads to it, and nothing else. Everything else comes from
    site-source/site.json (theme.look) and the shared library. */
 
-/* The first screen is the blue of the app icon in the light appearance too. */
-.home .site-header,
-.home .hero {
-  --bg: light-dark(#2558cc, #0f1c40);
-  --text: light-dark(#ffffff, #eef3ff);
-  --secondary: light-dark(#dbe6ff, #a9b9e6);
-  --surface: light-dark(#1d48ac, #1b2d60);
-  --accent: var(--text);
-  --focus-ring: #ffd54a;
-  --button-primary-bg: #ffd54a;
-  --button-primary-fg: #14203f;
-  --look-button-hover: #ffe48a;
-  background: var(--bg);
-  color: var(--text);
-}
-
 .demo,
 .path-icon {
   --lit: #ffd54a;
   --lit-bar: #ffe48a;
   --lit-line: #d9ab1c;
   --night: #14203f;
-  --dark-window: light-dark(#4474de, #1d3068);
-  --dark-bar: light-dark(#5a87e8, #2a4286);
+  --dark-window: light-dark(#3a68d2, #1d3068);
+  --dark-bar: light-dark(#3561c9, #2a4286);
   --dark-line: light-dark(#6e97ec, #34509b);
   --panel: light-dark(#1d48ac, #16264f);
 }
@@ -114,7 +98,8 @@
   overflow: hidden;
   border-radius: 12px;
   background: var(--dark-window);
-  color: #dce7ff;
+  box-shadow: inset 0 0 0 1px #ffffff2b;
+  color: #fff;
 }
 
 .window i {
