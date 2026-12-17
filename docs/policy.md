@@ -17,7 +17,7 @@ by name, so a line keeps its name.
 - Public identifiers: bundle identifier `com.martonpaulo.windowhop` (Decided on [#43](https://github.com/martonpaulo/windowhop/issues/43); the
   previous identifier survives only in `LegacyDomainMigration`); SwiftPM package, executable
   target, and app name `WindowHop`; library targets `WindowHopKit` (pure rules) and
-  `WindowHopCore` (Engine, Input, UI, App)
+  the Mac modules [architecture.md](architecture.md) lists
 - Landing page: <https://windowhop.martonpaulo.com/> (custom domain in `site/CNAME`),
   published from `site/` by `.github/workflows/deploy.yml`. It lives in this repository;
   there is no separate site repo. `docs/` holds developer documentation and is never published.

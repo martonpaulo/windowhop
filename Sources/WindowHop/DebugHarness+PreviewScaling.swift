@@ -1,6 +1,7 @@
 import AppKit
-import WindowHopCore
+import WindowHopCapture
 import WindowHopKit
+import WindowHopUI
 
 extension DebugHarness {
     /// Preview scaling Fit renders (#146): `switcher-previews-fit-{light,dark}` at the

@@ -1,4 +1,5 @@
 import Foundation
+import WindowHopCapture
 
 /// Writes one line to standard output, unbuffered. The CLI harnesses (`--dump-windows`,
 /// `--dump-previews`, `--updater-e2e`, the demo `READY` handshake) produce stdout as their

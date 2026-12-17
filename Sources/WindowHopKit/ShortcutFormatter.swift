@@ -43,6 +43,14 @@ public enum ShortcutFormatter {
         set { installedKeyLabels.withLock { $0 = newValue } }
     }
 
+    /// Posted on `DistributedNotificationCenter` when the user selects another
+    /// input source (`kTISNotifySelectedKeyboardInputSourceChanged`, which a test
+    /// compares). Labels shown on screen refresh on it; the stored binding never
+    /// changes. AltTab refreshes on the same notification
+    /// (`317a485b:src/logic/events/InputSourceEvents.swift`).
+    public static let keyLayoutDidChangeNotification = Notification.Name(
+        "com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged")
+
     private static let installedKeyLabels = Mutex<any KeyLabelSource>(ANSIKeyLabels())
 
     public static func modifierSymbols(_ modifiers: CGEventFlags) -> String {

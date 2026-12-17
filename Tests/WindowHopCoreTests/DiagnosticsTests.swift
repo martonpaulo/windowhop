@@ -1,9 +1,14 @@
 import AppKit
 import Synchronization
 import Testing
+import WindowHopCapture
+import WindowHopCore
+import WindowHopKit
+import WindowHopSupport
+import WindowHopTestSupport
 
-@testable import WindowHopCore
-@testable import WindowHopKit
+@testable import WindowHopAccessibility
+@testable import WindowHopUI
 
 extension SharedAppState {
     /// Settings › Diagnostics over real `TrackedApp` observers of Finder (#157):
@@ -36,9 +41,11 @@ extension SharedAppState {
 
         @Test(.timeLimit(.minutes(1)))
         func anUnresponsiveAppGivesUpThenIsObservedAfterARevive() async throws {
-            let isolated = try IsolatedPreferences()
+            let isolated = try IsolatedPreviews()
             defer { isolated.remove() }
-            let store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
+            let store = WindowStore(
+                preferences: isolated.preferences,
+                evictPreview: { [previews = isolated.previews] in previews.evict($0) })
             let changes = Locked(0)
             store.onDiagnosticsChange = { changes.update { $0 += 1 } }
             let responsive = Locked(false)
@@ -46,7 +53,7 @@ extension SharedAppState {
             let app = TrackedApp(
                 try Self.finder(), router: store.router, retryScheduler: retries.schedule,
                 firstSubscriber: { _, _, _, _ in
-                    guard responsive.value else { throw WindowHopCore.AXError.runtimeError }
+                    guard responsive.value else { throw WindowHopAccessibility.AXError.runtimeError }
                     return true
                 })
             defer { app.stopObserving() }
@@ -78,15 +85,17 @@ extension SharedAppState {
         /// revive that fails again (#200).
         @Test(.timeLimit(.minutes(1)))
         func givingUpAndRecoveringAreStoredOnceEach() async throws {
-            let isolated = try IsolatedPreferences()
+            let isolated = try IsolatedPreviews()
             defer { isolated.remove() }
-            let store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
+            let store = WindowStore(
+                preferences: isolated.preferences,
+                evictPreview: { [previews = isolated.previews] in previews.evict($0) })
             let responsive = Locked(false)
             let retries = HeldDiagnosticsRetries()
             let app = TrackedApp(
                 try Self.finder(), router: store.router, retryScheduler: retries.schedule,
                 firstSubscriber: { _, _, _, _ in
-                    guard responsive.value else { throw WindowHopCore.AXError.runtimeError }
+                    guard responsive.value else { throw WindowHopAccessibility.AXError.runtimeError }
                     return true
                 })
             defer { app.stopObserving() }
@@ -106,9 +115,11 @@ extension SharedAppState {
         }
 
         @Test func countsMatchTheSnapshotsAndTheReportHoldsNoTitle() throws {
-            let isolated = try IsolatedPreferences()
+            let isolated = try IsolatedPreviews()
             defer { isolated.remove() }
-            let store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
+            let store = WindowStore(
+                preferences: isolated.preferences,
+                evictPreview: { [previews = isolated.previews] in previews.evict($0) })
             let retries = HeldDiagnosticsRetries()
             let app = TrackedApp(
                 try Self.finder(), router: store.router, retryScheduler: retries.schedule,

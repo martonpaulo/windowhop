@@ -1,6 +1,6 @@
 import AppKit
-import WindowHopCore
 import WindowHopKit
+import WindowHopUI
 
 /// The render harness's sample Diagnostics rows (#157).
 extension DebugHarness {

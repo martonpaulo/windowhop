@@ -6,7 +6,7 @@
       "ref": "refs/tags/v*",
       "commit": "317a485bcb090bf2b29e3f78872218f0099e1d62",
       "upstreamPaths": ["src", "Pods/ShortcutRecorder/Library"],
-      "localPaths": ["Sources/WindowHopKit", "Sources/WindowHopCore"],
+      "localPaths": ["Sources"],
       "patches": "UPSTREAM.md",
       "licence": "GPL-3.0-only"
     }

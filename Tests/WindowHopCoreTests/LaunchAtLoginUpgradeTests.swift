@@ -1,8 +1,7 @@
 import Foundation
 import Testing
+import WindowHopKit
 import WindowHopTestSupport
-
-@testable import WindowHopKit
 
 extension SharedAppState {
     /// The Launch at login default after an upgrade. It needs an empty registration

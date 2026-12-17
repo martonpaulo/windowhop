@@ -1,9 +1,11 @@
 {
   "packages": [],
   "mac_paths": [
-    "Sources/WindowHopCore/",
     "Sources/WindowHop/",
-    "Tests/WindowHopCoreTests/",
+    "Sources/WindowHop[ACLSU]*",
+    "Sources/WindowHopKeyboard/",
+    "Tests/WindowHop[ACSU]*Tests/*",
+    "Tests/WindowHopKeyboardTests/",
     "Support/",
     "scripts/*.swift"
   ],

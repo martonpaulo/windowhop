@@ -27,58 +27,28 @@
    "Sources/WindowHop/UpdaterE2EHarness.swift": {
     "number": 4
    },
-   "Sources/WindowHopCore/Engine/AccessibilityPermission.swift": {
+   "Sources/WindowHopAccessibility/AccessibilityPermission.swift": {
     "number": 1,
     "path": 1
    },
-   "Sources/WindowHopCore/Engine/KeyboardLayout.swift": {
+   "Sources/WindowHopAccessibility/WindowStore+Tabs.swift": {
     "number": 1
    },
-   "Sources/WindowHopCore/Engine/PreviewProvider.swift": {
+   "Sources/WindowHopAccessibility/WindowStore.swift": {
     "number": 1
    },
-   "Sources/WindowHopCore/Engine/WindowStore+Tabs.swift": {
+   "Sources/WindowHopCapture/PreviewProvider.swift": {
     "number": 1
    },
-   "Sources/WindowHopCore/Engine/WindowStore.swift": {
-    "number": 1
-   },
-   "Sources/WindowHopCore/Input/EventTap.swift": {
-    "number": 1
-   },
-   "Sources/WindowHopCore/Input/SwitcherController.swift": {
+   "Sources/WindowHopCore/SwitcherController.swift": {
     "number": 3,
     "repeated": 1
    },
-   "Sources/WindowHopCore/UI/DiagnosticsPane.swift": {
-    "repeated": 1
-   },
-   "Sources/WindowHopCore/UI/ExpandedPreviewView.swift": {
-    "repeated": 1
-   },
-   "Sources/WindowHopCore/UI/MainMenuBuilder.swift": {
-    "repeated": 1
-   },
-   "Sources/WindowHopCore/UI/PointSlider.swift": {
+   "Sources/WindowHopKeyboard/EventTap.swift": {
     "number": 1
    },
-   "Sources/WindowHopCore/UI/SettingsWindow.swift": {
-    "repeated": 2
-   },
-   "Sources/WindowHopCore/UI/ShortcutRecorderControl.swift": {
-    "repeated": 1
-   },
-   "Sources/WindowHopCore/UI/StatusItemController.swift": {
-    "repeated": 1
-   },
-   "Sources/WindowHopCore/UI/SwitcherPanel.swift": {
-    "number": 1,
-    "repeated": 2
-   },
-   "Sources/WindowHopCore/UI/SwitcherTileView.swift": {
-    "colour": 1,
-    "number": 1,
-    "repeated": 4
+   "Sources/WindowHopKeyboard/KeyboardLayout.swift": {
+    "number": 1
    },
    "Sources/WindowHopKit/PictureInPictureDetector.swift": {
     "number": 4
@@ -88,6 +58,36 @@
    },
    "Sources/WindowHopKit/WindowEligibility.swift": {
     "number": 2
+   },
+   "Sources/WindowHopUI/DiagnosticsPane.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopUI/ExpandedPreviewView.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopUI/MainMenuBuilder.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopUI/PointSlider.swift": {
+    "number": 1
+   },
+   "Sources/WindowHopUI/SettingsWindow.swift": {
+    "repeated": 2
+   },
+   "Sources/WindowHopUI/ShortcutRecorderControl.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopUI/StatusItemController.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopUI/SwitcherPanel.swift": {
+    "number": 1,
+    "repeated": 2
+   },
+   "Sources/WindowHopUI/SwitcherTileView.swift": {
+    "colour": 1,
+    "number": 1,
+    "repeated": 4
    },
    "scripts/capture-screenshots.sh": {
     "duration": 1,

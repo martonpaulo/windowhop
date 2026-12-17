@@ -187,7 +187,7 @@ header and footer (read from `site/404.html`, their one source) and `noindex`. E
 also gets `/release-notes/X.Y.Z/update/`, the page Sparkle's update window shows: the same
 version section (date, version, changes) in the site's style and nothing else, with no
 header, footer or page title. WindowHop grows the window to that page's height, capped at
-the screen (`App/UpdateAlertSizer.swift`). A one-line-per-change page and the full site
+the screen (`WindowHopUpdates/UpdateAlertSizer.swift`). A one-line-per-change page and the full site
 page were tried first ([#128](https://github.com/martonpaulo/windowhop/issues/128)). `sparkle:fullReleaseNotesLink` points
 to `/release-notes/` (the Version History button). Like the download count, it runs on the deploy's staged copy, so no
 generated page is committed. `appcast.xml` links these pages: `release.yml` passes the

@@ -1,8 +1,13 @@
 import AppKit
 import Testing
+import WindowHopCore
+import WindowHopSupport
+import WindowHopTestSupport
 
-@testable import WindowHopCore
+@testable import WindowHopAccessibility
+@testable import WindowHopCapture
 @testable import WindowHopKit
+@testable import WindowHopUI
 
 /// The tabs list's shortcut in the event tap (#192).
 struct AppTabsInterceptionTests {
@@ -148,7 +153,7 @@ extension SharedAppState {
         /// The list is drawn as List whatever style is chosen, and the next
         /// session takes the chosen style again.
         @Test func theListIgnoresTheChosenStyle() throws {
-            let isolated = try IsolatedPreferences()
+            let isolated = try IsolatedPreviews()
             defer { isolated.remove() }
             let panel = SwitcherPanel(
                 preferences: isolated.preferences, previews: PreviewProvider(preferences: isolated.preferences))

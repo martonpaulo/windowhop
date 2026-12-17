@@ -61,14 +61,14 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   `CGVirtualDisplay` class to create a temporary 2x display (Decided on [#116](https://github.com/martonpaulo/windowhop/issues/116)). AX attribute *strings* not in headers (e.g. `AXFullScreen`) are fine.
   For the same reason, so are the undeclared `com.apple.screenIsLocked` /
   `com.apple.screenIsUnlocked` names observed through the public
-  `DistributedNotificationCenter` (`Engine/SessionMonitor.swift`); if they stop firing,
+  `DistributedNotificationCenter` (`WindowHopAccessibility/SessionMonitor.swift`); if they stop firing,
   behavior falls back to not knowing the lock state (Decided on [#38](https://github.com/martonpaulo/windowhop/issues/38)).
 - **Every release runs on macOS 26.0 and later** (Decided on [#201](https://github.com/martonpaulo/windowhop/issues/201)). Only the owner raises the
   minimum; the SDK that builds the app may be newer. A macOS 27 API goes behind `#available`,
   with a macOS 26 path that a test covers on CI's macOS 26 runner.
   `scripts/verify-minimum-macos.sh` refuses a packaged app that needs more.
 - **Screen Recording is opt-in only**: ScreenCaptureKit may be used exclusively in
-  `Engine/PreviewProvider.swift` (validate.sh enforces this), only during an open
+  `WindowHopCapture/PreviewProvider.swift` (validate.sh enforces this), only during an open
   session in Window Previews mode, never idle-capturing, never persisting images.
   App Icons mode (the default) must always work without the permission.
 - **No polling while idle.** Observe events (AXObserver, KVO, notifications). Bounded
@@ -98,7 +98,7 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   Switcher (see `WindowHopKit/PanelPlacement.swift`).
 - All shortcut strings render through `WindowHopKit/ShortcutFormatter` — never hardcode a
   second representation of the same key.
-- All UI dimensions come from `UI/DesignTokens.swift` — no hardcoded sizes,
+- All UI dimensions come from `WindowHopUI/DesignTokens.swift` — no hardcoded sizes,
   insets, radii, or font sizes in views. A user-chosen dimension is the one exception: its
   default lives in `Preferences.Defaults`, its bounds in its Kit `PointSetting`, and views read
   it from `Preferences`, never from a token or a literal ([#142](https://github.com/martonpaulo/windowhop/issues/142)).
@@ -135,15 +135,12 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
     gain ([#100](https://github.com/martonpaulo/windowhop/issues/100)).
   - Every file outside the Kit imports it explicitly (`import WindowHopKit`), never
     through `@_exported import`.
-- `WindowHopCore` (`Sources/WindowHopCore/`) holds `Engine/`, `Input/`, `UI/` and `App/`
-  and depends on `WindowHopKit` and Sparkle; `Tests/WindowHopCoreTests/` covers it.
-- `Engine/` — AX integration: `TrackedApp`/`TrackedWindow`, `WindowStore` (main-thread
-  source of truth), `AXNotificationRouter` (AX thread → reads queue → main).
-- `Input/` — `EventTap` (tap thread; modes off/watching/sessionHeld/sessionSticky/
-  passthrough) and `SwitcherController` (main-thread orchestration).
-- `UI/` — AppKit switcher panel (horizontal large-icon tiles, pooled); SwiftUI
-  Settings/onboarding; native shortcut recorder.
-- `App/` — lifecycle and `UpdateManager` (Sparkle; only starts from a real bundle).
+- The Mac modules are one per system service, one for the views and `WindowHopCore` to connect them;
+  [architecture.md](architecture.md) has the table. A new system call goes in the adapter of its
+  service, and a view gets it through a port, never by importing the adapter.
+- `WindowStore` is the main-thread source of truth; `AXNotificationRouter` carries AX events from
+  their thread through the reads queue to main. `EventTap` has the modes off, watching,
+  sessionHeld, sessionSticky and passthrough; `SwitcherController` runs the session on main.
 
 Threading: AX reads/actions on `BackgroundWork` queues, never the main thread; state
 mutation and UI on main only. The Swift 6 language mode checks this: main-thread owners

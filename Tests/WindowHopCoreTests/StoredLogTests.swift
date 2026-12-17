@@ -1,8 +1,10 @@
 import Foundation
 import OSLog
 import Testing
+import WindowHopSupport
+import WindowHopTestSupport
 
-@testable import WindowHopCore
+@testable import WindowHopAccessibility
 
 /// This process's stored messages, read back from the system log. `body`'s own are the
 /// ones after those already there: an entry's date can be earlier than a `Date()` taken
@@ -51,7 +53,9 @@ extension SharedAppState {
         @Test func anUnavailableSessionIsStoredOnceAtEachEnd() async throws {
             let isolated = try IsolatedPreferences()
             defer { isolated.remove() }
-            let store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
+            let store = WindowStore(
+                preferences: isolated.preferences,
+                evictPreview: { _ in })
             let stored = try await StoredLog.notices {
                 for isUsable in [true, false, false, true, true] { store.storeSessionChange(isUsable: isUsable) }
             }

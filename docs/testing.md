@@ -42,7 +42,7 @@ Swift Testing runs suites in parallel, where XCTest ran one test at a time:
 
 - A suite that drives AppKit or other process-wide state (windows and key status,
   `UserDefaults.standard`, the default notification center, the main run loop) is nested
-  in `SharedAppState` (`Tests/WindowHopCoreTests/SharedAppState.swift`), which is
+  in `SharedAppState`, which each test target declares, which is
   `.serialized`: its suites run one test at a time, setup to teardown.
 - `ShortcutFormatter.keyLabels` is process-wide. A test that installs a layout runs on
   the main actor and restores the ANSI table before it returns, and every suite that
@@ -52,7 +52,7 @@ Swift Testing runs suites in parallel, where XCTest ran one test at a time:
   is tested in `WindowHopCoreTests` ([#191](https://github.com/martonpaulo/windowhop/issues/191)).
 - Setup is the suite's `init`; teardown is the `deinit` of a `final class` suite.
 - A test that needs its own `UserDefaults` suite makes it with `TestDefaults`
-  (`Tests/WindowHopTestSupport/`, shared by both test targets) and calls `remove()` in
+  (`Tests/WindowHopTestSupport/`, shared by every test target) and calls `remove()` in
   teardown; `IsolatedPreferences` wraps it. The suite name is an absolute path under
   `$TMPDIR/windowhop-tests/`. A suite named without a path leaks
   `~/Library/Preferences/<name>.plist`, and no teardown can prevent it: cfprefsd writes
@@ -268,7 +268,7 @@ title, to paste into an issue. When the pane does not explain the missing window
    /usr/bin/log show --last 48h --style compact --predicate 'subsystem == "com.martonpaulo.windowhop"'
    ```
 
-   `Log.StoredEvent` (`Sources/WindowHopCore/App/Log.swift`) is the only place that stores a
+   `Log.StoredEvent` (`Sources/WindowHopSupport/Log.swift`) is the only place that stores a
    message. A new one must be rare and hold numbers only.
 
 5. Follow an observer step by step. With the stream from step 2 running, activate

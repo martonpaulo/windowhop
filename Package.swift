@@ -29,7 +29,7 @@ var targets: [Target] = [
     module(name: "WindowHopKit"),
     // test-only: the one place a test makes a UserDefaults suite (#129)
     .target(
-        name: "WindowHopTestSupport", path: "Tests/WindowHopTestSupport", swiftSettings: swiftSettings),
+        name: "WindowHopTestSupport", dependencies: ["WindowHopKit"], path: "Tests/WindowHopTestSupport", swiftSettings: swiftSettings),
     moduleTests(
         name: "WindowHopKitTests", dependencies: ["WindowHopKit"],
         // AeroSpace's MIT-licensed AX dump corpus, imported verbatim (UPSTREAM.md)
@@ -42,12 +42,31 @@ var targets: [Target] = [
         // the one approved runtime dependency: automatic updates
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.0")
     ]
+    let sparkle: Target.Dependency = .product(name: "Sparkle", package: "Sparkle")
     targets += [
+        // the AppKit values the modules below share: the log, the queues, a switcher entry
+        module(name: "WindowHopSupport", dependencies: ["WindowHopKit"]),
+        // one module per system service
+        module(name: "WindowHopAccessibility", dependencies: ["WindowHopKit", "WindowHopSupport"]),
+        module(name: "WindowHopCapture", dependencies: ["WindowHopKit", "WindowHopSupport"]),
+        module(name: "WindowHopKeyboard", dependencies: ["WindowHopKit", "WindowHopSupport"]),
+        module(name: "WindowHopLoginItem", dependencies: ["WindowHopKit"]),
+        module(name: "WindowHopUpdates", dependencies: ["WindowHopKit", "WindowHopSupport", sparkle]),
+        // the views; they reach a system service only through a port they own
+        module(name: "WindowHopUI", dependencies: ["WindowHopKit", "WindowHopSupport"]),
+        // the composition root and the session controller
         module(
-            name: "WindowHopCore", dependencies: ["WindowHopKit", .product(name: "Sparkle", package: "Sparkle")]),
+            name: "WindowHopCore",
+            dependencies: [
+                "WindowHopAccessibility", "WindowHopCapture", "WindowHopKeyboard", "WindowHopKit",
+                "WindowHopLoginItem", "WindowHopSupport", "WindowHopUI", "WindowHopUpdates",
+            ]),
         .executableTarget(
             name: "WindowHop",
-            dependencies: ["WindowHopKit", "WindowHopCore", .product(name: "Sparkle", package: "Sparkle")],
+            dependencies: [
+                "WindowHopAccessibility", "WindowHopCapture", "WindowHopCore", "WindowHopKit",
+                "WindowHopSupport", "WindowHopUI", "WindowHopUpdates", sparkle,
+            ],
             path: "Sources/WindowHop",
             swiftSettings: swiftSettings,
             linkerSettings: [
@@ -56,7 +75,19 @@ var targets: [Target] = [
             ]
         ),
         moduleTests(
-            name: "WindowHopCoreTests", dependencies: ["WindowHopKit", "WindowHopCore"]),
+            name: "WindowHopAccessibilityTests",
+            dependencies: ["WindowHopAccessibility", "WindowHopKit", "WindowHopSupport"]),
+        moduleTests(
+            name: "WindowHopCaptureTests", dependencies: ["WindowHopCapture", "WindowHopKit", "WindowHopSupport"]),
+        moduleTests(name: "WindowHopKeyboardTests", dependencies: ["WindowHopKeyboard", "WindowHopKit"]),
+        moduleTests(name: "WindowHopUITests", dependencies: ["WindowHopKit", "WindowHopSupport", "WindowHopUI"]),
+        // several modules together: the store, the snapshots and the windows that show them
+        moduleTests(
+            name: "WindowHopCoreTests",
+            dependencies: [
+                "WindowHopAccessibility", "WindowHopCapture", "WindowHopCore", "WindowHopKit",
+                "WindowHopSupport", "WindowHopUI",
+            ]),
     ]
 #endif
 

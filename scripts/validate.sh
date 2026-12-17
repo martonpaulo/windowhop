@@ -62,8 +62,8 @@ else
     pass "no legacy screen capture"
 fi
 if grep -rln "ScreenCaptureKit\|SCShareableContent\|SCScreenshotManager" Sources/ 2>/dev/null \
-    | grep -v "Sources/WindowHopCore/Engine/PreviewProvider.swift"; then
-    fail "ScreenCaptureKit used outside Engine/PreviewProvider.swift"
+    | grep -v "Sources/WindowHopCapture/PreviewProvider.swift"; then
+    fail "ScreenCaptureKit used outside WindowHopCapture/PreviewProvider.swift"
 else
     pass "ScreenCaptureKit confined to the preview provider"
 fi

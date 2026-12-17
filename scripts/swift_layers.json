@@ -10,17 +10,35 @@
    ]
   },
   {
-   "name": "mac",
-   "targets": ["WindowHopCore"],
-   "may_depend_on": ["logic"]
+   "name": "support",
+   "targets": ["WindowHopSupport"],
+   "may_depend_on": ["logic"],
+   "forbidden_imports": ["SwiftUI", "Carbon", "ScreenCaptureKit", "ServiceManagement", "Sparkle", "WebKit"]
+  },
+  {
+   "name": "adapter",
+   "targets": [
+    "WindowHopAccessibility", "WindowHopCapture", "WindowHopKeyboard", "WindowHopLoginItem", "WindowHopUpdates"
+   ],
+   "may_depend_on": ["logic", "support"],
+   "forbidden_imports": ["SwiftUI"]
+  },
+  {
+   "name": "ui",
+   "targets": ["WindowHopUI"],
+   "may_depend_on": ["logic", "support"],
+   "forbidden_imports": ["ApplicationServices", "Carbon", "ScreenCaptureKit", "ServiceManagement", "Sparkle", "WebKit"]
   },
   {
    "name": "app",
-   "targets": ["WindowHop"],
-   "may_depend_on": ["logic", "mac"]
+   "targets": ["WindowHopCore", "WindowHop"],
+   "may_depend_on": ["logic", "support", "adapter", "ui", "app"]
   }
  ],
- "adapters": ["mac"],
+ "adapters": ["adapter"],
  "helpers": {"module": "target", "moduleTests": "test"},
- "allowed": []
+ "allowed": [
+  ["W4", "WindowHopCoreTests", "WindowHopAccessibility", "integration: the real window store feeds the panel, the snapshots and Diagnostics"],
+  ["W4", "WindowHopCoreTests", "WindowHopCapture", "integration: the real preview provider feeds the panel and drops a closed window's image"]
+ ]
 }

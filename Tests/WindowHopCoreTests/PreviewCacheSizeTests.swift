@@ -1,19 +1,23 @@
 import AppKit
 import Testing
+import WindowHopCore
+import WindowHopKit
+import WindowHopSupport
+import WindowHopTestSupport
 
-@testable import WindowHopCore
-@testable import WindowHopKit
+@testable import WindowHopCapture
+@testable import WindowHopUI
 
 extension SharedAppState {
     /// The cache keeps the canvas size each snapshot was captured for, so a
     /// Thumbnail size change never shows an old, smaller image stretched (#140).
     @MainActor
     final class PreviewCacheSizeTests {
-        private var isolated: IsolatedPreferences!
+        private var isolated: IsolatedPreviews!
         private var previews: PreviewProvider { isolated.previews }
 
         init() throws {
-            isolated = try IsolatedPreferences()
+            isolated = try IsolatedPreviews()
         }
 
         isolated deinit {

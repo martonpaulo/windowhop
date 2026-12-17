@@ -1,8 +1,13 @@
 import AppKit
 import Testing
+import WindowHopCore
+import WindowHopKit
+import WindowHopSupport
+import WindowHopTestSupport
 
-@testable import WindowHopCore
-@testable import WindowHopKit
+@testable import WindowHopAccessibility
+@testable import WindowHopCapture
+@testable import WindowHopUI
 
 extension SharedAppState {
     /// A removed window's stable id must never outlive it in the preview cache.
@@ -10,7 +15,7 @@ extension SharedAppState {
     /// drive the real entry points and observe the provider's cache.
     @MainActor
     final class PreviewEvictionTests {
-        private var isolated: IsolatedPreferences!
+        private var isolated: IsolatedPreviews!
         private var previews: PreviewProvider { isolated.previews }
         private var store: WindowStore!
         private var window: NSWindow!
@@ -19,8 +24,10 @@ extension SharedAppState {
             canvasWidth: CGFloat(Preferences.Defaults.thumbnailWidth))
 
         init() throws {
-            isolated = try IsolatedPreferences()
-            store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
+            isolated = try IsolatedPreviews()
+            store = WindowStore(
+                preferences: isolated.preferences,
+                evictPreview: { [previews = isolated.previews] in previews.evict($0) })
             window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
                 styleMask: [.titled, .closable, .miniaturizable],
@@ -127,7 +134,7 @@ extension SharedAppState {
     /// if any hidden, collapsed, or ended view still retains it.
     @MainActor
     final class PreviewViewReleaseTests {
-        private var isolated: IsolatedPreferences!
+        private var isolated: IsolatedPreviews!
         private var preferences: Preferences { isolated.preferences }
         private var previews: PreviewProvider { isolated.previews }
         private var seeded: [AnyHashable] = []
@@ -135,7 +142,7 @@ extension SharedAppState {
             canvasWidth: CGFloat(Preferences.Defaults.thumbnailWidth))
 
         init() throws {
-            isolated = try IsolatedPreferences()
+            isolated = try IsolatedPreviews()
             preferences.appearanceMode = .windowPreviews
         }
 

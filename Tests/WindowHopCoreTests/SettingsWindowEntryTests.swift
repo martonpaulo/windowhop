@@ -1,8 +1,10 @@
 import AppKit
 import Testing
-
-@testable import WindowHopCore
-@testable import WindowHopKit
+import WindowHopAccessibility
+import WindowHopCapture
+import WindowHopKit
+import WindowHopTestSupport
+import WindowHopUI
 
 extension SharedAppState {
     /// The own-Settings-window exception: it appears exactly once while open,
@@ -11,13 +13,15 @@ extension SharedAppState {
     /// lifecycle via the notifications the store observes.
     @MainActor
     final class SettingsWindowEntryTests {
-        private var isolated: IsolatedPreferences!
+        private var isolated: IsolatedPreviews!
         private var store: WindowStore!
         private var window: NSWindow!
 
         init() throws {
-            isolated = try IsolatedPreferences()
-            store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
+            isolated = try IsolatedPreviews()
+            store = WindowStore(
+                preferences: isolated.preferences,
+                evictPreview: { [previews = isolated.previews] in previews.evict($0) })
             window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
                 styleMask: [.titled, .closable, .miniaturizable],

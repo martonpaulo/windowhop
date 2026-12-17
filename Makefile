@@ -36,14 +36,14 @@ help: ## List the targets
 build: ## Build (CONFIGURATION=debug|release); fails on any warning
 	scripts/fail-on-warnings.sh -- swift build -c $(CONFIGURATION)
 
-test: ## Every test; fails on any warning or a leaked test defaults suite
-	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test
+test: test-kit test-mac ## Every test; fails on any warning or a leaked test defaults suite
 
 test-kit: ## The tests that need no Mac, on macOS or Linux (#191)
 	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test --filter '$(KIT_TESTS)'
 
+# One at a time: AppKit state is process-wide, and Xcode 26's SwiftPM runs every target in one process.
 test-mac: ## The tests that need a Mac
-	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test --skip '$(KIT_TESTS)'
+	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test --no-parallel --skip '$(KIT_TESTS)'
 
 # Both tools read the repository-root .swiftlint.yml and .swift-format, which are unchanged
 # copies of the shared Workbench files; --strict turns every warning into a failure.

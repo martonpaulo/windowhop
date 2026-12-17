@@ -9,7 +9,7 @@ import Foundation
 /// capture, because a session can also end while the screenshot is in flight.
 ///
 /// The rule lives here, free of any capture framework, so both boundaries are
-/// provable without touching the screen. `Engine/PreviewProvider` supplies the
+/// provable without touching the screen. `WindowHopCapture/PreviewProvider` supplies the
 /// real lookup, capture and delivery stages.
 public enum ExpandedCaptureFlow {
     public enum Outcome: Equatable, Sendable {

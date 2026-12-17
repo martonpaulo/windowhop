@@ -1,6 +1,10 @@
 import AppKit
-import WindowHopCore
+import WindowHopAccessibility
+import WindowHopCapture
 import WindowHopKit
+import WindowHopSupport
+import WindowHopUI
+import WindowHopUpdates
 
 /// Development/QA harness, reachable only through explicit flags on the binary.
 /// - `--demo-switcher [--dark]`: renders the switcher panel with sample rows,
@@ -43,6 +47,7 @@ enum DebugHarness {
                 preferences: preferences,
                 applyAutomaticUpdateChecks: { _ in }),
             updateManager: UpdateManager(preferences: preferences),
+            system: .live,
             setShortcutRecordingActive: { _ in },
             evictPreviews: {},
             diagnostics: diagnostics)
@@ -616,7 +621,7 @@ enum DebugHarness {
         let preferences = makePreferences()
         let store = WindowStore(
             preferences: preferences,
-            previews: PreviewProvider(preferences: preferences))
+            evictPreview: { [previews = PreviewProvider(preferences: preferences)] in previews.evict($0) })
         store.start()
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
             let snapshotStart = Date()
@@ -685,7 +690,7 @@ enum DebugHarness {
         BackgroundWork.start()
         let preferences = makePreferences()
         let previews = PreviewProvider(preferences: preferences)
-        let store = WindowStore(preferences: preferences, previews: previews)
+        let store = WindowStore(preferences: preferences, evictPreview: { [previews = previews] in previews.evict($0) })
         store.start()
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             let items = store.snapshot()
@@ -862,7 +867,7 @@ extension DebugHarness {
         let code = "com.microsoft.VSCode"
         return items(from: [
             DemoRow(
-                "windowhop — Sources/WindowHopCore/UI/SwitcherTileView.swift — Visual Studio Code",
+                "windowhop — Sources/WindowHopUI/SwitcherTileView.swift — Visual Studio Code",
                 "Code", code, nil, nil, false),
             DemoRow(
                 "windowhop — Sources/WindowHopKit/AppearanceOptions.swift — Visual Studio Code",

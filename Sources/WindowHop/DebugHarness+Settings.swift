@@ -1,6 +1,7 @@
 import AppKit
-import WindowHopCore
+import WindowHopCapture
 import WindowHopKit
+import WindowHopUI
 
 extension DebugHarness {
     /// Every Settings render, in order.

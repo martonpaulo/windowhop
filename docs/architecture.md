@@ -1,34 +1,34 @@
 # WindowHop architecture
 
-Four layers, one direction of knowledge: UI and Input know the Core; the Core knows nothing
-about AppKit or AX.
+Modules with one direction of knowledge: the views and the system adapters know the Kit and never
+each other; the Kit knows nothing about AppKit or Accessibility ([#191](https://github.com/martonpaulo/windowhop/issues/191)).
 
-The Core is its own SwiftPM library target, `WindowHopKit` (`Sources/WindowHopKit/`), with no
-package dependencies. `WindowHopCore` (`Sources/WindowHopCore/`: `Engine/`, `Input/`, `UI/`,
-`App/`) depends on it and on Sparkle, and every file that uses a Kit type says
-`import WindowHopKit`. The compiler therefore enforces the direction of knowledge: a Kit file
-cannot name an Engine, Input, UI or App type. `scripts/validate.sh` enforces the Kit import
-allowlist recorded in [patterns.md](patterns.md) (Foundation, CoreGraphics value types, Observation,
-Synchronization) and rejects AX, `NSWorkspace` and ScreenCaptureKit references in
-the Kit. Tests follow the same split: `WindowHopKitTests` depends only on the Kit, and
-`WindowHopCoreTests` covers the integration layers. The Kit and its tests also build and run on
-Linux ([#191](https://github.com/martonpaulo/windowhop/issues/191)), so CI tests them there and `Package.swift` declares the other modules on macOS only. Both also depend on
-`WindowHopTestSupport`, a test-only Foundation target that owns throwaway `UserDefaults`
-suites (docs/testing.md).
+| Module | Holds | May depend on |
+| :--- | :--- | :--- |
+| `WindowHopKit` | every rule, model and setting: session state, eligibility, tab groups, order, shortcuts, the event tap's decisions, `Preferences`, and the `SystemAccess` port | nothing |
+| `WindowHopSupport` | AppKit values the Mac modules share: `SwitcherItem`, `DisplayRegistry`, `BackgroundWork`, `Log` | Kit |
+| `WindowHopAccessibility` | Accessibility: `WindowStore`, `AXNotificationRouter`, `TrackedApp`, `TrackedWindow`, `WindowActions`, `SessionMonitor`, the permission | Kit, Support |
+| `WindowHopCapture` | ScreenCaptureKit: `PreviewProvider`, the Screen Recording permission | Kit, Support |
+| `WindowHopKeyboard` | the event tap and Carbon: `EventTap`, `KeyboardLayout`, `SystemShortcuts` | Kit, Support |
+| `WindowHopLoginItem` | ServiceManagement: `LoginItem` | Kit |
+| `WindowHopUpdates` | Sparkle: `UpdateManager`, `UpdateAlertSizer` | Kit, Support |
+| `WindowHopUI` | every view: the switcher panel and its tiles, Settings, onboarding, the menus, `DesignTokens` | Kit, Support |
+| `WindowHopCore` | the composition root, `AppDelegate`, and the session controller, `SwitcherController` | all |
+| `WindowHop` | `main.swift` and the debug harness | all |
 
-```
-┌──────────── UI ────────────┐  SwitcherPanel + SwitcherTileView (AppKit),
-│                            │  Settings/Onboarding (SwiftUI), ShortcutRecorderControl,
-│                            │  StatusItemController
-├────────── Input ───────────┤  EventTap (tap thread) → SwitcherController (main)
-├────────── Engine ──────────┤  WindowStore ← AXNotificationRouter ← TrackedApp observers
-│                            │  WindowActions, AccessibilityPermission, LoginItem
-├─────────── App ────────────┤  AppDelegate lifecycle, UpdateManager (Sparkle)
-└──── Core (WindowHopKit) ───┘  SwitcherState, WindowEligibility, TabGroupResolver,
-                                MRUOrder, TitleResolver, PersistentShortcut, Preferences,
-                                ExpandedPreviewSession, SpaceMembership, ObserverLifecycle
-                                (pure, unit-tested)
-```
+A view reaches a system service only through a port: `SystemAccess` (permissions, login item, macOS
+shortcuts), `PreviewCache` and `Updater` (`WindowHopUI/ViewPorts.swift`), and `DiagnosticsSource`.
+`WindowHopCore/SystemAccess+Live.swift` connects the ports to the adapters.
+
+The compiler enforces the direction, and `scripts/swift_layers.py` fails a dependency or an import that
+`scripts/swift_layers.json` does not allow. `scripts/validate.sh` also enforces the Kit import allowlist
+recorded in [patterns.md](patterns.md). What one Mac module shows another is `package`, so the app has no
+public interface to keep.
+
+Each module with behavior of its own has a test target named after it, over fakes; `WindowHopCoreTests`
+joins the real store, snapshots and windows. The Kit and its tests also build and run on Linux, so CI tests
+them there, and `Package.swift` declares the other modules on macOS only. The tests share
+`WindowHopTestSupport`, which owns throwaway `UserDefaults` suites (docs/testing.md).
 
 ## Contents
 
@@ -300,7 +300,7 @@ through plain AppKit.
    recover from missed key-up events. Sticky sessions have no such timer — modifier
    release means nothing there; only Return/Space/click/Escape end them.
 
-The shortcut recorder in Settings (`UI/ShortcutRecorderControl`) stays custom rather than
+The shortcut recorder in Settings (`WindowHopUI/ShortcutRecorderControl`) stays custom rather than
 adopting a library such as KeyboardShortcuts
 ([#74](https://github.com/martonpaulo/windowhop/issues/74)). Adopting one would override
 three recorded rules: Sparkle is the only runtime dependency, `WindowHopKit/ShortcutFormatter` is the
@@ -312,7 +312,7 @@ place against the custom control. Revisit this only by first amending the depend
 
 Shortcut labels follow the keyboard layout; bindings do not. A recorded shortcut stores and
 matches the physical key code. `ShortcutFormatter` names printable keys through its
-`KeyLabelSource` seam: the app installs `Engine/KeyboardLayout` at launch (Text Input
+`KeyLabelSource` seam: the app installs `WindowHopKeyboard/KeyboardLayout` at launch (Text Input
 Sources + `UCKeyTranslate`, main thread only), while tests, the render harness and any
 failed translation use the fixed ANSI table in `KeyCodeNames`. Special keys (Tab, Return,
 Space, arrows, F-keys…) never consult the layout. The recorder refreshes its title on
@@ -321,7 +321,7 @@ Space, arrows, F-keys…) never consult the layout. The recorder refreshes its t
 Conflict knowledge for a recorded chord has one owner, `WindowHopKit/ShortcutConflicts.swift`
 (`PersistentShortcut.assessCapture`): accept, reject with a named reason (reserved by
 macOS, standard app command), or confirm (an enabled macOS shortcut). Its inputs are
-fixtures in tests; in the app, `Engine/SystemShortcuts` reads the enabled symbolic hotkeys
+fixtures in tests; in the app, `WindowHopKeyboard/SystemShortcuts` reads the enabled symbolic hotkeys
 with the read-only `CopySymbolicHotKeys` at capture time, and `ShortcutRecorderField` shows
 the reason inline or the confirmation sheet. The load path never re-assesses a stored chord.
 
@@ -336,17 +336,17 @@ pieces with one responsibility each:
   connected resolves to the pointer display, and the result is never empty while any
   display exists. `SwitcherGridCapacity` owns the grid math both a single panel and a
   mirrored group need.
-- `Engine/DisplayRegistry.swift` — the only code touching `NSScreen`/CoreGraphics.
+- `WindowHopSupport/DisplayRegistry.swift` — the only code touching `NSScreen`/CoreGraphics.
   Displays are read live at session start, so nothing is cached and nothing observes
   them while WindowHop is idle. Identity is the display UUID rather than
   `CGDirectDisplayID`, which is reassigned across reconnects. `NSScreen.main` is
   deliberately unused: it misreports the active screen with a fullscreen app or when
   `screensHaveSeparateSpaces` is off (see `UPSTREAM.md`).
-- `UI/SwitcherPanelGroup.swift` — one `SwitcherPanel` per target display, presenting
+- `WindowHopUI/SwitcherPanelGroup.swift` — one `SwitcherPanel` per target display, presenting
   the same command surface `SwitcherController` used against a single panel. Callbacks
   are index-based, so which panel a click came from never reaches the controller.
   The group, not each panel, posts the selection announcement
-  (`UI/SelectionAnnouncer.swift`), so one selection speaks once on any number of displays.
+  (`WindowHopUI/SelectionAnnouncer.swift`), so one selection speaks once on any number of displays.
 
 Mirrored panels are identical by construction. They share one grid derived from the
 most constrained target display, because `SwitcherState` tracks a single column count
@@ -363,7 +363,7 @@ unaffected by placement.
 
 Fixed-size tiles in one of three appearances (Settings → Appearance; changing it
 applies on the next session, no restart). The panel's padding around the tile grid is the
-`panelPadding` preference, 8–40 pt, equal on all four sides; `UI/SwitcherPanelGeometry.swift`
+`panelPadding` preference, 8–40 pt, equal on all four sides; `WindowHopKit/SwitcherPanelGeometry.swift`
 lays out the grid for both the panel and the Settings miniature ([#142](https://github.com/martonpaulo/windowhop/issues/142)):
 
 - **App Icons** (default): an application icon dominates a compact tile. The icon is
@@ -403,7 +403,7 @@ lays out the grid for both the panel and the Settings miniature ([#142](https://
   and loaded content all reuse that surface, geometry, badge anchor, and corner radius.
 
 Every tile keeps a 13 pt title and the reserved 11 pt tab-count line so nothing
-shifts as data arrives (all dimensions from `UI/DesignTokens.swift`). Titles
+shifts as data arrives (all dimensions from `WindowHopUI/DesignTokens.swift`). Titles
 wrap to two lines; a single-line title centers vertically in the same fixed
 zone. A title that needs more is cut at its end by AppKit, or, with the `titleTruncation`
 preference at Middle or Start, shortened by `WindowHopKit/TitleElision` around one "…" to

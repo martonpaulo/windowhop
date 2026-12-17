@@ -42,7 +42,7 @@ public enum TileCaptureResult<Image> {
 /// delayed, coalesced retry for the failures that may pass on their own.
 ///
 /// Free of any capture framework, so attempt counts, cancellation and recovery
-/// are provable with fakes. `Engine/PreviewProvider` supplies the real stages.
+/// are provable with fakes. `WindowHopCapture/PreviewProvider` supplies the real stages.
 @MainActor
 public enum TileCaptureFlow {
     // Ten parameters: each stage is its own injected seam, so the flow is provable
