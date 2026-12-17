@@ -506,6 +506,16 @@ public final class Preferences {
         didSet { defaults.set(firstLaunchCompleted, forKey: Key.firstLaunchCompleted.rawValue) }
     }
 
+    /// Where Settings keeps its last pane. No setting: Restore Defaults leaves it.
+    public static let settingsPaneKey = "settingsSelectedPaneIdentifier"
+
+    /// The stable identifier of the pane that Settings showed last. It lives with the
+    /// settings, so the debug harness and the tests never touch the person's own (#205).
+    public var settingsPaneIdentifier: String? {
+        get { defaults.string(forKey: Self.settingsPaneKey) }
+        set { defaults.set(newValue, forKey: Self.settingsPaneKey) }
+    }
+
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         // before anything reads a key: move the unversioned names once

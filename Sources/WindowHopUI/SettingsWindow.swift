@@ -266,9 +266,9 @@ enum SettingsPane: String, CaseIterable {
 
 /// Toolbar-style panes with SF Symbols; the selected pane persists across launches.
 package final class SettingsTabViewController: NSTabViewController {
-    /// Stores the pane's stable identifier, so adding or reordering panes never
+    /// Keeps the pane's stable identifier, so adding or reordering panes never
     /// reopens Settings on a different one.
-    package static let selectedPaneKey = "settingsSelectedPaneIdentifier"
+    private let preferences: Preferences
 
     /// The size of every pane, and so of the window's content (#203).
     var paneSize = SettingsPaneSize.fitting(usableHeight: NSScreen.main?.visibleFrame.height) {
@@ -276,6 +276,7 @@ package final class SettingsTabViewController: NSTabViewController {
     }
 
     init(_ dependencies: SettingsDependencies) {
+        preferences = dependencies.preferences
         super.init(nibName: nil, bundle: nil)
         tabStyle = .toolbar
         // no crossfade/slide: pane switches are instant (Reduce Motion friendly)
@@ -290,7 +291,7 @@ package final class SettingsTabViewController: NSTabViewController {
             addTabViewItem(item)
         }
         applyPaneSize()
-        if let saved = UserDefaults.standard.string(forKey: Self.selectedPaneKey),
+        if let saved = preferences.settingsPaneIdentifier,
             let pane = SettingsPane(savedIdentifier: saved)
         {
             select(pane)
@@ -318,7 +319,7 @@ package final class SettingsTabViewController: NSTabViewController {
     override package func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
         guard let identifier = tabViewItem?.identifier as? String else { return }
-        UserDefaults.standard.set(identifier, forKey: Self.selectedPaneKey)
+        preferences.settingsPaneIdentifier = identifier
     }
 }
 

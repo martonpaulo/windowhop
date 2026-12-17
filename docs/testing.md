@@ -180,6 +180,9 @@ session would capture from, without requesting, keeping, or writing any image. I
 fastest check for "this window shows another window's preview": stack several windows of
 one browser at the same size and confirm every line resolves to its own title.
 
+The harness keeps its settings in a domain of its own under `$TMPDIR`, also from a packaged build: it
+never reads or writes yours ([#205](https://github.com/martonpaulo/windowhop/issues/205)).
+
 `--render-ui` produces synthetic, privacy-safe PNGs for:
 
 - App Icons, Window Previews and List in Light and Dark Mode, List also with long titles,
@@ -312,7 +315,8 @@ with `verify-update-continuity.sh`, sign the candidate ZIP with
 `scripts/sign-update.sh --archive <zip>`, which runs the resolved package's `sign_update`
 (the same release as the embedded framework; never a separately downloaded copy), serve a local appcast, and run the old
 bundle's `--updater-e2e` binary. Never put an ad-hoc or development-signed app in the
-update feed.
+update feed. Sparkle keeps its own keys (`SU…`) in the bundle's settings domain, so with the app's
+real bundle identifier this run changes them for the installed app too.
 
 ## Published screenshots
 

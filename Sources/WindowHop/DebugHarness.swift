@@ -33,7 +33,9 @@ enum DebugHarness {
 
     static func makePreferences(suite: String = preferencesSuiteName) -> Preferences {
         UserDefaults.standard.removePersistentDomain(forName: suite)
-        return Preferences(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        // never the standard domain instead: in a packaged build it is the person's own
+        guard let defaults = UserDefaults(suiteName: suite) else { fatalError("no settings domain \(suite)") }
+        return Preferences(defaults: defaults)
     }
 
     /// The Settings content over the harness's own settings, with an updater
@@ -41,13 +43,16 @@ enum DebugHarness {
     private static func makeSettingsDependencies(
         _ preferences: Preferences, diagnostics: DiagnosticsSource = .fixed(demoDiagnosticsApps())
     ) -> SettingsDependencies {
-        SettingsDependencies(
+        var system = SystemAccess.live
+        // the real one asks macOS and records that in the person's own settings
+        system.screenRecording.request = {}
+        return SettingsDependencies(
             preferences: preferences,
             restorer: SettingsDefaultsRestorer(
                 preferences: preferences,
                 applyAutomaticUpdateChecks: { _ in }),
             updateManager: UpdateManager(preferences: preferences),
-            system: .live,
+            system: system,
             setShortcutRecordingActive: { _ in },
             evictPreviews: {},
             diagnostics: diagnostics)

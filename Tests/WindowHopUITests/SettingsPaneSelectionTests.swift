@@ -10,9 +10,7 @@ extension SharedAppState {
     /// a plain show keeps whichever pane was last selected.
     @MainActor
     final class SettingsPaneSelectionTests {
-        private static let selectedPaneKey = "settingsSelectedPaneIdentifier"
         private var autosaveName = ""
-        private var savedSelection: Any?
         private var windows: [NSWindow] = []
         private var isolated: IsolatedPreferences!
 
@@ -20,8 +18,6 @@ extension SharedAppState {
             _ = NSApplication.shared
             isolated = try IsolatedPreferences()
             autosaveName = "WindowHopSettingsPaneTest-\(UUID().uuidString)"
-            savedSelection = UserDefaults.standard.object(forKey: Self.selectedPaneKey)
-            UserDefaults.standard.set(SettingsPane.general.rawValue, forKey: Self.selectedPaneKey)
         }
 
         isolated deinit {
@@ -33,7 +29,6 @@ extension SharedAppState {
             isolated.remove()
             isolated = nil
             UserDefaults.standard.removeObject(forKey: "NSWindow Frame \(autosaveName)")
-            UserDefaults.standard.set(savedSelection, forKey: Self.selectedPaneKey)
         }
 
         private func makeController() -> SettingsWindowController {
@@ -68,7 +63,20 @@ extension SharedAppState {
             let controller = makeController()
             let tabs = try prepare(controller, selecting: .about)
             #expect(tabs.selectedPane == .about)
-            #expect(UserDefaults.standard.string(forKey: Self.selectedPaneKey) == "about")
+            #expect(isolated.defaults.string(forKey: "settingsSelectedPaneIdentifier") == "about")
+        }
+
+        /// The debug harness shows every pane over its own settings. In a packaged
+        /// build the standard domain is the person's own, and it was written (#205).
+        @Test func showingAPaneNeverTouchesTheStandardDomain() throws {
+            let key = "settingsSelectedPaneIdentifier"
+            let before = UserDefaults.standard.object(forKey: key)
+            UserDefaults.standard.set("switcher", forKey: key)
+            defer { UserDefaults.standard.set(before, forKey: key) }
+            let tabs = try prepare(makeController(), selecting: nil)
+            #expect(tabs.selectedPane == .general, "the saved pane of another domain is not read")
+            for pane in SettingsPane.allCases { tabs.select(pane) }
+            #expect(UserDefaults.standard.string(forKey: key) == "switcher")
         }
 
         @Test func aboutEntryPointSwitchesAnAlreadyOpenWindow() throws {
@@ -78,12 +86,12 @@ extension SharedAppState {
         }
 
         @Test func aPaneSavedByTwoPointZeroOpensWhereItsControlsMoved() throws {
-            UserDefaults.standard.set("windows", forKey: Self.selectedPaneKey)
+            isolated.preferences.settingsPaneIdentifier = "windows"
             #expect(try prepare(makeController(), selecting: nil).selectedPane == .switcher)
         }
 
         @Test func aSavedAppearancePaneReopensOnAppearance() throws {
-            UserDefaults.standard.set("appearance", forKey: Self.selectedPaneKey)
+            isolated.preferences.settingsPaneIdentifier = "appearance"
             #expect(try prepare(makeController(), selecting: nil).selectedPane == .appearance)
         }
 

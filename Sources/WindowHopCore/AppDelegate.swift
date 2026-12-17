@@ -92,7 +92,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
             // the Settings window state: AppKit's frame autosave and the selected pane
             extraNames: [
                 "NSWindow Frame \(SettingsWindowController.defaultFrameAutosaveName)",
-                SettingsTabViewController.selectedPaneKey,
+                Preferences.settingsPaneKey,
             ])
     }
 
