@@ -626,6 +626,7 @@ main {
 
 :root {
   --copy-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Crect x='5' y='5' width='9' height='9' rx='2'/%3E%3Cpath d='M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5'/%3E%3C/svg%3E");
+  --trophy-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8'/%3E%3Cpath fill='black' d='M18 2H6v7a6 6 0 0 0 12 0Z'/%3E%3C/svg%3E");
   --copied-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E");
 }
 
@@ -1573,6 +1574,20 @@ h1 {
 
 .compare-table thead .is-ours {
   color: var(--accent);
+}
+
+/* A trophy before the product's own column name; the name already says whose it is. */
+.compare-table thead .is-ours::before {
+  content: "";
+  display: inline-block;
+  width: 1.375em;
+  height: 1.375em;
+  margin-right: var(--space-2xs);
+  vertical-align: -0.3em;
+  background: currentColor;
+  -webkit-mask: var(--trophy-glyph) center / contain no-repeat;
+  mask: var(--trophy-glyph) center / contain no-repeat;
+  forced-color-adjust: preserve-parent-color;
 }
 
 .yes,
