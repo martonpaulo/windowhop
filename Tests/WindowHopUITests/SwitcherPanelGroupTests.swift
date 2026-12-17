@@ -322,7 +322,7 @@ extension SharedAppState {
             announcements = []
 
             // the selected window vanishes: the controller keeps the old index,
-            // which the state machine clamps (SwitcherController.refreshDuringSession)
+            // which the state machine clamps (SwitcherSession.windowsChanged)
             let survivors = list.filter { $0.id != list[state.selectedIndex].id }
             _ = state.listChanged(itemCount: survivors.count, preferredIndex: nil)
             group.update(items: survivors, selectedIndex: state.selectedIndex)

@@ -40,6 +40,12 @@ public struct SwitcherItem {
     }
 }
 
+extension SwitcherItem: SwitcherEntry {
+    public var hasWindow: Bool { window != nil }
+}
+
+extension Timer: SwitcherTimer {}
+
 /// The window an entry stands for, as the capture module needs to find it. The
 /// accessibility module's `TrackedWindow` is the one implementation.
 @MainActor

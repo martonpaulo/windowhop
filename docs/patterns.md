@@ -139,7 +139,8 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   service, and a view gets it through a port, never by importing the adapter.
 - `WindowStore` is the main-thread source of truth; `AXNotificationRouter` carries AX events from
   their thread through the reads queue to main. `EventTap` has the modes off, watching,
-  sessionHeld, sessionSticky and passthrough; `SwitcherController` runs the session on main.
+  sessionHeld, sessionSticky and passthrough; `SwitcherSession` (Kit) runs the
+  session on main, and a new step goes there with a test; `SwitcherController` only connects it to the Mac.
 
 Threading: AX reads/actions on `BackgroundWork` queues, never the main thread; state
 mutation and UI on main only. The Swift 6 language mode checks this: main-thread owners

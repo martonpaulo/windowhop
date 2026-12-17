@@ -5,7 +5,7 @@ each other; the Kit knows nothing about AppKit or Accessibility ([#191](https://
 
 | Module | Holds | May depend on |
 | :--- | :--- | :--- |
-| `WindowHopKit` | every rule, model and setting: session state, eligibility, tab groups, order, shortcuts, the event tap's decisions, `Preferences`, and the `SystemAccess` port | nothing |
+| `WindowHopKit` | every rule, model and setting: the steps and state of a session, which windows it lists, eligibility, tab groups, order, shortcuts, the event tap's decisions, `Preferences`, and the ports `SystemAccess` and `SwitcherSessionHost` | nothing |
 | `WindowHopSupport` | AppKit values the Mac modules share: `SwitcherItem`, `DisplayRegistry`, `BackgroundWork`, `Log` | Kit |
 | `WindowHopAccessibility` | Accessibility: `WindowStore`, `AXNotificationRouter`, `TrackedApp`, `TrackedWindow`, `WindowActions`, `SessionMonitor`, the permission | Kit, Support |
 | `WindowHopCapture` | ScreenCaptureKit: `PreviewProvider`, the Screen Recording permission | Kit, Support |
@@ -13,7 +13,7 @@ each other; the Kit knows nothing about AppKit or Accessibility ([#191](https://
 | `WindowHopLoginItem` | ServiceManagement: `LoginItem` | Kit |
 | `WindowHopUpdates` | Sparkle: `UpdateManager`, `UpdateAlertSizer` | Kit, Support |
 | `WindowHopUI` | every view: the switcher panel and its tiles, Settings, onboarding, the menus, `DesignTokens` | Kit, Support |
-| `WindowHopCore` | the composition root, `AppDelegate`, and the session controller, `SwitcherController` | all |
+| `WindowHopCore` | the composition root, `AppDelegate`, and `SwitcherController`, which gives the Kit's session its windows, panels, previews and timers | all |
 | `WindowHop` | `main.swift` and the debug harness | all |
 
 A view reaches a system service only through a port: `SystemAccess` (permissions, login item, macOS
@@ -268,14 +268,17 @@ through plain AppKit.
    passes, so ⌃⌥ VoiceOver commands reach assistive technology whichever tap sees them
    first. Exceptions: the switcher trigger keeps stepping, and ⌘, needs ⌘. An Open
    WindowHop chord built from ⌃⌥ still owns ⌃⌥ keys in its sticky session.
-3. `SwitcherController` (main) feeds events into the pure `SwitcherState` machine
+3. `SwitcherSession` (Kit, main actor) holds every step of a session. It reaches the Mac only
+   through `SwitcherSessionHost`, which `SwitcherController` implements, so the steps are tested on
+   Linux with plain values. It feeds events into the pure `SwitcherState` machine
    (phases: inactive → held/sticky → confirming) and executes the returned commands:
-   show/select on the panel, activate/close via `WindowActions`, cancel.
+   show/select on the panels, activate, ask to close, cancel.
    The session's `SwitcherScope` (all windows, or one pid) lives in `SwitcherState`: set
    when a session opens, kept through stepping, reconciliation and a close confirmation,
    and back to all windows when it ends. A current-app trigger reads
    `NSWorkspace.frontmostApplication` once on main and every snapshot of that session,
-   `WindowStore.snapshot(scope:)`, filters by that pid before eligibility.
+   `WindowStore.snapshot(scope:)`, filters by that pid before eligibility
+   (`WindowHopKit/SwitcherList.swift`).
    A held session starts at once (input interception, modifier-release activation) but
    draws its panels only after the `SwitcherRevealDelay` preference (default 150 ms),
    through one session-scoped timer; ending the session first invalidates it, so a quick
@@ -298,7 +301,7 @@ through plain AppKit.
    changes, the new target is announced once. An entry that briefly loses its
    location metadata while Spaces update is retained rather than removed, which is distinct
    from appending a new one (`WindowHopKit/SessionListReconciler.swift`, and
-   `SwitcherController.shouldPreserveAcrossLocationRefresh`).
+   `SwitcherList.survivesLocationRefresh`).
 6. While a **held** session runs, a 0.5 s timer cross-checks `NSEvent.modifierFlags`,
    for the session's own hold modifier (`EventTap.sessionHoldModifier`), to
    recover from missed key-up events. Sticky sessions have no such timer — modifier
@@ -543,7 +546,7 @@ session by the pure `PreviewAvailability` (in `WindowHopKit`), not by the pooled
 refresh, retitle, or reorder keeps a failed or permission-blocked card static instead of
 resetting it to a loading pulse that no capture would ever end.
 
-After the configured dwell, `SwitcherController` asks the provider for a current snapshot
+After the configured dwell, `SwitcherSession` has the controller ask the provider for a current snapshot
 of the selected id and presents it in `ExpandedPreviewView`. Both the dwell request and
 asynchronous result carry session/target generations; navigating or closing invalidates
 them. This path is snapshot-only and has no reference to `WindowActions.activate`.

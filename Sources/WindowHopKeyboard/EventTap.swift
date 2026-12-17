@@ -79,7 +79,7 @@ public final class EventTap {
     }
 
     /// See `EventTapInterceptionState.beginAppTabsSession`.
-    package func beginAppTabsSession() -> Bool {
+    public func beginAppTabsSession() -> Bool {
         tapThreadState.withLock { $0.interception.beginAppTabsSession() }
     }
 
@@ -247,3 +247,5 @@ let eventTapCallback: CGEventTapCallBack = { _, type, event, userInfo in
     return Unmanaged<EventTap>.fromOpaque(userInfo).takeUnretainedValue()
         .handle(type: type, event: event)
 }
+
+extension EventTap: SwitcherKeys {}

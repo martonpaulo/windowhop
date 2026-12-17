@@ -8,7 +8,13 @@ extension WindowStore {
     static func outcome(
         of window: TrackedWindow, policy: WindowInclusionPolicy, activeScreen: NSScreen?
     ) -> WindowEligibility.Outcome {
-        let state = WindowDisplayState(
+        WindowEligibility.outcome(
+            isActual: window.isActual, displayState(of: window, activeScreen: activeScreen), policy: policy)
+    }
+
+    /// What the display rules need to know about `window` right now.
+    static func displayState(of window: TrackedWindow, activeScreen: NSScreen?) -> WindowDisplayState {
+        WindowDisplayState(
             isMinimized: window.isMinimized,
             isAppHidden: window.app?.isHidden ?? false,
             // own AX windows are never tracked (own pid is excluded); the only
@@ -19,7 +25,6 @@ extension WindowStore {
             isPictureInPicture: window.isPictureInPicture ?? false,
             isOnCurrentSpace: window.isOnCurrentSpace,
             isOnActiveDisplay: activeScreen.map { window.isOn(screen: $0) } ?? true)
-        return WindowEligibility.outcome(isActual: window.isActual, state, policy: policy)
     }
 
     /// Every tracked app with its observer's state and its windows' outcomes under

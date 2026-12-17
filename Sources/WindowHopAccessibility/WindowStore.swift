@@ -595,39 +595,41 @@ public final class WindowStore {
     // MARK: - Snapshot
 
     /// The visible, ordered switcher list under the current settings, limited
-    /// to `scope`. Scoping happens before eligibility, so the trace and the
-    /// collision labels see only the entries in scope.
+    /// to `scope`. `SwitcherList` holds the rules; this reads the windows.
     public func snapshot(scope: SwitcherScope = .allWindows) -> [SwitcherItem] {
         resolveFloatingWindows()
         let policy = preferences.windowInclusionPolicy
         let showTabCounts = preferences.showTabCounts
         let activeScreen = NSScreen.main
-        let tracked = windows.filter { scope.includes(processID: $0.processID) }
-        var counts = WindowCounts()
-        let visible = tracked.filter { window in
-            let result = Self.outcome(of: window, policy: policy, activeScreen: activeScreen)
-            counts.add(result)
-            return result == .shown
+        let list = SwitcherList.build(
+            windows.map { window in
+                ListedWindow(
+                    id: window.stableId, appID: window.app.map(ObjectIdentifier.init),
+                    processID: window.processID, title: window.title, documentPath: window.documentPath,
+                    isActual: window.isActual, state: Self.displayState(of: window, activeScreen: activeScreen))
+            }, scope: scope, policy: policy)
+        traceSnapshot(list.counts)
+        return list.entries.compactMap { entry in
+            windowsById[entry.id].map { window in
+                SwitcherItem(
+                    id: window.stableId, window: window, title: window.title, displayTitle: entry.displayTitle,
+                    appName: window.appName, icon: window.appIcon,
+                    tabCount: showTabCounts ? window.tabCount : nil)
+            }
         }
-        traceSnapshot(counts)
-        // collisions are judged among the entries actually shown
-        let labels = CollisionLabel.labels(
-            for: visible.map { window in
-                CollisionLabel.Entry(
-                    appId: window.app.map(ObjectIdentifier.init),
-                    title: window.title,
-                    documentPath: window.documentPath)
-            })
-        return zip(visible, labels).map { window, label in
-            SwitcherItem(
-                id: window.stableId,
-                window: window,
-                title: window.title,
-                displayTitle: label,
-                appName: window.appName,
-                icon: window.appIcon,
-                tabCount: showTabCounts ? window.tabCount : nil)
-        }
+    }
+
+    /// See `SwitcherList.survivesLocationRefresh`; never for a window that is gone.
+    package func survivesLocationRefresh(_ item: SwitcherItem) -> Bool {
+        guard let window = item.trackedWindow, tracks(item) else { return false }
+        return SwitcherList.survivesLocationRefresh(
+            isActual: window.isActual, Self.displayState(of: window, activeScreen: nil),
+            policy: preferences.windowInclusionPolicy)
+    }
+
+    /// Whether the window behind `item` is still tracked.
+    package func tracks(_ item: SwitcherItem) -> Bool {
+        item.trackedWindow.map { windowsById[$0.stableId] === $0 } ?? false
     }
 
     /// Title-free snapshot trace (#38): how many windows are tracked, shown, judged
