@@ -21,8 +21,9 @@ that folder's common directory must be this checkout's. In Python code that star
 string literal that is or begins with `gh` is judged with the literals after it. A `gh api` write to an issue or its
 comments (a method other than GET, or a field) is refused with the script that owns the step. On a match it writes the
 owning script and its usage line to stderr and exits 2, the status Claude Code documents as a
-block. Anything else passes, an unreadable payload or another tool
-included: the guard keeps agents on the scripts, it is not a security boundary.
+block. An unreadable map, GitHub tool list or payload also exits 2 with one stderr line (#2325), so a
+broken guard never passes silently. Anything else passes, another tool included: the guard keeps
+agents on the scripts, it is not a security boundary.
 
 A `gh` help request (`-h` or `--help` before any `--`, and not the value of the option before it)
 only prints help, so it passes.
@@ -32,7 +33,9 @@ agent is refused and `rg` named instead, because it reads ignored build folders 
 `.build` and takes minutes where `rg` takes under a second (#686). Only the typed command is judged,
 never a script file or program it runs, so a project script that uses `grep -r` still runs. One
 whose paths are all regular files reads nothing more than a plain `grep`, so it passes (#773); a
-typed `cd` before it moves the folder those paths resolve from (#816).
+typed `cd` before it moves the folder those paths resolve from (#816). A lone `grep -r PATTERN [PATH...]`
+whose options and pattern mean the same to `rg` is not refused but run as that `rg` call, through the hook's
+`updatedInput`, with one line saying so (#2864); any other form is refused as above.
 
 A second rule needs no row either: a typed `git commit --no-verify` (or `-n`, or a prefix of
 `--no-verify` git accepts, such as `--no-verif`), `git push --no-verify` or
@@ -70,7 +73,15 @@ text and a here-document with a quoted delimiter are data and pass; an unquoted 
 body expands, so it is read. The refusal names the plain form: a pipe to `xargs`, one `x=$(cmd)`
 on its own, a file the Write tool wrote, a literal path.
 
-A command prefixed with `SKD_ALLOW_RAW="<reason>"` passes after the owner approved it; the guard
+An eighth: a typed launch of Chrome, Chrome for Testing or Chromium with `--headless` that lacks
+`--use-mock-keychain` or `--password-store=basic` is refused, since macOS then asks the owner's
+keychain for confidential information; `headless.mjs` in bench-owner-inbox passes both (#2762).
+
+A ninth, with no bypass: a typed `gh pr merge` with `-d` or `--delete-branch` (also in a cluster such
+as `-md`) is refused, because gh then removes the linked worktree that holds the head branch, an
+agent's working folder included; the merge's approval is not that removal's (#2704).
+
+A command prefixed with `BENCH_ALLOW_RAW="<reason>"` passes after the owner approved it; the guard
 appends the time, directory, reason and command to `.scratch/raw-command-bypass.log` in the
 Skill Deck checkout this script belongs to, never under `HOME` (#704), which `bench doctor` reports
 until each entry becomes an issue that extends the script. A bypass of a rule no script will ever
@@ -102,18 +113,25 @@ LIB = HERE.parent if HERE.name == "hooks" else HERE
 sys.path[:0] = [str(HERE), str(LIB)]  # hooks/ first: LIB holds the forwarders of its modules
 sys.dont_write_bytecode = True  # a hook leaves no __pycache__ in the tree it runs from
 from hook_output import error as hook_error, refuse, unreadable  # one form for every hook (#1679)
+try:  # the bypass's old spelling still counts (#705); a copy without the table takes the new one alone
+    from legacy_env import spellings
+except ImportError:
+    def spellings(name: str) -> tuple[str, ...]:
+        return (name,)
 try:  # a hook never fails on its state folder: a copy of this script alone keeps its own (#1214)
-    from state_home import scratch
+    from state_home import scratch, data
 except ImportError:
     def scratch(root: Path) -> Path:
         return root / ".scratch"
+    data = None
 
 MAP = LIB / "raw-commands.tsv"
 GITHUB_TOOLS = LIB / "github-write-tools.tsv"
 # `mcp__<server>__<tool>`: a tool name holds no `__`, so the server is everything before the last one.
 MCP_TOOL = re.compile(r"mcp__(?P<server>.+)__(?P<tool>[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)*)")
 SKILLS = LIB.parents[1] / "skills"
-BYPASS = "SKD_ALLOW_RAW"
+BYPASS = "BENCH_ALLOW_RAW"
+BYPASSES = spellings(BYPASS)  # the name, then its old spelling (#705)
 # Skill Deck's own state, so it lives in this checkout's scratch folder (#704).
 LOG = scratch(SKILLS.parent) / "raw-command-bypass.log"
 SEPARATORS = set(";&|()\n")
@@ -187,15 +205,49 @@ MERGE = {
              "level-high bench-backlog lane after a passing bench-issue-review "
              "(bench-github-publishing, references/issue-closure.md, #476, #712)",
 }
+# gh 2.x's `pr merge --delete-branch` removes a linked worktree that holds the head branch, an agent's
+# working folder included (#2704), so no bypass lets it through: a merge's approval is not a removal's.
+DELETE_BRANCH = {
+    "script": None,
+    "usage": "merge without -d/--delete-branch; delete the remote branch with the lease form in "
+             "bench-cleanup's references/remote-actions.md, and the local one only once no worktree holds it (#2704)",
+}
 PROCESS = {
     "script": None,
     "usage": 'the PID captured when the task started: `kill -0 "$pid"` to check it, `wait "$pid"` to wait '
              'for it, `kill "$pid"` to stop it; `pgrep -x NAME` to check that a program runs (#747)',
 }
+# Chrome binaries, by file name in any case: the launch sites of headless.mjs and the builds Playwright and
+# Puppeteer download (`chrome-linux64/chrome`, `chrome-headless-shell`, the macOS app bundles, #2762).
+CHROME_NAMES = {"google chrome", "google chrome for testing", "google chrome canary", "google chrome beta",
+                "chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "google-chrome-beta",
+                "chrome", "chrome-headless-shell", "headless_shell"}
+# Without both, a headless Chrome on macOS asks the owner's keychain for confidential information (#1797, #2762).
+CHROME_KEYCHAIN_FLAGS = ("--use-mock-keychain", "--password-store=basic")
+HEADLESS_CHROME = {
+    "script": None,
+    "usage": "`node skills/bench-owner-inbox/scripts/headless.mjs`, which drives headless Chrome with both flags; "
+             "or add `--use-mock-keychain --password-store=basic` to the launch",
+}
 WAITER = {
     "script": None,
     "usage": "run the work itself in the background, or nothing: the harness wakes you when your own "
              "background command ends (#876)",
+}
+# Reproducible build output moved to the Trash keeps its space until the Trash is emptied, which a lane
+# cannot do (#2596): the folder names, and the direct delete to use instead.
+BUILD_OUTPUT = {".build", ".build.noindex", "DerivedData"}
+TRASH_BUILD = {
+    "script": None,
+    "usage": "`rm -rf` with the folder's literal path, or `python3 skills/bench-backlog/scripts/clean_builds.py "
+             "--checkout .`, which deletes every idle build folder of the repository's worktrees",
+}
+# The setting that lets an agent empty the owner's Trash through the Workbench app is his alone (#2596).
+OWNER_SETTING_NAMES = {"mac.agent_trash", "agent_trash"}
+OWNER_SETTING = {
+    "script": None,
+    "usage": "leave it to the owner, who turns it on in Workbench › Settings › General › Trash; until then "
+             "`app_check.py empty-trash` adds one Inbox card",
 }
 # Shell forms Claude Code's own parser cannot read, so it asks for a confirmation that bypass mode
 # does not skip, and an unattended run waits on it for hours (#1405): each with its plain form.
@@ -235,7 +287,7 @@ ZSH_FLAG = set("(=~^")
 # `$=x`, `$~x`, `$^x`: the same split or flag on a bare name.
 ZSH_SPLIT = re.compile(r"\$[=~^][A-Za-z_][A-Za-z0-9_]*")
 SLEEP_FLOOR = 60  # seconds a lone background `sleep` may last (#1344)
-# Shell words before a command that set a variable, as `SKD_ALLOW_RAW="..." sleep 600`.
+# Shell words before a command that set a variable, as `BENCH_ALLOW_RAW="..." sleep 600`.
 ASSIGNMENT = re.compile(r"""([A-Za-z_][A-Za-z0-9_]*)=("[^"]*"|'[^']*'|\S*)\s+""")
 WAITERS = SKILLS / "bench-backlog" / "scripts"
 # pgrep and pkill short options whose value is the rest of the word or the next word (BSD and procps).
@@ -250,6 +302,7 @@ SIGNAL_WORDS = {name for sig in signal.Signals if sig.name.startswith("SIG")
 # Rules no script will ever own: their bypass is the owner's approval, kept as a record (#773).
 OWNER_RULES = {id(HOOKS): "hook skip", id(FORCE): "force push", id(MERGE): "merge",
                id(PROCESS): "process by name", id(WAITER): "background waiter",
+               id(TRASH_BUILD): "build output to the Trash", id(HEADLESS_CHROME): "headless chrome", id(OWNER_SETTING): "owner setting",
                **{id(row): "prompting shell form" for row in PROMPT_FORMS.values()}}
 GLOB = re.compile(r"[*?\[]")
 
@@ -297,12 +350,64 @@ def script_path(relative: str) -> str:
     return f"skills/{relative} in a martonpaulo/workbench checkout (this repository carries a copy of the guard)"
 
 
+def ready_command(shown: str, row: dict) -> str | None:
+    """The owning script's command for the same write, ready to run, or None when the refused command does
+    not name every value it needs (#2752). shortcut: only a comment from a body file; add a form when a
+    refusal of another write shows the agent retyping it."""
+    try:
+        words = shlex.split(shown)
+    except ValueError:
+        return None
+    repo = body = None
+    rest = []
+    i = 1
+    while i < len(words):
+        word = words[i]
+        if word in ("-R", "--repo", "-F", "--body-file") and i + 1 < len(words):
+            if word in ("-R", "--repo"):
+                repo = words[i + 1]
+            else:
+                body = words[i + 1]
+            i += 2
+            continue
+        if word.startswith(("--repo=", "--body-file=")):
+            key, _, value = word.partition("=")
+            repo, body = (value, body) if key == "--repo" else (repo, value)
+        elif word.startswith("-"):
+            return None  # a flag this form does not carry over, such as --body or --edit-last
+        else:
+            rest.append(word)
+        i += 1
+    try:
+        kind, verb, number = rest
+    except ValueError:
+        return None
+    if not (row.get("script", "").endswith("publish.py") and kind in ("issue", "pr") and verb == "comment"
+            and number.isdigit() and body and body != "-"):
+        return None
+    where = f" --repo {shlex.quote(repo)}" if repo else ""
+    return f"python3 {shlex.quote(script_path(row['script']))} comment{where} --number {number} < {shlex.quote(body)}"
+
+
+def short_entries(relative: str | None) -> list[str]:
+    """The `bench` short entries that run this script (#2754); none for a row without a script, or in a copy
+    of the guard without verbs.py."""
+    if not relative:
+        return []
+    try:
+        import verbs
+    except ImportError:
+        return []
+    return verbs.short_of(relative.rsplit("/", 1)[-1])
+
+
 def mcp_refusal(tool_name: str, row: dict) -> str:
     lines = [f"Refused: `{tool_name}` writes to GitHub without the sensitive-data scan and the read-back (#1211)."]
     if row["script"]:
         lines.append(f"  script: {script_path(row['script'])}")
     lines += [
         f"  usage:  {row['usage']}",
+        *(f"  short:  {entry}" for entry in short_entries(row["script"])),
         "Run that instead, in the shell; an MCP write has no bypass. If the script cannot do this step,",
         "ask the owner, and report it in martonpaulo/workbench (bench-github-publishing, section 15).",
     ]
@@ -480,10 +585,28 @@ def tracked(root: Path, resolved: Path) -> bool:
         return False
 
 
+def install_root() -> Path | None:
+    """The folder `bench sync` installs Workbench into, as `cmd-sync.sh` `install_dir` names it:
+    BENCH_INSTALL_ROOT, else `state_home.data()/install`; None for a copy without `state_home`."""
+    for name in spellings("BENCH_INSTALL_ROOT"):
+        if os.environ.get(name):
+            return Path(os.environ[name]).expanduser().resolve()
+    return (data(os.environ) / "install").resolve() if data else None
+
+
+def installed_skill(resolved: Path) -> bool:
+    """Under `skills/` of an installed tree, `<install>/<sha>/skills/` (`current` resolves to one): the
+    owner-only folder the deny rules keep, so a project's copy of this guard trusts what it names (#2758)."""
+    root = install_root()
+    if root is None or not resolved.is_relative_to(root):
+        return False
+    return resolved.relative_to(root).parts[1:2] == ("skills",)
+
+
 def own_script(resolved: Path) -> bool:
     """Under the skills folder, or a committed, unchanged file under the scripts folder (#848, #852), of this
-    checkout or of a linked worktree of the same repository (#717)."""
-    if resolved.is_relative_to(SKILLS):
+    checkout or of a linked worktree of the same repository (#717), or under an installed tree's skills (#2758)."""
+    if resolved.is_relative_to(SKILLS) or installed_skill(resolved):
         return True
     root = next((parent for parent in resolved.parents if (parent / ".git").exists()), None)
     if root is None:
@@ -680,6 +803,60 @@ def recursive_grep(words: list[str], cwd: str | None = ".") -> bool:
     return cwd is None or not paths or not all(plain_file(path, cwd) for path in paths)
 
 
+# grep's short options that `rg` reads the same way, and the `rg` option each becomes (None: rg already does it).
+GREP_AS_RG = {"r": None, "R": None, "I": None, "E": None, "n": "-n", "i": "-i", "l": "-l", "c": "-c", "w": "-w",
+              "F": "-F", "H": "-H", "o": "-o", "v": "-v", "h": "--no-filename", "s": "--no-messages"}
+GREP_LONG_AS_RG = {"--recursive": None, "--line-number": "-n", "--ignore-case": "-i", "--files-with-matches": "-l",
+                   "--count": "-c", "--word-regexp": "-w", "--fixed-strings": "-F", "--extended-regexp": None}
+SHELL_SYNTAX = re.compile(r"[|&;<>()$`\n\\]|[*?\[~]")  # anything the rewrite could not requote exactly
+BASIC_REGEX_ONLY = re.compile(r"[\\+?|{}()]")  # grep's basic syntax reads these as plain text, rg's as operators
+
+
+def rg_rewrite(command: str) -> str | None:
+    """The `rg` call that does exactly what the lone recursive `grep` COMMAND does, else None (#2864).
+
+    Exact means: the whole command is one `grep` with only options in `GREP_AS_RG`, one pattern that
+    reads the same in `rg`'s syntax (a basic-syntax pattern holds no operator character; `-E` none
+    with a backslash), and paths with no glob or `~`, so requoting them changes nothing.
+    """
+    if SHELL_SYNTAX.search(command):
+        return None
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return None
+    if not words or words[0] != "grep":
+        return None
+    options: list[str] = []
+    operands: list[str] = []
+    extended = fixed = False
+    for word in words[1:]:
+        if word.startswith("--") and word != "--":
+            if word not in GREP_LONG_AS_RG:
+                return None
+            letter = {"--extended-regexp": "E", "--fixed-strings": "F"}.get(word, "")
+            converted = [GREP_LONG_AS_RG[word]]
+            extended, fixed = extended or letter == "E", fixed or letter == "F"
+        elif word.startswith("-") and word != "-":
+            if any(letter not in GREP_AS_RG for letter in word[1:]):
+                return None
+            extended, fixed = extended or "E" in word, fixed or "F" in word
+            converted = [GREP_AS_RG[letter] for letter in word[1:]]
+        else:
+            operands.append(word)
+            continue
+        options += [option for option in converted if option]
+    if len(operands) < 1 or operands[0].startswith("-"):
+        return None
+    pattern, paths = operands[0], operands[1:]
+    if (not fixed and not extended and BASIC_REGEX_ONLY.search(pattern)) or (extended and "\\" in pattern):
+        return None
+    if any(path.startswith("-") for path in paths):
+        return None
+    # No path: grep -r reads the folder, but rg with no path reads a piped stdin, so the folder is named.
+    return " ".join(["rg", *dict.fromkeys(options), "--", shlex.quote(pattern), *map(shlex.quote, paths or ["."])])
+
+
 def plain_file(path: str, cwd: str) -> bool:
     """Whether `path` is an existing regular file, a link to a directory not included.
 
@@ -870,6 +1047,35 @@ def merges(words: list[str]) -> bool:
 
 # `gh pr merge` options that take the next word as their value.
 MERGE_VALUE = {"-b", "--body", "-F", "--body-file", "-t", "--subject", "--match-head-commit", "-A", "--author-email"}
+# Their short letters, whose value is the rest of a cluster such as `-mbtext`.
+MERGE_VALUE_LETTERS = set("bFtA")
+
+
+def merge_deletes_branch(words: list[str]) -> bool:
+    """Whether a typed `gh pr merge` deletes the branch: `-d`, `--delete-branch` or `--delete-branch=true`,
+    also in a short cluster such as `-md`, never a flag's value (#2704)."""
+    if not merges(words):
+        return False
+    rest, skip = without_repo(words[1:]), False
+    for word in rest:
+        if skip:
+            skip = False
+            continue
+        if word == "--":
+            return False
+        if word in MERGE_VALUE:
+            skip = True
+        elif word == "--delete-branch" or word.startswith("--delete-branch="):
+            if word.split("=", 1)[-1].lower() not in {"false", "0", "f"}:
+                return True
+        elif word.startswith("-") and not word.startswith("--"):
+            for place, letter in enumerate(word[1:], start=1):
+                if letter == "d":
+                    return True
+                if letter in MERGE_VALUE_LETTERS:
+                    skip = place == len(word) - 1  # `-mb TEXT`: the value is the next word
+                    break
+    return False
 PULL_URL = re.compile(r"^https://github\.com/([^/]+/[^/]+)/pull/(\d+)/?$")
 
 
@@ -978,6 +1184,35 @@ def by_name(words: list[str]) -> bool:
     return full or (name == "pkill" and bool(patterns))
 
 
+def headless_chrome(words: list[str]) -> bool:
+    """A Chrome, Chrome for Testing or Chromium launch with `--headless` that lacks `--use-mock-keychain` or
+    `--password-store=basic` (#2762). A launch inside a Node or Python program is not seen."""
+    if not words or Path(words[0]).name.lower() not in CHROME_NAMES:
+        return False
+    if not any(word == "--headless" or word.startswith("--headless=") for word in words[1:]):
+        return False
+    return not all(flag in words[1:] for flag in CHROME_KEYCHAIN_FLAGS)
+
+
+def trashes_build(words: list[str]) -> bool:
+    """`trash` of a build folder, or `mv` of one into a Trash (#2596): the Trash frees no space."""
+    if not words:
+        return False
+    name = os.path.basename(words[0])
+    args = [word for word in words[1:] if not word.startswith("-")]
+    if name == "mv" and len(args) >= 2 and ".Trash" in Path(args[-1]).parts:
+        args = args[:-1]
+    elif name != "trash":
+        return False
+    return any(os.path.basename(arg.rstrip("/")) in BUILD_OUTPUT for arg in args)
+
+
+def sets_owner_setting(words: list[str]) -> bool:
+    """A `set` of the setting that lets agents empty the Trash, through any of its commands (#2596).
+    shortcut: a direct write of its store file is not seen; extend when an agent is seen doing it."""
+    return "set" in words and any(word in OWNER_SETTING_NAMES for word in words)
+
+
 def background_waiter(command: str) -> tuple[str, str] | None:
     """(the command shown, the bypass reason) when a background command only waits (#1344), else
     None. `waiters.py` is bench-backlog's definition, shared with `lane_watch.py`; when it cannot
@@ -995,7 +1230,7 @@ def background_waiter(command: str) -> tuple[str, str] | None:
         found = ASSIGNMENT.match(body)
         if not found:
             break
-        if found[1] == BYPASS:
+        if found[1] in BYPASSES:
             reason = found[2].strip("\"'").strip()
         body = body[found.end():].lstrip()
     if not waiters.is_waiter(body):
@@ -1149,7 +1384,7 @@ def expansion_forms(text: str, body: bool = False) -> list[tuple[str, str]]:
     return found
 
 
-LEADING_BYPASS = re.compile(r"""\s*(?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|\S*)\s+)*?%s=("[^"]*"|'[^']*'|\S*)""" % BYPASS)
+LEADING_BYPASS = re.compile(r"""\s*(?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|\S*)\s+)*?(?:%s)=("[^"]*"|'[^']*'|\S*)""" % "|".join(BYPASSES))
 
 
 def segments(text: str) -> list[str]:
@@ -1178,8 +1413,13 @@ def segments(text: str) -> list[str]:
     return [part for part in found + [text[start:]] if part.strip()]
 
 
+def bypass_reason(assignments: dict[str, str]) -> str:
+    """The bypass reason among a command's leading assignments, under either spelling (#705), else ""."""
+    return next((assignments[name].strip() for name in BYPASSES if assignments.get(name, "").strip()), "")
+
+
 def segment_bypass(segment: str) -> str:
-    """The `SKD_ALLOW_RAW` reason among the segment's own leading assignments, else ""."""
+    """The `BENCH_ALLOW_RAW` reason among the segment's own leading assignments, else ""."""
     found = LEADING_BYPASS.match(segment)
     return found.group(1).strip("\"'").strip() if found else ""
 
@@ -1207,12 +1447,42 @@ def prompt_forms(command: str, typed: list[list[str]]) -> list[tuple[str, str, s
     found += [(form, shown, everywhere) for form, shown in expansion_forms("\n".join(bodies), body=True)]
     for words in typed:
         assignments, rest = strip_prefix(words)
-        reason = assignments.get(BYPASS, "").strip()
+        reason = bypass_reason(assignments)
         if rest and rest[0] == "eval":
             found.append(("eval", " ".join(rest), reason))
         elif rest and Path(rest[0]).name == "rm" and any("$" in word or GLOB.search(word) for word in rest[1:]):
             found.append(("rm", " ".join(rest), reason))
     return found
+
+
+REWRITES: dict[str, str | None] = {}  # shown text of a prompting form -> the command rewritten without it (#2865)
+
+
+def prompt_rewrite(form: str, shown: str, command: str, cwd: str) -> str | None:
+    """The whole COMMAND with a form Claude Code's parser asks about replaced, when a mechanical rewrite
+    exists, else None: a backtick becomes `$(...)`; `rm` with a glob that matches becomes `trash` with the paths
+    written out. A variable, a zsh flag, a nested expansion and `eval` have none: they need a different shape."""
+    if form == "backtick" and shown.startswith("`") and shown.endswith("`") and len(shown) > 2:
+        inner = shown[1:-1]
+        if "$(" not in inner and "\\" not in inner and "`" not in inner and shown in command:
+            return command.replace(shown, "$(%s)" % inner, 1)
+    if form == "rm" and "\n" not in command and not any(char in command for char in "|&;<>()$`"):
+        try:
+            words = shlex.split(command)
+        except ValueError:
+            return None
+        if not words or Path(words[0]).name != "rm":
+            return None
+        paths: list[str] = []
+        for word in words[1:]:
+            if word.startswith("-"):
+                continue
+            matches = sorted(glob.glob(str(Path(cwd, word).expanduser()))) if GLOB.search(word) else [word]
+            if not matches:
+                return None
+            paths += matches if not GLOB.search(word) or word.startswith(("/", "~")) else [os.path.relpath(match, cwd) for match in matches]
+        return "trash " + " ".join(shlex.quote(path) for path in paths) if paths else None
+    return None
 
 
 def verdict(command: str, rows: list[dict], cwd: str | None = None,
@@ -1228,6 +1498,7 @@ def verdict(command: str, rows: list[dict], cwd: str | None = None,
         refused.append((waited[0], WAITER))
     typed = simple_commands(command)
     for form, shown, reason in prompt_forms(command, typed):
+        REWRITES[shown] = prompt_rewrite(form, shown, command, cwd or os.getcwd())
         if reason:
             bypassed.append((shown, reason, OWNER_RULES[id(PROMPT_FORMS[form])]))
         else:
@@ -1246,15 +1517,24 @@ def verdict(command: str, rows: list[dict], cwd: str | None = None,
             row = HOOKS
         if row is None and index < len(typed) and force_push(rest, folder or cwd or os.getcwd()):
             row = FORCE
+        if row is None and index < len(typed) and merge_deletes_branch(rest):
+            refused.append((" ".join(shlex.quote(word) for word in rest), DELETE_BRANCH))  # no bypass (#2704)
+            continue
         if row is None and index < len(typed) and merges(rest) \
                 and not cloud_dependabot_merge(rest, folder or cwd):
             row = MERGE
         if row is None and index < len(typed) and by_name(rest):
             row = PROCESS
+        if row is None and index < len(typed) and headless_chrome(rest):
+            row = HEADLESS_CHROME
+        if row is None and index < len(typed) and trashes_build(rest):
+            row = TRASH_BUILD
+        if row is None and index < len(typed) and sets_owner_setting(rest):
+            row = OWNER_SETTING
         if row is None:
             continue
         shown = " ".join(shlex.quote(word) for word in rest)
-        reason = assignments.get(BYPASS, "").strip()
+        reason = bypass_reason(assignments)
         if reason:
             bypassed.append((shown, reason, OWNER_RULES.get(id(row), "")))
         else:
@@ -1297,10 +1577,37 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
                 f"  instead: {row['usage']}",
             ]
             continue
+        if row is DELETE_BRANCH:
+            lines += [
+                f"Refused: `{shown}` deletes the local branch, and gh removes the worktree that holds it"
+                " first, even one an agent works in (#2704). No bypass lets it through.",
+                f"  instead: {row['usage']}",
+            ]
+            continue
         if row is PROCESS:
             lines += [
                 f"Refused: `{shown}` finds processes by name, which can match another lane's process or"
                 " your own shell (#747, #1344).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
+        if row is HEADLESS_CHROME:
+            lines += [
+                f"Refused: `{shown}` launches headless Chrome without `--use-mock-keychain` and"
+                " `--password-store=basic`, so macOS asks the owner's keychain for confidential information (#2762).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
+        if row is TRASH_BUILD:
+            lines += [
+                f"Refused: `{shown}` moves build output to the Trash, where it keeps its space until the Trash"
+                " is emptied (#2596).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
+        if row is OWNER_SETTING:
+            lines += [
+                f"Refused: `{shown}` changes the owner's setting that lets agents empty his Trash (#2596).",
                 f"  instead: {row['usage']}",
             ]
             continue
@@ -1312,10 +1619,12 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
             ]
             continue
         if any(row is form for form in PROMPT_FORMS.values()):
+            rewritten = REWRITES.get(shown)
             lines += [
                 f"Refused: `{shown}` is {row['what']}, which Claude Code's parser cannot read: it asks for a"
                 " confirmation even in bypass mode, and an unattended run waits on it (#1405).",
                 f"  instead: {row['usage']}",
+                f"  run:     `{rewritten}`" if rewritten else "  run:     no mechanical rewrite exists; change the form as above",
             ]
             continue
         if row is SEARCH:
@@ -1329,13 +1638,19 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
             f"Refused: `{shown}` is a step a Skill Deck script owns; run the script instead.",
             f"  script: {script_path(row['script'])}",
             f"  usage:  {row['usage']}",
+            *(f"  short:  {entry}" for entry in short_entries(row["script"])),
         ]
-    if all(row is PROCESS or row is WAITER or OWNER_RULES.get(id(row)) == "prompting shell form"
+        ready = ready_command(shown, row)
+        if ready:
+            lines.append(f"  run:    {ready}")
+    if all(row is PROCESS or row is WAITER or row is TRASH_BUILD or row is HEADLESS_CHROME or OWNER_RULES.get(id(row)) == "prompting shell form"
            for _, row in refused):
         return "\n".join(lines + [
             "If only this form can do it, ask the owner; on a yes, rerun that exact command as",
             f'`{BYPASS}="<reason>" <command>`, the reason naming who approved it.',
         ]) + "\n"
+    if all(row is DELETE_BRANCH for _, row in refused):
+        return "\n".join(lines) + "\n"
     if all(id(row) in OWNER_RULES for _, row in refused):
         return "\n".join(lines + [
             "Only the owner may approve this, or for a merge the merge rule's level-high exception; then rerun",
@@ -1355,30 +1670,42 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def rewrite(tool_input: dict, command: str) -> int:
+    """Run COMMAND in place of the recursive grep, as the hook's updated input, with one line saying so (#2864)."""
+    reason = f"Ran `{command}` for the recursive grep: rg skips ignored build folders and takes under a second."
+    json.dump({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
+                                      "permissionDecisionReason": reason,
+                                      "updatedInput": {**tool_input, "command": command}}}, sys.stdout)
+    sys.stdout.write("\n")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     action = argv[1] if len(argv) > 1 else ""
     try:
         rows = load_map()
     except (OSError, ValueError) as error:
         unreadable(__file__, MAP, error)
-        return 0 if action == "check" else 1
+        return 2 if action == "check" else 1  # a guard that cannot judge blocks, never passes (#2325)
     background = False
     if action == "scan" and len(argv) == 3:
         command, cwd = argv[2], os.getcwd()
     elif action == "check" and len(argv) == 2:
         try:
             payload = json.loads(sys.stdin.read() or "{}")
-        except ValueError:
-            return 0
+        except ValueError as error:
+            unreadable(__file__, "the hook payload", error)
+            return 2
         if not isinstance(payload, dict):
-            return 0
+            unreadable(__file__, "the hook payload", "not a JSON object")
+            return 2
         tool_name = payload.get("tool_name", "Bash")
         if isinstance(tool_name, str) and tool_name.startswith("mcp__"):
             try:
                 row = github_write(tool_name, load_github_tools())
             except (OSError, ValueError) as error:
                 unreadable(__file__, GITHUB_TOOLS, error)
-                return 0
+                return 2
             if row is None:
                 return 0
             return refuse(mcp_refusal(tool_name, row))
@@ -1394,6 +1721,10 @@ def main(argv: list[str]) -> int:
         sys.stderr.write("usage: raw_command_guard.py check | scan COMMAND\n")
         return 1
     refused, bypassed = verdict(command, rows, cwd, background)
+    if refused and action == "check" and len(refused) == 1 and refused[0][1] is SEARCH:
+        rewritten = rg_rewrite(command)
+        if rewritten:
+            return rewrite(tool_input, rewritten)
     if refused:
         return refuse(refusal(refused))
     if bypassed:

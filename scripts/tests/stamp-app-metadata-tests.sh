@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -67,8 +67,4 @@ check "missing plist exits 1" "$(stamp "$SANDBOX/none.plist" 1.0.0 10000 2026-09
 check "git committer date is YYYY-MM-DD" \
     "$(git log -1 --format=%cs | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || true)" "1"
 
-if [ "$FAILED" -gt 0 ]; then
-    echo "stamp-app-metadata: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "stamp-app-metadata: all $PASSED checks passed"
+finish "stamp-app-metadata"

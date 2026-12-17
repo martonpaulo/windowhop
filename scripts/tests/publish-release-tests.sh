@@ -3,18 +3,18 @@
 #
 # skill-deck's suite owns the script's general behavior; these cases pin the two
 # publication gaps WindowHop's audit found (#52, #53), run against the real script
-# with tests/scripts/fake-gh.py on PATH as `gh`. No network, no token, no signing
+# with scripts/tests/fake-gh.py on PATH as `gh`. No network, no token, no signing
 # material, no real release.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
 mkdir -p "$SANDBOX/bin"
-cp "$REPO_ROOT/tests/scripts/fake-gh.py" "$SANDBOX/bin/gh"
+cp "$REPO_ROOT/scripts/tests/fake-gh.py" "$SANDBOX/bin/gh"
 chmod +x "$SANDBOX/bin/gh"
 export FAKE_GH_STATE="$SANDBOX/state.json" FAKE_GH_LOG="$SANDBOX/operations.log"
 
@@ -163,8 +163,4 @@ check "#53 an upload stored with other bytes is never published" \
     "$(grep -c '^edit:publish$' "$FAKE_GH_LOG" || true)" "0"
 check "#53 an upload stored with other bytes stays a draft" "$(draft)" "True"
 
-if [ "$FAILED" -gt 0 ]; then
-    echo "publish-release: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "publish-release: all $PASSED checks passed"
+finish "publish-release"

@@ -51,8 +51,9 @@ Swift 6 language mode). No paid Apple account is needed.
 | `make appcast VERSION=… BUILD_NUMBER=… ARCHIVE=… SIGNATURE=…` | Add one release entry to `appcast.xml` for Sparkle (a rehearsal or a recovery; the release workflow does it) |
 | `make clean` | Remove `.build`, `build` and `artifacts` |
 | `scripts/sign-update.sh --archive <zip>` | Sign an update archive with the resolved Sparkle `sign_update` and print its appcast attributes |
-| `scripts/validate-site.sh` | Check the site's host, canonical URL, `robots.txt` and sitemap (skill-deck's canonical copy; `make validate` adds WindowHop's own site checks) |
+| `scripts/validate-site.sh` | Check the site's host, canonical URL, `robots.txt` and sitemap (Workbench's canonical copy; `make validate` adds WindowHop's own site checks) |
 | `scripts/social-card.sh` | Render `design/social-card/social-card.html` to `site/social-card.jpg` (needs Node and ImageMagick) |
+| `scripts/bump-version.sh <X.Y.Z>` | Move `Support/Info.plist` and `CHANGELOG.md` to a new version, only during a release |
 | `scripts/verify-minimum-macos.sh --app <App.app>` | Check that nothing in the packaged app needs more than macOS 26.0 |
 | `scripts/verify-release-identity.sh [--app <App.app>]` | Check the signed app against the recorded release identity |
 | `scripts/verify-dmg-branding.sh --dmg <path.dmg>` | Check the DMG branding release gate |

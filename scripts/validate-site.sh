@@ -12,13 +12,14 @@
 #   - Every indexed page: canonical and og:url equal its URL, sitemap.xml lists it, it has a title
 #     and a description, og:title and og:description equal them, twitter:title and
 #     twitter:description equal them when present, and no two indexed pages share a title.
+#   - Every page: its title, og:title and twitter:title use « | », never « · », as a separator (#2449).
 #   - sitemap.xml lists only indexed pages, or paths under a --generated prefix.
 #   - Every page: each external <a> has target="_blank" and rel="noopener"; each local src, href
 #     and srcset candidate resolves to a file (/x from the site root, anything else from the page's
 #     folder); a local href's #fragment names an id, or a legacy <a name>, in the page it reaches,
 #     the same page for a bare #fragment (#499); the header's link labels and the footer's links equal index.html's; every JSON-LD
 #     block parses; each [data-copy] command holds an [aria-live] status for its «Copied» (#2161).
-#   - Breadcrumb: index.html and 404.html have none. Every other page has one
+#   - Breadcrumb: index.html, 404.html and the kit's 410.html and callback/<service>/<state>.html have none (#2725). Every other page has one
 #     <nav aria-label="Breadcrumb"><ol>, whose first crumb is the product (og:site_name) linking to
 #     the home page and whose last crumb is the current page, not a link, with aria-current="page";
 #     and one BreadcrumbList JSON-LD node matching it item for item.
@@ -397,6 +398,13 @@ if noindex(home):
 if "404.html" in pages and not noindex(pages["404.html"]):
     fail("404.html", 'must carry <meta name="robots" content="noindex">')
 
+# Titles use « | », never the middle dot (#2449): every page's title and share titles.
+for rel in sorted(pages):
+    page = pages[rel]
+    for key, text in (("<title>", page.title), ("og:title", page.metas.get("og:title")), ("twitter:title", page.metas.get("twitter:title"))):
+        if text and " \u00b7 " in collapse(text):
+            fail(rel, "%s uses the middle dot separator; use ' | ': %s" % (key, collapse(text)))
+
 titles = {}
 for rel in indexed:
     page, url = pages[rel], page_url(rel)
@@ -528,7 +536,7 @@ for rel in rels:
     if chromeless:
         continue
 
-    if rel in ("index.html", "404.html"):
+    if rel in ("index.html", "404.html", "410.html") or re.fullmatch(r"callback/[a-z0-9]+/[a-z-]+\.html", rel):
         if page.crumb_navs:
             fail(rel, "breadcrumb must not appear on this page")
         if nodes:

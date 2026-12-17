@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -97,8 +97,4 @@ check "positional argument exits 2" "$(notes 1.0.0)" "2"
 SHIPPED=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Support/Info.plist || true)
 check "the default changelog has notes for $SHIPPED" "$(notes --version "$SHIPPED")" "0"
 
-if [ "$FAILED" -gt 0 ]; then
-    echo "release-notes: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "release-notes: all $PASSED checks passed"
+finish "release-notes"

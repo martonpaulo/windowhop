@@ -108,7 +108,7 @@ scripts/verify-minimum-macos.sh --app build/WindowHop.app
 `verify-minimum-macos.sh` fails when the main binary, an embedded framework or helper, or an
 `LSMinimumSystemVersion` needs more than macOS 26.0 ([#201](https://github.com/martonpaulo/windowhop/issues/201)). `--launch` also starts the app and
 requires it to stay up; it works only in CI, where `validate.yml` and `release.yml` run it on a
-macOS 26 runner. `tests/scripts/verify-minimum-macos-tests.sh` (run by `make validate`) covers
+macOS 26 runner. `scripts/tests/verify-minimum-macos-tests.sh` (run by `make validate`) covers
 the rules with binaries whose minimum `vtool` rewrites.
 
 `verify-release-identity.sh` fails unless the app has:
@@ -120,12 +120,12 @@ the rules with binaries whose minimum `vtool` rewrites.
 - hardened runtime and the expected entitlement set;
 - a valid deep signature and no nested executable signed by another team. A nested file
   counts as executable when any execute bit is set, owner-only included;
-  `tests/scripts/verify-release-identity-tests.sh` (run by `make validate`) covers it with a
+  `scripts/tests/verify-release-identity-tests.sh` (run by `make validate`) covers it with a
   fake `codesign` ([#167](https://github.com/martonpaulo/windowhop/issues/167)).
 
 `verify-update-continuity.sh` applies the same contract to both releases and compares
 their effective designated requirements, identifiers, teams, and entitlements.
-`tests/scripts/verify-update-continuity-tests.sh` (run by `make validate`) covers it with a
+`scripts/tests/verify-update-continuity-tests.sh` (run by `make validate`) covers it with a
 fake `codesign`. The release workflow runs it against the latest published release's disk
 image before notarization.
 
@@ -310,7 +310,7 @@ update feed.
 ## Published screenshots
 
 `scripts/capture-screenshots.sh` produces everything under `site/screenshots/`. It is a
-driver over `scripts/lib/capture.sh`, skill-deck's canonical capture protocol, kept
+driver over `scripts/lib/capture.sh`, Workbench's canonical capture protocol, kept
 byte-identical. It launches `--demo-switcher` / `--demo-settings`, which print the handshake
 `SCALE <backing scale>`, `WINDOW_ID <n>` (Settings adds `KEY true|false`) and then `READY`
 once the window has settled; the library refuses a scale below 2 or a Settings window that
@@ -335,7 +335,7 @@ Requirements and constraints:
   window to the display with the highest backing scale before they announce `SCALE`, so the
   window server composites them at 2x with their real material and shadow. The tool uses the
   private `CGVirtualDisplay` class, a recorded exception limited to capture tooling
-  (AGENTS.md › Public Apple APIs only, [#116](https://github.com/martonpaulo/windowhop/issues/116)); it needs clang from the command line tools.
+  ([patterns.md](patterns.md#hard-rules) › Public Apple APIs only, [#116](https://github.com/martonpaulo/windowhop/issues/116)); it needs clang from the command line tools.
 - Screen Recording permission for the process running the script.
 - `-l<windowid>` captures exactly the demo's own window, so no personal window can appear;
   `-o` is deliberately not passed, because it would drop the shadow.
@@ -403,13 +403,13 @@ Both steps are idempotent under retry, and neither is idempotent by assumption:
 Because the feed is written last, every failure before it leaves `main` unmoved, so the
 workflow's `tag commit == current origin/main` gate still holds for a normal rerun.
 
-The release scripts are byte-identical copies of skill-deck's `project-release` assets, and
-skill-deck's own suites own their behavior. `scripts/validate.sh` checks that each copy parses
+The release scripts are byte-identical copies of Workbench's `bench-release` assets, and
+Workbench's own suites own their behavior. `scripts/validate.sh` checks that each copy parses
 and answers `--help`; `check_repository_conventions.py` reports a drifted copy.
-`tests/scripts/publish-release-tests.sh`, which `scripts/validate.sh` also runs, pins the
+`scripts/tests/publish-release-tests.sh`, which `scripts/validate.sh` also runs, pins the
 publication counterexamples WindowHop's audit found against the real script and a fake
 `gh` — no network, no token, no signing material, no real release.
-`tests/scripts/cask-digest-tests.sh` runs the checksum lines of `release.yml`'s Homebrew cask
+`scripts/tests/cask-digest-tests.sh` runs the checksum lines of `release.yml`'s Homebrew cask
 step against a stub `gh`: the cask takes the published asset's 64-digit hex digest, and an
 empty digest or a failed call's error body stops the step ([#159](https://github.com/martonpaulo/windowhop/issues/159)).
 

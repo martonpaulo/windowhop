@@ -3,8 +3,11 @@
 # scripts/make-appcast.sh in each app; bench-setup alignment reports a drifted copy.
 #
 # Adds one release entry, newest first, to appcast.xml at the repository root, creating the feed
-# when it does not exist. The feed title and the GitHub repository come from CFBundleName and
-# SUFeedURL, and the minimum macOS from LSMinimumSystemVersion, all in Support/Info.plist.
+# when it does not exist. The feed title comes from CFBundleName and the minimum macOS from
+# LSMinimumSystemVersion, in Support/Info.plist. SUFeedURL is https://<id>.martonpaulo.com/appcast.xml,
+# its host equal to site/CNAME when that exists; the GitHub repository of the download URL comes from
+# GITHUB_REPOSITORY, else the github.com origin. An app whose appcast.xml exists may keep the old
+# raw.githubusercontent.com/<owner>/<repo>/<branch>/appcast.xml form until a release moves it (#2723).
 #
 # An entry for this version that already exists is left alone. When it advertises the same build
 # number, download URL, signature and length, the run is a no-op; when any of them differs, the run
@@ -76,6 +79,7 @@ python3 - "$version" "$build_number" "$archive" "$signature" "$notes_template" "
 import os
 import plistlib
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -104,14 +108,41 @@ with open(PLIST, "rb") as handle:
 for key in ("CFBundleName", "LSMinimumSystemVersion", "SUFeedURL"):
     if not isinstance(info.get(key), str) or not info[key]:
         die("%s has no %s" % (PLIST, key))
-feed_url = re.fullmatch(
-    r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/[^/]+/appcast\.xml", info["SUFeedURL"]
-)
-if not feed_url:
-    die("SUFeedURL is %s; expected https://raw.githubusercontent.com/<owner>/<repo>/<branch>/appcast.xml"
-        % info["SUFeedURL"])
+SITE_FORM = "https://<id>.martonpaulo.com/appcast.xml"
+GITHUB = "https://github.com/"
+SLUG = r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
+site_feed = re.fullmatch(re.escape(SITE_FORM).replace(re.escape("<id>"), "([a-z0-9-]+)"), info["SUFeedURL"])
+old_feed = re.fullmatch(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/[^/]+/appcast\.xml", info["SUFeedURL"])
+if site_feed:
+    # The site serves the feed (url-standard.md E2, #2723); its host is the site's own.
+    feed_host = info["SUFeedURL"].split("/")[2]
+    cname = os.path.join("site", "CNAME")
+    if os.path.isfile(cname):
+        with open(cname, encoding="utf-8") as handle:
+            host = handle.read().strip()
+        if host != feed_host:
+            die("SUFeedURL names %s but site/CNAME is %s; they must match" % (feed_host, host))
+    slug = os.environ.get("GITHUB_REPOSITORY", "")
+    if not re.fullmatch(SLUG, slug):
+        try:
+            origin = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True,
+                                    check=False).stdout.strip()
+        except OSError:
+            origin = ""
+        for prefix in (GITHUB, "git@github.com:"):
+            if origin.startswith(prefix):
+                slug = re.sub(r"(\.git)?/?$", "", origin[len(prefix):])
+        if not re.fullmatch(SLUG, slug):
+            die("no GitHub repository for the download URL: set GITHUB_REPOSITORY, or give the checkout a "
+                "github.com origin")
+elif old_feed and os.path.exists(FEED):
+    # An app already shipped with the raw feed keeps it until a release moves SUFeedURL (#2723).
+    sys.stderr.write("note: SUFeedURL still uses raw.githubusercontent.com; move it to %s\n" % SITE_FORM)
+    slug = old_feed.group(1)
+else:
+    die("SUFeedURL is %s; expected %s" % (info["SUFeedURL"], SITE_FORM))
+repository = GITHUB + slug
 name = info["CFBundleName"]
-repository = "https://github.com/%s/%s" % feed_url.groups()
 url = "%s/releases/download/v%s/%s" % (repository, version, os.path.basename(archive))
 notes_url = (notes_template or "%s/releases/tag/v{version}" % repository).replace("{version}", version)
 full_notes = (

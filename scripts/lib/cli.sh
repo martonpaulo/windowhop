@@ -14,8 +14,9 @@ need_value() { [[ $# -ge 2 && -n $2 && $2 != --* ]] || fail_usage "$1 needs a va
 # A failure: the message, exit 1.
 die() { echo "error: $1" >&2; exit 1; }
 # A release identity (#2291): DEVELOPER_ID_IDENTITY, when set, names a Developer ID Application
-# certificate; checked before any signing or disk-image work. $1 the variable's value.
+# certificate, or is the SHA-1 fingerprint that macos-distribution.md's CI step selects it by (#2553),
+# which `codesign -s` takes; checked before any signing or disk-image work. $1 the variable's value.
 require_release_identity() {
-  [[ -z $1 || $1 == 'Developer ID Application:'* ]] && return 0
-  die "DEVELOPER_ID_IDENTITY is \"$1\", not a \"Developer ID Application:\" identity; move a development identity to LOCAL_SIGNING_IDENTITY"
+  [[ -z $1 || $1 == 'Developer ID Application:'* || $1 =~ ^[0-9A-Fa-f]{40}$ ]] && return 0
+  die "DEVELOPER_ID_IDENTITY is \"$1\", not a \"Developer ID Application:\" identity or its SHA-1; move a development identity to LOCAL_SIGNING_IDENTITY"
 }

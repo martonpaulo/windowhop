@@ -5,7 +5,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -54,8 +54,4 @@ expect 'no LSMinimumSystemVersion' 1 'no LSMinimumSystemVersion' verify --app "$
 expect 'a start outside CI is refused' 1 'it runs only in CI' \
     verify --app "$SANDBOX/good/Sample.app" --launch
 
-if [ "$FAILED" -ne 0 ]; then
-    echo "verify-minimum-macos fixtures: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "verify-minimum-macos fixtures: $PASSED passed"
+finish "verify-minimum-macos fixtures"

@@ -7,7 +7,8 @@ Five checks, each reading its section of `dry-check.json` at the repository root
 bench-project-standards `references/dry-checks.md`). A check whose section is absent is skipped, and says so.
 
 - magic: a number, duration, URL, system path, port, colour or repeated phrase with no name, in Python,
-  shell, Go or JavaScript. Ratchet per file and class (`magicValues.counts`).
+  shell, Go, JavaScript or Swift. Ratchet per file and class (`magicValues.counts`); the folders
+  `magicValues.owners` names are the token layer and are not read.
 - duplicates: a block of 4 or more code lines that appears 3 or more times. Ratchet per area, the
   first `depth` folders of the block's first copy (`duplicates.counts`). A code file over 50 lines
   with a byte-identical twin fails at two copies, unless every copy is a `duplicates.identical`
@@ -22,13 +23,14 @@ bench-project-standards `references/dry-checks.md`). A check whose section is ab
 
 A count above its row fails and names each line. A count below its row fails too, so a ratchet only
 goes down: `--shrink` lowers the rows and never raises one. `--init` records today's counts once, for
-a section with no counts yet. `--list` prints every finding, with no verdict.
+a section with no counts yet; for `magic`, it also records once each language the check reads that no
+row names yet (#2664). `--list` prints every finding, with no verdict.
 
 Exit 0 when every check holds, 1 on a finding, 2 on a usage or data error. Python's standard library
 and Git only. Adapted from Panoram's tools/magic_values.py, clients/macos/scripts/duplicates.py,
 tools/twins.py and tools/doc_rules.py (the owner's own code).
 
-shortcut: Go, shell and JavaScript are read by small lexers, not parsers, so a number in a heredoc or
+shortcut: Go, shell, JavaScript and Swift are read by small lexers, not parsers, so a number in a heredoc or
 a generated table counts as code; a real parser would need each language's toolchain in every gate.
 """
 from __future__ import annotations
@@ -56,7 +58,7 @@ SUFFIXES = {
 SHEBANG = (("python", "python"), ("bash", "shell"), ("/sh", "shell"), ("env sh", "shell"), ("node", "javascript"))
 # Tests write their own values; third-party and generated code is not ours to name.
 TEST_FILE = re.compile(
-    r"((^|/)(tests?|Tests|__tests__)/|(^|/)test_[^/]*\.(py|sh)$|_test\.(py|go|sh)$|\.test\.[a-z]+$|-test\.sh$)"
+    r"((^|/)(tests?|Tests|__tests__)/|(^|/)test_[^/]*\.(py|sh)$|_test\.(py|go|sh)$|\.test\.[a-z]+$|-test\.sh$|Tests\.swift$)"
 )
 NOT_OURS = re.compile(r"(^|/)(third_party|vendor|testdata|fixtures|node_modules)/")
 GENERATED = (".pb.go", "_gen.go", ".pb.swift", ".min.js", ".d.ts")
@@ -379,7 +381,101 @@ def javascript_findings(path, source):
     return found, strings
 
 
-READERS = {"go": go_findings, "python": python_findings, "shell": shell_findings, "javascript": javascript_findings}
+SWIFT_TOKEN = re.compile(
+    r'//[^\n]*|/\*.*?\*/|""".*?"""|"(?:\\.|[^"\\\n])*"'
+    r"""|\b0[xXbBoO][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b|[@#]?[A-Za-z_]\w*|[()\[\]{}=.:]|\n""",
+    re.S,
+)
+SWIFT_CONSTANT = re.compile(r"^[A-Z][A-Z0-9_]*$")
+# A version or a platform, not a value: `@available(macOS 14, *)`, `#if swift(>=5.9)` (#2664).
+SWIFT_SKIP_CALL = {"@available", "#available", "#unavailable", "@backDeployed"}
+SWIFT_SKIP_LINE = {"#if", "#elseif"}
+COLOUR_TYPES = {"NSColor", "UIColor", "Color", "CGColor"}
+# A colour made from its components; `Color(nsColor: Tokens.x)` wraps a named one and `Color("Name")`
+# reads an asset, so neither is a value.
+COLOUR_COMPONENT = re.compile(r"^(?:red|white|hue|\w+(?:Red|White|Hue))$")
+# A fixed hue bypasses the token layer; a system colour (`Color.accentColor`, `.secondary`,
+# `NSColor.windowBackgroundColor`, `.systemRed`) adapts to appearance and is the HIG's own name.
+FIXED_HUES = {"black", "blue", "brown", "cyan", "darkGray", "gray", "green", "indigo", "lightGray", "magenta",
+              "mint", "orange", "pink", "purple", "red", "teal", "white", "yellow"}
+COLOUR_LOOKAHEAD = 5  # tokens after a colour type: `.init(red:` and its first label
+TRIPLE_QUOTE = '"""'
+
+
+def swift_colour(tokens, index):
+    """The colour a Swift colour type starts at `index`, or None: `NSColor.red`, `Color(red: ...)`."""
+    word, following = tokens[index][0], [t for t, _ in tokens[index + 1:index + 1 + COLOUR_LOOKAHEAD]]
+    if word == "#colorLiteral":
+        return word
+    if word not in COLOUR_TYPES or not following:
+        return None
+    if following[0] == "." and len(following) > 1 and following[1] in FIXED_HUES:
+        return "%s.%s" % (word, following[1])
+    shown = [t for t in following if t not in (".", "init")]
+    if following[0] in ("(", ".") and len(shown) > 2 and shown[0] == "(" and COLOUR_COMPONENT.match(shown[1]) and shown[2] == ":":
+        return "%s(%s:" % (word, shown[1])
+    return None
+
+
+def swift_findings(path, source):
+    """A literal or colour outside a `static let`, an UPPER_CASE `let` or an enum `case` is a value with
+    no name (#2664).
+
+    shortcut: an implicit member such as `.foregroundStyle(.red)` has no type to read, and a string's
+    interpolation holding a quote cuts the string; read the type checker's output if either matters."""
+    tokens, line = [], 1
+    for match in SWIFT_TOKEN.finditer(source):
+        token = match.group()
+        tokens.append((token, line))
+        line += token.count("\n")
+    found, strings = [], []
+    depth, named_depth, declaring, skip_depth, skip_line, previous = 0, None, None, None, None, ""
+    for index, (token, line) in enumerate(tokens):
+        if token == "\n":
+            if named_depth is not None and depth <= named_depth:
+                named_depth = None
+            skip_line = None
+            continue
+        if token[:2] in ("//", "/*") or skip_line == line:
+            continue
+        if token in SWIFT_SKIP_LINE:
+            skip_line = line
+            continue
+        if token in SWIFT_SKIP_CALL and skip_depth is None:
+            skip_depth = depth
+        if token in ("let", "var", "case"):
+            declaring = "static" if previous == "static" else token
+        elif declaring:
+            if (declaring == "static" or declaring == "case" or SWIFT_CONSTANT.match(token)) and named_depth is None:
+                named_depth = depth
+            declaring = None
+        if token in "([{" and len(token) == 1:
+            depth += 1
+        elif token in ")]}" and len(token) == 1:
+            depth -= 1
+            if skip_depth is not None and depth <= skip_depth:
+                skip_depth = None
+        if named_depth is not None or skip_depth is not None:
+            previous = token
+            continue
+        colour = swift_colour(tokens, index)
+        if colour:
+            found.append(Finding(path, line, "colour", colour))
+        if token[0] == '"':
+            quote = len(TRIPLE_QUOTE) if token.startswith(TRIPLE_QUOTE) else 1
+            text = token[quote:-quote]
+            found += classify_string(path, line, text)
+            strings.append((line, text))
+        elif token[0].isdigit():
+            value = number(token)
+            if value is not None and value not in PLAIN_NUMBERS and previous != "[":
+                found.append(Finding(path, line, "number", token))
+        previous = token
+    return found, strings
+
+
+READERS = {"go": go_findings, "python": python_findings, "shell": shell_findings, "javascript": javascript_findings,
+           "swift": swift_findings}
 
 
 def counted(path: str) -> bool:
@@ -403,12 +499,35 @@ def magic_findings(sources: dict[str, tuple[str, str]]) -> list[Finding]:
 
 def magic_sources(root, paths, section):
     folders, exclude = section.get("folders", []), section.get("exclude", [])
+    # The token layer: folders whose literals are the names the rest of the code reads (#2664).
+    owners = section.get("owners", [])
     sources = {}
     for path in paths:
         lang = language(root, path)
-        if lang in READERS and inside(path, folders) and counted(path) and not matches(path, exclude):
+        owned = bool(owners) and inside(path, owners)
+        if lang in READERS and inside(path, folders) and counted(path) and not owned and not matches(path, exclude):
             sources[path] = (lang, read(root, path))
     return sources
+
+
+# Languages the magic check started to read after repositories had recorded their counts; any other
+# language with no row is a new finding, never recorded by itself.
+NEWLY_READ = {"swift"}
+
+
+def magic_new_languages(root, found, section):
+    """(section, languages): today's rows added for each language no row names yet, so a language the
+    check starts to read is recorded once and every row already there stays (#2664).
+
+    shortcut: a language whose rows all shrank to none reads as new again; keep a row if that matters."""
+    named = set(section.get("counts", {})) | set(section.get("accepted", {}))
+    known = {language(root, path) for path in named}
+    new = [f for f in found if language(root, f.path) in NEWLY_READ - known]
+    if not new:
+        return section, []
+    rows = magic_record(new, {**section, "counts": {}}, shrink=False)["counts"]
+    counts = {**section["counts"], **rows}
+    return {**section, "counts": dict(sorted(counts.items()))}, sorted({language(root, f.path) for f in new})
 
 
 def magic_counts(found):
@@ -461,6 +580,17 @@ NOT_A_BLOCK = re.compile(
     r"(async\s+)?def test\w*\(|(it|test|describe)\s*\(|func Test\w*\(|@Test\b|(@\w+\s+)*func test\w*\(|test_\w+\s*\(\)\s*\{|"
     r"(export\s+)?(const|let|var|readonly|declare\s+-\w+)?\s*[A-Z_][A-Z0-9_]*\s*=|case\b|default:)"
 )
+# A named value of any case: one name bound to one literal, bare or through one call such as
+# `String(localized: "Next Page")` or `t("next")`, so a table of localized words is no block (#2431),
+# also with further labeled literals, such as a translator's `comment: "..."` (#2460).
+# A method on a value (`text.split("\n")`) is logic, so the call is one plain name. Shell is left
+# out: its `name="$value"` lines are steps of a script, not a word table.
+NAMED_VALUE = re.compile(
+    r"^((export|public|private|internal|fileprivate|static|readonly)\s+)*(const|let|var)?\s*[A-Za-z_]\w*"
+    r"(\s*:\s*[\w.?]+)?\s*:?=\s*(?P<call>\w+\(\s*(\w+:\s*)?)?"
+    r"(\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|-?\d+(?:\.\d+)?)"
+    r"(?(call)(\s*,\s*\w+:\s*(\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|-?\d+(?:\.\d+)?))*\s*\))\s*[,;]?$"
+)
 KEYWORDS = frozenset(
     "and as assert async await break case catch class const continue def default defer del do done elif "
     "else enum esac export extends false fi finally for from func function go if import in is lambda let local "
@@ -469,10 +599,17 @@ KEYWORDS = frozenset(
 )
 
 
-def normalise(line: str, lang: str) -> str:
+def normalise(line: str, lang: str) -> str | None:
     """The line's shape: no comment, literals blanked, names as `v`, called names and members kept.
-    Empty when it names nothing a copy could share."""
+    Empty when it names nothing a copy could share; None for a named value that would have a shape,
+    which ends a block, so skipping it never joins the lines around it into a new one (#2468)."""
     text = line.strip()
+    if lang != "shell" and NAMED_VALUE.match(text):
+        return None if shape(text, lang) else ""
+    return shape(text, lang)
+
+
+def shape(text: str, lang: str) -> str:
     if not text or NOT_A_BLOCK.match(text):
         return ""
     text = STRING_ANY.sub('""', text)
@@ -496,7 +633,8 @@ def normalise(line: str, lang: str) -> str:
 
 
 def significant(text: str, lang: str):
-    return [(n, norm) for n, raw in enumerate(text.splitlines(), 1) if (norm := normalise(raw, lang))]
+    """(line, shape) of each line with a shape; a line that ends a block keeps None as its shape."""
+    return [(n, norm) for n, raw in enumerate(text.splitlines(), 1) if (norm := normalise(raw, lang)) != ""]
 
 
 def groups(files: dict[str, tuple[str, str]]):
@@ -506,6 +644,8 @@ def groups(files: dict[str, tuple[str, str]]):
     for path, rows in lines.items():
         for i in range(len(rows) - WINDOW + 1):
             key = tuple(norm for _, norm in rows[i:i + WINDOW])
+            if None in key:
+                continue
             # A window that overlaps or touches the last one with the same lines in this file is one
             # region (a table, a run of the same call), not a second copy.
             last = seen.get((key, path))
@@ -882,6 +1022,11 @@ def main(argv: list[str]) -> int:
             continue
         if mode in ("init", "shrink") and check in RECORD:
             record, key = RECORD[check]
+            if mode == "init" and section.get(key) and check == "magic":
+                data[name], added = magic_new_languages(root, found, section)
+                if added:
+                    print(f"dry-check: magic recorded the languages it newly reads: {', '.join(added)}")
+                    continue
             if mode == "init" and section.get(key):
                 print(f"dry-check: {check} already has {key}; --init records today's count once, use --shrink", file=sys.stderr)
                 status = max(status, EXIT_USAGE)

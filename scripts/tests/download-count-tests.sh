@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -44,8 +44,4 @@ check "a download count under 100 is left out" \
 check "with both under their thresholds the line stays hidden" \
     "$(hero_line 99 9)" '<p class="hero-stats" id="hero-stats" hidden></p>'
 
-if [ "$FAILED" -gt 0 ]; then
-    echo "download-count: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "download-count: all $PASSED checks passed"
+finish "download-count"

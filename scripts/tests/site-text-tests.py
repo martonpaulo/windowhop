@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for the release-notes renderer's inline Markdown and the text-width check (#171).
+"""Fixtures for the release-notes renderer's inline Markdown (#171).
 
 They run the real scripts' functions on fixed strings, so the real CHANGELOG.md and
 stylesheet never shape the result. The last line is the summary validate.sh prints.
@@ -10,7 +10,7 @@ import pathlib
 import sys
 
 sys.dont_write_bytecode = True
-SCRIPTS = pathlib.Path(__file__).resolve().parent.parent.parent / "scripts"
+SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
 
 
 def load(name):
@@ -21,7 +21,6 @@ def load(name):
 
 
 notes = load("render-release-notes")
-width = load("text_width_check")
 html_check = load("release_notes_html_check")
 passed = failed = 0
 
@@ -75,18 +74,6 @@ for needed in ('localStorage.getItem("theme")', "/styles/accent.css", "/styles/s
     check(f"the notes pages' head carries {needed}", needed in assets, True)
 check("the update page's head is the site's head",
       notes.page("t", "d", "", assets, body_class="notes-page is-update").count(assets), 1)
-
-# --- text width ------------------------------------------------------------------------------
-good = (".container { width: var(--page-width); } img { max-width: 100%; } .x { max-width: none; }"
-        ".mini-window { max-width: 10rem; } @media (max-width: 640px) { .a { width: 1rem; } }"
-        "/* .old { max-width: 80ch; } */")
-check("column-keeping widths, drawings, media queries and comments pass", width.css_problems(good), [])
-for bad in (".section p { max-width: var(--measure-prose); }", ":root { --measure: 68ch; }",
-            "h1 { max-width: 16ch; }", ".hero-copy { max-width: 51.25rem; }", ".lead { width: 60ch; }",
-            ".notes { max-inline-size: 40rem; }"):
-    check(f"a text width cap fails: {bad}", len(width.css_problems(bad)), 1)
-check("the reserved scrollbar space passes", width.reserves_gutter("html { scrollbar-gutter: stable; }"), True)
-check("a page without it fails", width.reserves_gutter("body { margin: 0; }"), False)
 
 print(f"site text: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

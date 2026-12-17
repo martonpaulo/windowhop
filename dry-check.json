@@ -7,19 +7,97 @@
    "scripts/live_build_check.py",
    "scripts/sleep_guard.py",
    "scripts/text_check.py",
-   "scripts/text_width_check.py",
+   "scripts/croqui_check.py",
    "scripts/skd/**"
   ],
   "counts": {
+   "Package.swift": {
+    "url": 1
+   },
+   "Sources/WindowHop/DebugHarness+Diagnostics.swift": {
+    "number": 3
+   },
+   "Sources/WindowHop/DebugHarness+PreviewScaling.swift": {
+    "number": 8
+   },
+   "Sources/WindowHop/DebugHarness.swift": {
+    "number": 67,
+    "repeated": 1
+   },
+   "Sources/WindowHop/UpdaterE2EHarness.swift": {
+    "number": 4
+   },
+   "Sources/WindowHopCore/Engine/AccessibilityPermission.swift": {
+    "number": 1,
+    "path": 1
+   },
+   "Sources/WindowHopCore/Engine/KeyboardLayout.swift": {
+    "number": 1
+   },
+   "Sources/WindowHopCore/Engine/PreviewProvider.swift": {
+    "number": 1
+   },
+   "Sources/WindowHopCore/Engine/WindowStore+Tabs.swift": {
+    "number": 1
+   },
+   "Sources/WindowHopCore/Engine/WindowStore.swift": {
+    "number": 1
+   },
+   "Sources/WindowHopCore/Input/EventTap.swift": {
+    "number": 1
+   },
+   "Sources/WindowHopCore/Input/SwitcherController.swift": {
+    "number": 3,
+    "repeated": 1
+   },
+   "Sources/WindowHopCore/UI/DiagnosticsPane.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopCore/UI/ExpandedPreviewView.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopCore/UI/MainMenuBuilder.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopCore/UI/PanelSpacingPreview.swift": {
+    "number": 10
+   },
+   "Sources/WindowHopCore/UI/PointSlider.swift": {
+    "number": 1
+   },
+   "Sources/WindowHopCore/UI/SettingsWindow.swift": {
+    "repeated": 2
+   },
+   "Sources/WindowHopCore/UI/ShortcutRecorderControl.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopCore/UI/StatusItemController.swift": {
+    "repeated": 1
+   },
+   "Sources/WindowHopCore/UI/StyleThumbnail.swift": {
+    "number": 6
+   },
+   "Sources/WindowHopCore/UI/SwitcherPanel.swift": {
+    "number": 1,
+    "repeated": 2
+   },
+   "Sources/WindowHopCore/UI/SwitcherTileView.swift": {
+    "colour": 1,
+    "number": 1,
+    "repeated": 4
+   },
+   "Sources/WindowHopKit/PictureInPictureDetector.swift": {
+    "number": 4
+   },
+   "Sources/WindowHopKit/PreviewMatcher.swift": {
+    "number": 4
+   },
+   "Sources/WindowHopKit/WindowEligibility.swift": {
+    "number": 2
+   },
    "scripts/capture-screenshots.sh": {
     "duration": 1,
     "number": 1
-   },
-   "scripts/check-test-defaults-leak.sh": {
-    "repeated": 1
-   },
-   "scripts/fail-on-warnings.sh": {
-    "repeated": 1
    },
    "scripts/lib/capture.sh": {
     "duration": 1
@@ -29,22 +107,38 @@
     "url": 4
    },
    "scripts/make-dmg.sh": {
+    "repeated": 2
+   },
+   "scripts/make-icon.swift": {
+    "colour": 8,
+    "number": 66,
     "repeated": 3
    },
    "scripts/make-keys.sh": {
     "repeated": 1
    },
    "scripts/notarize.sh": {
-    "repeated": 2
+    "repeated": 1
    },
    "scripts/package-app.sh": {
-    "repeated": 3
+    "repeated": 2
    },
    "scripts/publish-release.sh": {
-    "repeated": 3
+    "repeated": 1
+   },
+   "scripts/render-dmg-background.swift": {
+    "colour": 4,
+    "number": 38,
+    "repeated": 1
    },
    "scripts/render-download-count.sh": {
     "url": 1
+   },
+   "scripts/render-installer-icon.swift": {
+    "colour": 8,
+    "number": 40,
+    "path": 1,
+    "repeated": 2
    },
    "scripts/render-release-notes.py": {
     "number": 1
@@ -55,13 +149,10 @@
    "scripts/social-card.sh": {
     "number": 1
    },
-   "scripts/strings.sh": {
-    "repeated": 1
-   },
    "scripts/validate.sh": {
     "number": 1,
     "path": 2,
-    "url": 5
+    "url": 4
    },
    "scripts/verify-dmg-branding.sh": {
     "repeated": 2
@@ -81,12 +172,6 @@
    }
   },
   "accepted": {
-   "scripts/lib/cli.sh": {
-    "repeated": {
-     "count": 1,
-     "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
-    }
-   },
    "scripts/make-appcast.sh": {
     "url": {
      "count": 2,
@@ -95,7 +180,7 @@
    },
    "scripts/release-notes.sh": {
     "repeated": {
-     "count": 1,
+     "count": 3,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
     }
    },
@@ -114,6 +199,12 @@
      "count": 1,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
     }
+   },
+   "scripts/bump-version.sh": {
+    "repeated": {
+     "count": 4,
+     "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#143)"
+    }
    }
   }
  },
@@ -123,10 +214,9 @@
    "scripts/skd/**"
   ],
   "counts": {
-   "Sources": 4,
-   "Tests": 16,
-   "scripts": 2,
-   "tests": 3
+   "Sources": 2,
+   "Tests": 13,
+   "scripts": 3
   }
  },
  "documents": {

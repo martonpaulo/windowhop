@@ -7,7 +7,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -110,8 +110,4 @@ check "one app is a usage error" "$(continuity "$CURRENT")" "2"
 check "a transition without apps is a usage error" \
     "$(continuity --identifier-transition "$OLD_ID" "$NEW_ID")" "2"
 
-if [ "$FAILED" -gt 0 ]; then
-    echo "verify-update-continuity: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "verify-update-continuity: all $PASSED checks passed"
+finish "verify-update-continuity"

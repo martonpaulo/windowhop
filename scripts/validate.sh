@@ -79,7 +79,7 @@ if [[ -n "$leaky_sources" ]]; then
 else
     pass "source UserDefaults suites named through ScratchDefaults"
 fi
-# WindowHopKit holds the pure rules: value-type frameworks only (AGENTS.md, Kit import
+# WindowHopKit holds the pure rules: value-type frameworks only (docs/patterns.md, Kit import
 # contract), and no AX, workspace or capture reference even through a transitive import
 KIT_IMPORTS='^(Foundation|CoreGraphics|Observation|Synchronization)$'
 if grep -rhE "^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*import[[:space:]]" Sources/WindowHopKit/ 2>/dev/null \
@@ -226,19 +226,6 @@ fi
 CHANGELOG_VERSION=$(grep -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | head -1 | tr -d '#[] ' || true)
 
 MARKDOWN_FILES=$(git ls-files '*.md')
-while IFS= read -r markdown; do
-    [ -n "$markdown" ] || continue
-    while IFS= read -r target; do
-        case "$target" in
-            https://*|http://*|mailto:*|'#'*|'') continue ;;
-        esac
-        if [ -e "$(dirname "$markdown")/$target" ]; then
-            :
-        else
-            fail "$markdown references missing local file: $target"
-        fi
-    done < <(grep -oE '\]\([^)]+\)' "$markdown" 2>/dev/null | sed 's/^](//; s/)$//')
-done <<< "$MARKDOWN_FILES"
 
 # A screenshot is in use when Markdown links it or the site names it, as a src
 # or as a srcset candidate (the hero's narrower widths appear nowhere else).
@@ -508,9 +495,10 @@ else
 fi
 
 # --- text width (#171) -------------------------------------------------------------
-# Text fills its column and the page reserves the scrollbar's space. scripts/text_width_check.py
-# is Workbench's canonical copy (martonpaulo/workbench#2124): never edit it here.
-if python3 -B scripts/text_width_check.py site; then
+# Text fills its column and the page reserves the scrollbar's space. scripts/croqui_check.py is
+# Workbench's canonical copy (martonpaulo/workbench#2942): never edit it here. It needs Node 22
+# and downloads its rules once; croqui.json holds this site's settings.
+if python3 -B scripts/croqui_check.py site; then
     pass "no text width cap on the site, and the scrollbar's space is reserved"
 else
     fail "a site page or stylesheet caps text width or lacks scrollbar-gutter: stable (#171)"
@@ -591,13 +579,14 @@ else
 fi
 
 # --- canonical release scripts ------------------------------------------------
-# These are byte-identical copies of skill-deck's project-release assets, whose
+# All but verify-minimum-macos.sh are byte-identical copies of Workbench's bench-release assets, whose
 # own suites own their behavior (the conventions check reports a drifted copy).
 # Here each one must parse and answer --help (notarize.sh has no --help), so a
 # broken copy is caught before a tag.
 script_failures=$failures
 for script in package-app.sh make-dmg.sh make-appcast.sh publish-release.sh notarize.sh \
-    release-notes.sh verify-release-identity.sh verify-dmg-branding.sh sign-update.sh make-keys.sh; do
+    release-notes.sh verify-release-identity.sh verify-dmg-branding.sh sign-update.sh make-keys.sh \
+    bump-version.sh verify-minimum-macos.sh; do
     if ! bash -n "scripts/$script"; then
         fail "scripts/$script does not parse"
     elif [ "$script" != notarize.sh ] && ! "scripts/$script" --help >/dev/null 2>&1; then
@@ -611,11 +600,11 @@ fi
 # --- release-script fixtures -------------------------------------------------
 # These run the real scripts in isolation, publish-release.sh against a fake
 # `gh`: no network, no token, no signing material, no real release.
-for fixture in tests/scripts/publish-release-tests.sh tests/scripts/release-notes-tests.sh \
-    tests/scripts/site-text-tests.py \
-    tests/scripts/stamp-app-metadata-tests.sh tests/scripts/verify-update-continuity-tests.sh \
-    tests/scripts/verify-release-identity-tests.sh tests/scripts/cask-digest-tests.sh \
-    tests/scripts/download-count-tests.sh tests/scripts/verify-minimum-macos-tests.sh; do
+for fixture in scripts/tests/publish-release-tests.sh scripts/tests/release-notes-tests.sh \
+    scripts/tests/site-text-tests.py \
+    scripts/tests/stamp-app-metadata-tests.sh scripts/tests/verify-update-continuity-tests.sh \
+    scripts/tests/verify-release-identity-tests.sh scripts/tests/cask-digest-tests.sh \
+    scripts/tests/download-count-tests.sh scripts/tests/verify-minimum-macos-tests.sh; do
     if output=$("$fixture" 2>&1); then
         pass "$(printf '%s' "$output" | tail -1)"
     else

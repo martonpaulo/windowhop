@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -40,8 +40,4 @@ check "a failed call's error body stops the step" \
     "$(run_step '{"message":"Not Found","status":"404"}' 1)" "1 "
 check "a digest of another algorithm stops the step" "$(run_step "sha512:abc" 0)" "1 "
 
-if [ "$FAILED" -gt 0 ]; then
-    echo "cask-digest: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "cask-digest: all $PASSED checks passed"
+finish "cask-digest"

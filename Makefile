@@ -1,4 +1,4 @@
-# Task entry points: skill-deck's fourteen shared targets plus WindowHop's `strings` pair.
+# Task entry points: Workbench's fourteen shared targets plus WindowHop's `strings` pair.
 # `make validate` runs on every change in CI; `make check CONFIGURATION=release` is the
 # path-filtered build job. No target publishes anything: only the tag workflow does.
 
@@ -9,8 +9,8 @@
 
 # Any compiler warning fails `build` and `test`, locally and in CI. Package.swift turns
 # warnings into errors (`.treatAllWarnings(as: .error)`), but some Swift 6 diagnostics stay
-# warnings anyway, so scripts/fail-on-warnings.sh also fails on any `warning:` line that
-# points into Sources/ or Tests/. Plain `swift build` does not run that second check.
+# warnings anyway, so scripts/fail-on-warnings.sh also fails on any `warning:` line for a
+# file of this repository outside .build. Plain `swift build` does not run that second check.
 CONFIGURATION ?= debug
 SWIFT_SOURCES ?= Sources Tests
 
@@ -23,18 +23,19 @@ VERSION ?=
 BUILD_NUMBER ?=
 ARCHIVE ?=
 SIGNATURE ?=
+SITE_HOST = $(strip $(shell cat site/CNAME))
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  make %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 build: ## Build (CONFIGURATION=debug|release); fails on any warning
-	scripts/fail-on-warnings.sh swift build -c $(CONFIGURATION)
+	scripts/fail-on-warnings.sh -- swift build -c $(CONFIGURATION)
 
 test: ## Unit and integration tests; fails on any warning or a leaked test defaults suite
-	scripts/check-test-defaults-leak.sh scripts/fail-on-warnings.sh swift test
+	scripts/check-test-defaults-leak.sh scripts/fail-on-warnings.sh -- swift test
 
 # Both tools read the repository-root .swiftlint.yml and .swift-format, which are unchanged
-# copies of the shared skill-deck files; --strict turns every warning into a failure.
+# copies of the shared Workbench files; --strict turns every warning into a failure.
 lint: ## SwiftLint, then swift-format lint; read-only, fails on any finding
 	swiftlint lint --strict --quiet
 	swift format lint --strict --recursive $(SWIFT_SOURCES)
@@ -84,7 +85,9 @@ keys: ## Once per machine: the Sparkle key in the login Keychain matches SUPubli
 
 appcast: ## Add one appcast.xml entry: VERSION, BUILD_NUMBER, ARCHIVE and SIGNATURE are required
 	scripts/make-appcast.sh --version "$(VERSION)" --build-number "$(BUILD_NUMBER)" \
-		--archive "$(ARCHIVE)" --signature '$(SIGNATURE)'
+		--archive "$(ARCHIVE)" --signature '$(SIGNATURE)' \
+		--release-notes-url "https://$(SITE_HOST)/release-notes/{version}/update/" \
+		--full-release-notes-url "https://$(SITE_HOST)/release-notes/"
 
 clean: ## Remove the SwiftPM build, build/ and artifacts/
 	swift package clean

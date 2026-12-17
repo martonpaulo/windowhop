@@ -8,3 +8,6 @@ artifacts/
 
 # Disposable agent work: handoffs and prototypes
 .scratch/
+
+# The legal-risk map of a public repository stays local
+docs/legal-risks.md

@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
-. "$REPO_ROOT/tests/scripts/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/check.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -77,8 +77,4 @@ done
 # A file nobody may execute is data, not code, and is skipped.
 check "a non-executable file is skipped" "$(identity "$(make_app mode644 644)")" 0
 
-if [ "$FAILED" -ne 0 ]; then
-    echo "verify-release-identity fixtures: $FAILED failed, $PASSED passed" >&2
-    exit 1
-fi
-echo "verify-release-identity fixtures: $PASSED passed"
+finish "verify-release-identity fixtures"

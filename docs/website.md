@@ -65,8 +65,8 @@ the `<noscript>` screenshot stands in, and the loop stops while the demo is off 
 **Text width.** Text fills its column, the page width: no rule gives a paragraph, a
 heading or a list a width cap of its own (no `max-width` on text, no `ch` length), and `html`
 reserves the scrollbar's space (`scrollbar-gutter: stable`), so short and long pages share one
-left edge. `scripts/text_width_check.py`, Workbench's canonical copy run by `make validate`, fails
-on either ([#171](https://github.com/martonpaulo/windowhop/issues/171)).
+left edge. `scripts/croqui_check.py`, Workbench's canonical copy run by `make validate` with the settings of
+`croqui.json`, fails on either ([#171](https://github.com/martonpaulo/windowhop/issues/171)).
 
 **Interaction rules** live in one place in the library's `site/styles/main.css` (section 2): anything
 clickable shows the pointer and nothing else does; controls and drawings are not selectable,
@@ -193,7 +193,7 @@ host read from `site/CNAME`, so no step edits the feed after it is written
 the release is published, so the page exists when clients see the item. `make validate` renders the notes and fails on an appcast link to GitHub.
 Code spans follow CommonMark (a run of backticks closes only on a run of the same length),
 and a span that holds only a key or a key chord (`⌘⇧Tab`) renders as one keycap per key,
-as the other pages show keys; `tests/scripts/site-text-tests.py` covers both ([#171](https://github.com/martonpaulo/windowhop/issues/171)).
+as the other pages show keys; `scripts/tests/site-text-tests.py` covers both ([#171](https://github.com/martonpaulo/windowhop/issues/171)).
 
 ## GitHub Pages
 

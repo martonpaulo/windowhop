@@ -16,7 +16,8 @@ needs the same note, or the file holds a measurement switch, an environment vari
 `<PREFIX>_PERF_TESTS` the bound runs only under (Panoram's `PANORAM_PERF_TESTS`).
 
 A test file is `*_test.go`, `test_*.py`, `*_test.py`, `*.test.*`, `*.spec.*`, `*Tests.swift`,
-`*Test.swift`, or a code file in a `tests`, `Tests`, `test` or `__tests__` folder. Dot folders,
+`*Test.swift`, `*Test.java`, `*Tests.java`, or a code file in a `tests`, `Tests`, `test` or `__tests__`
+folder (#2193). Dot folders,
 `node_modules`, `vendor`, `third_party` and `.build` are left out, and so are the forks the
 repository's `upstreams.json` records (each source's `localPaths`, #900). Prints one line per finding
 and exits 1 on any, 2 on a usage error. Python's standard library only. Adapted from Panoram's
@@ -27,10 +28,12 @@ unchanged (#1992):
 
     {"rules": [{"pattern": "testing\\.Benchmark\\(", "unless": "PANORAM_PERF_TESTS",
                 "says": "testing.Benchmark in a test is a measurement; skip it unless PANORAM_PERF_TESTS=1"}],
-     "skip": ["fake*_test.go"]}
+     "skip": ["fake*_test.go"], "folders": ["native-tests"], "tests": ["*Spec.kt"]}
 
 A rule's `pattern` is a regex a test line must not hold unless its file names `unless`; a `skip` glob
-leaves out a test file, matched against its name, or its repository path when it holds a `/`.
+leaves out a test file, matched against its name, or its repository path when it holds a `/`. A
+`folders` name makes every code file under a folder of that name a test file (`packages/x/native-tests/`),
+and a `tests` glob names more test files, matched like `skip` (#2193).
 
 shortcut: a regex per line, not a parser, so a sleep inside a string counts (a fake's code usually
 is one) and a trailing comment that names a sleep counts too; a parser would need each language's
@@ -49,7 +52,7 @@ NOTE = "timing-independent:"
 DEBT = re.compile(r"timing-dependent \(#\d+\):")
 CODE = {".go", ".py", ".sh", ".bash", ".zsh", ".swift", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
         ".rb", ".kt", ".java", ".rs"}
-TEST_NAME = re.compile(r"(_test\.go|^test_.*\.py|_test\.py|\.(test|spec)\.[^.]+|Tests?\.swift)$")
+TEST_NAME = re.compile(r"(_test\.go|^test_.*\.py|_test\.py|\.(test|spec)\.[^.]+|Tests?\.(swift|java))$")
 TEST_DIRS = {"tests", "Tests", "test", "__tests__"}
 SKIP_DIRS = {"node_modules", "vendor", "third_party", ".build"}
 SLEEP = re.compile(
@@ -67,14 +70,15 @@ COMMENT = ("#", "//", "/*")
 OWN = Path(__file__).with_name("sleep_guard.json")  # the project's own rules (#1992)
 
 
-def own_rules(path: Path = OWN) -> tuple[list[tuple[re.Pattern, str, str]], list[str]]:
-    """The project's rules, as (pattern, the token that exempts a file, message), and its skip globs."""
+def own_rules(path: Path = OWN) -> tuple[list[tuple[re.Pattern, str, str]], list[str], set[str], list[str]]:
+    """The project's rules, as (pattern, the token that exempts a file, message), its skip globs, its extra
+    test folders and its extra test-file globs (#2193)."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        return [], []
+        return [], [], set(), []
     rules = [(re.compile(rule["pattern"]), rule.get("unless", ""), rule["says"]) for rule in data.get("rules", [])]
-    return rules, list(data.get("skip", []))
+    return rules, list(data.get("skip", [])), set(data.get("folders", [])), list(data.get("tests", []))
 
 
 def top(root: Path) -> Path:
@@ -87,7 +91,7 @@ def forks(repository: Path) -> set[Path]:
     """The folders and files `upstreams.json` records as copied code (#900)."""
     try:
         data = json.loads((repository / "upstreams.json").read_text(encoding="utf-8"))
-        return {repository / local.rstrip("/") for source in data["sources"] for local in source["localPaths"]}
+        return {repository / local.rstrip("/") for source in data["sources"] for local in source.get("localPaths", [])}
     except (OSError, ValueError, KeyError, TypeError):
         return set()
 
@@ -97,26 +101,26 @@ def skipped(path: Path, repository: Path, globs: list[str]) -> bool:
     return any(fnmatch.fnmatch(where if "/" in glob else path.name, glob) for glob in globs)
 
 
-def is_test(path: Path, root: Path) -> bool:
+def is_test(path: Path, root: Path, folders: set[str] = frozenset(), globs: list[str] = ()) -> bool:
     if path.suffix not in CODE:
         return False
     return bool(TEST_NAME.search(path.name)) or any(
-        part in TEST_DIRS for part in path.relative_to(root).parts[:-1]
-    )
+        part in TEST_DIRS or part in folders for part in path.relative_to(root).parts[:-1]
+    ) or skipped(path, top(root), list(globs))
 
 
 def problems(root: Path, own: Path = OWN) -> list[str]:
     root = Path(root).resolve()
     repository = top(root)
     copied = forks(repository)
-    rules, globs = own_rules(own)
+    rules, globs, folders, named = own_rules(own)
     found = []
     for folder, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")
                          and Path(folder, d) not in copied)
         for name in sorted(files):
             path = Path(folder, name)
-            if not is_test(path, root) or path in copied or skipped(path, repository, globs):
+            if not is_test(path, root, folders, named) or path in copied or skipped(path, repository, globs):
                 continue
             try:
                 lines = path.read_text(encoding="utf-8").split("\n")

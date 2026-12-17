@@ -19,7 +19,7 @@
 # `grep` needs no row: the guard refuses it and names `rg` (#686). A force push needs no row: the
 # guard refuses it and points to the one allowed (#773).
 
-label create	-	bench-capture/scripts/label_registry.py	label_registry.py plan --repo OWNER/NAME --apply --create-only (adds the missing labels, deletes none), or plan --repo OWNER/NAME --apply
+label create	-	bench-capture/scripts/label_registry.py	label_registry.py plan --repo OWNER/NAME --apply --create-only (adds the missing labels, deletes none), or plan --repo OWNER/NAME --apply; one area: label: label_registry.py add --name "area: VALUE" --approval REF --repo OWNER/NAME
 label edit	-	bench-capture/scripts/label_registry.py	label_registry.py rename OLD NEW --repo OWNER/NAME, recolor NAME RRGGBB --repo OWNER/NAME, or plan --repo OWNER/NAME --apply
 label delete	-	bench-capture/scripts/label_registry.py	label_registry.py plan --repo OWNER/NAME --apply
 issue close	-	bench-github-publishing/scripts/close_issue.py	close_issue.py --repo OWNER/NAME --issue N --commit SHA --verified FILE [--not-verified FILE] [--skill-deck none|OWNER/skill-deck#N, required outside Skill Deck], or --reason "not planned" --comment FILE, or --reason duplicate --duplicate-of M

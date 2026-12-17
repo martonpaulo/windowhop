@@ -13,7 +13,9 @@
 #
 # --json prints every released entry, newest first, as a JSON array of
 # {"version": "X.Y.Z", "date": "YYYY-MM-DD", "body": "<trimmed Markdown>"}, for
-# render-release-notes.sh, so every consumer reads the changelog with this one parser.
+# render-release-notes.sh, so every consumer reads the changelog with this one parser. It needs no
+# Info.plist and also takes `## [X.Y]`, so a product with no macOS app, such as a font, writes the
+# kit's releases.json with `release-notes.sh --json > releases.json` (#2834).
 #
 # Exit 0 = notes printed or the changelog passed; 1 = missing or empty notes, or a failed check;
 # 2 = usage error.
@@ -62,8 +64,10 @@ import sys
 
 mode, version, changelog = sys.argv[1:4]
 PLIST = "Support/Info.plist"
-VERSION_HEADING = re.compile(r"## \[([0-9]+\.[0-9]+\.[0-9]+)\]")
-DATED_HEADING = re.compile(r"## \[[0-9]+\.[0-9]+\.[0-9]+\] - ([0-9]{4}-[0-9]{2}-[0-9]{2})")
+# MAJOR.MINOR too, for a product that versions so, such as a font (#2834); --check keeps an app's X.Y.Z.
+VERSION_HEADING = re.compile(r"## \[([0-9]+\.[0-9]+(?:\.[0-9]+)?)\]")
+DATED_HEADING = re.compile(r"## \[[0-9]+\.[0-9]+(?:\.[0-9]+)?\] - ([0-9]{4}-[0-9]{2}-[0-9]{2})")
+APP_HEADING = re.compile(r"## \[[0-9]+\.[0-9]+\.[0-9]+\] - [0-9]{4}-[0-9]{2}-[0-9]{2}")
 LINK_DEFINITION = re.compile(r"\[[^\]]+\]: ")
 
 
@@ -130,7 +134,7 @@ if unreleased and versions and unreleased[0] > versions[0][0]:
     problems.append("## [Unreleased] (line %d) is below the version heading on line %d; it goes above every version"
                     % (unreleased[0], versions[0][0]))
 for number, line in headings:
-    if line.startswith("## [") and line != "## [Unreleased]" and not DATED_HEADING.fullmatch(line):
+    if line.startswith("## [") and line != "## [Unreleased]" and not APP_HEADING.fullmatch(line):
         problems.append("line %d: %r is not ## [X.Y.Z] - YYYY-MM-DD" % (number, line))
 if not os.path.isfile(PLIST):
     problems.append("%s not found; run this from an app repository" % PLIST)

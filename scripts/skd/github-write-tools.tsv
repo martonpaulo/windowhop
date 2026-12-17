@@ -19,7 +19,7 @@ add_issue_comment	bench-github-publishing/scripts/publish.py	publish.py comment 
 sub_issue_write	bench-github-publishing/scripts/issue_ops.py	issue_ops.py apply --repo OWNER/NAME ops.json with addSubIssues or removeSubIssues
 create_pull_request	bench-github-publishing/scripts/publish.py	publish.py pr --repo OWNER/NAME --head BRANCH --base BRANCH --title TITLE [--issue N ...] < body.md
 update_pull_request	bench-github-publishing/scripts/publish.py	publish.py pr --repo OWNER/NAME --edit N --expected-updated-at TS [--title TITLE] < body.md
-merge_pull_request	bench-github-publishing/references/issue-closure.md	merge only as the merge rule allows, with SKD_ALLOW_RAW="<who approved it>" gh pr merge ...
+merge_pull_request	bench-github-publishing/references/issue-closure.md	merge only as the merge rule allows, with BENCH_ALLOW_RAW="<who approved it>" gh pr merge ...
 pull_request_review_write	bench-github-publishing/scripts/publish_verdict.py	publish_verdict.py --repo OWNER/NAME --pr N --verdict approve|request-changes --head SHA [--comments FILE]
 create_and_submit_pull_request_review	bench-github-publishing/scripts/publish_verdict.py	publish_verdict.py --repo OWNER/NAME --pr N --verdict approve|request-changes --head SHA [--comments FILE]
 create_pending_pull_request_review	bench-github-publishing/scripts/publish_verdict.py	publish_verdict.py --repo OWNER/NAME --pr N --verdict approve|request-changes --head SHA [--comments FILE]
@@ -31,8 +31,8 @@ create_or_update_file	-	commit with git, which the pre-commit secret scan guards
 push_files	-	commit with git, which the pre-commit secret scan guards, and push with land.py finish
 delete_file	-	commit with git, which the pre-commit secret scan guards, and push with land.py finish
 update_issue_comment	bench-github-publishing/scripts/publish.py	publish.py comment --repo OWNER/NAME --edit COMMENT_ID --expected-updated-at TS < body.md
-enable_pr_auto_merge	bench-github-publishing/references/issue-closure.md	merge only as the merge rule allows, with SKD_ALLOW_RAW="<who approved it>" gh pr merge ...
-disable_pr_auto_merge	bench-github-publishing/references/issue-closure.md	turn auto-merge off only as the merge rule allows, with SKD_ALLOW_RAW="<who approved it>" gh pr merge --disable-auto ...
+enable_pr_auto_merge	bench-github-publishing/references/issue-closure.md	merge only as the merge rule allows, with BENCH_ALLOW_RAW="<who approved it>" gh pr merge ...
+disable_pr_auto_merge	bench-github-publishing/references/issue-closure.md	turn auto-merge off only as the merge rule allows, with BENCH_ALLOW_RAW="<who approved it>" gh pr merge --disable-auto ...
 create_branch	-	create the branch with git and push it with land.py finish
 update_pull_request_branch	-	merge the base into the branch with git and push it with land.py finish
 resolve_review_thread	-	ask the owner: no Workbench script does this, and an MCP write skips the scan
