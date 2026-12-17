@@ -12,7 +12,7 @@
     "author": { "name": "Marton Paulo", "url": "https://martonpaulo.com", "id": "https://martonpaulo.com/#person" },
     "socialCard": {
       "path": "/social-card.jpg",
-      "alt": "The words Free for Mac, open source, WindowHop, Switch between windows, not just apps, beside a drawing of the switcher panel with eight window previews."
+      "alt": "The words WindowHop, Go straight to the window you want, Free for Mac, open source, beside a drawing of open windows and a panel where one window, Invoice 204, is selected."
     },
     "screenshots": [
       "/screenshots/switcher-previews.webp",

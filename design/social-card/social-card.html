@@ -1,63 +1,30 @@
 <!doctype html>
 <!-- WindowHop social card. Source of truth for site/social-card.jpg, served at
      https://windowhop.martonpaulo.com/social-card.jpg (1200x630). Never edit the JPEG.
-     Render on a Mac (the drawn interface uses the system font) with scripts/social-card.sh.
+     Render with scripts/social-card.sh.
      System, grid and contrast rules: the social card standard (skill-deck#261).
      Fonts: Gabarito and Figtree (OFL, fonts/*-OFL.txt), the typefaces of martonpaulo.com. -->
 <meta charset="utf-8">
 <title>WindowHop social card</title>
 <style>
 @font-face { font-family: "Gabarito"; font-weight: 700; src: url(fonts/gabarito-latin-700-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 400; src: url(fonts/figtree-latin-400-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 500; src: url(fonts/figtree-latin-500-normal.woff2); }
 @font-face { font-family: "Figtree"; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 700; src: url(fonts/figtree-latin-700-normal.woff2); }
 html, body { margin: 0; }
-.card { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: "Figtree", sans-serif;
-        color: var(--ink); background: var(--gradient); }
-.card::before { content: ""; position: absolute; inset: 0; background: var(--glow, none); }
-/* One grid for every card: the copy block is centred vertically in a 440px column at x=96;
-   the product visual always starts at x=600, a fixed gutter. */
-.copy { position: absolute; left: 96px; top: 50%; transform: translateY(-50%); width: 440px; z-index: 2; }
-.icon { width: 104px; height: 104px; display: block; margin-bottom: 30px; filter: drop-shadow(0 16px 26px rgba(0,0,0,.22)); }
-.eyebrow { display: inline-block; margin: 0 0 20px; padding: 8px 16px; border-radius: 999px;
-           background: var(--pill-bg); border: 1px solid var(--pill-line);
-           font-weight: 700; font-size: 19px; letter-spacing: .1em; text-transform: uppercase; }
-h1 { margin: 0; font: 700 88px/1 "Gabarito", sans-serif; letter-spacing: -0.03em; }
-.promise { margin: 20px 0 0; font-weight: 500; font-size: 38px; line-height: 1.2; letter-spacing: -0.01em;
-           color: var(--ink-soft); text-wrap: balance; }
-.domain { margin: 34px 0 0; font-size: 24px; font-weight: 500; color: var(--ink-soft); }
-/* The drawn interface: the system font, the way the real app renders. */
-.ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; color: #1f2937; }
-.win { position: absolute; background: #fff; border-radius: 22px;
-       box-shadow: 0 40px 80px rgba(15,23,42,.30), 0 8px 20px rgba(15,23,42,.12); }
-.bar { height: 11px; border-radius: 6px; background: #e5e7eb; }
-
-.card { --gradient: linear-gradient(135deg,#2563eb 0%,#1d4ed8 50%,#4338ca 100%); --glow: radial-gradient(620px 460px at 85% 30%,rgba(125,170,255,.40),transparent 65%); --ink: #fff; --ink-soft: rgba(255,255,255,.9);
-        --pill-bg: rgba(255,255,255,.16); --pill-line: rgba(255,255,255,.38); }
-
-.panel{left:600px;top:50%;transform:translateY(-50%);width:760px;padding:26px 26px 18px;box-sizing:border-box;border-radius:26px;background:rgba(246,246,248,.97);display:grid;grid-template-columns:repeat(4,168px);gap:16px 14px}
-.tile{position:relative;height:118px;border-radius:12px;padding:6px;box-sizing:border-box}
-.tile.sel{background:#dde3ec}
-.thumb{height:100%;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:9px 10px;box-sizing:border-box;overflow:hidden}
-.thumb.narrow{margin:0 38px}
-.thumb .dots{display:flex;gap:4px;margin-bottom:7px}.thumb .dots i{width:6px;height:6px;border-radius:50%;background:#d1d5db}
-.thumb .dots i:nth-child(1){background:#f87171}.thumb .dots i:nth-child(2){background:#fbbf24}.thumb .dots i:nth-child(3){background:#34d399}
-.thumb .ln{height:5px;border-radius:3px;background:#d7dbe1;margin-bottom:6px}
-.thumb.doc{padding:0}.thumb.doc .titlebar{height:16px;background:#e5e7eb;display:flex;gap:4px;align-items:center;padding:0 8px;margin-bottom:10px}.thumb.doc .titlebar i{width:5px;height:5px;border-radius:50%;background:#9ca3af}.thumb.doc .ln{margin:0 10px 8px}
-.badge{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.2);border:1px solid rgba(0,0,0,.06)}
-.badge svg{width:100%;height:100%;display:block}.badge.img{background:none;border:none;box-shadow:none}.badge.img img{width:38px;height:38px;margin:-2px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
-.x{position:absolute;left:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:#6b7280;color:#fff;font:600 16px/22px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;text-align:center;z-index:2}
-.name{margin-top:10px;text-align:center;font:600 15px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #f7c948; color: #2b1d0e; font: 600 24px/1.3 "Figtree", sans-serif; }
+.copy { position: absolute; left: 64px; top: 60px; width: 470px; height: 510px; display: flex; flex-direction: column; }
+.name { display: flex; align-items: center; gap: 14px; font: 700 34px/1 "Gabarito", sans-serif; }
+.name img { width: 56px; }
+h1 { margin: auto 0; font: 700 84px/.96 "Gabarito", sans-serif; letter-spacing: -.02em; }
+.desk { position: absolute; left: 580px; top: 0; right: 0; bottom: 0; background: #e0562f; }
+.w { position: absolute; width: 330px; height: 236px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 9px 0 #00000026; }
+.w i { display: block; font: 600 18px/36px "Figtree", sans-serif; text-align: center; background: #ecebe6 radial-gradient(circle at 18px 18px, #ff5f57 5px, #0000 5.5px) no-repeat; }
+.w div { padding: 16px; display: grid; gap: 11px; } .w u { display: block; height: 10px; border-radius: 5px; background: #ddd9cf; } .w .big { height: 62px; border-radius: 8px; }
+.w.t { background: #1d232c; } .w.t i { background-color: #353d49; color: #fff; } .w.t u { background: #5f7a68; } .w.hit { outline: 7px solid #ffd84f; }
+.pan { position: absolute; left: 24px; right: 24px; bottom: 28px; background: #fff6d8; border-radius: 24px; padding: 14px 10px; display: grid; grid-template-columns: repeat(5, 1fr); }
+.pan .t { padding: 12px 2px 10px; border-radius: 16px; text-align: center; font: 600 17px/1.15 "Figtree", sans-serif; } .pan .on { background: #2b1d0e; color: #fff6d8; }
+.pan span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 9px; color: #fff; } .pan svg { width: 40px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 <div class="card">
-  <div class="copy">
-    
-    <p class="eyebrow">Free for Mac · Open source</p>
-    <h1>WindowHop</h1>
-    <p class="promise">Switch between windows, not just apps</p>
-    <p class="domain">windowhop.martonpaulo.com</p>
-  </div>
-  <div class="win panel ui"><div class="cell"><div class="tile"><div class="thumb"><div class="dots"><i></i><i></i><i></i></div><div class="ln" style="width:40%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:76%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:84%"></div></div><span class="badge" style="background:#facc15"><svg viewBox="0 0 34 34"><rect x="7" y="11" width="20" height="2.5" rx="1.2" fill="#fff"/><rect x="7" y="16" width="20" height="2.5" rx="1.2" fill="#fff"/><rect x="7" y="21" width="14" height="2.5" rx="1.2" fill="#fff"/></svg></span></div><div class="name">Project Plan</div></div><div class="cell"><div class="tile sel"><div class="thumb"><div class="dots"><i></i><i></i><i></i></div><div class="ln" style="width:40%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:76%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:84%"></div></div><span class="badge" style="background:#3b82f6"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="10" fill="none" stroke="#fff" stroke-width="2"/><path d="M21.5 12.5 18.5 18.5 12.5 21.5 15.5 15.5z" fill="#fff"/></svg></span></div><div class="name">Apple Design Resources</div></div><div class="cell"><div class="tile"><span class="x">×</span><div class="thumb narrow"><div class="dots"><i></i><i></i><i></i></div><div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div><div class="ln" style="width:62%"></div><div class="ln" style="width:48%"></div><div class="ln" style="width:66%"></div><div class="ln" style="width:52%"></div><div class="ln" style="width:60%"></div></div><span class="badge" style="background:#3b82f6"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="10" fill="none" stroke="#fff" stroke-width="2"/><path d="M21.5 12.5 18.5 18.5 12.5 21.5 15.5 15.5z" fill="#fff"/></svg></span></div><div class="name">Window Management Guide</div></div><div class="cell"><div class="tile"><div class="thumb"><div class="dots"><i></i><i></i><i></i></div><div class="ln" style="width:40%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:76%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:84%"></div></div><span class="badge" style="background:#60a5fa"><svg viewBox="0 0 34 34"><rect x="8" y="9" width="18" height="16" rx="3" fill="#fff"/><circle cx="13.5" cy="15" r="1.3" fill="#3b82f6"/><circle cx="20.5" cy="15" r="1.3" fill="#3b82f6"/><path d="M12.5 19.5q4.5 3 9 0" stroke="#3b82f6" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span></div><div class="name">Downloads</div></div><div class="cell"><div class="tile"><div class="thumb doc"><div class="titlebar"><i></i><i></i><i></i></div><div class="ln" style="width:60%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:50%"></div></div><span class="badge" style="background:#ffffff"><svg viewBox="0 0 34 34"><rect x="10" y="7" width="1.6" height="20" fill="#ef4444"/><rect x="14" y="11" width="12" height="1.6" fill="#d1d5db"/><rect x="14" y="16" width="12" height="1.6" fill="#d1d5db"/><rect x="14" y="21" width="9" height="1.6" fill="#d1d5db"/></svg></span></div><div class="name">Untitled</div></div><div class="cell"><div class="tile"><div class="thumb doc"><div class="titlebar"><i></i><i></i><i></i></div><div class="ln" style="width:60%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:50%"></div></div><span class="badge" style="background:#ffffff"><svg viewBox="0 0 34 34"><rect x="10" y="7" width="1.6" height="20" fill="#ef4444"/><rect x="14" y="11" width="12" height="1.6" fill="#d1d5db"/><rect x="14" y="16" width="12" height="1.6" fill="#d1d5db"/><rect x="14" y="21" width="9" height="1.6" fill="#d1d5db"/></svg></span></div><div class="name">Untitled</div></div><div class="cell"><div class="tile"><div class="thumb"><div class="dots"><i></i><i></i><i></i></div><div class="ln" style="width:85%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:60%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:72%"></div></div><span class="badge" style="background:#111827"><svg viewBox="0 0 34 34"><text x="7" y="22" font-family="Menlo,monospace" font-size="12" font-weight="700" fill="#fff">&gt;_</text></svg></span></div><div class="name">Terminal</div></div><div class="cell"><div class="tile"><div class="thumb"><div class="dots"><i></i><i></i><i></i></div><div class="ln" style="width:40%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:76%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:84%"></div></div><span class="badge img"><img src="../../site/assets/app-icon.png"></span></div><div class="name">WindowHop Settings</div></div></div>
+  <div class="copy"><div class="name"><img src="../../site/assets/app-icon.png" alt="">WindowHop</div><h1>Go straight to the window you want</h1><div>Free for Mac, open source</div></div>
+  <div class="desk"><div class="w t " style="left:262px;top:44px"><i>Server logs</i><div><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="w w " style="left:26px;top:34px"><i>Flight search</i><div><u class=big style=background:#9ad8c2></u><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="w n " style="left:226px;top:118px"><i>Meeting notes</i><div><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="w w hit" style="left:84px;top:146px"><i>Invoice 204</i><div><u class=big style=background:#b9c7f5></u><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="pan"><div class="t "><span style="background:#1f8f69"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></span>Flight search</div><div class="t "><span style="background:#1f8f69"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></span>Swift docs</div><div class="t on"><span style="background:#1f8f69"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></span>Invoice 204</div><div class="t "><span style="background:#39424f"><svg viewBox="0 0 24 24"><path d="M12 19h8" /> <path d="m4 17 6-6-6-6" /></svg></span>Server logs</div><div class="t "><span style="background:#c4661a"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg></span>Meeting notes</div></div></div>
 </div>

@@ -125,6 +125,7 @@ restate it.
 
 | Decision | Outcome | Canonical document | Deciding issue |
 | --- | --- | --- | --- |
+| How WindowHop presents itself | The benefit first: «Go straight to the window you want», in every public text | [policy.md](policy.md), "Project identity and policy" | [#204](https://github.com/martonpaulo/windowhop/issues/204) |
 | What opens at launch and reopen | Settings opens at a normal launch only on first run or when both icons are hidden; missing Accessibility opens onboarding on any launch, login included | [architecture.md](architecture.md), "Launch and reopen" | [#80](https://github.com/martonpaulo/windowhop/issues/80) |
 | How settings are named in `UserDefaults` | Versioned `<name>.v1` names with a one-time tested migration; Sparkle's key keeps its name | [feature-defaults.md](feature-defaults.md), "Key names" | [#111](https://github.com/martonpaulo/windowhop/issues/111) |
 | How WindowHop knows the screen is locked | The `com.apple.screenIsLocked` / `com.apple.screenIsUnlocked` distributed notifications, an exception recorded beside the AX-attribute-string rule | [patterns.md](patterns.md), "Hard rules" | [#38](https://github.com/martonpaulo/windowhop/issues/38) |

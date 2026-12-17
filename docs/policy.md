@@ -10,9 +10,9 @@ by name, so a line keeps its name.
 - Slug: `windowhop`
 - Identifier name: `windowhop`
 - Icon: `site/apple-touch-icon.png`
-- Benefit-first description: Switch between windows, not just apps. Fast, native macOS
-  window switcher with large app icons, live previews or a compact list — free, GPL, no
-  telemetry (Decided on [#183](https://github.com/martonpaulo/windowhop/issues/183)).
+- Benefit-first description: Go straight to the window you want. Press ⌘Tab on your Mac to see
+  every open window and pick the exact one. Free, open source, no tracking (Decided on
+  [#204](https://github.com/martonpaulo/windowhop/issues/204)).
 - Repository: `martonpaulo/windowhop` (public)
 - Public identifiers: bundle identifier `com.martonpaulo.windowhop` (Decided on [#43](https://github.com/martonpaulo/windowhop/issues/43); the
   previous identifier survives only in `LegacyDomainMigration`); SwiftPM package, executable

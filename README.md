@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="site/social-card.jpg" width="100%" alt="WindowHop — switch between windows, not just apps: a fast, native macOS window switcher">
+<img src="site/social-card.jpg" width="100%" alt="WindowHop: go straight to the window you want. Six open windows on a desk, with one of them selected.">
 
 # WindowHop
 
-Switch between windows, not just apps. Fast, native macOS window switcher with large app icons, live previews or a compact list — free, GPL, no telemetry.
+Go straight to the window you want. Press ⌘Tab on your Mac to see every open window and pick the exact one. Free, open source, no tracking.
 
-**[Download WindowHop](https://github.com/martonpaulo/windowhop/releases/latest)** · [Website](https://windowhop.martonpaulo.com/) · [Help](https://windowhop.martonpaulo.com/help/)
+**[Download WindowHop](https://github.com/martonpaulo/windowhop/releases/latest)**, [Website](https://windowhop.martonpaulo.com/), [Help](https://windowhop.martonpaulo.com/help/)
 
 [![Downloads](https://img.shields.io/badge/dynamic/json?style=flat&labelColor=30363d&color=0a66c8&label=downloads&url=https%3A%2F%2Fwindowhop.martonpaulo.com%2Fstats.json&query=%24.downloads)](https://github.com/martonpaulo/windowhop/releases)
 [![Stars](https://img.shields.io/github/stars/martonpaulo/windowhop?style=flat&labelColor=30363d&color=0a66c8&label=stars)](https://github.com/martonpaulo/windowhop/stargazers)
@@ -24,19 +24,21 @@ Switch between windows, not just apps. Fast, native macOS window switcher with l
 
 ## Why WindowHop
 
-On a Mac, <kbd>⌘</kbd> <kbd>Tab</kbd> switches between **apps**. When you have three browser
-windows or four terminals open, you still have to find the right window after that.
+You have three browser windows open and need one of them. <kbd>⌘</kbd> <kbd>Tab</kbd> on a Mac
+shows a single icon for the browser, so you open it and then look for the window.
 
-WindowHop gives **every window its own tile**. Hold <kbd>⌘</kbd>, press <kbd>Tab</kbd> until
-the window you want is selected, and release. You land on that exact window, also when it is
-on another Space or another display.
+WindowHop uses the same keys and shows **all three**. Hold <kbd>⌘</kbd>, press <kbd>Tab</kbd>
+until you reach the window, and let go. You are there, even if it was on another Space or
+another display.
 
-- **One tile per window.** A window with ten tabs is one tile, not ten.
-- **Three looks.** Large app icons (the default), live previews of each window, or a compact
-  list with one row per window and its full title.
-- **Safe.** If WindowHop is not running, <kbd>⌘</kbd> <kbd>Tab</kbd> works as it always did.
-- **Private.** No account, no tracking. Previews stay in memory and are never saved or sent.
-- **Free and open source** under GPL-3.0.
+**It is for you** if you often have several windows of the same app open. If you keep one window
+per app, your Mac already does this well.
+
+- **You choose the look.** Large icons, a picture of each window, or a compact list with full
+  titles.
+- **Your Mac's switcher stays safe.** When WindowHop is closed, <kbd>⌘</kbd> <kbd>Tab</kbd> works
+  as it always did.
+- **Nothing to sign up for.** It is free and open source, with no account and no tracking.
 
 ## Requirements
 
@@ -48,31 +50,31 @@ on another Space or another display.
 1. Download `WindowHop-<version>.dmg` from the
    [latest release](https://github.com/martonpaulo/windowhop/releases/latest).
 2. Open the file and drag **WindowHop** to the **Applications** folder.
-3. Open WindowHop from Applications. It is signed and notarized by Apple.
-4. WindowHop asks for **Accessibility** permission. Choose **Open System Settings** and turn
-   on WindowHop. It needs this permission to see your windows and switch to them.
+3. Open WindowHop from Applications. The first time, macOS asks you to confirm. The app is
+   signed, and notarized by Apple.
+4. When WindowHop asks for **Accessibility**, choose **Open System Settings…** and turn on
+   WindowHop. macOS needs this permission before an app can see your windows and bring one
+   forward.
 
-**With Homebrew** instead, in Terminal:
+WindowHop looks for new versions and asks before it installs one.
+
+**If you use Homebrew**, run this in Terminal, then do step 4:
 
 ```sh
 brew install --cask martonpaulo/tap/windowhop
 ```
 
-Then open WindowHop from Applications and allow Accessibility (step 4).
+If WindowHop is already in Applications, update it and run this. Homebrew then manages the app you
+have, and your settings stay:
 
-Already installed from the disk image? Run
-`brew install --cask --adopt martonpaulo/tap/windowhop` so Homebrew manages the app you
-have. It keeps the app and its settings; the installed version must match the cask's, so
-update WindowHop first if it is older.
-
-That is all. WindowHop updates itself: it checks for new versions and asks before it installs
-one.
+```sh
+brew install --cask --adopt martonpaulo/tap/windowhop
+```
 
 ## Use it
 
-Hold <kbd>⌘</kbd> and press <kbd>Tab</kbd>. The switcher shows your windows, with the
-previous window selected. Press <kbd>Tab</kbd> again to move, then release <kbd>⌘</kbd> to
-switch.
+Hold <kbd>⌘</kbd> and press <kbd>Tab</kbd>. The last window you used is already selected, so one
+press takes you back to it. Press <kbd>Tab</kbd> again to move on, then release <kbd>⌘</kbd>.
 
 | Keys | What they do |
 | --- | --- |
@@ -85,14 +87,14 @@ switch.
 | <kbd>⌘</kbd> <kbd>,</kbd> | Open Settings |
 | Click a tile | Switch to that window |
 
-**Do not want to hold a key?** Press <kbd>⌥</kbd> <kbd>Tab</kbd>. The switcher stays open
+**To keep the switcher open without holding a key**, press <kbd>⌥</kbd> <kbd>Tab</kbd>. It stays
 until you choose a window with <kbd>Return</kbd>, <kbd>Space</kbd> or a click, or close it
 with <kbd>Esc</kbd>. You can change both shortcuts in Settings → Shortcuts.
 
 ### Settings
 
 To open Settings, press <kbd>⌘</kbd> <kbd>,</kbd> while the switcher is open, or open
-WindowHop again from Applications. Settings has four panes:
+WindowHop again from Applications.
 
 - **General**: turn WindowHop on or off, open it at login, show it in the menu bar or the
   Dock, and see whether Accessibility is allowed.
@@ -127,26 +129,23 @@ per window, it works. If you see Apple's app switcher instead, read the next sec
 
 ## When something does not work
 
-- **<kbd>⌘</kbd> <kbd>Tab</kbd> shows Apple's switcher.** WindowHop is not open, is turned
-  off in Settings → General, or does not have Accessibility permission. When WindowHop cannot
-  answer, the Mac's own switcher does. A password field also sends <kbd>⌘</kbd>
-  <kbd>Tab</kbd> to Apple's switcher until you leave that field.
-- **A window is missing.** Minimized windows, windows of hidden apps and Picture in Picture
-  windows are not listed by default. Turn them on in Settings → Switcher. A window on another
-  Space appears after you visit that Space once while WindowHop is running.
-- **Previews stay grey.** Screen Recording is not allowed. Use the button in the switcher
-  or in Settings → Appearance, turn on WindowHop in System Settings, then come back.
-- **The Accessibility switch does not stay on.** Remove WindowHop from System Settings →
-  Privacy & Security → Accessibility, make sure WindowHop is in Applications, open it from
-  there, and allow it again.
+| What you see | What to do |
+| :--- | :--- |
+| Apple's switcher opens | Open WindowHop, check that it is on in Settings → General, and that Accessibility is allowed. |
+| Apple's switcher opens in a password field | Nothing is wrong. macOS protects that field. Leave it and try again. |
+| A window is missing | Minimized windows, hidden apps and Picture in Picture are off by default. Turn them on in Settings → Switcher. |
+| A window on another Space is missing | Visit that Space once while WindowHop is open. |
+| Previews stay gray | Allow Screen Recording: use the button in the switcher, turn on WindowHop in System Settings, then come back. |
+| Accessibility turns itself off | Remove WindowHop from System Settings → Privacy & Security → Accessibility. Open it from Applications and allow it again. |
 
-Still stuck? [Report an issue](https://github.com/martonpaulo/windowhop/issues/new/choose),
-or use **Report a Bug…** in Settings → About, which fills in your versions for you.
+If none of this helps, choose **Report a Bug…** in Settings → About, or
+[report it on GitHub](https://github.com/martonpaulo/windowhop/issues/new/choose).
 
 ## Privacy
 
-WindowHop has no account, no analytics and no advertising. The only thing it sends over the
-internet is the update check. You can read every line of the code in this repository.
+WindowHop has no account, no analytics and no advertising. The only thing it does on the internet is
+look for updates. Pictures of your windows stay in memory while the switcher is open, and are never
+saved or sent.
 
 ## Limitations
 
