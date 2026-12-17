@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-18
+
 ### Added
 
 - A new app icon that follows the icon style you chose for your Mac: light, dark, clear or tinted.
@@ -840,7 +842,8 @@ apps exposing native tab groups; English-only interface.
   app's only network activity. No telemetry, no accounts.
 - Derived from AltTab v10.12.0 (GPL-3.0), rebuilt on public Apple APIs only.
 
-[Unreleased]: https://github.com/martonpaulo/windowhop/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/martonpaulo/windowhop/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/martonpaulo/windowhop/compare/v2.6.0...v3.0.0
 [2.6.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.6.0
 [2.5.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.5.0
 [2.4.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.4.0
