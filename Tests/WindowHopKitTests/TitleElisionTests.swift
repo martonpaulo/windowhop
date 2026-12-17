@@ -118,4 +118,11 @@ struct TitleElisionTests {
         #expect(result == "abcd…")
         #expect(result.count <= line)
     }
+
+    @Test func aTitleEndsAtItsCutWordWhenNothingMoreFits() {
+        // AppKit would cut "Guide" to nothing and add a second ellipsis
+        #expect(TitleElision.endingAtACutWord("Window Manage… Guide", fits: budget(15)) == "Window Manage…")
+        #expect(TitleElision.endingAtACutWord("Window Manage… Guide", fits: budget(17)) == "Window Manage… Guide")
+        #expect(TitleElision.endingAtACutWord("Window Guide", fits: budget(8)) == "Window Guide")
+    }
 }

@@ -635,7 +635,7 @@ package final class SwitcherTileView: NSView {
         // the zone is two lines tall; a single-line title centers within it so
         // one- and two-line cards read as the same layout
         let zone = NSRect(
-            x: DesignTokens.tileLabelInset,
+            x: titleInset,
             y: DesignTokens.titleY(showMetadata: showTabCounts),
             width: labelWidth, height: DesignTokens.titleZoneHeight)
         let textHeight = min(
@@ -647,7 +647,7 @@ package final class SwitcherTileView: NSView {
             y: zone.minY + ((zone.height - textHeight) / 2).rounded(.down),
             width: labelWidth, height: textHeight)
         tabsLabel.frame = NSRect(
-            x: DesignTokens.tileLabelInset,
+            x: titleInset,
             y: DesignTokens.labelBottomInset,
             width: labelWidth,
             height: DesignTokens.metadataHeight)
@@ -773,7 +773,8 @@ package final class SwitcherTileView: NSView {
 
     /// The width of the title zone, shared by `layout` and the measurement
     /// that shortens a title in the middle or at the start (#144).
-    private var titleWidth: CGFloat { metrics.tileSize.width - DesignTokens.tileLabelInset * 2 }
+    private var titleInset: CGFloat { DesignTokens.titleInset(tileWidth: metrics.tileSize.width) }
+    private var titleWidth: CGFloat { metrics.tileSize.width - titleInset * 2 }
 
     private static let titleAttributes: [NSAttributedString.Key: Any] = {
         let paragraph = NSMutableParagraphStyle()
@@ -816,7 +817,8 @@ package final class SwitcherTileView: NSView {
             fits: { height($0) <= DesignTokens.titleZoneHeight },
             fitsFirstLine: fitsLine)
         // a Middle or Start cut can join the ends of two words into one
-        return truncation == .end ? shortened : cuttingOverlongWords(shortened)
+        guard truncation == .end else { return cuttingOverlongWords(shortened) }
+        return TitleElision.endingAtACutWord(shortened) { height($0) <= DesignTokens.titleZoneHeight }
     }
 
     /// The height `text` takes in the title's attributes and wrapping at

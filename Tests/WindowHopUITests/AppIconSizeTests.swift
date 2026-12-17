@@ -61,10 +61,11 @@ extension SharedAppState {
                 let tile = tile(iconSize: icon, showTabCounts: showTabCounts)
                 #expect(tile.iconFrameForTesting.size == NSSize(width: icon, height: icon))
                 #expect(tile.iconFrameForTesting.minX == 18, "8 pt label inset, then 10 pt")
-                #expect(tile.titleFrameForTesting.width == icon + 20)
+                let titleWidth = max(icon + 20, 84)
+                #expect(tile.titleFrameForTesting.width == titleWidth)
                 #expect(tile.titleFontForTesting?.pointSize == DesignTokens.titleFontSize)
                 if showTabCounts {
-                    #expect(tile.metadataFrameForTesting.width == icon + 20)
+                    #expect(tile.metadataFrameForTesting.width == titleWidth)
                     #expect(tile.metadataFontForTesting?.pointSize == DesignTokens.metadataFontSize)
                 }
             }
@@ -186,6 +187,15 @@ extension SharedAppState {
             preferences.iconSize = 48
             panel.update(items: [item("a")], selectedIndex: 0)
             #expect(try #require(panel.tileForTesting(at: 0)).iconFrameForTesting.width == 48)
+        }
+
+        /// "Downloads" read "Downl…" at 48 pt, beside empty space.
+        @Test func aCommonWordFitsAtTheSmallestSize() {
+            let width = tile(iconSize: 48).titleFrameForTesting.width
+            for word in ["Downloads", "Documents"] {
+                #expect(SwitcherTileView.visibleTitle(word, truncation: .end, width: width) == word)
+            }
+            #expect(SwitcherTileView.visibleTitle("Downloads", truncation: .end, width: 68) != "Downloads")
         }
 
         @Test func theLabelIsUnchangedAtTheSmallestSize() {

@@ -283,4 +283,17 @@ public enum TitleElision {
             .trimmingCharacters(in: .whitespaces)
         return leading + ellipsis + trailing
     }
+
+    /// Ends the title at a word that is already cut when nothing after it fits:
+    /// AppKit would add its own ellipsis to that word's, as in "Manage……".
+    public static func endingAtACutWord(_ title: String, fits: (String) -> Bool) -> String {
+        guard !fits(title) else { return title }
+        let words = title.split(separator: " ", omittingEmptySubsequences: false)
+        for index in words.indices.dropLast() where words[index].hasSuffix(ellipsis) {
+            let start = words[...index].joined(separator: " ")
+            let next = words[index + 1].prefix(1) + ellipsis
+            if fits(start), !fits("\(start) \(next)") { return start }
+        }
+        return title
+    }
 }

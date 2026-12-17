@@ -47,6 +47,13 @@ extension SharedAppState {
             #expect(tile(long, .end).visibleTitleForTesting == long)
         }
 
+        @Test func aCutWordOnTheLastLineKeepsOneEllipsis() {
+            // it read "Window Manage……"
+            let visible = iconTile("Window Management Guide", .end, iconSize: 48).visibleTitleForTesting
+            #expect(visible.hasPrefix("Window Man") && visible.hasSuffix("…"))
+            #expect(visible.filter { $0 == "…" }.count == 1)
+        }
+
         private func iconTile(_ title: String, _ truncation: TitleTruncation, iconSize: CGFloat)
             -> SwitcherTileView
         {

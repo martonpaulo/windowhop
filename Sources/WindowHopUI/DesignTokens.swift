@@ -139,6 +139,13 @@ enum DesignTokens {
     /// visual breathing room between complete cards.
     static let tileRowSpacing: CGFloat = 30
     static let tileLabelInset: CGFloat = 8
+    /// A title needs this much width for a common word such as "Downloads" (#145).
+    static let titleComfortableWidth: CGFloat = 84
+
+    /// The narrow tile of a small icon gives its side space to the title first.
+    static func titleInset(tileWidth: CGFloat) -> CGFloat {
+        min(tileLabelInset, max(0, (tileWidth - titleComfortableWidth) / 2))
+    }
     /// Native system typography, tuned to the public product preview. Font
     /// family remains AppKit-owned so locale, rendering, and accessibility
     /// continue to follow macOS.
