@@ -148,7 +148,7 @@ saved or sent.
 - Windows on a Space you have not visited since WindowHop started are not listed yet. This
   is because WindowHop uses only public Apple interfaces.
 - Tab counts appear only for apps that use the standard macOS tabs.
-- WindowHop does not search window titles, arrange windows, or open apps.
+- WindowHop does not arrange windows or open apps. Finding a window by typing is planned for a later version.
 - English only.
 
 ## Uninstall

@@ -192,6 +192,19 @@ kbd + kbd {
   margin-left: 0.2em;
 }
 
+/* Inside a table, a key is only named: an outline in the text's color, so the eye goes to the
+   product's column before it goes to a key. */
+:is(td, th) kbd {
+  height: 1.6em;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-weight: inherit;
+}
+
 /* --- 4. Chrome ------------------------------------------------------------------ */
 
 /* Until the product's font is ready (the last script of the head, for milliseconds). */

@@ -16,7 +16,7 @@
   const headline = result.querySelector(".headline");
   const score = result.querySelector(".score");
   const onward = result.querySelector("[data-next]");
-  const rounds = [...demo.querySelectorAll("[data-round]")];
+  const turn = demo.querySelector(".turn");
   const lists = [...demo.querySelectorAll("[data-choices]")];
   const choices = [...demo.querySelectorAll(".choices button")];
   let mode, moves, order;
@@ -78,7 +78,8 @@
     order = FIRST_ORDER;
     draw(order.at(-1));
     next();
-    press(rounds, rounds.find((button) => button.dataset.round === name));
+    turn.querySelector("b").textContent = name === "mac" ? "Round 1 of 2" : "Round 2 of 2";
+    turn.querySelector("span").textContent = name === "mac" ? "with your Mac" : "with WindowHop";
     press(choices);
     lists.forEach((list) => { list.hidden = list.dataset.choices !== name; });
     say(name === "mac" ? "⌘Tab shows your apps. Which one has the invoice?" : "Same keys, same invoice. Now ⌘Tab shows your windows.");
@@ -113,8 +114,7 @@
       }
     });
   });
-  rounds.forEach((button) => button.addEventListener("click", () => round(button.dataset.round)));
-  demo.querySelector(".turn").hidden = false;
+  turn.hidden = false;
   order = FIRST_ORDER;
   mode = "mac";
   moves = 0;

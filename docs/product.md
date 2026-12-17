@@ -68,10 +68,10 @@ to reopen the non-goal — an inconvenient feature request is not.
 - **Manage windows.** No tiling, moving, resizing, snapping, or arranging. The job ends the
   moment the right window has focus; arranging windows is a different product with a different
   mental model, and Rectangle and Magnet already serve it.
-- **Search or launch.** No fuzzy-matching window titles, and never launching an application that
-  is not already running. WindowHop switches among what exists; Spotlight, Raycast, and Alfred
-  own find-and-launch. This one has a real cost — type-to-filter is a common switcher feature,
-  including in AltTab — and it is declined anyway to keep the interaction a single held modifier.
+- **Launch.** Never launching an application that is not already running. WindowHop switches
+  among what exists; Spotlight, Raycast, and Alfred own launching. Finding an open window by
+  typing is no longer a non-goal: it is planned for a later version
+  ([#208](https://github.com/martonpaulo/windowhop/issues/208)).
 - **Ship through the Mac App Store.** The sandbox forbids the Accessibility access the entire
   product depends on, and GPL-3.0 conflicts with the App Store distribution terms. A signed,
   notarized DMG updated by Sparkle is the only channel.
@@ -125,6 +125,7 @@ restate it.
 
 | Decision | Outcome | Canonical document | Deciding issue |
 | --- | --- | --- | --- |
+| Find a window by typing | Planned after 3.0.0; launching stays out | `docs/product.md`, What it will never do | [#208](https://github.com/martonpaulo/windowhop/issues/208) |
 | How WindowHop presents itself | The benefit first: «Go straight to the window you want», in every public text | [policy.md](policy.md), "Project identity and policy" | [#204](https://github.com/martonpaulo/windowhop/issues/204) |
 | What opens at launch and reopen | Settings opens at a normal launch only on first run or when both icons are hidden; missing Accessibility opens onboarding on any launch, login included | [architecture.md](architecture.md), "Launch and reopen" | [#80](https://github.com/martonpaulo/windowhop/issues/80) |
 | How settings are named in `UserDefaults` | Versioned `<name>.v1` names with a one-time tested migration; Sparkle's key keeps its name | [feature-defaults.md](feature-defaults.md), "Key names" | [#111](https://github.com/martonpaulo/windowhop/issues/111) |

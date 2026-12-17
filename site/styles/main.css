@@ -626,7 +626,9 @@ main {
 
 :root {
   --copy-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Crect x='5' y='5' width='9' height='9' rx='2'/%3E%3Cpath d='M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5'/%3E%3C/svg%3E");
-  --trophy-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8'/%3E%3Cpath fill='black' d='M18 2H6v7a6 6 0 0 0 12 0Z'/%3E%3C/svg%3E");
+  --filled-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22Zm5.2 7.3a1.2 1.2 0 0 0-1.7 0l-5 5.1-2-2a1.2 1.2 0 1 0-1.7 1.7l2.9 2.8a1.2 1.2 0 0 0 1.7 0l5.8-5.9a1.2 1.2 0 0 0 0-1.7Z'/%3E%3C/svg%3E");
+  --cross-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+  --hourglass-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2'/%3E%3C/svg%3E");
   --copied-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E");
 }
 
@@ -1576,18 +1578,48 @@ h1 {
   color: var(--accent);
 }
 
-/* A trophy before the product's own column name; the name already says whose it is. */
-.compare-table thead .is-ours::before {
+/* The tab site.mjs puts over the product's column: whose column it is, in the column's own color. */
+.compare-frame {
+  --ours-share: 26%;
+  position: relative;
+  padding-top: 2.25rem;
+}
+
+.compare-frame .table-scroll {
+  border-top-right-radius: 0;
+}
+
+.compare-frame th.is-ours {
+  width: var(--ours-share);
+}
+
+.compare-tab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--ours-share);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* The product's own checks are filled, so its column reads at a glance. */
+.compare-table td.is-ours .yes::before {
   content: "";
   display: inline-block;
   width: 1.375em;
   height: 1.375em;
-  margin-right: var(--space-2xs);
-  vertical-align: -0.3em;
-  background: currentColor;
-  -webkit-mask: var(--trophy-glyph) center / contain no-repeat;
-  mask: var(--trophy-glyph) center / contain no-repeat;
-  forced-color-adjust: preserve-parent-color;
+  margin-right: 0.45em;
+  vertical-align: -0.36em;
+  background: var(--accent);
+  -webkit-mask: var(--filled-check) center / contain no-repeat;
+  mask: var(--filled-check) center / contain no-repeat;
 }
 
 .yes,
@@ -1600,8 +1632,28 @@ h1 {
   color: var(--accent);
 }
 
-.no::before {
-  content: "– ";
+/* No and not yet are marks of their own, in the text's color: a cross, and an hourglass for
+   something on its way. */
+:is(.no, .soon)::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.35em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+  forced-color-adjust: preserve-parent-color;
+}
+
+.no {
+  --mark: var(--cross-glyph);
+}
+
+.soon {
+  --mark: var(--hourglass-glyph);
+  font-weight: var(--weight-strong);
 }
 
 /* The pills above the comparison table: where WindowHop stands out. */
@@ -1911,6 +1963,18 @@ body.is-update {
 }
 
 @media (max-width: 820px) {
+  .compare-tab {
+    display: none;
+  }
+
+  .compare-frame {
+    padding-top: 0;
+  }
+
+  .compare-frame .table-scroll {
+    border-top-right-radius: var(--radius-xl);
+  }
+
   :root {
     --page-width: min(100% - 1.75rem, 73.75rem);  /* 14px gutters */
     --header-height: 7rem;                          /* the nav wraps to a second row */
