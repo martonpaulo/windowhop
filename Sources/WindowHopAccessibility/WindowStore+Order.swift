@@ -29,7 +29,7 @@ extension WindowStore {
     }
 
     /// Every window on screen, front to back.
-    static func onScreenWindowFacts() -> [PictureInPictureDetector.OnScreenWindow] {
+    package static func onScreenWindowFacts() -> [PictureInPictureDetector.OnScreenWindow] {
         guard
             let info = CGWindowListCopyWindowInfo(
                 [.optionOnScreenOnly, .excludeDesktopElements],

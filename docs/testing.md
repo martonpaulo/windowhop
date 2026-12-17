@@ -170,6 +170,7 @@ creating a release.
 .build/debug/WindowHop --demo-switcher [--dark] [--many]
 .build/debug/WindowHop --demo-settings [pane]
 .build/debug/WindowHop --render-ui <directory>
+.build/debug/WindowHop --probe-activation <pid> "<window title>" [--stop]   # on the real screen, with a disposable app only
 .build/debug/WindowHop
 log stream --level debug --process WindowHop   # in a second terminal
 ```

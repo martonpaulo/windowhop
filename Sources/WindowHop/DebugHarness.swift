@@ -75,6 +75,14 @@ enum DebugHarness {
             runSettingsDemo(pane: pane?.hasPrefix("--") == true ? nil : pane, appearance: appearance)
             return true
         }
+        if let flag = arguments.firstIndex(of: "--probe-activation") {
+            let values = arguments[(flag + 1)...].filter { !$0.hasPrefix("--") }
+            guard let pid = values.first.flatMap({ pid_t($0) }), let title = values.dropFirst().first else {
+                exitMissingValue("--probe-activation")
+            }
+            runActivationProbe(pid: pid, title: title, stopsTheApp: arguments.contains("--stop"))
+            return true
+        }
         if arguments.contains("--dump-previews") {
             runPreviewMatchingDump()
             return true
@@ -616,20 +624,23 @@ enum DebugHarness {
     /// How often `--dump-windows` times the window-server query of a session start (#198).
     private static let orderTimingSamples = 31
 
-    private static func runWindowDump(wait: TimeInterval) {
+    /// A real window store over the harness's own settings, with no window, menu or
+    /// Dock icon of its own. Stops the command when Accessibility is missing.
+    static func startDiscovery(for command: String) -> WindowStore {
         guard AccessibilityPermission.isGranted else {
-            writeLine("dump-windows: Accessibility permission not granted for this process")
+            writeLine("\(command): Accessibility permission not granted for this process")
             exit(1)
         }
-        let app = NSApplication.shared
-        app.setActivationPolicy(.prohibited)
+        NSApplication.shared.setActivationPolicy(.prohibited)
         BackgroundWork.start()
-        let started = Date()
-        let preferences = makePreferences()
-        let store = WindowStore(
-            preferences: preferences,
-            evictPreview: { [previews = PreviewProvider(preferences: preferences)] in previews.evict($0) })
+        let store = WindowStore(preferences: makePreferences(), evictPreview: { _ in })
         store.start()
+        return store
+    }
+
+    private static func runWindowDump(wait: TimeInterval) {
+        let started = Date()
+        let store = startDiscovery(for: "dump-windows")
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
             // the first one opens the connection to the window server
             let orderMs = (0..<orderTimingSamples).map { _ in
@@ -653,7 +664,7 @@ enum DebugHarness {
             }
             exit(0)
         }
-        app.run()
+        NSApplication.shared.run()
     }
 
     /// Shows the real Settings window and keeps it up. Used for documentation
@@ -692,21 +703,12 @@ enum DebugHarness {
     /// Prints the real AX-entry → window-server-window pairing `PreviewProvider`
     /// would capture from. No image is captured, kept, or written.
     private static func runPreviewMatchingDump() {
-        guard AccessibilityPermission.isGranted else {
-            writeLine("dump-previews: Accessibility permission not granted for this process")
-            exit(1)
-        }
         guard ScreenRecordingPermission.status.isAuthorized else {
             writeLine("dump-previews: Screen Recording permission not granted for this process")
             exit(1)
         }
-        let app = NSApplication.shared
-        app.setActivationPolicy(.prohibited)
-        BackgroundWork.start()
-        let preferences = makePreferences()
-        let previews = PreviewProvider(preferences: preferences)
-        let store = WindowStore(preferences: preferences, evictPreview: { [previews = previews] in previews.evict($0) })
-        store.start()
+        let previews = PreviewProvider(preferences: makePreferences())
+        let store = startDiscovery(for: "dump-previews")
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             let items = store.snapshot()
             previews.dumpMatching(items: items) { lines in
@@ -714,7 +716,7 @@ enum DebugHarness {
                 exit(0)
             }
         }
-        app.run()
+        NSApplication.shared.run()
     }
 
     private static func runPermissionDump() {
