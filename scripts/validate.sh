@@ -543,7 +543,8 @@ fi
 # deploy time from CHANGELOG.md. The script must render the current changelog, and
 # every appcast item with a changelog entry must link its page, not GitHub's.
 notes_dir=$(mktemp -d)
-if python3 scripts/render-release-notes.py "$notes_dir" >/dev/null \
+cp -R site/. "$notes_dir"
+if scripts/render-release-notes.sh --site "$notes_dir" 2>/dev/null \
     && [ -f "$notes_dir/release-notes/$CHANGELOG_VERSION/index.html" ] \
     && [ -f "$notes_dir/release-notes/$CHANGELOG_VERSION/update/index.html" ] \
     && [ -f "$notes_dir/release-notes/index.html" ]; then
@@ -553,8 +554,19 @@ if python3 scripts/render-release-notes.py "$notes_dir" >/dev/null \
     else
         fail "a rendered release-notes page has mis-nested inline tags or a stray backtick (scripts/release_notes_html_check.py)"
     fi
+    # Sparkle's window shows the update page alone, so its head carries the appearance choice, the font
+    # and every stylesheet of the 404 that it comes from (#158).
+    head_missing=$(for needed in 'localStorage.getItem("theme")' 'rel="preload" as="font"' \
+        /styles/look.css /styles/accent.css /styles/site.css /scripts/main.js; do
+        grep -qF "$needed" "$notes_dir/release-notes/$CHANGELOG_VERSION/update/index.html" || printf '%s ' "$needed"
+    done)
+    if [ -z "$head_missing" ]; then
+        pass "the update page's head carries the site's appearance choice, font and styles"
+    else
+        fail "the update page's head lacks: $head_missing"
+    fi
 else
-    fail "scripts/render-release-notes.py did not render the notes for $CHANGELOG_VERSION"
+    fail "scripts/render-release-notes.sh did not render the notes for $CHANGELOG_VERSION"
 fi
 rm -rf "$notes_dir"
 if grep -q "releaseNotesLink>https://github.com/" appcast.xml; then
@@ -567,7 +579,7 @@ else
         pass "appcast release notes link the site's update pages"
     fi
 fi
-grep -q "render-release-notes.py" .github/workflows/deploy.yml \
+grep -qF 'render-release-notes.sh --site "$RUNNER_TEMP/site"' .github/workflows/deploy.yml \
     || fail "deploy.yml does not render the release notes"
 # A job reads only the outputs of the jobs in its own `needs`; the deploy job once read scope's
 # commit without listing it and its read-back received an empty SHA (#150).
@@ -598,7 +610,7 @@ fi
 # broken copy is caught before a tag.
 script_failures=$failures
 for script in package-app.sh make-dmg.sh make-appcast.sh publish-release.sh notarize.sh \
-    release-notes.sh verify-release-identity.sh verify-dmg-branding.sh sign-update.sh make-keys.sh \
+    release-notes.sh render-release-notes.sh verify-release-identity.sh verify-dmg-branding.sh sign-update.sh make-keys.sh \
     bump-version.sh verify-minimum-macos.sh; do
     if ! bash -n "scripts/$script"; then
         fail "scripts/$script does not parse"

@@ -97,7 +97,6 @@
     "duration": 1
    },
    "scripts/make-appcast.sh": {
-    "repeated": 1,
     "url": 4
    },
    "scripts/make-dmg.sh": {
@@ -134,9 +133,6 @@
     "path": 1,
     "repeated": 2
    },
-   "scripts/render-release-notes.py": {
-    "number": 1
-   },
    "scripts/sign-update.sh": {
     "repeated": 1
    },
@@ -165,11 +161,15 @@
     "url": {
      "count": 2,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
+    },
+    "repeated": {
+     "count": 2,
+     "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
     }
    },
    "scripts/release-notes.sh": {
     "repeated": {
-     "count": 3,
+     "count": 4,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
     }
    },
@@ -193,6 +193,16 @@
     "repeated": {
      "count": 4,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#143)"
+    }
+   },
+   "scripts/render-release-notes.sh": {
+    "repeated": {
+     "count": 6,
+     "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
+    },
+    "url": {
+     "count": 3,
+     "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
     }
    }
   }

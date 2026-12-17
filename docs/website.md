@@ -181,9 +181,11 @@ the Actions tab if the count stops moving.
 
 ## Release notes pages
 
-`scripts/render-release-notes.py` turns every released `CHANGELOG.md` entry into
-`/release-notes/X.Y.Z/` and all of them into `/release-notes/`: site pages with the site's
-header and footer (read from `site/404.html`, their one source) and `noindex`. Each version
+`scripts/render-release-notes.sh`, Workbench's shared copy ([#134](https://github.com/martonpaulo/windowhop/issues/134)), turns every released `CHANGELOG.md`
+entry into `/release-notes/X.Y.Z/` and all of them into `/release-notes/`: site pages with the site's
+header, footer and head tags (read from `site/404.html`, their one source), a breadcrumb and `noindex`.
+It reads the entries through `scripts/release-notes.sh --json`, the one parser of the changelog, and
+writes them to `/release-notes/releases.json` too. Each version
 also gets `/release-notes/X.Y.Z/update/`, the page Sparkle's update window shows: the same
 version section (date, version, changes) in the site's style and nothing else, with no
 header, footer or page title. WindowHop grows the window to that page's height, capped at
@@ -197,7 +199,8 @@ host read from `site/CNAME`, so no step edits the feed after it is written
 the release is published, so the page exists when clients see the item. `make validate` renders the notes and fails on an appcast link to GitHub.
 Code spans follow CommonMark (a run of backticks closes only on a run of the same length),
 and a span that holds only a key or a key chord (`⌘⇧Tab`) renders as one keycap per key,
-as the other pages show keys; `scripts/tests/site-text-tests.py` covers both ([#171](https://github.com/martonpaulo/windowhop/issues/171)).
+as the other pages show keys; the renderer's own suite in Workbench covers both, and
+`scripts/release_notes_html_check.py` checks the rendered pages ([#171](https://github.com/martonpaulo/windowhop/issues/171)).
 
 ## GitHub Pages
 
