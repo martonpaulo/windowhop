@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import Synchronization
 import WindowHopKit
 import WindowHopSupport
 
@@ -22,7 +23,11 @@ public enum WindowActions {
 
     /// Increases with every activation, WindowHop's own window included, so
     /// only the newest one's fall-back runs; see activate (#174).
-    private(set) static var activationGeneration = 0
+    static var activationGeneration: Int { generations.withLock { $0 } }
+
+    /// Behind a lock because the actions queue asks, before it touches a window,
+    /// whether its switch is still the newest.
+    private nonisolated static let generations = Mutex(0)
 
     /// Brings WindowHop's own window forward, then calls `completion` on the
     /// main thread. A seam for tests, which must never show or key a window
@@ -55,7 +60,10 @@ public enum WindowActions {
         // the own window's too: otherwise a switch to another app followed
         // within the fall-back delay by one to Settings pulls that app back
         // in front of Settings (#174).
-        activationGeneration &+= 1
+        let generation = generations.withLock { count in
+            count &+= 1
+            return count
+        }
         if let native = window.nativeWindow {
             // own Settings window (see presentOwnWindow)
             presentOwnWindow(native, completion)
@@ -71,40 +79,74 @@ public enum WindowActions {
         // a two-display probe). activate() raises only the main and key windows. It is
         // cooperative and can be refused, so the AX attribute stays as a fall-back
         // when the app in front before the switch still is after a short wait.
-        // Only the newest activation may fall back: after two quick switches, the
-        // first one's check would otherwise pull focus back to its app.
-        let generation = activationGeneration
-        let pid = app.runningApplication.processIdentifier
+        // Only the newest switch acts, at every stage: after two quick switches, a
+        // slow first one would otherwise pull focus back to its app.
+        let previous = FocusedApplication()
+        let steps = ActivationStep.steps(isMinimized: window.isMinimized, selectsTab: tab != nil)
+        let sequence = ActivationSequence(
+            isNewest: { generation == activationGeneration },
+            activate: {
+                app.runningApplication.activate()
+                fallBackIfRefused(app, generation: generation, previous: previous, completion: completion)
+            },
+            superseded: { completion?() })
         BackgroundWork.axActionsQueue.async {
             // read before anything changes, to tell a refused switch from a third
             // app that the person brought forward meanwhile (#197)
-            let previousPID = focusedApplicationPID()
-            try? ax.setAttribute(kAXMainAttribute, true)
-            try? ax.performAction(kAXRaiseAction)
-            // after the raise: each native tab is a window of its own, and raising
-            // the group's earlier window would select its tab again. A tab that is
-            // already selected is left alone, and a closed one answers with an error.
+            previous.read()
+            if generations.withLock({ $0 }) == generation {
+                for step in steps { perform(step, on: ax, tab: tab) }
+            }
+            DispatchQueue.main.async { sequence.settle() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + ActivationSequence.limit) { sequence.settle() }
+    }
+
+    private nonisolated static func perform(_ step: ActivationStep, on window: AXUIElement, tab: AXUIElement?) {
+        switch step {
+        case .restore: try? window.setAttribute(kAXMinimizedAttribute, false)
+        case .makeMain: try? window.setAttribute(kAXMainAttribute, true)
+        case .raise: try? window.performAction(kAXRaiseAction)
+        case .selectTab:
+            // a tab that is already selected is left alone, and a closed one
+            // answers with an error
             if let tab, (try? tab.attributes([kAXValueAttribute]))?.number != 1 {
                 try? tab.performAction(kAXPressAction)
             }
-            DispatchQueue.main.async {
-                app.runningApplication.activate()
-                DispatchQueue.main.asyncAfter(deadline: .now() + ActivationFallback.delay) {
-                    guard generation == activationGeneration else {
-                        completion?()
-                        return
-                    }
-                    BackgroundWork.axActionsQueue.async {
-                        if ActivationFallback.isNeeded(
-                            focusedPID: focusedApplicationPID(), previousPID: previousPID, targetPID: pid)
-                        {
-                            try? app.axElement.setAttribute(kAXFrontmostAttribute, true)
-                            Log.store(.activationFallback(pid: pid))
-                        }
-                        DispatchQueue.main.async { completion?() }
-                    }
-                }
+        }
+    }
+
+    private static func fallBackIfRefused(
+        _ app: TrackedApp, generation: Int, previous: FocusedApplication,
+        completion: (@MainActor @Sendable () -> Void)?
+    ) {
+        let pid = app.runningApplication.processIdentifier
+        DispatchQueue.main.asyncAfter(deadline: .now() + ActivationFallback.delay) {
+            guard generation == activationGeneration else {
+                completion?()
+                return
             }
+            BackgroundWork.axActionsQueue.async {
+                if generations.withLock({ $0 }) == generation,
+                    ActivationFallback.isNeeded(
+                        focusedPID: focusedApplicationPID(), previousPID: previous.pid, targetPID: pid)
+                {
+                    try? app.axElement.setAttribute(kAXFrontmostAttribute, true)
+                    Log.store(.activationFallback(pid: pid))
+                }
+                DispatchQueue.main.async { completion?() }
+            }
+        }
+    }
+
+    /// The app in front before a switch: read and used on the actions queue, in
+    /// that order, also when the switch itself went ahead at its time limit.
+    private final class FocusedApplication: Sendable {
+        private let value = Mutex<pid_t?>(nil)
+        nonisolated var pid: pid_t? { value.withLock { $0 } }
+        nonisolated func read() {
+            let pid = focusedApplicationPID()
+            value.withLock { $0 = pid }
         }
     }
 
