@@ -9,7 +9,7 @@ by name, so a line keeps its name.
 - Code name: `WindowHop`
 - Slug: `windowhop`
 - Identifier name: `windowhop`
-- Icon: `site/apple-touch-icon.png`
+- Icon: `site/apple-touch-icon.png`, made from `Support/AppIcon.icon`, the one source of the app icon
 - Benefit-first description: Go straight to the window you want. See every open window with ⌘Tab
   and pick the exact one. Free for Mac, open source, no tracking (Decided on
   [#204](https://github.com/martonpaulo/windowhop/issues/204)).
@@ -32,13 +32,10 @@ by name, so a line keeps its name.
   the AltTab credit as text, without a link to the AltTab repository (Decided on [#123](https://github.com/martonpaulo/windowhop/issues/123)).
 - Development language: English.
 - Product copy: English only, in `Support/Localizable.xcstrings`, read through
-  `String(localized:)` (SwiftUI literals resolve through the same table). The compiled
-  `Support/en.lproj/Localizable.strings` is committed and kept in sync by `make strings`,
-  because the canonical `package-app.sh` copies `Support/*.lproj` and compiles no catalog
-  ([martonpaulo/skill-deck#333](https://github.com/martonpaulo/skill-deck/issues/333)). Both files are generated from the sources: never edit them
-  by hand. There is no second language; adding one is a migration, not an incidental
-  change. This supersedes the earlier "authored inline, no localization layer" rule by the
-  owner's 2026-09-17 decision in [#39](https://github.com/martonpaulo/windowhop/issues/39) (Decided on [#39](https://github.com/martonpaulo/windowhop/issues/39)).
+  `String(localized:)` (SwiftUI literals resolve through the same table). The catalog is
+  generated from the sources by `make strings`: never edit it by hand. `scripts/package-app.sh`
+  compiles it into the app, and no compiled table is committed (Decided on [#161](https://github.com/martonpaulo/windowhop/issues/161)). There is no
+  second language; adding one is a migration, not an incidental change (Decided on [#39](https://github.com/martonpaulo/windowhop/issues/39)).
 - Browser engine families: Chromium and WebKit for the website. `docs/website.md` owns
   the validation procedure and the distinction between static CI and browser checks.
 - Agent guidance: two entrypoints. `AGENTS.md` is the one real file, which Codex reads

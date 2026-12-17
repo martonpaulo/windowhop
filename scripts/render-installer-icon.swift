@@ -10,7 +10,7 @@ func required<T>(_ value: T?, _ what: String) -> T {
     return value
 }
 
-let sourcePath = "Support/AppIcon.icns"
+let sourcePath = "artifacts/icon/AppIcon-1024.png"
 let iconsetPath = "artifacts/AppInstallerIcon.iconset"
 let outputPath = "Support/AppInstallerIcon.icns"
 let fileManager = FileManager.default

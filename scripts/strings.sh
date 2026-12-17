@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate, or check, the English String Catalog and its compiled table.
-#
-#   Support/Localizable.xcstrings          every user-visible string (generated)
-#   Support/en.lproj/Localizable.strings   its compiled form, which the canonical
-#                                          scripts/package-app.sh copies into the app
-#                                          (it compiles no catalog: martonpaulo/skill-deck#333)
+# Regenerate, or check, Support/Localizable.xcstrings, the English String Catalog with every
+# user-visible string. scripts/package-app.sh compiles it into the app.
 #
 # The Swift sources are the authority: each key is the English text written in
 # `String(localized:)`, a SwiftUI literal or another localizable API. The keys come from
@@ -13,10 +9,10 @@
 # `%lld` (probe recorded on #99). Every entry receives an explicit English value equal to
 # its key, because xcstringstool compiles no table for entries without one.
 #
-# Never edit the two generated files by hand; change the source and run `make strings`.
+# Never edit the catalog by hand; change the source and run `make strings`.
 #
-# Usage: scripts/strings.sh           regenerate both files
-#        scripts/strings.sh --check   fail when either file differs from the sources
+# Usage: scripts/strings.sh           regenerate the catalog
+#        scripts/strings.sh --check   fail when it differs from the sources
 set -euo pipefail
 
 mode=write
@@ -30,7 +26,6 @@ repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
 catalog=Support/Localizable.xcstrings
-table=Support/en.lproj/Localizable.strings
 # A separate scratch path: the extra compiler flags would otherwise invalidate the
 # normal .build products on every run.
 scratch=.build/strings
@@ -77,36 +72,17 @@ with open(path, "w", encoding="utf-8") as f:
     f.write("\n")
 PY
 
-# 3. The compiled table.
-xcrun xcstringstool compile "$work/catalog/Localizable.xcstrings" --output-directory "$work/compiled"
-
 generated_catalog="$work/catalog/Localizable.xcstrings"
-generated_table="$work/compiled/en.lproj/Localizable.strings"
-if [[ ! -f $generated_table ]]; then
-  echo "strings: xcstringstool compiled no en.lproj/Localizable.strings" >&2
-  exit 1
-fi
-
 if [[ $mode == write ]]; then
-  mkdir -p "$(dirname "$table")"
   cp "$generated_catalog" "$catalog"
-  cp "$generated_table" "$table"
-  echo "strings: $(xcrun xcstringstool print "$catalog" | wc -l | tr -d ' ') keys in $catalog and $table"
+  echo "strings: $(xcrun xcstringstool print "$catalog" | wc -l | tr -d ' ') keys in $catalog"
   exit 0
 fi
 
-stale=0
-for pair in "$catalog:$generated_catalog" "$table:$generated_table"; do
-  committed="${pair%%:*}"
-  generated="${pair#*:}"
-  if ! cmp -s "$committed" "$generated"; then
-    echo "strings: $committed is out of date with the sources" >&2
-    diff -u "$committed" "$generated" >&2 || true
-    stale=1
-  fi
-done
-if [[ $stale -ne 0 ]]; then
+if ! cmp -s "$catalog" "$generated_catalog"; then
+  echo "strings: $catalog is out of date with the sources" >&2
+  diff -u "$catalog" "$generated_catalog" >&2 || true
   echo "strings: run 'make strings' and commit the result" >&2
   exit 1
 fi
-echo "strings: $catalog and $table match the sources"
+echo "strings: $catalog matches the sources"

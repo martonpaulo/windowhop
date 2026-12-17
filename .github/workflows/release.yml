@@ -148,15 +148,9 @@ jobs:
 
       - name: Build and package
         run: |
-          # The canonical package-app.sh copies Support/Info.plist into the bundle
-          # before signing, so the release date is stamped into this runner's copy
-          # (never committed): the packaged commit's date, reproducible per commit.
-          scripts/stamp-app-metadata.sh Support/Info.plist "${{ steps.version.outputs.version }}" \
-            "${{ steps.version.outputs.build }}" "$(git log -1 --format=%cs)"
+          # package-app.sh stamps the packaged commit, its date and its time into the bundle.
           scripts/package-app.sh --version "${{ steps.version.outputs.version }}" \
             --build-number "${{ steps.version.outputs.build }}"
-          # the stamp is in the bundle now; leave the checkout clean for the appcast commit
-          git checkout -- Support/Info.plist
           scripts/verify-release-identity.sh --app build/WindowHop.app
 
       # Update continuity (#160): the latest published release is checked against the fixtures

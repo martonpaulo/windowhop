@@ -4,6 +4,10 @@
 
 .DEFAULT_GOAL := help
 
+# Optional and never committed: LOCAL_SIGNING_IDENTITY for local builds (.env.example).
+-include .env
+export LOCAL_SIGNING_IDENTITY
+
 .PHONY: help build test test-kit test-mac lint format validate strings strings-check \
 	check check-portable check-mac \
 	app dmg icon screenshots keys appcast clean
@@ -62,7 +66,7 @@ validate: ## Repository invariants, the static site and the release-script fixtu
 	python3 scripts/dry_check.py
 	python3 scripts/sleep_guard.py .
 
-strings: ## Regenerate Support/Localizable.xcstrings and Support/en.lproj from the sources
+strings: ## Regenerate Support/Localizable.xcstrings from the sources
 	scripts/strings.sh
 
 strings-check: ## Fail when the String Catalog is out of date with the sources
@@ -77,18 +81,26 @@ check-portable: lint test-kit validate ## The half that needs no Mac
 check-mac: build test-mac strings-check ## The half that needs a Mac
 	scripts/tests/verify-minimum-macos-tests.sh
 
-app: ## build/WindowHop.app and its update zip (ad-hoc unless DEVELOPER_ID_IDENTITY; FORCE=1 replaces)
+app: ## build/WindowHop.app and its update zip (signed with LOCAL_SIGNING_IDENTITY, else DEVELOPER_ID_IDENTITY, else ad-hoc; FORCE=1 replaces)
 	scripts/package-app.sh $(FORCE_FLAG)
 
 dmg: app ## The branded DMG from build/WindowHop.app, with the committed art (FORCE=1 replaces)
 	scripts/make-dmg.sh $(FORCE_FLAG)
 
-# The art is committed; regenerate it only after changing a generator. The iconset and the
-# DMG background frames are intermediates in artifacts/.
-icon: ## Regenerate the app icon, favicons, installer icon and DMG background
-	scripts/make-icon.swift artifacts/icon
-	iconutil -c icns artifacts/icon/AppIcon.iconset -o Support/AppIcon.icns
-	scripts/make-icon.swift --favicon site
+ICTOOL ?= $(shell xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool
+ICON_EXPORT = "$(ICTOOL)" "$(CURDIR)/Support/AppIcon.icon" --export-image --platform macOS --scale 1
+
+# Support/AppIcon.icon is the icon's one source; package-app.sh compiles it with actool. The other art
+# is committed too: regenerate it only after changing the icon or a generator. artifacts/ keeps the
+# four appearances to look at.
+icon: ## Regenerate the favicons, page icons, installer icon and DMG background from AppIcon.icon
+	mkdir -p artifacts/icon
+	for r in Default Dark ClearLight; do \
+		$(ICON_EXPORT) --output-file "$(CURDIR)/artifacts/icon/$$r.png" --rendition $$r --width 824 --height 824 >/dev/null || exit 1; done
+	$(ICON_EXPORT) --output-file "$(CURDIR)/artifacts/icon/TintedDark.png" --rendition TintedDark \
+		--tint-color 0.25 --tint-strength 0.75 --width 824 --height 824 >/dev/null
+	scripts/make-icon.swift --page-icon artifacts/icon/Default.png artifacts/icon/AppIcon-1024.png
+	scripts/make-icon.swift --favicon site artifacts/icon/AppIcon-1024.png
 	scripts/render-installer-icon.swift
 	scripts/render-dmg-background.swift
 	tiffutil -cathidpicheck artifacts/dmg-bg.png artifacts/dmg-bg@2x.png \

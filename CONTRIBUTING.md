@@ -40,7 +40,7 @@ Swift 6 language mode). No paid Apple account is needed.
 | `make lint` | SwiftLint and swift-format lint with the shared `.swiftlint.yml` and `.swift-format`; any finding fails |
 | `make format` | Rewrite `Sources/` and `Tests/` with swift-format |
 | `make validate` | Check the repository invariants (runs `scripts/validate.sh`): layering, ScreenCaptureKit confinement, docs, site |
-| `make strings` | Regenerate the English String Catalog (`Support/Localizable.xcstrings`) and its compiled `Support/en.lproj` after a copy change; `make strings-check` fails when they are out of date |
+| `make strings` | Regenerate the English String Catalog (`Support/Localizable.xcstrings`) after a copy change; `make strings-check` fails when it is out of date |
 | `make help` | List every target (the default goal) |
 | `make build` | Build the debug binary; `CONFIGURATION=release` for the release build |
 | `make app [FORCE=1]` | Assemble `build/WindowHop.app` with Sparkle embedded, plus its zip, through `scripts/package-app.sh` (`--help` lists every option, such as `--version X.Y.Z --build-number N`) |
@@ -75,6 +75,7 @@ The app itself reads none of these: every secret below belongs to the release pi
 | `NOTARY_API_ISSUER_ID` | Actions secret, `release.yml` | Required for a release. The App Store Connect Issuer ID |
 | `NOTARY_PROFILE` | Local shell, `scripts/notarize.sh` | Optional. The Keychain profile for a local rehearsal; defaults to `skd-notary` |
 | `SPARKLE_PRIVATE_KEY` | Actions secret, `release.yml`, mirroring the login Keychain | Required for a release. The EdDSA key that signs the update archive |
+| `LOCAL_SIGNING_IDENTITY` | `.env`, read by `make app` | Optional. An Apple Development identity on your Mac, so that macOS keeps the Accessibility permission across local builds; see `.env.example` |
 | `DEVELOPER_ID_IDENTITY` | Local shell, `scripts/package-app.sh` | Optional. Names the approved Developer ID identity; without it, packaging is ad-hoc signed |
 
 ## Official releases

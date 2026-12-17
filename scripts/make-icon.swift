@@ -1,9 +1,11 @@
 #!/usr/bin/env swift
-// Renders the WindowHop app icon and writes an .iconset directory.
-// Usage: scripts/make-icon.swift <output-dir>  (or `make icon`, which runs every art generator)
-// Then: iconutil -c icns <output-dir>/AppIcon.iconset -o Support/AppIcon.icns
+// The pictures made from the app icon, Support/AppIcon.icon (#163). `make icon` runs them all.
 //
-// Favicon: scripts/make-icon.swift --favicon site
+// scripts/make-icon.swift --page-icon <export.png> <output.png>
+// places ictool's edge-to-edge export on the macOS icon grid, at 1024 px: the source of the
+// installer icon and of the two page icons.
+//
+// scripts/make-icon.swift --favicon <dir> <page-icon.png>
 // writes <dir>/favicon.ico (16, 32 and 48 px PNG entries) and <dir>/favicon-192.png
 // from drawFavicon, a small-size rendition of the same mark (issue #93), plus the
 // page's app icon (<dir>/assets/app-icon.png) and <dir>/apple-touch-icon.png.
@@ -21,25 +23,6 @@ func drawPlate(_ plate: NSBezierPath) {
                         ending: NSColor(calibratedRed: 0.33, green: 0.56, blue: 0.98, alpha: 1)),
              "the plate gradient")
         .draw(in: plate, angle: 90)
-}
-
-func drawIcon(canvas: CGFloat) -> NSImage {
-    let image = NSImage(size: NSSize(width: canvas, height: canvas))
-    image.lockFocus()
-    let scale = canvas / 1024.0
-    let transform = NSAffineTransform()
-    transform.scale(by: scale)
-    transform.concat()
-
-    // Big Sur-style rounded square, 824pt on the 1024 grid
-    let plate = NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824),
-                             xRadius: 185, yRadius: 185)
-    drawPlate(plate)
-
-    drawWindows(plate: plate, shadowScale: scale, titleBar: true, backAlpha: 0.32)
-
-    image.unlockFocus()
-    return image
 }
 
 /// The two windows on the 1024 grid: the one you leave, dark behind, and the one you land on,
@@ -181,21 +164,26 @@ if arguments.first == "--favicon" {
         .write(to: dir.appendingPathComponent("favicon-\(Favicon.largeSize).png"))
     // The page's own copies of the app icon: the 512 px header and hero image, and the
     // 180 px Apple touch icon, which is opaque because iOS fills transparency with black.
-    let icon = drawIcon(canvas: 1024)
+    guard arguments.count > 2, let icon = NSImage(contentsOfFile: arguments[2]) else {
+        fatalError("--favicon needs the page icon; run `make icon`")
+    }
     try FileManager.default.createDirectory(
         at: dir.appendingPathComponent("assets"), withIntermediateDirectories: true)
     try writePNG(icon, to: dir.appendingPathComponent("assets/app-icon.png"), pixels: 512)
     try writePNG(icon, to: dir.appendingPathComponent("apple-touch-icon.png"), pixels: 180,
                  background: .white)
     print("wrote \(dir.path)/favicon.ico, favicon-\(Favicon.largeSize).png, assets/app-icon.png and apple-touch-icon.png")
-} else {
-    let outputDir = arguments.first ?? "build/icon"
-    let iconsetURL = URL(fileURLWithPath: outputDir).appendingPathComponent("AppIcon.iconset")
-    try? FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true)
-    let source = drawIcon(canvas: 1024)
-    for size in [16, 32, 128, 256, 512] {
-        try writePNG(source, to: iconsetURL.appendingPathComponent("icon_\(size)x\(size).png"), pixels: size)
-        try writePNG(source, to: iconsetURL.appendingPathComponent("icon_\(size)x\(size)@2x.png"), pixels: size * 2)
+} else if arguments.first == "--page-icon", arguments.count == 3,
+    let export = NSImage(contentsOfFile: arguments[1])
+{
+    // the plate is 824 pt on the 1024 grid; the rest is the Dock's margin
+    let framed = NSImage(size: NSSize(width: 1024, height: 1024), flipped: false) { _ in
+        export.draw(in: NSRect(x: 100, y: 100, width: 824, height: 824))
+        return true
     }
-    print("wrote \(iconsetURL.path)")
+    try writePNG(framed, to: URL(fileURLWithPath: arguments[2]), pixels: 1024)
+    print("wrote \(arguments[2])")
+} else {
+    print("usage: make-icon.swift --page-icon <export.png> <output.png> | --favicon <dir> <page-icon.png>")
+    exit(64)
 }

@@ -107,27 +107,29 @@ else
 fi
 
 # --- String Catalog (#99) -----------------------------------------------------
-# English only: one catalog, one compiled table. Whether the catalog matches the
-# sources needs a compiler build, so `make strings-check` owns that check (CI runs it
-# in the build job); here the committed table must hold the catalog's English.
-LPROJS=$(find Support -maxdepth 1 -name '*.lproj' | sort | tr '\n' ' ' || true)
-if [ "$LPROJS" = "Support/en.lproj " ] \
-    && [ "$(ls Support/en.lproj)" = "Localizable.strings" ] \
-    && [ "$(find Support -name '*.xcstrings' | tr '\n' ' ')" = "Support/Localizable.xcstrings " ]; then
-    pass "one English String Catalog and one compiled table"
+# English only: one catalog, which package-app.sh compiles into the app. Whether it matches
+# the sources needs a compiler build, so `make strings-check` owns that check.
+if [ "$(find Support -name '*.xcstrings')" = "Support/Localizable.xcstrings" ] \
+    && [ -z "$(find Support -name '*.lproj')" ]; then
+    pass "one English String Catalog and no compiled table"
 else
-    fail "Support/ must hold only Localizable.xcstrings and en.lproj/Localizable.strings (found: $LPROJS)"
+    fail "Support/ must hold Localizable.xcstrings and no *.lproj; packaging compiles the catalog"
 fi
+
+# --- privacy manifest and encryption (#186) -----------------------------------
 if python3 - <<'PY'
-import json, plistlib, sys
-catalog = json.load(open("Support/Localizable.xcstrings", encoding="utf-8"))["strings"]
-table = plistlib.load(open("Support/en.lproj/Localizable.strings", "rb"))
-sys.exit({key: entry["localizations"]["en"]["stringUnit"]["value"] for key, entry in catalog.items()} != table)
+import plistlib, sys
+manifest = plistlib.load(open("Support/PrivacyInfo.xcprivacy", "rb"))
+info = plistlib.load(open("Support/Info.plist", "rb"))
+apis = {entry["NSPrivacyAccessedAPIType"] for entry in manifest["NSPrivacyAccessedAPITypes"]}
+sys.exit(not (manifest["NSPrivacyTracking"] is False and manifest["NSPrivacyCollectedDataTypes"] == []
+              and apis == {"NSPrivacyAccessedAPICategoryUserDefaults"}
+              and info.get("ITSAppUsesNonExemptEncryption") is False))
 PY
 then
-    pass "Support/en.lproj/Localizable.strings holds the catalog's English"
+    pass "the privacy manifest declares no tracking and no collected data, and the app no non-exempt encryption"
 else
-    fail "Support/en.lproj/Localizable.strings differs from the catalog; run make strings"
+    fail "Support/PrivacyInfo.xcprivacy or ITSAppUsesNonExemptEncryption is wrong (#186)"
 fi
 
 # --- updater configuration ---------------------------------------------------
@@ -159,9 +161,8 @@ else
     fail "NSHumanReadableCopyright must be the two-line credit, repeated in README.md's licence section"
 fi
 
-# the release date and the packaged commit are stamped at packaging time
-# (scripts/stamp-app-metadata.sh), never typed into the source Info.plist
-for stamped_key in AppReleaseDate AppBuildCommit; do
+# the release date and the packaged commit are stamped by scripts/package-app.sh, never typed into the source Info.plist
+for stamped_key in AppReleaseDate AppBuildCommit AppBuildTime CFBundleIconFile CFBundleIconName; do
     if "$PLIST_BUDDY" -c "Print :$stamped_key" Support/Info.plist >/dev/null 2>&1; then
         fail "Support/Info.plist must not contain $stamped_key; packaging stamps it"
     else
@@ -614,7 +615,7 @@ fi
 # `gh`: no network, no token, no signing material, no real release.
 for fixture in scripts/tests/publish-release-tests.sh scripts/tests/release-notes-tests.sh \
     scripts/tests/site-text-tests.py \
-    scripts/tests/stamp-app-metadata-tests.sh scripts/tests/verify-update-continuity-tests.sh \
+    scripts/tests/verify-update-continuity-tests.sh \
     scripts/tests/verify-release-identity-tests.sh scripts/tests/cask-digest-tests.sh \
     scripts/tests/download-count-tests.sh; do
     if output=$("$fixture" 2>&1); then

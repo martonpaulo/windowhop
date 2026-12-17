@@ -58,7 +58,7 @@ jobs:
           echo "changed files:"; echo "$CHANGED"
           changed() { if grep -qE "^($SHARED|$2)" <<<"$CHANGED"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
           changed swift 'Tests/|[.]swift-format|[.]swiftlint[.]yml'
-          changed mac 'Tests/WindowHop(Accessibility|Capture|Core|Keyboard|UI)Tests/|scripts/(package-app|stamp-app-metadata|verify-minimum-macos|strings|check-test-defaults-leak)[.]sh|scripts/tests/verify-minimum-macos'
+          changed mac 'Tests/WindowHop(Accessibility|Capture|Core|Keyboard|UI)Tests/|scripts/(package-app|verify-minimum-macos|strings|check-test-defaults-leak)[.]sh|scripts/tests/verify-minimum-macos'
 
   kit:
     needs: scope

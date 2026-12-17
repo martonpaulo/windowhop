@@ -6,7 +6,7 @@ import Foundation
 /// through it.
 ///
 /// The release date is written into the packaged `Info.plist` under
-/// `AppReleaseDate` by `scripts/stamp-app-metadata.sh`, as the packaged
+/// `AppReleaseDate` by `scripts/package-app.sh`, as the packaged
 /// commit's committer date (`YYYY-MM-DD`), so rebuilding a commit gives the
 /// same value. It is never typed into `Support/Info.plist`, never computed at
 /// launch and never derived from install or modification times. A build

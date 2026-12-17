@@ -644,15 +644,11 @@ Update checks are the app's only network activity.
 Build metadata has one reader, `WindowHopKit/AppVersion` (version, build, release date), used by
 Settings › About, the Updates pane and support reports. The release date is the packaged
 commit's committer date (`git log -1 --format=%cs`), written as `AppReleaseDate`
-(`YYYY-MM-DD`) by `scripts/stamp-app-metadata.sh`. `release.yml` runs it on the runner's
-copy of `Support/Info.plist` right before the canonical `scripts/package-app.sh` copies that
-plist into the bundle and signs it; the repository copy never carries the key
-(`scripts/validate.sh` checks), so local packages and development builds have no date.
-The same step writes `AppBuildCommit`, the packaged commit's 8-digit short hash, which
-Workbench's `bench installed` reads to tell which commit runs on the Mac; it refuses a
-checkout with uncommitted changes to tracked files, so the stamp always names the commit the
-app was built from ([#187](https://github.com/martonpaulo/windowhop/issues/187)). The app
-itself does not read it.
+(`YYYY-MM-DD`) by `scripts/package-app.sh`, with the commit's time (`AppBuildTime`) and full SHA
+(`AppBuildCommit`), which Workbench's `bench installed` reads to tell which commit runs on the Mac
+([#187](https://github.com/martonpaulo/windowhop/issues/187)). They go into the bundle only; the repository's
+`Support/Info.plist` never carries them (`scripts/validate.sh` checks), so a development build has no
+date.
 
 Official tag builds are fail-closed: the workflow accepts only the current `main` commit,
 requires an Apple-issued Developer ID Application identity plus a team App Store

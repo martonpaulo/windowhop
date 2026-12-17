@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app icon follows the icon style you chose for your Mac: light, dark, clear or tinted. It shows
+  two windows, and the one in front has its light on.
 - The Settings window keeps one size on every tab. A longer tab scrolls; before, the window
   changed its height each time.
 - The picture of the switcher in Settings › Appearance no longer looks like a control. It has its

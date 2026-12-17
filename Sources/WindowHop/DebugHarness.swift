@@ -57,7 +57,7 @@ enum DebugHarness {
     /// generic executable icon. Renders and published captures show the real one.
     private static func useRepositoryAppIcon() {
         guard Bundle.main.bundleIdentifier == nil,
-            let icon = NSImage(contentsOfFile: "Support/AppIcon.icns")
+            let icon = NSImage(contentsOfFile: "site/assets/app-icon.png")
         else { return }
         NSApplication.shared.applicationIconImage = icon
     }
@@ -477,7 +477,7 @@ enum DebugHarness {
         let items = rows.enumerated().map { index, row in
             let tileIcon =
                 row.isOwnSettings
-                ? (NSImage(contentsOfFile: "Support/AppIcon.icns")
+                ? (NSImage(contentsOfFile: "site/assets/app-icon.png")
                     ?? Bundle.main.image(forResource: "AppIcon") ?? icon(row.bundleID))
                 : icon(row.bundleID)
             return SwitcherItem(

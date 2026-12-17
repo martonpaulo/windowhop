@@ -105,7 +105,7 @@
    },
    "scripts/make-icon.swift": {
     "colour": 6,
-    "number": 60,
+    "number": 55,
     "repeated": 3
    },
    "scripts/make-keys.sh": {

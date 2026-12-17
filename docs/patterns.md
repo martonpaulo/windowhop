@@ -23,14 +23,14 @@ make build && make test          # also fail on any Sources/ or Tests/ `warning:
 make check-portable              # the half CI runs on Linux: lint, the Kit's tests, validate
 make check-mac                   # the half CI runs on macOS: build, the other tests, strings-check
 make validate                    # repository invariants (must pass); runs scripts/validate.sh
-make strings                     # regenerate the String Catalog and en.lproj after a copy change
+make strings                     # regenerate the String Catalog after a copy change
 make strings-check               # fail when the catalog is out of date (CI build job)
 make lint                        # SwiftLint + swift-format lint, strict (shared .swiftlint.yml/.swift-format)
 make format                      # rewrite Sources/ and Tests/ with swift-format; run before committing
 make check                       # build, lint, test, validate, strings-check: the gate before a commit
 make help                        # every target: also app, dmg, icon, screenshots, keys, appcast, clean
 make screenshots                 # published screenshots (2x; adds a temporary 2x display on a 1x Mac)
-make app FORCE=1                 # .app with Sparkle + zip (scripts/package-app.sh; ad-hoc unless DEVELOPER_ID_IDENTITY)
+make app FORCE=1                 # .app with Sparkle + zip (scripts/package-app.sh; LOCAL_SIGNING_IDENTITY in .env, else ad-hoc)
 make dmg FORCE=1                 # app, then the DMG (scripts/make-dmg.sh)
 scripts/sign-update.sh --archive <zip>  # Sparkle EdDSA attributes (login Keychain key)
 ```
