@@ -194,6 +194,15 @@ kbd + kbd {
 
 /* --- 4. Chrome ------------------------------------------------------------------ */
 
+/* Until the product's font is ready (the last script of the head, for milliseconds). */
+.font-wait {
+  background: var(--bg);
+}
+
+.font-wait body {
+  visibility: hidden;
+}
+
 .site-header {
   border-bottom: 0;
   background: var(--bg);

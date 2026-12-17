@@ -2,17 +2,17 @@
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
   "revision": "31e869db36368fcc0a276d18e9b429b8fe46224c",
   "files": {
-    "404.html": "5a1f47b70714b7390d4a61a515f8a04e727178803bd2e612b15536a7ffec3489",
-    "410.html": "9562497268fa5e75ad923c4a0f30f94d8d306bf547bafbb20a80fac69af9f734",
-    "alttab-alternative/index.html": "8a0fa29290069b7c51dce84fac9812085d43a4833f349f32006f5eab156898d7",
-    "help/index.html": "e73e3d8fc7c3482187fa67b007b8c6843c5df46ec7d62181ef69fb08ecdf5b68",
-    "index.html": "18e5a2cf055067121c20f7b8ed73001335227c7567e4cb3f5435d893fa4065c3",
-    "privacy/index.html": "78d4a5a3b29093d9e7c5a03dc4b1ce1d7dbbc326b51315168a2de5ef6d0a6c93",
+    "404.html": "3b440f14f715b22640e6ebb0c13a2bc0f024d92961dcc2706a9e4402b180032c",
+    "410.html": "3e38705cb6bb59f74f422dcfe40b17a23c9b194d07bfd7e019d3de29de2f24e1",
+    "alttab-alternative/index.html": "6dba1727221a2636d9180c0bf978fafb04c04f95e03e3a632d5633fa33d122c9",
+    "help/index.html": "f67722428fec9187d0e1bb23030a36b6aef4e1338592d82ea1808b1dd2965d00",
+    "index.html": "938a56384b7e1c8f5711093e43350c3fb3595b544b831fc9b4f1e1271af91acc",
+    "privacy/index.html": "78e9a1d683c25d92a8bc65dbb8f03e989de728608b357bc4f354c2c26cef69d6",
     "robots.txt": "82a4ee190f1ee2f34a92456d6a2d00afb5ad31f19e983550179d3e3562c7d7d3",
-    "scripts/main.js": "f51a9e3f077138fb5268972e82324bcb54584fc957b54d4112af24faa95582f6",
+    "scripts/main.js": "a0e1444222a5538c8254fe092cad49f5d164435a1821cda99dfd9039a1b41816",
     "sitemap.xml": "56c2f24e8c5e6f19afed0a1999663548733407f21f643eae2fc41770caac5581",
     "styles/accent.css": "0a5145afc5d0dbe1983cb45eed651a8596472aae3e64fb67e17b77f8c756f0d1",
-    "styles/look.css": "662bdd872f4f48889e574a4d7fe0b9b3eae21bee4768cff6870979be63108818",
-    "styles/main.css": "96c2347a0c6d6cd26f33abc0142bde0bdaa1b44b5b4c81c9f7e58fb81cbf141d"
+    "styles/look.css": "b3b375207144f3b89233004cdf0778b818d1819a8d369ad75934406f116086a2",
+    "styles/main.css": "9aea568264a0abbac598f4a4bf3265171fed0b67d390b5ce91aa1328c5f2af0b"
   }
 }
