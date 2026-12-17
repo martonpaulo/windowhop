@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A switch to an app that is busy no longer waits for that app: it comes forward after a quarter of
   a second at the latest. Before, it could take up to two seconds.
 - After two quick switches, the first app can no longer come back over the second.
+- The first switch after you log in or open WindowHop follows the windows on your screen, from
+  front to back. Before, the list started in no useful order.
+- The next switch after a busy app starts from the window that is really in front. Before, a change
+  that the app did not report could send you to the wrong window.
 - A minimized window you choose leaves the Dock first and then comes forward.
 
 ## [2.6.0] - 2026-12-17

@@ -12,7 +12,7 @@ public final class WindowStore {
     /// MRU order: index 0 is the focused window. Derived from `order`, the one
     /// owner of ordering policy (WindowHopKit/MRUOrder), so its tests cover production.
     public var windows: [TrackedWindow] { order.ids.compactMap { windowsById[$0] } }
-    private var order = MRUOrder<UUID>()
+    var order = MRUOrder<UUID>()
     private var windowsById: [UUID: TrackedWindow] = [:]
     /// Fired on any change that can affect the visible list.
     public var onChange: (() -> Void)?
@@ -731,26 +731,6 @@ public final class WindowStore {
         if unresolved.contains(where: { $0.isPictureInPicture == true }) {
             let pipCount = unresolved.filter { $0.isPictureInPicture == true }.count
             Log.windows.debug("excluding \(pipCount, privacy: .public) Picture-in-Picture window(s)")
-        }
-    }
-
-    private static func onScreenWindowFacts() -> [PictureInPictureDetector.OnScreenWindow] {
-        guard
-            let info = CGWindowListCopyWindowInfo(
-                [.optionOnScreenOnly, .excludeDesktopElements],
-                kCGNullWindowID) as? [[String: Any]]
-        else { return [] }
-        return info.compactMap { entry in
-            guard let pid = entry[kCGWindowOwnerPID as String] as? Int,
-                let layer = entry[kCGWindowLayer as String] as? Int,
-                let bounds = entry[kCGWindowBounds as String] as? [String: CGFloat]
-            else { return nil }
-            return PictureInPictureDetector.OnScreenWindow(
-                pid: pid_t(pid),
-                frame: CGRect(
-                    x: bounds["X"] ?? 0, y: bounds["Y"] ?? 0,
-                    width: bounds["Width"] ?? 0, height: bounds["Height"] ?? 0),
-                layer: layer)
         }
     }
 }

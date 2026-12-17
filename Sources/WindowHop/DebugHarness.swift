@@ -609,6 +609,13 @@ enum DebugHarness {
         writeLine("READY")
     }
 
+    private static func milliseconds(since start: Date) -> TimeInterval {
+        Date().timeIntervalSince(start) * 1000
+    }
+
+    /// How often `--dump-windows` times the window-server query of a session start (#198).
+    private static let orderTimingSamples = 31
+
     private static func runWindowDump(wait: TimeInterval) {
         guard AccessibilityPermission.isGranted else {
             writeLine("dump-windows: Accessibility permission not granted for this process")
@@ -624,13 +631,21 @@ enum DebugHarness {
             evictPreview: { [previews = PreviewProvider(preferences: preferences)] in previews.evict($0) })
         store.start()
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+            // the first one opens the connection to the window server
+            let orderMs = (0..<orderTimingSamples).map { _ in
+                let orderStart = Date()
+                store.reconcileOrder()
+                return milliseconds(since: orderStart)
+            }
             let snapshotStart = Date()
             let items = store.snapshot()
-            let snapshotMs = Date().timeIntervalSince(snapshotStart) * 1000
-            let totalMs = Date().timeIntervalSince(started) * 1000
+            let snapshotMs = milliseconds(since: snapshotStart)
+            let totalMs = milliseconds(since: started)
             writeLine(
                 "discovered \(store.windows.count) windows "
                     + "(\(items.count) eligible) within \(String(format: "%.0f", totalMs))ms of engine start; "
+                    + "order took \(String(format: "%.3f", orderMs[0]))ms first, "
+                    + "\(String(format: "%.3f", orderMs.min() ?? 0))ms at best, "
                     + "snapshot took \(String(format: "%.3f", snapshotMs))ms")
             for (index, item) in items.enumerated() {
                 let tabs = item.tabCount.map { " [\($0) tabs]" } ?? ""

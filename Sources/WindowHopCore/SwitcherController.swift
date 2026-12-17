@@ -118,6 +118,7 @@ public final class SwitcherController {
         switch event {
         case .trigger(let backward):
             let triggerStart = CFAbsoluteTimeGetCurrent()
+            store.reconcileOrder()
             items = store.snapshot()
             perform(state.trigger(backward: backward, itemCount: items.count))
             let triggerMs = (CFAbsoluteTimeGetCurrent() - triggerStart) * 1000
@@ -136,6 +137,7 @@ public final class SwitcherController {
         case .openPersistent:
             let openStart = CFAbsoluteTimeGetCurrent()
             if !state.isActive {
+                store.reconcileOrder()
                 items = store.snapshot()
             }
             perform(state.openPersistent(itemCount: items.count))
@@ -188,6 +190,7 @@ public final class SwitcherController {
         let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier
         if let pid {
             let scope = SwitcherScope.application(pid: pid)
+            store.reconcileOrder()
             items = store.snapshot(scope: scope)
             perform(state.trigger(backward: backward, itemCount: items.count, scope: scope))
         } else {

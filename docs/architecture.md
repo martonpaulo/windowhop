@@ -126,7 +126,11 @@ their object without a global:
    window to the front, the Settings entry enters at the front); `WindowStore.windows` is
    derived from it and never reordered by hand, so the `MRUOrder` tests cover the
    production policy. Open sessions keep their own stable order (`SessionListReconciler`)
-   rather than re-sorting on every event. Identity is the `AXUIElement` itself (CFEqual-stable), so duplicate titles cannot
+   rather than re-sorting on every event. Focus events miss the windows already open at
+   launch and a change a busy app never reported, so each session starts with one
+   window-server query (`FrontOrder`, [#198](https://github.com/martonpaulo/windowhop/issues/198)): windows with no focus event yet are
+   ordered front to back after the used ones, and the window really in front comes first.
+   A pair it cannot tell apart changes nothing. Identity is the `AXUIElement` itself (CFEqual-stable), so duplicate titles cannot
    collide. `snapshot()` applies eligibility + display rules and returns value items.
 4. On `activeSpaceDidChange`, every app is re-enumerated: this discovers windows the
    public AX API hides until their Space is visited and refreshes each window's

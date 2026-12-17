@@ -6,6 +6,8 @@ import Foundation
 /// matching AltTab's lastFocusOrder semantics.
 public struct MRUOrder<ID: Hashable> {
     public private(set) var ids: [ID] = []
+    /// The items whose place comes from a focus event; the others were only found.
+    private var used: Set<ID> = []
 
     public init() {}
 
@@ -19,6 +21,7 @@ public struct MRUOrder<ID: Hashable> {
 
     /// Moves an item to the front (most recently used). Unknown items are inserted at the front.
     public mutating func focused(_ id: ID) {
+        used.insert(id)
         if let index = ids.firstIndex(of: id) {
             guard index != 0 else { return }
             ids.remove(at: index)
@@ -26,7 +29,20 @@ public struct MRUOrder<ID: Hashable> {
         ids.insert(id, at: 0)
     }
 
+    /// Corrects the order from the windows on screen, at a session's start
+    /// (#198). The items with a focus event keep their order; those that were only
+    /// found follow, front to back, and then the ones that are not on screen. The
+    /// item really in front then comes first, also when its focus event was missed.
+    public mutating func reconcile(with reading: FrontOrder.Reading<ID>) {
+        let depth = Dictionary(uniqueKeysWithValues: reading.frontToBack.enumerated().map { ($1, $0) })
+        let found = ids.filter { !used.contains($0) }
+        let visible = found.filter { depth[$0] != nil }.sorted { depth[$0, default: 0] < depth[$1, default: 0] }
+        ids = ids.filter(used.contains) + visible + found.filter { depth[$0] == nil }
+        if let front = reading.front, ids.contains(front) { focused(front) }
+    }
+
     public mutating func remove(_ id: ID) {
+        used.remove(id)
         if let index = ids.firstIndex(of: id) {
             ids.remove(at: index)
         }
