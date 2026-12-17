@@ -1,9 +1,12 @@
-import CoreGraphics
 import Foundation
 import Synchronization
 import Testing
 
 @testable import WindowHopKit
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// Printable shortcut keys are labelled by the current keyboard layout; special
 /// keys keep one canonical name; the stored binding stays the physical key

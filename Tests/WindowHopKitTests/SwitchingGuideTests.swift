@@ -1,8 +1,11 @@
-import CoreGraphics
 import Foundation
 import Testing
 
 @testable import WindowHopKit
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// The switching guide is the copy Settings shows about switching. It must follow the shortcuts actually configured, and every
 /// key label in it must be the one `ShortcutFormatter` produces.

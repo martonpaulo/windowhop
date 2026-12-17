@@ -145,7 +145,6 @@
    },
    "scripts/validate.sh": {
     "number": 1,
-    "path": 2,
     "url": 4
    },
    "scripts/verify-dmg-branding.sh": {
@@ -155,7 +154,6 @@
     "repeated": 2
    },
    "scripts/verify-update-continuity.sh": {
-    "path": 2,
     "repeated": 4
    },
    "site/scripts/demo.js": {

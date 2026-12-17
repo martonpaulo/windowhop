@@ -4,7 +4,8 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test lint format validate strings strings-check check \
+.PHONY: help build test test-kit test-mac lint format validate strings strings-check \
+	check check-portable check-mac \
 	app dmg icon screenshots keys appcast clean
 
 # Any compiler warning fails `build` and `test`, locally and in CI. Package.swift turns
@@ -13,6 +14,10 @@
 # file of this repository outside .build. Plain `swift build` does not run that second check.
 CONFIGURATION ?= debug
 SWIFT_SOURCES ?= Sources Tests
+
+# The test targets that build and run on Linux too. `~/Library/Preferences` exists on macOS only.
+KIT_TESTS := ^WindowHopKitTests\.
+LEAK_CHECK := $(if $(filter Darwin,$(shell uname -s)),scripts/check-test-defaults-leak.sh)
 
 # FORCE=1 lets `app` and `dmg` replace an existing bundle, archive or disk image.
 FORCE ?=
@@ -31,8 +36,14 @@ help: ## List the targets
 build: ## Build (CONFIGURATION=debug|release); fails on any warning
 	scripts/fail-on-warnings.sh -- swift build -c $(CONFIGURATION)
 
-test: ## Unit and integration tests; fails on any warning or a leaked test defaults suite
-	scripts/check-test-defaults-leak.sh scripts/fail-on-warnings.sh -- swift test
+test: ## Every test; fails on any warning or a leaked test defaults suite
+	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test
+
+test-kit: ## The tests that need no Mac, on macOS or Linux (#191)
+	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test --filter '$(KIT_TESTS)'
+
+test-mac: ## The tests that need a Mac
+	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test --skip '$(KIT_TESTS)'
 
 # Both tools read the repository-root .swiftlint.yml and .swift-format, which are unchanged
 # copies of the shared Workbench files; --strict turns every warning into a failure.
@@ -45,6 +56,7 @@ format: ## Rewrite the sources with swift-format (the only target that edits sou
 
 validate: ## Repository invariants, the static site and the release-script fixtures
 	scripts/validate.sh
+	python3 scripts/swift_layers.py
 	python3 scripts/text_check.py .
 	python3 scripts/issue_links.py . --repo martonpaulo/windowhop
 	python3 scripts/dry_check.py
@@ -56,7 +68,14 @@ strings: ## Regenerate Support/Localizable.xcstrings and Support/en.lproj from t
 strings-check: ## Fail when the String Catalog is out of date with the sources
 	scripts/strings.sh --check
 
+# CI runs the two halves on two systems, so no test runs twice: `check-portable` on Linux and
+# `check-mac` on macOS (.github/workflows/validate.yml). `check` is both, on a Mac.
 check: build lint test validate strings-check ## Everything a commit needs, stopping at the first failure
+
+check-portable: lint test-kit validate ## The half that needs no Mac
+
+check-mac: build test-mac strings-check ## The half that needs a Mac
+	scripts/tests/verify-minimum-macos-tests.sh
 
 app: ## build/WindowHop.app and its update zip (ad-hoc unless DEVELOPER_ID_IDENTITY; FORCE=1 replaces)
 	scripts/package-app.sh $(FORCE_FLAG)

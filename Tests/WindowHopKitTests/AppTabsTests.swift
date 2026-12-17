@@ -1,9 +1,12 @@
-import CoreGraphics
 import Foundation
 import Testing
 import WindowHopTestSupport
 
 @testable import WindowHopKit
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// The tabs list's rules (#192): where tabs are, which entries the list has,
 /// and how it starts and ends.

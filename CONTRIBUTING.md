@@ -36,7 +36,7 @@ Swift 6 language mode). No paid Apple account is needed.
 | Command | What it does |
 | --- | --- |
 | `swift test` | Run the unit suite, which must pass with zero warnings |
-| `make check` | Build, lint, test and validate: the gate before a commit, and what CI runs |
+| `make check` | Build, lint, test and validate: the gate before a commit. CI runs it in two halves, `make check-portable` on Linux and `make check-mac` on macOS |
 | `make lint` | SwiftLint and swift-format lint with the shared `.swiftlint.yml` and `.swift-format`; any finding fails |
 | `make format` | Rewrite `Sources/` and `Tests/` with swift-format |
 | `make validate` | Check the repository invariants (runs `scripts/validate.sh`): layering, ScreenCaptureKit confinement, docs, site |

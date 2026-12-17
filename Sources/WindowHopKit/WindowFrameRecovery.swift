@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Keeps a restored window reachable. A saved frame can point at a display

@@ -45,7 +45,7 @@ printf '#!/bin/bash\necho arm64\n' >"$SANDBOX/bin/lipo"
 chmod +x "$SANDBOX/bin/codesign" "$SANDBOX/bin/lipo"
 export PATH="$SANDBOX/bin:$PATH"
 
-NEW_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist)
+NEW_ID=$("${PLIST_BUDDY:-/usr/libexec/PlistBuddy}" -c 'Print :CFBundleIdentifier' Support/Info.plist)
 OLD_ID=com.example.previous
 REQUIREMENT=$(tr -d '\n' <Support/ExpectedDesignatedRequirement.txt)
 REST=${REQUIREMENT#"identifier \"$NEW_ID\" "}

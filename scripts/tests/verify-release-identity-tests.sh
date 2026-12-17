@@ -61,7 +61,7 @@ make_app() {
     chmod 644 "$app/Contents/MacOS/WindowHop" # the fake lipo vouches for it; only the helper is nested code
     printf '#!/bin/sh\n' >"$app/Contents/Helpers/helper"
     chmod "$2" "$app/Contents/Helpers/helper"
-    /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist | tr -d '\n' >"$app/fake/identifier"
+    "${PLIST_BUDDY:-/usr/libexec/PlistBuddy}" -c 'Print :CFBundleIdentifier' Support/Info.plist | tr -d '\n' >"$app/fake/identifier"
     tr -d '\n' <Support/ExpectedDesignatedRequirement.txt >"$app/fake/requirement"
     subject CN | tr -d '\n' >"$app/fake/authority"
     subject OU | tr -d '\n' >"$app/fake/team"

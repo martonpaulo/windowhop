@@ -1,0 +1,26 @@
+{
+ "layers": [
+  {
+   "name": "logic",
+   "targets": ["WindowHopKit"],
+   "may_depend_on": ["logic"],
+   "forbidden_imports": [
+    "AppKit", "SwiftUI", "UIKit", "ApplicationServices", "Carbon", "ScreenCaptureKit", "ServiceManagement",
+    "Sparkle", "WebKit", "OSLog", "os"
+   ]
+  },
+  {
+   "name": "mac",
+   "targets": ["WindowHopCore"],
+   "may_depend_on": ["logic"]
+  },
+  {
+   "name": "app",
+   "targets": ["WindowHop"],
+   "may_depend_on": ["logic", "mac"]
+  }
+ ],
+ "adapters": ["mac"],
+ "helpers": {"module": "target", "moduleTests": "test"},
+ "allowed": []
+}

@@ -44,7 +44,7 @@ if [ "${1:-}" = --identifier-transition ]; then
     identifier_shape='^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$'
     [[ $OLD_ID =~ $identifier_shape && $NEW_ID =~ $identifier_shape ]] || usage
     [ "$OLD_ID" != "$NEW_ID" ] || usage
-    plist_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist)
+    plist_id=$("${PLIST_BUDDY:-/usr/libexec/PlistBuddy}" -c 'Print :CFBundleIdentifier' Support/Info.plist)
     [ "$NEW_ID" = "$plist_id" ] || {
         echo "error: <new> must be the identifier in Support/Info.plist ($plist_id)" >&2
         exit 2
@@ -86,7 +86,7 @@ else
     cp scripts/verify-release-identity.sh "$fixtures/scripts/"
     cp scripts/lib/cli.sh "$fixtures/scripts/lib/"
     cp Support/Info.plist Support/ReleaseCertificate.cer "$fixtures/Support/"
-    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $OLD_ID" "$fixtures/Support/Info.plist"
+    "${PLIST_BUDDY:-/usr/libexec/PlistBuddy}" -c "Set :CFBundleIdentifier $OLD_ID" "$fixtures/Support/Info.plist"
     printf '%s\n' "identifier \"$OLD_ID\" ${expected#"identifier \"$NEW_ID\" "}" \
         >"$fixtures/Support/ExpectedDesignatedRequirement.txt"
     "$fixtures/scripts/verify-release-identity.sh" --app "$PREVIOUS"

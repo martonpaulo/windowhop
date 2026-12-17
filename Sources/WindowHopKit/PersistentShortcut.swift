@@ -1,5 +1,8 @@
-import CoreGraphics
 import Foundation
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// A recorded shortcut: any modifier+key chord that opens a persistent session (no
 /// held modifier required). Open WindowHop and the tabs list (#192) each have one.

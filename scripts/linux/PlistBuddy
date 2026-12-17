@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""The part of macOS's PlistBuddy this repository's scripts use, for a Linux runner (#191).
+
+    PlistBuddy -c "Print :KEY" FILE
+    PlistBuddy -c "Set :KEY VALUE" FILE
+    PlistBuddy -c "Add :KEY string VALUE" FILE
+    PlistBuddy -c "Delete :KEY" FILE
+
+Top-level keys only. Like the original, `Set`, `Delete` and `Print` fail on a missing key, `Add` fails on
+one that exists, and `Set` keeps the value's type. scripts/validate.sh names it in PLIST_BUDDY when macOS's
+own is absent, and every script it calls reads that variable.
+"""
+from __future__ import annotations
+
+import argparse
+import plistlib
+import sys
+
+
+def run(command: str, path: str) -> int:
+    with open(path, "rb") as file:
+        plist = plistlib.load(file)
+    verb, _, rest = command.partition(" ")
+    key, _, value = rest.lstrip(":").partition(" ")
+    if (key in plist) == (verb == "Add"):
+        state = "Already Exists" if verb == "Add" else "Does Not Exist"
+        print(f'{verb}: Entry, ":{key}", {state}', file=sys.stderr)
+        return 1
+    if verb == "Print":
+        found = plist[key]
+        print(str(found).lower() if isinstance(found, bool) else found)
+        return 0
+    if verb == "Set":
+        kind = type(plist[key])
+        plist[key] = value == "true" if kind is bool else kind(value)
+    elif verb == "Add" and value.startswith("string "):
+        plist[key] = value.removeprefix("string ")
+    elif verb == "Delete":
+        del plist[key]
+    else:
+        print(f"unsupported command: {command}", file=sys.stderr)
+        return 1
+    with open(path, "wb") as file:
+        plistlib.dump(plist, file, sort_keys=False)
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-c", dest="command", required=True)
+    parser.add_argument("file")
+    arguments = parser.parse_args()
+    sys.exit(run(arguments.command, arguments.file))

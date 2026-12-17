@@ -1,7 +1,11 @@
 {
   "packages": [],
   "mac_paths": [
-    "*.swift"
+    "Sources/WindowHopCore/",
+    "Sources/WindowHop/",
+    "Tests/WindowHopCoreTests/",
+    "Support/",
+    "scripts/*.swift"
   ],
-  "cloud_gate": "python3 scripts/text_check.py . && python3 scripts/issue_links.py . --repo martonpaulo/windowhop && python3 scripts/dry_check.py && python3 scripts/sleep_guard.py ."
+  "cloud_gate": "make test-kit && python3 scripts/swift_layers.py && python3 scripts/text_check.py . && python3 scripts/issue_links.py . --repo martonpaulo/windowhop && python3 scripts/dry_check.py && python3 scripts/sleep_guard.py ."
 }

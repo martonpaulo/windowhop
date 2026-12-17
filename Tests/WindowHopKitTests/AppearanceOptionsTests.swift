@@ -49,7 +49,7 @@ struct AppearanceOptionsTests {
         #expect(PointSetting.storedLength(NSNumber(value: 24.0)) == 24)
         #expect(PointSetting.storedLength(NSNumber(value: 3)) == 3)
         #expect(PointSetting.storedLength(NSNumber(value: true)) == nil)
-        #expect(PointSetting.storedLength(kCFBooleanFalse) == nil)
+        #expect(PointSetting.storedLength(false) == nil)
         #expect(PointSetting.storedLength("24") == nil)
         #expect(PointSetting.storedLength(Double.infinity) == nil)
         #expect(PointSetting.storedLength(nil) == nil)

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Repository validation: invariants that must hold for every commit and release.
 # Run from the repository root. Exits non-zero with an explanation on violation.
 #
@@ -12,6 +12,11 @@ cd "$(dirname "$0")/.."
 failures=0
 fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
 pass() { echo "  ok: $1"; }
+
+# PlistBuddy is macOS's; on Linux the same commands go to scripts/linux/PlistBuddy (#191).
+PLIST_BUDDY=/usr/libexec/PlistBuddy
+[ -x "$PLIST_BUDDY" ] || PLIST_BUDDY=$PWD/scripts/linux/PlistBuddy
+export PLIST_BUDDY
 
 TRACKED=$(git ls-files)
 
@@ -29,14 +34,14 @@ if grep -n "com\.perso\." $TRACKED 2>/dev/null \
 else
     pass "the pre-#43 bundle identifier appears only in the settings migration"
 fi
-if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist)" = "com.martonpaulo.windowhop" ]; then
+if [ "$("$PLIST_BUDDY" -c 'Print :CFBundleIdentifier' Support/Info.plist)" = "com.martonpaulo.windowhop" ]; then
     pass "bundle identifier is com.martonpaulo.windowhop"
 else
     fail "Support/Info.plist bundle identifier is not com.martonpaulo.windowhop"
 fi
 # Code reads the identifier at runtime (Bundle.main.bundleIdentifier, #98); only
 # Support/ and the identity checks in scripts/ carry the value.
-BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist || true)
+BUNDLE_ID=$("$PLIST_BUDDY" -c 'Print :CFBundleIdentifier' Support/Info.plist || true)
 if grep -rnF "$BUNDLE_ID" Sources/ Tests/ 2>/dev/null; then
     fail "bundle identifier literal found in Sources/ or Tests/; read Bundle.main.bundleIdentifier"
 else
@@ -104,7 +109,7 @@ fi
 # --- String Catalog (#99) -----------------------------------------------------
 # English only: one catalog, one compiled table. Whether the catalog matches the
 # sources needs a compiler build, so `make strings-check` owns that check (CI runs it
-# in the build job); here the committed table must be the catalog's compiled form.
+# in the build job); here the committed table must hold the catalog's English.
 LPROJS=$(find Support -maxdepth 1 -name '*.lproj' | sort | tr '\n' ' ' || true)
 if [ "$LPROJS" = "Support/en.lproj " ] \
     && [ "$(ls Support/en.lproj)" = "Localizable.strings" ] \
@@ -113,24 +118,27 @@ if [ "$LPROJS" = "Support/en.lproj " ] \
 else
     fail "Support/ must hold only Localizable.xcstrings and en.lproj/Localizable.strings (found: $LPROJS)"
 fi
-STRINGS_TMP=$(mktemp -d)
-if xcrun xcstringstool compile Support/Localizable.xcstrings --output-directory "$STRINGS_TMP" >/dev/null 2>&1 \
-    && cmp -s "$STRINGS_TMP/en.lproj/Localizable.strings" Support/en.lproj/Localizable.strings; then
-    pass "Support/en.lproj/Localizable.strings is the compiled catalog"
+if python3 - <<'PY'
+import json, plistlib, sys
+catalog = json.load(open("Support/Localizable.xcstrings", encoding="utf-8"))["strings"]
+table = plistlib.load(open("Support/en.lproj/Localizable.strings", "rb"))
+sys.exit({key: entry["localizations"]["en"]["stringUnit"]["value"] for key, entry in catalog.items()} != table)
+PY
+then
+    pass "Support/en.lproj/Localizable.strings holds the catalog's English"
 else
-    fail "Support/en.lproj/Localizable.strings differs from the compiled catalog; run make strings"
+    fail "Support/en.lproj/Localizable.strings differs from the catalog; run make strings"
 fi
-rm -rf "$STRINGS_TMP"
 
 # --- updater configuration ---------------------------------------------------
 for key in SUFeedURL SUPublicEDKey SUEnableAutomaticChecks; do
-    if /usr/libexec/PlistBuddy -c "Print :$key" Support/Info.plist >/dev/null 2>&1; then
+    if "$PLIST_BUDDY" -c "Print :$key" Support/Info.plist >/dev/null 2>&1; then
         pass "Info.plist has $key"
     else
         fail "Info.plist missing $key"
     fi
 done
-FEED=$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' Support/Info.plist 2>/dev/null || true)
+FEED=$("$PLIST_BUDDY" -c 'Print :SUFeedURL' Support/Info.plist 2>/dev/null || true)
 case "$FEED" in
     https://*) pass "appcast feed is HTTPS" ;;
     *) fail "appcast feed is not HTTPS: $FEED" ;;
@@ -138,7 +146,7 @@ esac
 
 # The About credit (#153) is two lines, the owner's first and AltTab's origin
 # second; the README's licence section repeats both, links aside.
-CREDIT=$(/usr/libexec/PlistBuddy -c 'Print :NSHumanReadableCopyright' Support/Info.plist 2>/dev/null || true)
+CREDIT=$("$PLIST_BUDDY" -c 'Print :NSHumanReadableCopyright' Support/Info.plist 2>/dev/null || true)
 README_TEXT=$(sed -e 's/\[\([^]]*\)\]([^)]*)/\1/g' -e 's/\\$//' README.md)
 CREDIT_1=$(printf '%s\n' "$CREDIT" | sed -n 1p)
 CREDIT_2=$(printf '%s\n' "$CREDIT" | sed -n 2p)
@@ -154,7 +162,7 @@ fi
 # the release date and the packaged commit are stamped at packaging time
 # (scripts/stamp-app-metadata.sh), never typed into the source Info.plist
 for stamped_key in AppReleaseDate AppBuildCommit; do
-    if /usr/libexec/PlistBuddy -c "Print :$stamped_key" Support/Info.plist >/dev/null 2>&1; then
+    if "$PLIST_BUDDY" -c "Print :$stamped_key" Support/Info.plist >/dev/null 2>&1; then
         fail "Support/Info.plist must not contain $stamped_key; packaging stamps it"
     else
         pass "$stamped_key is left to packaging"
@@ -183,7 +191,7 @@ if [ -f appcast.xml ]; then
     # advertise a floor above it. It may sit below it between raising the floor
     # and the next release, because that entry describes the previous build;
     # older entries keep their own floor so older systems keep their last release.
-    BUNDLE_FLOOR=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' Support/Info.plist || true)
+    BUNDLE_FLOOR=$("$PLIST_BUDDY" -c 'Print :LSMinimumSystemVersion' Support/Info.plist || true)
     NEWEST_FLOOR=$(grep -o '<sparkle:minimumSystemVersion>[^<]*' appcast.xml | head -1 | cut -d'>' -f2 || true)
     # prints -1, 0 or 1 comparing dotted versions numerically
     FLOOR_ORDER=$(awk -v a="$NEWEST_FLOOR" -v b="$BUNDLE_FLOOR" 'BEGIN {
@@ -203,10 +211,10 @@ if [ -f appcast.xml ]; then
 fi
 
 # --- documentation/release synchronization ----------------------------------
-VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Support/Info.plist || true)
+VERSION=$("$PLIST_BUDDY" -c 'Print :CFBundleShortVersionString' Support/Info.plist || true)
 # CFBundleVersion is derived as MAJOR*10000 + MINOR*100 + PATCH; release.yml refuses a
 # tag whose plist disagrees, which is too late to find out (the v2.3.1 tag, #130).
-BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Support/Info.plist || true)
+BUILD=$("$PLIST_BUDDY" -c 'Print :CFBundleVersion' Support/Info.plist || true)
 IFS=. read -r V_MAJOR V_MINOR V_PATCH <<<"$VERSION"
 DERIVED_BUILD=$((10#${V_MAJOR:-0} * 10000 + 10#${V_MINOR:-0} * 100 + 10#${V_PATCH:-0}))
 if [ "$BUILD" = "$DERIVED_BUILD" ]; then
@@ -302,7 +310,7 @@ windowhop_site_checks() (
       exit 1
     fi
 
-    VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Support/Info.plist)
+    VERSION=$("$PLIST_BUDDY" -c 'Print :CFBundleShortVersionString' Support/Info.plist)
     # The download is the DMG itself (#35). Releases also publish an Installer.zip that
     # wraps it; the site does not link that one.
     DOWNLOAD_URL="https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-$VERSION.dmg"
@@ -428,8 +436,11 @@ for i in range(count):
     w, h = data[6 + 16 * i], data[7 + 16 * i]
     sizes.append(f"{w or 256}x{h or 256}")
 print(" ".join(sorted(sizes, key=lambda s: int(s.split("x")[0]))))' "$1" ;;
-        *.png) sips -g pixelWidth -g pixelHeight "$1" \
-                 | awk '/pixelWidth/ { w = $2 } /pixelHeight/ { h = $2 } END { print w "x" h }' ;;
+        *.png) python3 -c '
+import struct, sys
+data = open(sys.argv[1], "rb").read(24)
+assert data[:8] == b"\x89PNG\r\n\x1a\n", "not a PNG file"
+print("%dx%d" % struct.unpack(">II", data[16:24]))' "$1" ;;
         *) echo "unsupported" ;;
       esac
     }
@@ -604,7 +615,7 @@ for fixture in scripts/tests/publish-release-tests.sh scripts/tests/release-note
     scripts/tests/site-text-tests.py \
     scripts/tests/stamp-app-metadata-tests.sh scripts/tests/verify-update-continuity-tests.sh \
     scripts/tests/verify-release-identity-tests.sh scripts/tests/cask-digest-tests.sh \
-    scripts/tests/download-count-tests.sh scripts/tests/verify-minimum-macos-tests.sh; do
+    scripts/tests/download-count-tests.sh; do
     if output=$("$fixture" 2>&1); then
         pass "$(printf '%s' "$output" | tail -1)"
     else
@@ -612,6 +623,24 @@ for fixture in scripts/tests/publish-release-tests.sh scripts/tests/release-note
         fail "$(basename "$fixture") reported failures"
     fi
 done
+
+# This one compiles a Mach-O file. On Linux the Mac job runs it (`make check-mac`).
+if [ "$(uname -s)" != Darwin ]; then
+    echo "skip: verify-minimum-macos fixtures need Xcode's compiler"
+elif output=$(scripts/tests/verify-minimum-macos-tests.sh 2>&1); then
+    pass "$(printf '%s' "$output" | tail -1)"
+else
+    printf '%s\n' "$output"
+    fail "verify-minimum-macos-tests.sh reported failures"
+fi
+
+# --- one Swift for CI and a cloud session (#191) --------------------------------
+CI_IMAGE=$(sed -nE 's/^ +container: ([^ ]+)$/\1/p' .github/workflows/validate.yml)
+if [ -n "$CI_IMAGE" ] && grep -qxF "IMAGE=\"$CI_IMAGE\"" scripts/cloud-swift.sh; then
+    pass "cloud-swift.sh installs the Swift image of CI's kit job"
+else
+    fail "scripts/cloud-swift.sh and validate.yml name different Swift images"
+fi
 
 # --- secrets must never be committed -----------------------------------------
 if git ls-files | grep -iE "private.?key|\.p12$|\.pem$"; then

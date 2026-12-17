@@ -11,7 +11,8 @@ cannot name an Engine, Input, UI or App type. `scripts/validate.sh` enforces the
 allowlist recorded in [patterns.md](patterns.md) (Foundation, CoreGraphics value types, Observation,
 Synchronization) and rejects AX, `NSWorkspace` and ScreenCaptureKit references in
 the Kit. Tests follow the same split: `WindowHopKitTests` depends only on the Kit, and
-`WindowHopTests` covers the integration layers. Both also depend on
+`WindowHopCoreTests` covers the integration layers. The Kit and its tests also build and run on
+Linux ([#191](https://github.com/martonpaulo/windowhop/issues/191)), so CI tests them there and `Package.swift` declares the other modules on macOS only. Both also depend on
 `WindowHopTestSupport`, a test-only Foundation target that owns throwaway `UserDefaults`
 suites (docs/testing.md).
 

@@ -1,6 +1,9 @@
-import CoreGraphics
 import Foundation
 import Synchronization
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// Translates a physical key into the character it types on a keyboard layout,
 /// without modifiers. The Engine supplies the live layout (`KeyboardLayout`);

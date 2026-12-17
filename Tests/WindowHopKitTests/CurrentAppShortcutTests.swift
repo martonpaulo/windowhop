@@ -1,8 +1,11 @@
-import CoreGraphics
 import Foundation
 import Testing
 
 @testable import WindowHopKit
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// The current-app shortcut's rules (#138): its model, the session scope, the
 /// conflict with Open WindowHop, and the copy that explains it.

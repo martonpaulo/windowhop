@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// The bounds of one user-chosen dimension in points: a closed range and a step.
@@ -27,7 +26,8 @@ public struct PointSetting: Sendable, Equatable {
     /// Boolean, which `as? Double` would read as 0 or 1.
     public static func storedLength(_ value: Any?) -> Double? {
         guard let number = value as? NSNumber,
-            CFGetTypeID(number) != CFBooleanGetTypeID(),
+            // a Boolean's type encoding is a C char, which no stored length has
+            String(cString: number.objCType) != "c",
             number.doubleValue.isFinite
         else { return nil }
         return number.doubleValue

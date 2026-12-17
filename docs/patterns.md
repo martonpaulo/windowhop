@@ -19,7 +19,9 @@ and releases ([#154](https://github.com/martonpaulo/windowhop/issues/154)). `AGE
 
 ```sh
 swift build && swift test        # must pass, zero warnings (Package.swift makes warnings errors)
-make build && make test          # as CI runs them; also fail on any Sources/ or Tests/ `warning:` line
+make build && make test          # also fail on any Sources/ or Tests/ `warning:` line
+make check-portable              # the half CI runs on Linux: lint, the Kit's tests, validate
+make check-mac                   # the half CI runs on macOS: build, the other tests, strings-check
 make validate                    # repository invariants (must pass); runs scripts/validate.sh
 make strings                     # regenerate the String Catalog and en.lproj after a copy change
 make strings-check               # fail when the catalog is out of date (CI build job)
@@ -114,8 +116,15 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   shortcut model, settings defaults). New behavior rules go here **with unit tests** in
   `Tests/WindowHopKitTests/`, which depends only on the Kit (and the test-only
   `WindowHopTestSupport`, the one maker of `UserDefaults` suites in tests).
+  - **Linux first** ([#191](https://github.com/martonpaulo/windowhop/issues/191)): what can build and be tested on Linux does, in the Kit. Only
+    code that needs an Apple framework stays in a Mac module, with its system call behind a
+    value or a closure the Kit's rule takes. What the Kit uses and Linux lacks is in
+    `WindowHopKit/LinuxPlatform.swift`; `import CoreGraphics` goes inside
+    `#if canImport(CoreGraphics)`, and only in a file that uses `CGEventFlags`.
+  - `scripts/swift_layers.py`, an unchanged Workbench copy, fails a module that depends on or
+    imports the wrong side; its rules are in `scripts/swift_layers.json`.
   - **Kit import contract** (`scripts/validate.sh` enforces it): `Foundation`;
-    `CoreGraphics` for value types only (`CGEventFlags`, `CGRect`, `CGWindowID`);
+    `CoreGraphics` for `CGEventFlags` only (Foundation has `CGRect` and the other geometry);
     `Observation` (the `@Observable` `Preferences`, [#101](https://github.com/martonpaulo/windowhop/issues/101)); and `Synchronization`
     (a standard-library module, used by `ShortcutFormatter`'s `Mutex`). No AppKit, AX,
     `NSWorkspace`, ScreenCaptureKit or Sparkle. This diverges from the shared
@@ -126,7 +135,7 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   - Every file outside the Kit imports it explicitly (`import WindowHopKit`), never
     through `@_exported import`.
 - `WindowHopCore` (`Sources/WindowHopCore/`) holds `Engine/`, `Input/`, `UI/` and `App/`
-  and depends on `WindowHopKit` and Sparkle; `Tests/WindowHopTests/` covers it.
+  and depends on `WindowHopKit` and Sparkle; `Tests/WindowHopCoreTests/` covers it.
 - `Engine/` — AX integration: `TrackedApp`/`TrackedWindow`, `WindowStore` (main-thread
   source of truth), `AXNotificationRouter` (AX thread → reads queue → main).
 - `Input/` — `EventTap` (tap thread; modes off/watching/sessionHeld/sessionSticky/

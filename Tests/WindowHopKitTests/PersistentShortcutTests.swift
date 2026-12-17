@@ -1,9 +1,12 @@
-import CoreGraphics
 import Foundation
 import Testing
 import WindowHopTestSupport
 
 @testable import WindowHopKit
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 @MainActor  // reads ShortcutFormatter.keyLabels (see ShortcutFormatterLayoutTests)
 struct PersistentShortcutTests {

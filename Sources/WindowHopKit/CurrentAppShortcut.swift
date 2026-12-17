@@ -1,5 +1,8 @@
-import CoreGraphics
 import Foundation
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// The current-application switcher trigger: a hold modifier plus key code 50,
 /// the key macOS binds its ⌘` shortcuts to on every layout (see `KeyCode.grave`).

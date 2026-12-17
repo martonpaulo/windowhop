@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// How large a window capture is, in pixels and in points (#33).
 ///

@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Pairs the windows WindowHop knows through Accessibility (requests) with the

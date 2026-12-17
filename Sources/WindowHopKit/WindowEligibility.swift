@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Everything eligibility needs to know about a window, as plain values.

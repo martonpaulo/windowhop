@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// The height of Sparkle's update window, fitted to its release notes (#128).
 ///

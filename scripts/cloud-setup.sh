@@ -16,4 +16,8 @@ if [[ ! -f "$engine" ]]; then
   echo "cloud-setup: no Skill Deck at $deck; attach martonpaulo/workbench to the session" >&2
   exit 2
 fi
-exec python3 "$engine" run --root "$root" "$@"
+python3 "$engine" run --root "$root" "$@"
+if [[ " $* " != *" --dry-run "* ]] && ! bash "$root/scripts/cloud-swift.sh"; then
+  # every check that needs no Swift still works, so the session goes on and says what it lacks
+  echo "cloud-setup: no Swift here, so \`make test-kit\` and swift-format cannot run in this session" >&2
+fi

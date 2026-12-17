@@ -1,5 +1,8 @@
-import CoreGraphics
 import Foundation
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// The one owner of which recorded Open WindowHop chords collide with macOS or
 /// with standard app commands. The event tap consumes the chord in every app,

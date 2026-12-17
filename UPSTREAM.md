@@ -243,7 +243,7 @@ Upstream commits after the base revision that the same pass mapped to WindowHop 
 
 ### Imported test data
 
-`Tests/WindowHopTests/Fixtures/AeroSpaceAXDumps/` is AeroSpace's `axDumps/` directory copied
+`Tests/WindowHopCoreTests/Fixtures/AeroSpaceAXDumps/` is AeroSpace's `axDumps/` directory copied
 verbatim from `5f08f9c0c9daea6bb0f652da71d80a02e0b3f6cf` (2026-09-21): 125 real AX attribute
 dumps labeled `window`, `dialog` or `popup`. It is MIT-licensed data, Copyright (c) 2023
 Nikita Bobko; the license travels with it as `LICENSE.txt` in that directory. No AeroSpace

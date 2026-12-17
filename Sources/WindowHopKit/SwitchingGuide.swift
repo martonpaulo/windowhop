@@ -1,5 +1,8 @@
-import CoreGraphics
 import Foundation
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// How to switch windows with the shortcuts configured right now. Settings
 /// shows the status line at the top of General, a one-line hint under each

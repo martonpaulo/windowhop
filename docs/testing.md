@@ -14,10 +14,12 @@
 ## Automated suite
 
 ```sh
-swift build && swift test   # 626+ unit and integration tests, zero warnings
+swift build && swift test   # every unit and integration test, zero warnings
+make test-kit               # the tests that need no Mac, on macOS or Linux (CI's kit job)
+make test-mac               # the tests that need one (CI's build-and-test job)
 make validate               # repository and documentation invariants
 make strings-check          # the String Catalog matches the sources (CI build job)
-make lint                   # SwiftLint and swift-format lint, warnings as errors (CI build job)
+make lint                   # SwiftLint and swift-format lint, warnings as errors (CI kit job)
 ```
 
 The suite covers both held and sticky session state machines; tab grouping; Settings
@@ -40,7 +42,7 @@ Swift Testing runs suites in parallel, where XCTest ran one test at a time:
 
 - A suite that drives AppKit or other process-wide state (windows and key status,
   `UserDefaults.standard`, the default notification center, the main run loop) is nested
-  in `SharedAppState` (`Tests/WindowHopTests/SharedAppState.swift`), which is
+  in `SharedAppState` (`Tests/WindowHopCoreTests/SharedAppState.swift`), which is
   `.serialized`: its suites run one test at a time, setup to teardown.
 - `ShortcutFormatter.keyLabels` is process-wide. A test that installs a layout runs on
   the main actor and restores the ANSI table before it returns, and every suite that

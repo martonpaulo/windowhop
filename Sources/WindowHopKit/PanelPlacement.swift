@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Which displays the switcher panel is drawn on.

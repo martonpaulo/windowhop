@@ -94,7 +94,7 @@ check "unknown option exits 2" "$(notes --version 1.0.0 --bogus)" "2"
 check "positional argument exits 2" "$(notes 1.0.0)" "2"
 
 # --- the real changelog carries the shipped version --------------------------
-SHIPPED=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Support/Info.plist || true)
+SHIPPED=$("${PLIST_BUDDY:-/usr/libexec/PlistBuddy}" -c 'Print :CFBundleShortVersionString' Support/Info.plist || true)
 check "the default changelog has notes for $SHIPPED" "$(notes --version "$SHIPPED")" "0"
 
 finish "release-notes"

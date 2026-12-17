@@ -1,5 +1,8 @@
-import CoreGraphics
 import Foundation
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// The switcher trigger: a hold-modifier plus the Tab key.
 /// The session stays alive while the hold-modifier is down; adding Shift reverses direction.

@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Detects Picture-in-Picture windows by behavior, not by application name:
@@ -71,7 +70,8 @@ public enum PictureInPictureDetector {
     /// panel floats here (layer 3 for Chromium and Firefox PiP, 19 for PIPAgent).
     /// Found through AeroSpace's AX dump corpus (#115) and measured on macOS 26:
     /// `NSAlert` and `NSOpenPanel` under `runModal()` both sit at layer 8.
-    static let modalPanelLayer = Int(CGWindowLevelForKey(.modalPanelWindow))
+    /// The value of `CGWindowLevelForKey(.modalPanelWindow)`, which a test compares.
+    static let modalPanelLayer = 8
 
     /// `buttons` is the window's AX title-bar button state: an enabled close
     /// button marks an ordinary floating window unless minimize is disabled
