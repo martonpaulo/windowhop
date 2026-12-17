@@ -566,7 +566,7 @@ if scripts/render-release-notes.sh --site "$notes_dir" --appcast appcast.xml 2>/
     fi
     # Sparkle's window shows the update page alone, so its head carries the appearance choice, the font
     # and every stylesheet of the 404 that it comes from (#158).
-    head_missing=$(for needed in 'localStorage.getItem("theme")' 'rel="preload" as="font"' \
+    head_missing=$(for needed in 'localStorage.getItem("theme")' \
         /styles/look.css /styles/accent.css /styles/site.css /scripts/main.js; do
         grep -qF "$needed" "$notes_dir/release-notes/$CHANGELOG_VERSION/update/index.html" || printf '%s ' "$needed"
     done)

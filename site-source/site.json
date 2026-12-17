@@ -114,10 +114,6 @@
   ],
   "nav": [
     {
-      "label": "Features",
-      "href": "#features"
-    },
-    {
       "label": "Compare",
       "href": "/alttab-alternative/"
     },
@@ -128,10 +124,6 @@
     {
       "label": "Releases",
       "href": "/release-notes/"
-    },
-    {
-      "label": "Download",
-      "href": "#download"
     }
   ],
   "footer": {

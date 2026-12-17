@@ -171,7 +171,7 @@
    },
    "scripts/validate-site.sh": {
     "repeated": {
-     "count": 4,
+     "count": 1,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
     },
     "url": {

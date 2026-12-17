@@ -36,7 +36,7 @@
 #     of such a site also carries the appearance pre-paint script, an inline <script> in <head>
 #     before the first stylesheet that reads localStorage in try/catch and sets data-theme, and
 #     every page but an update page carries the System / Light / Dark control in its header, a
-#     named role="radiogroup" whose radios are system, light and dark (#420). A manifest that says
+#     named <select> whose options are system, light and dark (#420). A manifest that says
 #     `"appearance": "light"` (a light-only site, workbench#2238) needs neither.
 #   - Update pages: release-notes/<version>/update/index.html is the version section alone, for
 #     Sparkle's update window (render-release-notes.sh). It is exempt from header and footer parity
@@ -158,7 +158,7 @@ class Page(HTMLParser):
         self.footer_links = None
         self.crumb_navs = []  # each a list of <ol>, each a list of <li> dicts
         self.pre_paint = []  # text of each inline <script> in <head> before the first stylesheet
-        self.theme_switches = []  # each the radio values of a role="radiogroup" with a name, in the header
+        self.theme_switches = []  # each the option values of a named <select>, in the header
         self.copies = []  # each [data-copy] element: {"text": [...], "live": bool}
         self._copy = None
         self._copy_tag = None
@@ -221,9 +221,9 @@ class Page(HTMLParser):
         if self._group is not None:
             if tag == self._group_tag:
                 self._group_depth += 1
-            elif tag == "input" and a.get("type", "").lower() == "radio":
+            elif tag == "option":
                 self._group.append(a.get("value", ""))
-        elif (self._header_depth and a.get("role", "").lower() == "radiogroup"
+        elif (self._header_depth and tag == "select"
                 and collapse(a.get("aria-label") or a.get("aria-labelledby"))):
             self._group = []
             self._group_tag = tag
@@ -616,7 +616,7 @@ for rel in rels:
                       "that applies the stored choice (localStorage in try/catch); rebuild with site.mjs")
         if not chromeless and not any(sorted(values) == ["dark", "light", "system"] for values in page.theme_switches):
             fail(rel, 'appearance: the header needs the System / Light / Dark control, a named '
-                      'role="radiogroup" with radio values system, light and dark; rebuild with site.mjs')
+                      '<select> with the options system, light and dark; rebuild with site.mjs')
 
     nodes = []
     for block in page.jsonld:

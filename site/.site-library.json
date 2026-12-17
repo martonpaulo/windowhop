@@ -1,18 +1,18 @@
 {
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
-  "revision": "052db41d3358454175312d225a8de3c47c2dd220",
+  "revision": "6dc77516b3c46e9ea70961fd563dbffabc3f548c",
   "files": {
-    "404.html": "3b7dcfd800b2686e61427c529236df4763b3a48cbc8f25b1e680c5cd921cc62a",
-    "410.html": "540cdee0a0424e4e840df1c8d65c18f6d2b22027102367a0049d27512b9a755d",
-    "alttab-alternative/index.html": "e533653042fba328b49fdb08f23bb5e9dd97ea9e6e933c5ea705cb1e4d8bf159",
-    "help/index.html": "7531fd00ed73f74028ad40daf2662187dcce2736d494eb44e85fc626623abdc7",
-    "index.html": "9a0a8c00eb8c4e31f7acd60cfe7076c2c9b23bfea8ebce2cf0f327ab8facd3ae",
-    "privacy/index.html": "ff854bc20f54103c8d2ffecb9662d00696609a2d90e600a5c1b7fd041b852a3a",
+    "404.html": "1c0a151c79a04aea879353efe4cac4509672e9998e6d90278d8d78fbe25a2953",
+    "410.html": "336bb2cacfd465494f143c4462d00836e750e941086a103d8e4860ecb44e98c8",
+    "alttab-alternative/index.html": "282fcb07bc21e9bbed5b59d09a72e60882a16ba9ceda900990a304de198e8b05",
+    "help/index.html": "0a058c3e65dade27f939dff1adacf2621765b46c313e08a18f0364b89158728d",
+    "index.html": "4bcf33b1f109d793d126c59c34f196edbf148ffb1ea27ceff1ed740fccef22c5",
+    "privacy/index.html": "2423171e922e38cbc05a3eadd21cc410abc2baf5ab395924dc52b0257e5d1fca",
     "robots.txt": "82a4ee190f1ee2f34a92456d6a2d00afb5ad31f19e983550179d3e3562c7d7d3",
-    "scripts/main.js": "77e4a9141957e7c698007f5418f9aba197b22b3c572c523df3a6b7b1388eb5c6",
+    "scripts/main.js": "9796a5a89fd7952763f985811ba013d8fab999ce37846d9c910a40aa5ebe6138",
     "sitemap.xml": "56c2f24e8c5e6f19afed0a1999663548733407f21f643eae2fc41770caac5581",
-    "styles/accent.css": "f94a4157771b94742346282ca1656c9f694774d56a3d8851a8afc46efad4f6fa",
-    "styles/look.css": "3fdd536e30cb19f1d993b6e937bac7a50cafebe7bf1add871bb718b2a07d7da2",
-    "styles/main.css": "822097a2954fead433b8c47d36d1a1a0b73c09bb4149b0a8e215580150879fa3"
+    "styles/accent.css": "0a5145afc5d0dbe1983cb45eed651a8596472aae3e64fb67e17b77f8c756f0d1",
+    "styles/look.css": "bc2f7118308b77a37c7533079c6675755a4d1dfe4b5d7242ccebf647c8a8a043",
+    "styles/main.css": "12aca68f41a52114b4f835033859d857081df1b51033df4955cc8cedea0d249e"
   }
 }

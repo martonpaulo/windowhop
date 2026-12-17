@@ -228,31 +228,8 @@ kbd + kbd {
   text-underline-offset: 0.3em;
 }
 
-/* Each choice is 44px tall to a finger, while its pill stays small. */
-.theme-switch:not([hidden]) {
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  padding-block: 0;
-  border-color: transparent;
-  background: color-mix(in srgb, var(--text) 9%, transparent);
-}
-
-.theme-switch label {
-  align-items: center;
-  justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-}
-
-.theme-switch span {
+.theme-switch {
   color: var(--text);
-  font-size: var(--text-sm);
-}
-
-.theme-switch input:checked + span {
-  background: var(--text);
-  color: var(--bg);
-  box-shadow: none;
 }
 
 .site-footer {
@@ -789,13 +766,6 @@ body.is-update main > .section {
     border: 1px solid CanvasText;
   }
 
-  .theme-switch input:checked + span {
-    border: 1px solid CanvasText;
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-  }
-
   .paths .is-goal,
   .key-steps .is-held {
     border-width: 4px;
@@ -884,18 +854,8 @@ body.is-update main > .section {
     gap: 0 var(--space-2xs);
   }
 
-  .site-header nav {
-    justify-content: space-between;
-    gap: 0 var(--space-2xs);
-  }
-
   .site-header nav a {
     font-size: 0.9375rem;
-  }
-
-  .theme-switch span {
-    padding-inline: var(--space-2xs);
-    font-size: var(--text-xs);
   }
 
   .actions {

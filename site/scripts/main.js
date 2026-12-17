@@ -6,9 +6,9 @@ document.querySelectorAll("[data-site-year]").forEach((element) => {
   element.textContent = new Date().getFullYear();
 });
 
-// Appearance (#420): the header's System / Light / Dark control. The inline
+// Appearance (#420): the header's System, Light and Dark menu. The inline
 // script in <head> already applied a stored choice before the first paint; this
-// shows the control, checks the stored option, stores each new choice, and makes
+// selects the stored option, stores each new choice, and makes
 // the media that names the system appearance follow the choice: theme-color
 // metas and <picture> sources whose media is exactly (prefers-color-scheme:
 // dark) or (prefers-color-scheme: light) become "all" or "not all" for Light or
@@ -43,20 +43,16 @@ const themeSwitch = document.querySelector("[data-theme-switch]");
 if (themeSwitch) {
   const current = readTheme();
   applyTheme(current);
-  themeSwitch.querySelectorAll('input[type="radio"]').forEach((radio) => {
-    radio.checked = radio.value === current;
-    radio.addEventListener("change", () => {
-      if (!radio.checked) return;
-      try {
-        if (radio.value === "system") localStorage.removeItem(THEME_KEY);
-        else localStorage.setItem(THEME_KEY, radio.value);
-      } catch {
-        // Storage can be blocked; the choice still applies to this page.
-      }
-      applyTheme(radio.value);
-    });
+  themeSwitch.value = current;
+  themeSwitch.addEventListener("change", () => {
+    try {
+      if (themeSwitch.value === "system") localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, themeSwitch.value);
+    } catch {
+      // Storage can be blocked; the choice still applies to this page.
+    }
+    applyTheme(themeSwitch.value);
   });
-  themeSwitch.hidden = false;
 }
 
 // A section's link stops clear of the sticky header (#2308): its height depends on

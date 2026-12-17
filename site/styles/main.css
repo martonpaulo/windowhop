@@ -282,18 +282,15 @@ h3 {
 }
 
 /* Running text avoids a short last line (scripts/main.js also joins the last
-   three words of each block). Short text in narrow boxes — table cells, list
-   items, FAQ questions — balances its lines instead, like a heading. */
+   three words of each block). List items, table cells and questions are running
+   text too: balanced, each one ended at its own width, far from the column's edge. */
 p,
-figcaption {
-  text-wrap: pretty;
-}
-
+figcaption,
 li,
 td,
 th,
 summary {
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 :where(a, button, summary, input, select, [tabindex]):focus-visible {
@@ -495,8 +492,11 @@ main {
   transition: var(--transition-interactive);
 }
 
-.button:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
-  transform: translateY(var(--lift));
+/* The lift is for a pointer that can leave: after a tap, a touch screen would keep the hover. */
+@media (hover: hover) and (pointer: fine) {
+  .button:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+    transform: translateY(var(--lift));
+  }
 }
 
 .button:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
@@ -599,7 +599,12 @@ main {
 
 .command.is-copyable:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  transform: translateY(var(--lift));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .command.is-copyable:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+    transform: translateY(var(--lift));
+  }
 }
 
 .command.is-copyable .command-action {
@@ -701,8 +706,13 @@ main {
 }
 
 .card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
-  transform: translateY(var(--lift));
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+    transform: translateY(var(--lift));
+  }
 }
 
 .card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
@@ -831,10 +841,11 @@ figcaption {
   -webkit-backdrop-filter: blur(var(--blur-m)) saturate(1.4);
 }
 
+/* The pages stand in the middle of the window, whatever the two sides hold. */
 .site-header-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-xs) var(--space-m);
   width: var(--page-width);
   margin-inline: auto;
@@ -881,68 +892,69 @@ figcaption {
   color: var(--accent);
 }
 
-/* The appearance control (#420): System, Light and Dark as real radio buttons,
-   so the arrow keys move the choice. Each input covers its label invisibly; the
-   label's text shows the checked state and the keyboard focus ring. It stays
-   hidden until scripts/main.js wires it, so it never shows without JavaScript.
-   It comes before the nav in the markup and on the screen at every width, so Tab
-   follows what the eye sees (#2308). */
-.site-header nav {
-  margin-left: auto;
-}
-
-.theme-switch:not([hidden]) + nav {
-  margin-left: 0;
-}
-
-.theme-switch:not([hidden]) {
-  display: inline-flex;
-  margin-left: auto;
-  flex: none;
-  gap: var(--space-3xs);
-  padding: var(--space-3xs);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-.theme-switch label {
+/* The appearance control (#420): one icon, with the browser's own menu of System,
+   Light and Dark laid over it unseen, so keys, touch and VoiceOver work as in any
+   menu. It is hidden without JavaScript, which the head's inline script marks with
+   .js before the first paint, so the header has its final shape from the start. */
+.theme-switch {
   position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.theme-switch input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.theme-switch span {
-  padding: var(--space-3xs) var(--space-xs);
+  display: flex;
+  align-items: center;
+  flex: none;
+  justify-self: end;
+  gap: var(--space-3xs);
+  height: 2.75rem;
+  padding-inline: var(--space-xs);
+  margin-inline-end: calc(-1 * var(--space-xs));
   border-radius: var(--radius-pill);
   color: var(--secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
-  line-height: var(--leading-body);
-  transition: var(--transition-interactive);
 }
 
-.theme-switch label:hover span {
+.theme-switch:is(:root:not(.js) *) {
+  display: none;
+}
+
+.theme-switch:hover {
   color: var(--text);
 }
 
-.theme-switch input:checked + span {
-  background: var(--surface-strong);
-  color: var(--text);
-  box-shadow: var(--shadow-s);
+.theme-switch svg {
+  display: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.theme-switch input:focus-visible + span {
+.theme-switch .is-more {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 2.5;
+}
+
+.theme-switch .is-system:is(:root:not([data-theme]) *),
+.theme-switch .is-light:is([data-theme="light"] *),
+.theme-switch .is-dark:is([data-theme="dark"] *) {
+  display: block;
+}
+
+.theme-switch select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.theme-switch:has(select:focus-visible) {
   outline: 3px solid var(--focus-ring);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .site-footer {
@@ -1776,8 +1788,12 @@ body.is-update {
     transition-duration: 0.01ms !important;
   }
 
-  :where(.button, .card-link, .command.is-copyable):hover,
-  :where(.button, .card-link):active {
+  /* As specific as the rules they cancel: inside :where() they would lose to them. */
+  .button:hover,
+  .card-link:hover,
+  .command.is-copyable:hover,
+  .button:active,
+  .card-link:active {
     transform: none;
   }
 }
@@ -1800,19 +1816,15 @@ body.is-update {
     --header-height: 7rem;                          /* the nav wraps to a second row */
   }
 
+  /* The nav takes a full-width second row. */
   .site-header-inner {
+    display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
   }
 
-  .theme-switch:not([hidden]) {
-    margin-left: 0;
-  }
-
-  /* The nav wraps to a full-width second row. */
   .site-header nav {
     order: 1;
-    margin-left: 0;
     justify-content: center;
     width: 100%;
     gap: var(--space-2xs) var(--space-m);

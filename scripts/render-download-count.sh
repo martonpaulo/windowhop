@@ -33,6 +33,10 @@ repo=${WINDOWHOP_REPOSITORY:-martonpaulo/windowhop}
 repo_url="https://github.com/$repo"
 STARS_SHOWN_FROM=10
 DOWNLOADS_SHOWN_FROM=100
+# The README pictures: the site's night ground, its light, and two inks on them.
+SVG_NS="http://www.w3.org/2000/svg"
+PICTURE_GROUND=#14203f PICTURE_LIGHT=#ffd54a PICTURE_INK=#fff PICTURE_SOFT=#b9c8f2
+PICTURE_MIN_WIDTH=172
 
 test -f "$page" || { echo "no index.html in $site_dir" >&2; exit 1; }
 grep -Fq "$placeholder" "$page" || {
@@ -132,17 +136,17 @@ fi
 picture() {
   local file="$site_dir/readme/$1" count=$2 from=$3 noun=$4 icon=$5 number
   if [ -z "$count" ] || [ "$count" -lt "$from" ]; then
-    printf '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="64"/>\n' > "$file"
+    printf '<svg xmlns="%s" width="1" height="64"/>\n' "$SVG_NS" > "$file"
     return
   fi
   number=$(group "$count")
   local width=$((112 + ${#number} * 17))
-  [ "$width" -ge 172 ] || width=172
+  [ "$width" -ge "$PICTURE_MIN_WIDTH" ] || width=$PICTURE_MIN_WIDTH
   cat > "$file" <<SVG
-<svg xmlns="http://www.w3.org/2000/svg" width="$width" height="64" viewBox="0 0 $width 64" role="img" aria-label="$number $noun"><title>$number $noun</title>
-<rect width="$width" height="64" rx="14" fill="#14203f"/>
-<path transform="translate(20 18) scale(1.17)" d="$icon" fill="none" stroke="#ffd54a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#fff"><text x="64" y="32" font-size="26" font-weight="800">$number</text><text x="64" y="50" font-size="14" font-weight="600" fill="#b9c8f2">$noun</text></g></svg>
+<svg xmlns="$SVG_NS" width="$width" height="64" viewBox="0 0 $width 64" role="img" aria-label="$number $noun"><title>$number $noun</title>
+<rect width="$width" height="64" rx="14" fill="$PICTURE_GROUND"/>
+<path transform="translate(20 18) scale(1.17)" d="$icon" fill="none" stroke="$PICTURE_LIGHT" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="$PICTURE_INK"><text x="64" y="32" font-size="26" font-weight="800">$number</text><text x="64" y="50" font-size="14" font-weight="600" fill="$PICTURE_SOFT">$noun</text></g></svg>
 SVG
 }
 mkdir -p "$site_dir/readme"
