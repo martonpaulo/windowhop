@@ -96,9 +96,10 @@ public final class StatusItemController: NSObject, NSMenuDelegate, NSMenuItemVal
     /// state, so it reads without color and without opening the menu.
     func refreshButton(_ button: NSButton) {
         let state = state
-        button.image = NSImage(
-            systemSymbolName: state.symbolName,
-            accessibilityDescription: state.accessibilityLabel)
+        button.image =
+            NSImage(named: state.glyphName)
+            ?? NSImage(systemSymbolName: state.symbolName, accessibilityDescription: nil)
+        button.image?.accessibilityDescription = state.accessibilityLabel
     }
 
     /// Builds the item's menu once, with every item it can ever show.

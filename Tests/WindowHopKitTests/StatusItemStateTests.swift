@@ -45,4 +45,18 @@ struct StatusItemStateTests {
         #expect(StatusItemState.toggleTitle(shortcut: .commandTab) == "Switch Windows with ⌘⇥")
         #expect(StatusItemState.toggleTitle(shortcut: .controlTab) == "Switch Windows with ⌃⇥")
     }
+
+    /// Packaging compiles the catalog; a name without its image would fall back to
+    /// the symbol in the released app and nobody would notice.
+    @Test func everyStateHasItsOwnGlyphInTheCatalog() throws {
+        let catalog = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Support/Assets.xcassets")
+        #expect(Set(StatusItemState.allCases.map(\.glyphName)).count == StatusItemState.allCases.count)
+        for state in StatusItemState.allCases {
+            let contents = catalog.appending(path: "\(state.glyphName).imageset/Contents.json")
+            let text = try String(contentsOf: contents, encoding: .utf8)
+            #expect(text.contains("\"template-rendering-intent\": \"template\""))
+        }
+    }
 }

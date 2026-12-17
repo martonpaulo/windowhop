@@ -16,7 +16,18 @@ public enum StatusItemState: Equatable, CaseIterable, Sendable {
         return switcherEnabled ? .active : .paused
     }
 
-    /// Template SF Symbol; the states differ by shape, never by color.
+    /// The app icon's two windows as a template image in `Support/Assets.xcassets`:
+    /// the front window is lit, unlit while paused, or holds an exclamation mark.
+    public var glyphName: String {
+        switch self {
+        case .active: return "MenuBarGlyph"
+        case .paused: return "MenuBarGlyphPaused"
+        case .accessibilityRequired: return "MenuBarGlyphAttention"
+        }
+    }
+
+    /// The template SF Symbol a development build shows, which has no asset
+    /// catalog; the states differ by shape, never by color.
     public var symbolName: String {
         switch self {
         case .active: return "rectangle.on.rectangle"
