@@ -193,6 +193,7 @@
 }
 
 .window.is-picked[data-window="2"] {
+  background: var(--lit);
   box-shadow: 0 0 70px #ffd54a88;
 }
 
@@ -340,7 +341,9 @@
   grid-area: 1 / 1;
 }
 
-.is-found .play {
+/* Every part of the list hides, also a label that sets its own visibility. */
+.is-found .play,
+.is-found .play * {
   visibility: hidden;
 }
 
