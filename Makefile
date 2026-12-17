@@ -4,8 +4,12 @@
 
 .DEFAULT_GOAL := help
 
-# Optional and never committed: LOCAL_SIGNING_IDENTITY for local builds (.env.example).
+# Optional and never committed: LOCAL_SIGNING_IDENTITY for local builds (.env.example). A worktree
+# without a .env reads the main checkout's, so its builds keep the same identity (#161).
 -include .env
+ifeq ($(LOCAL_SIGNING_IDENTITY)$(DEVELOPER_ID_IDENTITY),)
+-include $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/../.env
+endif
 export LOCAL_SIGNING_IDENTITY
 
 .PHONY: help build test test-kit test-mac lint format validate strings strings-check \
