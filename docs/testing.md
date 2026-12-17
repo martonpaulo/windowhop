@@ -102,7 +102,14 @@ Preview regressions pin:
 scripts/verify-release-identity.sh --app build/WindowHop.app
 scripts/verify-update-continuity.sh <previous.app> <candidate.app>
 scripts/verify-dmg-branding.sh --dmg artifacts/WindowHop-1.3.1.dmg
+scripts/verify-minimum-macos.sh --app build/WindowHop.app
 ```
+
+`verify-minimum-macos.sh` fails when the main binary, an embedded framework or helper, or an
+`LSMinimumSystemVersion` needs more than macOS 26.0 ([#201](https://github.com/martonpaulo/windowhop/issues/201)). `--launch` also starts the app and
+requires it to stay up; it works only in CI, where `validate.yml` and `release.yml` run it on a
+macOS 26 runner. `tests/scripts/verify-minimum-macos-tests.sh` (run by `make validate`) covers
+the rules with binaries whose minimum `vtool` rewrites.
 
 `verify-release-identity.sh` fails unless the app has:
 

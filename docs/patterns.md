@@ -62,6 +62,10 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   `com.apple.screenIsUnlocked` names observed through the public
   `DistributedNotificationCenter` (`Engine/SessionMonitor.swift`); if they stop firing,
   behavior falls back to not knowing the lock state (Decided on [#38](https://github.com/martonpaulo/windowhop/issues/38)).
+- **Every release runs on macOS 26.0 and later** (Decided on [#201](https://github.com/martonpaulo/windowhop/issues/201)). Only the owner raises the
+  minimum; the SDK that builds the app may be newer. A macOS 27 API goes behind `#available`,
+  with a macOS 26 path that a test covers on CI's macOS 26 runner.
+  `scripts/verify-minimum-macos.sh` refuses a packaged app that needs more.
 - **Screen Recording is opt-in only**: ScreenCaptureKit may be used exclusively in
   `Engine/PreviewProvider.swift` (validate.sh enforces this), only during an open
   session in Window Previews mode, never idle-capturing, never persisting images.

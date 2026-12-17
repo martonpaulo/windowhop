@@ -615,7 +615,7 @@ for fixture in tests/scripts/publish-release-tests.sh tests/scripts/release-note
     tests/scripts/site-text-tests.py \
     tests/scripts/stamp-app-metadata-tests.sh tests/scripts/verify-update-continuity-tests.sh \
     tests/scripts/verify-release-identity-tests.sh tests/scripts/cask-digest-tests.sh \
-    tests/scripts/download-count-tests.sh; do
+    tests/scripts/download-count-tests.sh tests/scripts/verify-minimum-macos-tests.sh; do
     if output=$("$fixture" 2>&1); then
         pass "$(printf '%s' "$output" | tail -1)"
     else

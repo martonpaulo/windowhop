@@ -96,3 +96,9 @@ jobs:
       # compiler build, so strings-check lives here and not in the `validate` job (#99).
       - name: Check (release build, lint, tests, invariants, String Catalog)
         run: make check CONFIGURATION=release
+      # Reads the packaged app, not the build settings, then starts it on this macOS 26
+      # runner (#201). release.yml runs the same check on the signed app.
+      - name: Check that the packaged app runs on macOS 26
+        run: |
+          scripts/package-app.sh
+          scripts/verify-minimum-macos.sh --app build/WindowHop.app --max 26.0 --launch

@@ -139,6 +139,7 @@ restate it.
 | Where tabs can be chosen | A separate, opt-in tabs list with its own shortcut, off by default and read through Accessibility only; tabs are never entries in the switcher | [architecture.md](architecture.md), "The tabs list" | [#192](https://github.com/martonpaulo/windowhop/issues/192) |
 | How screenshots reach 2x without a Retina screen | A temporary virtual HiDPI display (`CGVirtualDisplay`, private) in local capture tooling only, never in the app | [testing.md](testing.md), screenshot requirements | [#116](https://github.com/martonpaulo/windowhop/issues/116) |
 | Benefit-first description | Names all three looks: large app icons, live previews or a compact list | [AGENTS.md](../AGENTS.md), "Project identity and policy" | [#183](https://github.com/martonpaulo/windowhop/issues/183) |
+| The oldest macOS a release runs on | macOS 26.0, checked in the packaged app; newer features need a tested macOS 26 path | [patterns.md](patterns.md), "Hard rules" | [#201](https://github.com/martonpaulo/windowhop/issues/201) |
 
 ## Accepted evidence gaps
 

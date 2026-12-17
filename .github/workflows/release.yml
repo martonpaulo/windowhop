@@ -215,6 +215,11 @@ jobs:
           rm "artifacts/WindowHop-$VERSION.zip"
           ditto -c -k --keepParent build/WindowHop.app "artifacts/WindowHop-$VERSION.zip"
 
+      # The signed, notarized app that the DMG and the update archive carry: nothing in it
+      # may need more than macOS 26.0, and it must start on this macOS 26 runner (#201).
+      - name: Require an app that runs on macOS 26
+        run: scripts/verify-minimum-macos.sh --app build/WindowHop.app --max 26.0 --launch
+
       # scripts/sign-update.sh runs the sign_update of the resolved Sparkle
       # binary target that SwiftPM checksum-verified and embedded, so the tool
       # and the framework cannot come from different releases.
