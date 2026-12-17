@@ -125,6 +125,7 @@ restate it.
 
 | Decision | Outcome | Canonical document | Deciding issue |
 | --- | --- | --- | --- |
+| Where the project's rules are written | The present pages until 3.0.0 is out, then decided again; not `docs/rules/` yet | [policy.md](policy.md), "Skills baseline divergence" | [#207](https://github.com/martonpaulo/windowhop/issues/207) |
 | Windows on a Space not visited yet | Not listed: the public window list finds them, but no public call reaches them | [architecture.md](architecture.md), "Windows on a Space not visited yet" | [#194](https://github.com/martonpaulo/windowhop/issues/194) |
 | Find a window by typing | Planned after 3.0.0; launching stays out | `docs/product.md`, What it will never do | [#208](https://github.com/martonpaulo/windowhop/issues/208) |
 | How WindowHop presents itself | The benefit first: «Go straight to the window you want», in every public text | [policy.md](policy.md), "Project identity and policy" | [#204](https://github.com/martonpaulo/windowhop/issues/204) |

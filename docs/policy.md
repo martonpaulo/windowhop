@@ -106,7 +106,7 @@ by name, so a line keeps its name.
     material, certificate password, or signing log ever enters the repository.
 - Skills baseline revision: `6a8b36b69955381df4c4c9a4a4caa91553106756`
 - Skills baseline applied: `2026-12-17`
-- Skills baseline divergence `documentation-standard` at `6a8b36b69955381df4c4c9a4a4caa91553106756`: not adopted; the rules stay in `docs/patterns.md` and the pages it names. The owner has not decided yet: [#207](https://github.com/martonpaulo/windowhop/issues/207) holds the question
+- Skills baseline divergence `documentation-standard` at `6a8b36b69955381df4c4c9a4a4caa91553106756`: not adopted; the rules stay in `docs/patterns.md` and the pages it names. The owner's choice (2026-12-17, [#207](https://github.com/martonpaulo/windowhop/issues/207)): keep the present pages until WindowHop 3.0.0 is out, then decide again
 
 Treat these values as stable project decisions. Change an established identifier, license,
 visibility, branch policy, versioning model, localization strategy, landing-page contract, or
