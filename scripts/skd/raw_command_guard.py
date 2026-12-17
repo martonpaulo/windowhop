@@ -88,6 +88,11 @@ until each entry becomes an issue that extends the script. A bypass of a rule no
 own (a merge, a force push, a hook skip) adds the rule's name as a fifth field, so `bench doctor`
 keeps it as a record and does not ask for an issue (#773).
 
+Last, a Bash command the rest passed goes to the Screen Guard (#2948): one that drives the owner's screen, as
+`screen_commands.py` in the CLI folder defines it, needs the session's open batch, which `bench screen begin`
+asks the owner for once (#2950). With Workbench Desk not running, or in a copy of this guard without that
+module, it passes.
+
 The scripts' own `gh` calls run as their subprocesses, not as agent tool calls, so no hook sees
 them; running a script (`python3 close_issue.py ...`) is not a raw command and passes.
 """
@@ -124,6 +129,11 @@ except ImportError:
     def scratch(root: Path) -> Path:
         return root / ".scratch"
     data = None
+
+try:  # the Screen Guard (#2948); a copy of this guard in another repository's cloud sessions has no screen to keep
+    import screen_commands
+except ImportError:
+    screen_commands = None
 
 MAP = LIB / "raw-commands.tsv"
 GITHUB_TOOLS = LIB / "github-write-tools.tsv"
@@ -1729,6 +1739,13 @@ def main(argv: list[str]) -> int:
         return refuse(refusal(refused))
     if bypassed:
         log_bypasses(bypassed, cwd)
+    if action == "check" and screen_commands is not None:
+        kind, what = screen_commands.judge(command, cwd, sys.modules[__name__])
+        if kind:
+            import screen_guard  # noqa: PLC0415  loaded for a command that touches the screen, not for each one
+            shaded = screen_guard.shell(payload, kind == screen_commands.DRIVE, what)
+            if shaded:
+                return refuse(shaded)
     return 0
 
 

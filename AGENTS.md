@@ -61,7 +61,7 @@ Long-running work follows the `bench-project-standards` skill's `references/long
 - Use transactions or atomic writes when partial failure could leave inconsistent state.
 - Request only necessary permissions and scopes. Keep credentials, keys, signing material, personal data, and sensitive payloads out of the repository and logs.
 - Use structured subprocess arguments and validate destinations, redirects, and untrusted inputs.
-- Apply the `bench-project-standards` skill's `references/security-standard.md` to every change, plan and audit that touches a surface it covers.
+- Apply the `bench-project-standards` skill's `references/security-standard.md` to every change, plan and audit that touches a surface it covers; `docs/security.md` records each item's answer, and `docs/storage.md` each place the app writes.
 - Resolve an exact target before deletion, overwrite, interruption, or another hard-to-recover action. A clear request authorizes its exact resolved operation; ask again when the target is ambiguous, loss is difficult to recover, or effects exceed the named scope.
 - The user may be running WindowHop from `/Applications`. Check before stopping a `WindowHop` process, and leave one you did not start alone.
 - Prefer recoverable deletion. Never perform broad cleanup without explicit authorization. Never force-push, except to purge sensitive data from a remote branch's history, on the owner's approval of that exact push, as the `bench-github-publishing` skill's section 2 defines.
