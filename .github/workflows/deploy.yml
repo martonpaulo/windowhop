@@ -101,7 +101,7 @@ jobs:
 
           echo "last deployed: $LAST"
           echo "candidate:     $HEAD_SHA"
-          CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site .github/workflows/deploy.yml CHANGELOG.md scripts/release-notes.sh scripts/render-release-notes.sh scripts/render-download-count.sh scripts/version-site-assets.sh scripts/stamp-security-txt.py scripts/lib/cli.sh) \
+          CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site .github/workflows/deploy.yml appcast.xml CHANGELOG.md scripts/release-notes.sh scripts/render-release-notes.sh scripts/render-download-count.sh scripts/version-site-assets.sh scripts/stamp-security-txt.py scripts/lib/cli.sh) \
             || publish true "diff failed"
           echo "changed published input:"; echo "${CHANGED:-(none)}"
           if [ -n "$CHANGED" ]; then publish true "site changed"; else publish false "site unchanged"; fi
@@ -118,13 +118,18 @@ jobs:
       # The count, the release notes and the asset versions are written into a staged
       # copy, never into site/ itself. The count script exits 0 without it when GitHub's API is
       # unavailable; the notes come from CHANGELOG.md, one page per release (#128).
+      # The update feed is main's newest, not this commit's: release.yml commits its entry with
+      # GITHUB_TOKEN, which starts no Validate, so the weekly refresh of the last validated commit
+      # would take the newest version out of the feed again (#190).
       - name: Stage the site with the download count and release notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp -R site "$RUNNER_TEMP/site"
           scripts/render-download-count.sh "$RUNNER_TEMP/site"
-          scripts/render-release-notes.sh --site "$RUNNER_TEMP/site"
+          git fetch --depth 1 origin main
+          git show FETCH_HEAD:appcast.xml > "$RUNNER_TEMP/appcast.xml"
+          scripts/render-release-notes.sh --site "$RUNNER_TEMP/site" --appcast "$RUNNER_TEMP/appcast.xml"
           scripts/version-site-assets.sh --site "$RUNNER_TEMP/site"
           python3 scripts/stamp-security-txt.py "$RUNNER_TEMP/site"
       # The deployed commit, which the deploy job's last step reads back from the live site.

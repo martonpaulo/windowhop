@@ -21,4 +21,5 @@ if the problem is not sensitive. Reports are usually acknowledged within a week.
   credentials are never stored in this repository. Issues with the appcast, signature
   verification, notarization gate, or release workflow are in scope.
 - WindowHop performs no network activity other than Sparkle update checks against
-  GitHub. Any other observed network traffic is a bug — please report it.
+  `windowhop.martonpaulo.com`, which GitHub serves, and the update it downloads from GitHub
+  (2.6.0 and older check on `raw.githubusercontent.com`). Any other observed network traffic is a bug — please report it.

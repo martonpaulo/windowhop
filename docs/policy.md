@@ -92,8 +92,10 @@ by name, so a line keeps its name.
     version and sha256 when the optional `HOMEBREW_TAP_TOKEN` secret exists; otherwise bump
     them by hand after the release. The cask is `auto_updates`, so Sparkle updates an install
     from an older cask.
-  - Update feed: Sparkle, from `appcast.xml` on `raw.githubusercontent.com`, written by
-    `release.yml` only after the update ZIP is downloadable. Each item's release notes are
+  - Update feed: Sparkle, from `https://windowhop.martonpaulo.com/appcast.xml`, which the deploy copies
+    from the committed `appcast.xml`. `release.yml` writes that file only after the update ZIP is
+    downloadable. WindowHop 2.6.0 and older read the same file on `raw.githubusercontent.com`, so it
+    stays at the root of `main` for good ([#190](https://github.com/martonpaulo/windowhop/issues/190)). Each item's release notes are
     the site's `/release-notes/X.Y.Z/` page, rendered from `CHANGELOG.md` at deploy time
     (`docs/website.md`, [#128](https://github.com/martonpaulo/windowhop/issues/128)).
   - Publishing authority: the owner, by pushing the tag; only artifacts that passed

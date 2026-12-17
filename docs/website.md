@@ -202,6 +202,10 @@ and a span that holds only a key or a key chord (`⌘⇧Tab`) renders as one key
 as the other pages show keys; the renderer's own suite in Workbench covers both, and
 `scripts/release_notes_html_check.py` checks the rendered pages ([#171](https://github.com/martonpaulo/windowhop/issues/171)).
 
+The same run serves the update feed at `/appcast.xml` ([#190](https://github.com/martonpaulo/windowhop/issues/190)): a copy of `appcast.xml` at the newest
+commit of `main`, whichever commit the site itself comes from. The release commits the feed's entry
+without a Validate run, so a feed from the last validated commit would lose the newest version.
+
 ## GitHub Pages
 
 `.github/workflows/deploy.yml` waits for Validate to pass on `main`, copies `site/` to a
@@ -211,8 +215,8 @@ source must be **GitHub Actions**. The workflow uses only read access to reposit
 plus the scoped `pages: write` and `id-token: write` permissions required for deployment.
 
 Its `scope` job (`deployments: read`) skips the upload and deployment when `site/`,
-`deploy.yml`, `CHANGELOG.md` (the release notes pages) and the two render scripts are
-identical to the commit of the last **successful** `github-pages`
+`deploy.yml`, `appcast.xml`, `CHANGELOG.md` (the release notes pages) and the scripts that write
+into the copy are identical to the commit of the last **successful** `github-pages`
 deployment, so a documentation-only push publishes nothing. It compares against that
 deployment rather than the previous push, so a site change whose deploy failed or was
 cancelled still publishes next time. A manual `workflow_dispatch` always publishes (the

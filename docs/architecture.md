@@ -637,7 +637,8 @@ observable) so the Settings Updates pane can show "X.Y.Z is available" with an
 install button; the standard Sparkle dialog still owns install / remind-later /
 skip-this-version, so the same version never nags twice and a failed check
 changes nothing. The appcast lives at
-`https://raw.githubusercontent.com/martonpaulo/windowhop/main/appcast.xml`; archives are
+`https://windowhop.martonpaulo.com/appcast.xml` (2.6.0 and older read the same file on
+`raw.githubusercontent.com`, [#190](https://github.com/martonpaulo/windowhop/issues/190)); archives are
 EdDSA-signed (`SUPublicEDKey` embedded in Info.plist, private key in Keychain/CI secret).
 Update checks are the app's only network activity.
 

@@ -42,7 +42,7 @@ Originally based on AltTab by lwouis and contributors.</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/martonpaulo/windowhop/main/appcast.xml</string>
+	<string>https://windowhop.martonpaulo.com/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>6uivEfA8KeH2gsJHxX/ryov0kIjluroMuj0NyZ9OuLw=</string>
 </dict>

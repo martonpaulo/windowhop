@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   own Preview heading above the sliders, and shows the panel over a desktop with app icons, the
   selection as the switcher draws it, and the app icon size and position of Window Previews.
 - Settings › About describes WindowHop in one new line: Go straight to the window you want.
+- The update check asks windowhop.martonpaulo.com, where the release notes are. Before, it asked
+  raw.githubusercontent.com.
 - **Report a Bug…** replaces Report an Issue… in the Help menu and in Settings › About. The form it
   opens has fewer questions, and its title, WindowHop version and macOS version are already
   filled in. You read it before you send it.

@@ -141,10 +141,19 @@ for key in SUFeedURL SUPublicEDKey SUEnableAutomaticChecks; do
     fi
 done
 FEED=$("$PLIST_BUDDY" -c 'Print :SUFeedURL' Support/Info.plist 2>/dev/null || true)
-case "$FEED" in
-    https://*) pass "appcast feed is HTTPS" ;;
-    *) fail "appcast feed is not HTTPS: $FEED" ;;
-esac
+SITE_FEED="https://$(tr -d '[:space:]' < site/CNAME)/appcast.xml"
+if [ "$FEED" = "$SITE_FEED" ]; then
+    pass "the app reads its updates from the site ($SITE_FEED)"
+else
+    fail "SUFeedURL is $FEED; the site serves the feed at $SITE_FEED (#190)"
+fi
+# WindowHop 2.6.0 and older read this committed file from raw.githubusercontent.com, and the deploy
+# serves the same file at the new address, so it stays at the root for good.
+if [ -f appcast.xml ] && grep -qF 'git show FETCH_HEAD:appcast.xml' .github/workflows/deploy.yml; then
+    pass "one appcast.xml serves the old address and the site"
+else
+    fail "appcast.xml must stay at the root, and deploy.yml must serve main's newest copy (#190)"
+fi
 
 # The About credit (#153) is two lines, the owner's first and AltTab's origin
 # second; the README's licence section repeats both, links aside.
@@ -544,11 +553,12 @@ fi
 # every appcast item with a changelog entry must link its page, not GitHub's.
 notes_dir=$(mktemp -d)
 cp -R site/. "$notes_dir"
-if scripts/render-release-notes.sh --site "$notes_dir" 2>/dev/null \
+if scripts/render-release-notes.sh --site "$notes_dir" --appcast appcast.xml 2>/dev/null \
+    && cmp -s appcast.xml "$notes_dir/appcast.xml" \
     && [ -f "$notes_dir/release-notes/$CHANGELOG_VERSION/index.html" ] \
     && [ -f "$notes_dir/release-notes/$CHANGELOG_VERSION/update/index.html" ] \
     && [ -f "$notes_dir/release-notes/index.html" ]; then
-    pass "release notes render from CHANGELOG ($CHANGELOG_VERSION included)"
+    pass "release notes render from CHANGELOG ($CHANGELOG_VERSION included), with the feed beside them"
     if python3 scripts/release_notes_html_check.py "$notes_dir"; then
         pass "rendered release notes have well-nested inline tags and no stray backtick"
     else
