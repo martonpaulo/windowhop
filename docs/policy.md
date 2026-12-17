@@ -50,7 +50,7 @@ by name, so a line keeps its name.
   Do not commit a task that is unfinished, unvalidated, or failing.
 - Gate: `make check`
 - Gates on CI: `gate` by `.github/workflows/validate.yml`: its `build-and-test` job runs `make check` on a hosted macOS runner for every Swift-relevant push and its `validate` job runs `make validate` for every push, so `land.py finish` leaves the gate to that run and the issue closes only on it green; the Mac keeps signing, notarization and checks in the owner's apps ([#176](https://github.com/martonpaulo/windowhop/issues/176)).
-- Push policy: automatic. Push to `origin/main` right after creating those commits. `main` drives CI and the Pages deploy, so never push a red or unvalidated tree, and never force-push. A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there, and never for a change under a `mac_paths` entry of `.github/cloud.json`, which needs the Mac's Swift and Xcode toolchain and is handed off (owner, 2026-11-27).
+- Push policy: automatic. Push to `origin/main` right after creating those commits. `main` drives CI and the Pages deploy, so never push a red or unvalidated tree, and never force-push. A cloud session never pushes `main`: it lands by pull request, as `Cloud landing` says.
 - Cloud setup command: `bash scripts/cloud-setup.sh`
 - Cloud hand-off: on (owner, 2026-11-28): a cloud session also delivers the `[cloud]` Tasks of a split issue, on `cloud/<issue>` when it cannot push `main`.
 - Product versioning: SemVer `MAJOR.MINOR.PATCH`. The canonical source is
@@ -59,6 +59,7 @@ by name, so a line keeps its name.
   only during an explicitly requested release, together with the `CHANGELOG.md` entry, the
   `vX.Y.Z` tag, the appcast entry, and the published artifacts. Finishing a feature never
   bumps a version.
+- Cloud landing: pull request
 - Merge policy: merge commits only, every commit of the branch preserved. Never squash.
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`.
 - Delete branches after merge: enabled on GitHub.
