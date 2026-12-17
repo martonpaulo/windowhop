@@ -8,12 +8,7 @@ on:
 permissions:
   contents: read
 
-# The Xcode pin: one version on one runner image, so a build means the same thing on every
-# run. The cache key carries it, so an Xcode upgrade never restores another compiler's
-# products. Change XCODE_VERSION and DEVELOPER_DIR together, here and in release.yml.
 env:
-  XCODE_VERSION: "26.6"
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   # The SwiftLint pin: a release binary with a verified checksum, so CI lints with the same
   # version as a local `brew install swiftlint` of that release. swift-format comes with the
   # Swift image of the `kit` job.
@@ -95,6 +90,13 @@ jobs:
     if: needs.scope.outputs.mac == 'true'
     runs-on: macos-26
     timeout-minutes: 30
+    # The Xcode pin: one version on one runner image, so a build means the same thing on every
+    # run. The cache key carries it, so an Xcode upgrade never restores another compiler's
+    # products. Change XCODE_VERSION and DEVELOPER_DIR together, here and in release.yml. Only
+    # this job has them: SwiftPM on Linux fails when DEVELOPER_DIR names a missing Xcode.
+    env:
+      XCODE_VERSION: "26.6"
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Confirm the pinned Xcode
