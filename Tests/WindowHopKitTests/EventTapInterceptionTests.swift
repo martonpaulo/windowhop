@@ -1,9 +1,11 @@
-import CoreGraphics
 import Foundation
 import Testing
 
-@testable import WindowHopCore
 @testable import WindowHopKit
+
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 struct EventTapInterceptionTests {
     @Test func commandTabSequenceIsFullyConsumedAndReleasesOnModifierChange() {
@@ -490,15 +492,6 @@ struct EventTapInterceptionTests {
 
         #expect(state.decide(type: .keyDown, keyCode: KeyCode.escape, flags: []) == .pass)
         #expect(state.suppressedKeyUps == [KeyCode.tab])
-    }
-
-    /// Loop re-enables only after a timeout (#36 survey); WindowHop recovers from both.
-    @Test func bothTapDisableReasonsReEnableTheTap() {
-        #expect(EventTap.tapStop(.tapDisabledByTimeout) == .timeout)
-        #expect(EventTap.tapStop(.tapDisabledByUserInput) == .userInput)
-        for type: CGEventType in [.keyDown, .keyUp, .flagsChanged] {
-            #expect(EventTap.tapStop(type) == nil)
-        }
     }
 }
 

@@ -3,7 +3,6 @@ import Observation
 import Testing
 import WindowHopTestSupport
 
-@testable import WindowHopCore
 @testable import WindowHopKit
 
 extension SharedAppState {
@@ -283,16 +282,7 @@ extension SharedAppState {
         }
 
         // MARK: - Launch at login default migration
-
-        @Test func upgradedInstallKeepsOldLaunchAtLoginDefault() throws {
-            let (upgradedDefaults, suite) = try unregisteredDefaults()
-            upgradedDefaults.set(true, forKey: Preferences.Key.firstLaunchCompleted.rawValue)
-
-            let upgraded = Preferences(defaults: upgradedDefaults)
-
-            #expect(upgraded.launchAtLogin, "the installation accepted the old On default")
-            #expect((stored(.launchAtLogin, in: suite) as? Bool) == true)
-        }
+        // The two tests of an upgrade need macOS (LaunchAtLoginUpgradeTests).
 
         @Test func newInstallDefaultsLaunchAtLoginOff() throws {
             let (newDefaults, suite) = try unregisteredDefaults()
@@ -314,19 +304,6 @@ extension SharedAppState {
                 #expect(upgraded.launchAtLogin == choice)
                 #expect((stored(.launchAtLogin, in: suite) as? Bool) == choice)
             }
-        }
-
-        @Test func launchAtLoginMigrationIsIdempotent() throws {
-            let (upgradedDefaults, suite) = try unregisteredDefaults()
-            upgradedDefaults.set(true, forKey: Preferences.Key.firstLaunchCompleted.rawValue)
-            _ = Preferences(defaults: upgradedDefaults)
-            let migrated = UserDefaults.standard.persistentDomain(forName: suite) as NSDictionary?
-
-            let again = Preferences(defaults: try #require(unregisteredSuites.last).reopen())
-
-            #expect(again.launchAtLogin)
-            #expect(
-                (UserDefaults.standard.persistentDomain(forName: suite) as NSDictionary?) == migrated)
         }
 
         // MARK: - Open WindowHop shortcut pair loaded against the switcher shortcut

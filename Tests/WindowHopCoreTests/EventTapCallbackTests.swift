@@ -40,4 +40,13 @@ struct EventTapCallbackTests {
         #expect(callback.passedThrough)
         withExtendedLifetime(tap) {}
     }
+
+    /// Loop re-enables only after a timeout (#36 survey); WindowHop recovers from both.
+    @Test func bothTapDisableReasonsReEnableTheTap() {
+        #expect(EventTap.tapStop(.tapDisabledByTimeout) == .timeout)
+        #expect(EventTap.tapStop(.tapDisabledByUserInput) == .userInput)
+        for type: CGEventType in [.keyDown, .keyUp, .flagsChanged] {
+            #expect(EventTap.tapStop(type) == nil)
+        }
+    }
 }

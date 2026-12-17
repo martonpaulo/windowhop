@@ -83,7 +83,8 @@ extension SharedAppState {
                 rowSpacing: DesignTokens.tileRowSpacing, padding: padding,
                 maxHeightFraction: DesignTokens.panelMaxHeightFraction)
             let geometry = SwitcherPanelGeometry(
-                tileSize: tile, tileCount: 60, columns: columns, maxVisibleRows: rows, padding: padding)
+                tileSize: tile, tileCount: 60, columns: columns, maxVisibleRows: rows, padding: padding,
+                spacing: DesignTokens.tileSpacing, rowSpacing: DesignTokens.tileRowSpacing)
             #expect(columns >= 1)
             #expect(rows >= 1)
             #expect(columns < 5, "the 188 pt grid holds more columns than the 360 pt one")
@@ -376,7 +377,8 @@ extension SharedAppState {
                     ).tileSize,
                     tileCount: PanelSpacingPreview.tileCount,
                     columns: PanelSpacingPreview.tileCount,
-                    maxVisibleRows: 1, padding: CGFloat(padding))
+                    maxVisibleRows: 1, padding: CGFloat(padding),
+                    spacing: DesignTokens.tileSpacing, rowSpacing: DesignTokens.tileRowSpacing)
                 #expect(layout.panelSize.width == geometry.panelSize.width * layout.scale)
                 #expect(layout.panelSize.height == geometry.panelSize.height * layout.scale)
                 for (mini, real) in zip(layout.tileFrames, geometry.tileFrames) {

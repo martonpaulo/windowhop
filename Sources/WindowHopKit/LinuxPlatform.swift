@@ -22,6 +22,13 @@
         public static let maskSecondaryFn = CGEventFlags(rawValue: 0x0080_0000)
     }
 
+    /// The event types the tap listens to, with CoreGraphics' raw values.
+    public enum CGEventType: UInt32, Sendable {
+        case keyDown = 10
+        case keyUp = 11
+        case flagsChanged = 12
+    }
+
     extension String {
         /// Foundation on Linux has no String Catalog lookup. The app's one language is
         /// English and each key is its own English text, so the key is the value.

@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import WindowHopTestSupport
 
-@testable import WindowHopCore
 @testable import WindowHopKit
 
 extension SharedAppState {

@@ -1,7 +1,6 @@
-import AppKit
+import Foundation
 import Testing
 
-@testable import WindowHopCore
 @testable import WindowHopKit
 
 /// The menu bar item's state is derived from the switcher preference and the
@@ -45,15 +44,5 @@ struct StatusItemStateTests {
     @Test func toggleTitleNamesTheShortcutAndNeverTheState() {
         #expect(StatusItemState.toggleTitle(shortcut: .commandTab) == "Switch Windows with ⌘⇥")
         #expect(StatusItemState.toggleTitle(shortcut: .controlTab) == "Switch Windows with ⌃⇥")
-    }
-
-    /// Guards the deployment floor: a symbol missing on the running macOS
-    /// would leave the menu bar item blank.
-    @Test func everySymbolResolves() {
-        for state in StatusItemState.allCases {
-            #expect(
-                NSImage(systemSymbolName: state.symbolName, accessibilityDescription: nil) != nil, "\(state.symbolName)"
-            )
-        }
     }
 }

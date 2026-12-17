@@ -384,7 +384,10 @@ struct GeneralPane: View {
     init(preferences: Preferences, restorer: SettingsDefaultsRestorer) {
         self.preferences = preferences
         self.restorer = restorer
-        _launchAtLogin = State(initialValue: LaunchAtLoginModel(preferences: preferences))
+        _launchAtLogin = State(
+            initialValue: LaunchAtLoginModel(
+                preferences: preferences, readStatus: { LoginItem.status }, change: { LoginItem.set($0) },
+                openLoginItemsSettings: LoginItem.openLoginItemsSettings))
     }
 
     private var status: SwitchingGuide.Phrase {

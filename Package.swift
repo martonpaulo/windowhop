@@ -30,7 +30,10 @@ var targets: [Target] = [
     // test-only: the one place a test makes a UserDefaults suite (#129)
     .target(
         name: "WindowHopTestSupport", path: "Tests/WindowHopTestSupport", swiftSettings: swiftSettings),
-    moduleTests(name: "WindowHopKitTests", dependencies: ["WindowHopKit"]),
+    moduleTests(
+        name: "WindowHopKitTests", dependencies: ["WindowHopKit"],
+        // AeroSpace's MIT-licensed AX dump corpus, imported verbatim (UPSTREAM.md)
+        resources: [.copy("Fixtures/AeroSpaceAXDumps")]),
 ]
 
 // What needs a Mac: AppKit, SwiftUI, Accessibility, ScreenCaptureKit, Carbon and Sparkle.
@@ -53,9 +56,7 @@ var targets: [Target] = [
             ]
         ),
         moduleTests(
-            name: "WindowHopCoreTests", dependencies: ["WindowHopKit", "WindowHopCore"],
-            // AeroSpace's MIT-licensed AX dump corpus, imported verbatim (UPSTREAM.md)
-            resources: [.copy("Fixtures/AeroSpaceAXDumps")]),
+            name: "WindowHopCoreTests", dependencies: ["WindowHopKit", "WindowHopCore"]),
     ]
 #endif
 

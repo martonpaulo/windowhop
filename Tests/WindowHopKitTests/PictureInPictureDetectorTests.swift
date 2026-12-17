@@ -3,10 +3,6 @@ import Testing
 
 @testable import WindowHopKit
 
-#if canImport(CoreGraphics)
-    import CoreGraphics
-#endif
-
 /// Behavior-based PiP detection: a floating (nonzero-layer) window server
 /// entry marks a window as Picture in Picture, unless it covers a whole
 /// screen (Keynote presentations and fullscreen overlays stay listed).
@@ -171,11 +167,4 @@ struct PictureInPictureDetectorTests {
                 pid: 100, frame: drifted,
                 onScreenWindows: [onScreen(3)], screenFrames: [screen]))
     }
-
-    #if canImport(CoreGraphics)
-        /// The layer is a literal so the Kit builds on Linux; macOS's own value decides it.
-        @Test func theModalPanelLayerIsTheSystems() {
-            #expect(PictureInPictureDetector.modalPanelLayer == Int(CGWindowLevelForKey(.modalPanelWindow)))
-        }
-    #endif
 }

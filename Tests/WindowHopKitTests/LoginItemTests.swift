@@ -1,8 +1,6 @@
 import Foundation
-import ServiceManagement
 import Testing
 
-@testable import WindowHopCore
 @testable import WindowHopKit
 
 /// Registering a bare `swift build` executable at login makes launchd open a
@@ -13,17 +11,17 @@ final class LoginItemTests {
     private final class Recorder {
         var registers = 0
         var unregisters = 0
-        var status: SMAppService.Status = .notRegistered
+        var status: LoginItemRegistration = .notRegistered
         /// What `register()` leaves behind: approved, or waiting for approval.
-        var statusAfterRegister: SMAppService.Status = .enabled
+        var statusAfterRegister: LoginItemRegistration = .enabled
         var registerError: Error?
         var unregisterError: Error?
     }
 
     private struct Failure: Error {}
 
-    private func service(_ recorder: Recorder) -> LoginItem.Service {
-        LoginItem.Service(
+    private func service(_ recorder: Recorder) -> LoginItemService {
+        LoginItemService(
             status: { recorder.status },
             register: {
                 recorder.registers += 1
@@ -34,8 +32,7 @@ final class LoginItemTests {
                 recorder.unregisters += 1
                 if let error = recorder.unregisterError { throw error }
                 recorder.status = .notRegistered
-            },
-            openLoginItemsSettings: {})
+            })
     }
 
     private var temporaryDirectory: URL!
@@ -53,13 +50,12 @@ final class LoginItemTests {
         let plainURL = temporaryDirectory.appendingPathComponent("plain")
         try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: plainURL, withIntermediateDirectories: true)
-        try
-            ([
-                "CFBundleIdentifier": "test.windowhop.fixture",
-                "CFBundleName": "WindowHopFixture",
-                "CFBundlePackageType": "APPL",
-            ] as NSDictionary)
-            .write(to: contents.appendingPathComponent("Info.plist"))
+        let info = [
+            "CFBundleIdentifier": "test.windowhop.fixture",
+            "CFBundleName": "WindowHopFixture",
+            "CFBundlePackageType": "APPL",
+        ]
+        try PropertyListEncoder().encode(info).write(to: contents.appendingPathComponent("Info.plist"))
         // unwrapped into locals: assigned straight to the implicitly unwrapped
         // properties, #require would infer an optional result and never fail
         let app = try #require(Bundle(url: appURL))
@@ -86,23 +82,23 @@ final class LoginItemTests {
     // MARK: Status
 
     @Test func everyServiceStatusMapsForABundledApp() {
-        #expect(LoginItem.status(.enabled, bundled: true) == .enabled)
-        #expect(LoginItem.status(.notRegistered, bundled: true) == .disabled)
-        #expect(LoginItem.status(.requiresApproval, bundled: true) == .requiresApproval)
+        #expect(LoginItemRules.status(.enabled, bundled: true) == .enabled)
+        #expect(LoginItemRules.status(.notRegistered, bundled: true) == .disabled)
+        #expect(LoginItemRules.status(.requiresApproval, bundled: true) == .requiresApproval)
         // a never-registered bundle reads notFound on macOS 26; it must stay
         // enableable rather than lock the toggle
-        #expect(LoginItem.status(.notFound, bundled: true) == .disabled)
+        #expect(LoginItemRules.status(.notFound, bundled: true) == .disabled)
     }
 
     @Test func anUnregisteredBareExecutableIsUnavailable() {
-        #expect(LoginItem.status(.notRegistered, bundled: false) == .unavailable)
-        #expect(LoginItem.status(.notFound, bundled: false) == .unavailable)
+        #expect(LoginItemRules.status(.notRegistered, bundled: false) == .unavailable)
+        #expect(LoginItemRules.status(.notFound, bundled: false) == .unavailable)
     }
 
     /// An old registration of a bare build is shown, so it can be removed.
     @Test func aRegisteredBareExecutableShowsItsRegistration() {
-        #expect(LoginItem.status(.enabled, bundled: false) == .enabled)
-        #expect(LoginItem.status(.requiresApproval, bundled: false) == .requiresApproval)
+        #expect(LoginItemRules.status(.enabled, bundled: false) == .enabled)
+        #expect(LoginItemRules.status(.requiresApproval, bundled: false) == .requiresApproval)
     }
 
     // MARK: Changes
@@ -110,7 +106,7 @@ final class LoginItemTests {
     @Test func enablingReadsTheResultingStatus() {
         let recorder = Recorder()
 
-        let change = LoginItem.set(true, bundle: bundledApp, service: service(recorder))
+        let change = LoginItemRules.set(true, bundle: bundledApp, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .enabled, failed: false))
         #expect(recorder.registers == 1)
@@ -120,7 +116,7 @@ final class LoginItemTests {
         let recorder = Recorder()
         recorder.statusAfterRegister = .requiresApproval
 
-        let change = LoginItem.set(true, bundle: bundledApp, service: service(recorder))
+        let change = LoginItemRules.set(true, bundle: bundledApp, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .requiresApproval, failed: false))
     }
@@ -132,7 +128,7 @@ final class LoginItemTests {
         recorder.statusAfterRegister = .requiresApproval
         recorder.registerError = Failure()
 
-        let change = LoginItem.set(true, bundle: bundledApp, service: service(recorder))
+        let change = LoginItemRules.set(true, bundle: bundledApp, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .requiresApproval, failed: false))
     }
@@ -142,7 +138,7 @@ final class LoginItemTests {
         recorder.statusAfterRegister = .notRegistered
         recorder.registerError = Failure()
 
-        let change = LoginItem.set(true, bundle: bundledApp, service: service(recorder))
+        let change = LoginItemRules.set(true, bundle: bundledApp, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .disabled, failed: true))
     }
@@ -151,7 +147,7 @@ final class LoginItemTests {
         let recorder = Recorder()
         recorder.status = .enabled
 
-        let change = LoginItem.set(false, bundle: bundledApp, service: service(recorder))
+        let change = LoginItemRules.set(false, bundle: bundledApp, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .disabled, failed: false))
         #expect(recorder.unregisters == 1)
@@ -161,7 +157,7 @@ final class LoginItemTests {
         let recorder = Recorder()
         recorder.status = .requiresApproval
 
-        let change = LoginItem.set(false, bundle: bundledApp, service: service(recorder))
+        let change = LoginItemRules.set(false, bundle: bundledApp, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .disabled, failed: false))
         #expect(recorder.unregisters == 1)
@@ -172,7 +168,7 @@ final class LoginItemTests {
         recorder.status = .enabled
         recorder.unregisterError = Failure()
 
-        let change = LoginItem.set(false, bundle: bundledApp, service: service(recorder))
+        let change = LoginItemRules.set(false, bundle: bundledApp, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .enabled, failed: true))
     }
@@ -181,11 +177,11 @@ final class LoginItemTests {
         let recorder = Recorder()
 
         #expect(
-            LoginItem.set(false, bundle: bundledApp, service: service(recorder))
+            LoginItemRules.set(false, bundle: bundledApp, service: service(recorder))
                 == LoginItemChange(status: .disabled, failed: false))
         recorder.status = .requiresApproval
         #expect(
-            LoginItem.set(true, bundle: bundledApp, service: service(recorder))
+            LoginItemRules.set(true, bundle: bundledApp, service: service(recorder))
                 == LoginItemChange(status: .requiresApproval, failed: false))
         #expect(recorder.registers + recorder.unregisters == 0)
     }
@@ -195,7 +191,7 @@ final class LoginItemTests {
     @Test func enablingOutsideABundleRegistersNothing() {
         let recorder = Recorder()
 
-        let change = LoginItem.set(true, bundle: bareExecutable, service: service(recorder))
+        let change = LoginItemRules.set(true, bundle: bareExecutable, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .unavailable, failed: true))
         #expect(recorder.registers == 0)
@@ -207,7 +203,7 @@ final class LoginItemTests {
         let recorder = Recorder()
         recorder.status = .enabled
 
-        #expect(LoginItem.set(true, bundle: bareExecutable, service: service(recorder)).failed)
+        #expect(LoginItemRules.set(true, bundle: bareExecutable, service: service(recorder)).failed)
         #expect(recorder.registers == 0)
     }
 
@@ -216,7 +212,7 @@ final class LoginItemTests {
         let recorder = Recorder()
         recorder.status = .enabled
 
-        let change = LoginItem.set(false, bundle: bareExecutable, service: service(recorder))
+        let change = LoginItemRules.set(false, bundle: bareExecutable, service: service(recorder))
 
         #expect(change == LoginItemChange(status: .unavailable, failed: false))
         #expect(recorder.unregisters == 1)

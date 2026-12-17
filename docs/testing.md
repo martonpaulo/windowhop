@@ -47,6 +47,9 @@ Swift Testing runs suites in parallel, where XCTest ran one test at a time:
 - `ShortcutFormatter.keyLabels` is process-wide. A test that installs a layout runs on
   the main actor and restores the ANSI table before it returns, and every suite that
   reads printable-key labels runs on the main actor, so no test sees another's layout.
+- `WindowHopKitTests` runs on Linux in CI and no Mac job repeats it, so it holds no test that Linux
+  skips. A Kit rule whose test needs macOS (a real system value, Foundation behavior Linux lacks)
+  is tested in `WindowHopCoreTests` ([#191](https://github.com/martonpaulo/windowhop/issues/191)).
 - Setup is the suite's `init`; teardown is the `deinit` of a `final class` suite.
 - A test that needs its own `UserDefaults` suite makes it with `TestDefaults`
   (`Tests/WindowHopTestSupport/`, shared by both test targets) and calls `remove()` in

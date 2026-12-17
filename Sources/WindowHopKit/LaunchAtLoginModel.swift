@@ -1,5 +1,5 @@
 import Foundation
-import WindowHopKit
+import Observation
 
 /// The General pane's launch-at-login state: the login-item status macOS
 /// reports plus whether the last requested change failed.
@@ -12,20 +12,21 @@ import WindowHopKit
 /// fail.
 @MainActor
 @Observable
-final class LaunchAtLoginModel {
-    private(set) var status: LoginItemStatus
-    private(set) var failed = false
+public final class LaunchAtLoginModel {
+    public private(set) var status: LoginItemStatus
+    public private(set) var failed = false
 
     @ObservationIgnored private let preferences: Preferences
     @ObservationIgnored private let readStatus: () -> LoginItemStatus
     @ObservationIgnored private let change: (Bool) -> LoginItemChange
     @ObservationIgnored private let openLoginItemsSettingsAction: () -> Void
 
-    init(
+    /// The closures are the app's `LoginItem`; a test passes its own.
+    public init(
         preferences: Preferences,
-        readStatus: @escaping () -> LoginItemStatus = { LoginItem.status },
-        change: @escaping (Bool) -> LoginItemChange = { LoginItem.set($0) },
-        openLoginItemsSettings: @escaping () -> Void = LoginItem.openLoginItemsSettings
+        readStatus: @escaping () -> LoginItemStatus,
+        change: @escaping (Bool) -> LoginItemChange,
+        openLoginItemsSettings: @escaping () -> Void
     ) {
         self.preferences = preferences
         self.readStatus = readStatus
@@ -35,14 +36,14 @@ final class LaunchAtLoginModel {
     }
 
     /// A status that changed since the failed request supersedes its message.
-    func refresh() {
+    public func refresh() {
         let current = readStatus()
         guard current != status else { return }
         status = current
         failed = false
     }
 
-    func request(_ on: Bool) {
+    public func request(_ on: Bool) {
         let result = change(on)
         status = result.status
         failed = result.failed
@@ -51,7 +52,7 @@ final class LaunchAtLoginModel {
         }
     }
 
-    func openLoginItemsSettings() {
+    public func openLoginItemsSettings() {
         openLoginItemsSettingsAction()
     }
 }

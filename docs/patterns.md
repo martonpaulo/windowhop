@@ -120,11 +120,12 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
     code that needs an Apple framework stays in a Mac module, with its system call behind a
     value or a closure the Kit's rule takes. What the Kit uses and Linux lacks is in
     `WindowHopKit/LinuxPlatform.swift`; `import CoreGraphics` goes inside
-    `#if canImport(CoreGraphics)`, and only in a file that uses `CGEventFlags`.
+    `#if canImport(CoreGraphics)`, and only in a file that uses `CGEventFlags`
+    or `CGEventType`.
   - `scripts/swift_layers.py`, an unchanged Workbench copy, fails a module that depends on or
     imports the wrong side; its rules are in `scripts/swift_layers.json`.
   - **Kit import contract** (`scripts/validate.sh` enforces it): `Foundation`;
-    `CoreGraphics` for `CGEventFlags` only (Foundation has `CGRect` and the other geometry);
+    `CoreGraphics` for `CGEventFlags` and `CGEventType` only (Foundation has `CGRect` and the other geometry);
     `Observation` (the `@Observable` `Preferences`, [#101](https://github.com/martonpaulo/windowhop/issues/101)); and `Synchronization`
     (a standard-library module, used by `ShortcutFormatter`'s `Mutex`). No AppKit, AX,
     `NSWorkspace`, ScreenCaptureKit or Sparkle. This diverges from the shared

@@ -1,8 +1,6 @@
-import CoreGraphics
 import Foundation
 import Testing
 
-@testable import WindowHopCore
 @testable import WindowHopKit
 
 /// Runs WindowHop's eligibility rules over AeroSpace's corpus of real AX
@@ -190,7 +188,12 @@ struct AeroSpaceAXDumpCorpusTests {
     }
 
     private static func dump(from file: URL) throws -> Dump {
-        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: file), options: [.json5Allowed])
+        // the only JSON5 the corpus uses is end-of-line comments and trailing commas;
+        // Foundation on Linux has no `.json5Allowed`
+        let text = try String(contentsOf: file, encoding: .utf8)
+            .replacing(/(?m)(^|[,{\[])\s*\/\/.*$/) { $0.output.1 }
+            .replacing(/,(\s*[}\]])/) { $0.output.1 }
+        let object = try JSONSerialization.jsonObject(with: Data(text.utf8))
         let json = try #require(object as? [String: Any], "\(file.lastPathComponent)")
         let app = json["Aero.AXApp"] as? [String: Any]
         let frame = (json["AXFrame"] as? String).flatMap(rect)
