@@ -150,4 +150,29 @@ struct CaptureBudgetTests {
         budget.release()
         await eventually { await log.started == [0] }
     }
+
+    /// The app quits while one capture runs and one waits (AltTab 79cb5559).
+    @Test func quittingWaitsForTheRunningCaptureAndStartsNoOther() async {
+        let budget = CaptureBudget(limit: 1)
+        let log = Log()
+        budget.advance(to: 1)
+        _ = startWorkers(0..<2, budget: budget, generation: 1, log: log)
+        await eventually { budget.waiting == 1 }
+
+        var drained = 0
+        budget.close { drained += 1 }
+        #expect(drained == 0, "a capture still runs")
+        await eventually { await log.refused.count == 1 }
+        #expect(await budget.acquire(generation: 1) == false)
+
+        budget.release()
+        #expect(drained == 1)
+        #expect(budget.inFlight == 0)
+    }
+
+    @Test func quittingWithNoCaptureWaitsForNothing() {
+        var drained = 0
+        CaptureBudget(limit: 1).close { drained += 1 }
+        #expect(drained == 1)
+    }
 }

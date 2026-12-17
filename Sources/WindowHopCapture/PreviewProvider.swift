@@ -219,6 +219,12 @@ public final class PreviewProvider {
         onExpandedPreview?(id, image)
     }
 
+    /// Before the app quits: starts no further capture and calls `completion` once,
+    /// when none runs any more.
+    public func finishCaptures(_ completion: @escaping () -> Void) {
+        captureBudget.close(completion)
+    }
+
     // MARK: - Capture
 
     /// One batch of tile captures. `TileCaptureFlow` owns the order: one

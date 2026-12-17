@@ -7,12 +7,23 @@ import Foundation
 public enum TitleResolver {
     public static func resolve(axTitle: String?, documentPath: String?, appName: String?) -> String {
         if let axTitle, !axTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return axTitle
+            return singleLine(axTitle)
         }
         if let documentName = documentName(fromPath: documentPath), !documentName.isEmpty {
             return documentName
         }
         return appName ?? ""
+    }
+
+    /// `title` with each line break as a space: some apps put the start of a message
+    /// in the title, and its break took the tile's second line for nothing. A title
+    /// with no break is returned as it is.
+    static func singleLine(_ title: String) -> String {
+        guard title.contains(where: \.isNewline) else { return title }
+        return title.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 
     static func documentName(fromPath path: String?) -> String? {

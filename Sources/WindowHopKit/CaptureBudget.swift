@@ -30,6 +30,9 @@ public final class CaptureBudget {
     private var inUse = 0
     private var generation = 0
     private var waiters: [Waiter] = []
+    /// What waits for the last capture once the app is quitting; nil before.
+    private var onDrained: (() -> Void)?
+    private var isClosed = false
 
     public init(limit: Int) {
         precondition(limit > 0, "a capture budget needs at least one slot")
@@ -49,7 +52,7 @@ public final class CaptureBudget {
     /// waiting on right now (the dwell snapshot) passes `jumpingQueue` to be
     /// served before queued tile captures.
     public func acquire(generation requested: Int, jumpingQueue: Bool = false) async -> Bool {
-        guard requested == generation else { return false }
+        guard !isClosed, requested == generation else { return false }
         if inUse < limit {
             inUse += 1
             return true
@@ -68,9 +71,27 @@ public final class CaptureBudget {
     public func release() {
         guard !waiters.isEmpty else {
             inUse -= 1
+            if inUse == 0 { reportDrained() }
             return
         }
         waiters.removeFirst().continuation.resume(returning: true)
+    }
+
+    /// Starts no further capture and calls `completion` once, when the last running
+    /// one has ended: at once when none runs. A process that ends in the middle of a
+    /// capture can make macOS ask for Screen Recording again.
+    public func close(_ completion: @escaping () -> Void) {
+        isClosed = true
+        for waiter in waiters { waiter.continuation.resume(returning: false) }
+        waiters = []
+        onDrained = completion
+        if inUse == 0 { reportDrained() }
+    }
+
+    private func reportDrained() {
+        let completion = onDrained
+        onDrained = nil
+        completion?()
     }
 
     /// Makes `newGeneration` current and refuses every waiter of another one.

@@ -59,6 +59,8 @@ git remote add upstream https://github.com/lwouis/alt-tab-macos
 | new windows, after the base (`df4f8af2`, `db5c5705`) | `WindowHopKit/WindowProbe.swift` (`NewWindowRead`) + `WindowHopAccessibility/AXNotificationRouter.swift` | a window read before it has an answer or a size is read again, three times at most ([#177](https://github.com/martonpaulo/windowhop/issues/177)) |
 | apps that do not answer, after the base (`61978a83`, `e0b1778d`) | `WindowHopKit/WindowProbe.swift` (`ask`) | one unanswered read ends the questions to that app for this pass; WindowHop keeps one read queue ([#177](https://github.com/martonpaulo/windowhop/issues/177)) |
 | `src/switcher/state/WindowDiscriminator.swift`, after the base (`f3fe535a`, `609872b1`, `c5eaa7af`) | `WindowHopKit/WindowEligibility.swift` | Adobe windows by bundle prefix, Premiere Pro included; an app's main window, such as a slide show; no untitled emulator dialog ([#177](https://github.com/martonpaulo/windowhop/issues/177)) |
+| `src/main.swift` (signals), after the base (`79cb5559`, `c3304dde`) | `WindowHopCore/QuitSignals.swift` + `WindowHopKit/CaptureBudget.swift` (`close`) | a signal quits from a queue, unblocked first, and a quit waits one second at most for a running capture ([#205](https://github.com/martonpaulo/windowhop/issues/205)) |
+| `src/switcher/state/WindowTitle.swift`, after the base (`d0336cdf`) | `WindowHopKit/TitleResolver.swift` (`singleLine`) | a line break in a window title is a space ([#205](https://github.com/martonpaulo/windowhop/issues/205)) |
 
 ## Corrected (ported rule intentionally diverges from upstream)
 

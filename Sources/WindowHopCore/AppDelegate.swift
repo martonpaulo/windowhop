@@ -19,12 +19,14 @@ import WindowHopUpdates
 public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions {
     private let preferences: Preferences
     private let store: WindowStore
+    private let previews: PreviewProvider
     private let tap: EventTap
     private let switcher: SwitcherController
     private let updateManager: UpdateManager
     private let settingsWindow: SettingsWindowController
     private let onboarding: PermissionOnboardingController
     private let statusItem: StatusItemController
+    private var quitSignals: QuitSignals?
     private var engineRunning = false
     private var menuIsRegular: Bool?
 
@@ -54,6 +56,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
         let onboarding = PermissionOnboardingController(accessibility: system.accessibility)
         self.preferences = preferences
         self.store = store
+        self.previews = previews
         self.tap = tap
         switcher = SwitcherController(
             preferences: preferences, store: store, previews: previews,
@@ -138,6 +141,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
         statusItem.apply()
         updateManager.startIfBundled()
         observeSystemEvents()
+        quitOnSignals()
 
         let granted = AccessibilityPermission.isGranted
         if granted {
@@ -170,6 +174,34 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
             settingsWindow.show()
         case .onboarding:
             showOnboarding()
+        }
+    }
+
+    /// How long a quit waits for a capture that runs. One takes about 0.1 s.
+    private nonisolated static let quitLimit: TimeInterval = 1
+
+    /// Lets the captures that run end first (`CaptureBudget.close`).
+    public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        var reply: NSApplication.TerminateReply?
+        func finish() {
+            guard reply != .terminateNow else { return }
+            let isWaiting = reply == .terminateLater
+            reply = .terminateNow
+            if isWaiting { sender.reply(toApplicationShouldTerminate: true) }
+        }
+        previews.finishCaptures(finish)
+        guard reply == nil else { return .terminateNow }
+        reply = .terminateLater
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.quitLimit) { finish() }
+        return .terminateLater
+    }
+
+    /// A signal quits like the Quit command; if main cannot, the process still ends.
+    private func quitOnSignals() {
+        let queue = DispatchQueue(label: "windowhop.signals")
+        quitSignals = QuitSignals(queue: queue) {
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+            queue.asyncAfter(deadline: .now() + 2 * Self.quitLimit) { exit(0) }
         }
     }
 

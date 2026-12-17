@@ -35,4 +35,20 @@ struct TitleResolverTests {
             #expect(TitleResolver.resolve(axTitle: title, documentPath: nil, appName: "App") == title)
         }
     }
+
+    /// A chat app can name its window after the start of a message (AltTab d0336cdf).
+    @Test func aTitleWithLineBreaksIsOneLine() {
+        let title = TitleResolver.resolve(
+            axTitle: "Release notes\n\n  Version 3 \r\nis out", documentPath: nil, appName: "Chat")
+        #expect(title == "Release notes Version 3 is out")
+    }
+
+    @Test func aTitleWithoutABreakKeepsItsSpaces() {
+        #expect(TitleResolver.resolve(axTitle: " a  b ", documentPath: nil, appName: nil) == " a  b ")
+    }
+
+    /// The preview is found although only one side still has the break.
+    @Test func theWindowServersTitleWithABreakIsTheSameTitle() {
+        #expect(PreviewMatcher.titleRelation("Release notes Version 3", "Release notes\nVersion 3") == .equal)
+    }
 }

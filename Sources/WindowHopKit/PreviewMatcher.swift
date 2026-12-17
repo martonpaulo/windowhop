@@ -184,7 +184,8 @@ public enum PreviewMatcher {
     }
 
     private static func normalized(_ title: String) -> String {
-        title.precomposedStringWithCanonicalMapping
+        // the window server still has the line break that `TitleResolver` removed
+        TitleResolver.singleLine(title).precomposedStringWithCanonicalMapping
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
     }
