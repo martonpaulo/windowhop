@@ -13,13 +13,19 @@ struct ActivationSequenceTests {
         lazy var sequence = ActivationSequence(
             isNewest: { [unowned self] in isNewest },
             activate: { [unowned self] in events.append("activate") },
+            afterActivation: { [unowned self] in events.append("raise again") },
             superseded: { [unowned self] in events.append("superseded") })
     }
 
-    @Test func theNewestSwitchActivatesItsApp() {
+    /// Raise, activate, raise: a raise before the activation alone missed a
+    /// window on another Space 1 time of 2 (#199).
+    @Test func theNewestSwitchActivatesItsAppThenRaisesTheWindowAgain() {
         let test = Switch()
         test.sequence.stepsFinished()
-        #expect(test.events == ["activate"])
+        #expect(test.events == ["activate", "raise again"])
+        #expect(ActivationStep.stepsAfterActivation(selectsTab: false) == [.raise])
+        // raising the window again would select its group's earlier tab
+        #expect(ActivationStep.stepsAfterActivation(selectsTab: true) == [.raise, .selectTab])
     }
 
     /// Its steps were slow, and the person chose another window meanwhile.

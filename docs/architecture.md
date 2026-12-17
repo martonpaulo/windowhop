@@ -672,10 +672,28 @@ identity validation is explicitly inapplicable.
 | Concern | AltTab (private) | WindowHop (public) |
 |---|---|---|
 | Suppress native Cmd-Tab | `CGSSetSymbolicHotKeyEnabled` | consuming event tap; nothing to restore on quit/crash |
-| Focus a window | `_SLPSSetFrontProcessWithOptions` + `SLPSPostEventRecordTo` | `kAXMainAttribute` + `kAXRaiseAction`, then `NSRunningApplication.activate()`; the settable `kAXFrontmostAttribute` only as a fall-back when the app in front before the switch still is 150 ms later, because it fronts the app's windows on every display ([#41](https://github.com/martonpaulo/windowhop/issues/41)); never when a third app came forward meanwhile ([#197](https://github.com/martonpaulo/windowhop/issues/197)) |
+| Focus a window | `_SLPSSetFrontProcessWithOptions` + `SLPSPostEventRecordTo` | `kAXMainAttribute` + `kAXRaiseAction`, then `NSRunningApplication.activate()`, then `kAXRaiseAction` again ([#199](https://github.com/martonpaulo/windowhop/issues/199), below); the settable `kAXFrontmostAttribute` only as a fall-back when the app in front before the switch still is 150 ms later, because it fronts the app's windows on every display ([#41](https://github.com/martonpaulo/windowhop/issues/41)); never when a third app came forward meanwhile ([#197](https://github.com/martonpaulo/windowhop/issues/197)) |
 | Window identity | `_AXUIElementGetWindow` (CGWindowID) | the `AXUIElement` itself (CFEqual/CFHash) |
 | Other-Space windows | `_AXUIElementCreateWithRemoteToken` brute force + `CGSCopySpaces*` | persistent store + re-enumeration on Space change (see limitation in README) |
 | Tab-group siblings | CGWindowID matching | object-identity matching in pure `TabGroupResolver` |
+
+### Landing on a window on another Space
+
+Measured on 2026-12-17 on macOS 27.2 ([#199](https://github.com/martonpaulo/windowhop/issues/199)), with a disposable app
+that had one window on each of two Spaces, a switch in each direction, Reduce Motion on:
+
+| Order | Setting off | Setting on |
+|---|---|---|
+| raise, activate (the order before [#199](https://github.com/martonpaulo/windowhop/issues/199)) | 1 of 2 | 2 of 2 |
+| activate, raise | 2 of 2 | 2 of 2 |
+| raise, activate, raise (the order now) | 2 of 2 | 2 of 2 |
+
+"Setting" is "When switching to an application, switch to a Space with open windows for the
+application" (`AppleSpacesSwitchOnActivate`). With it off, the missed switch changed the Space but
+left the app inactive. Activate first is ruled out by [#41](https://github.com/martonpaulo/windowhop/issues/41): it brings the app's main window
+forward, also on another display. "Displays have separate Spaces" was off; changing it needs a new
+login, so it is not measured. `activate()` alone never changes the Space to an app's window on
+another Space, with the setting on or off ([#194](https://github.com/martonpaulo/windowhop/issues/194)).
 
 ## Launch and reopen
 

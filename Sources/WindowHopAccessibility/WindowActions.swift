@@ -73,21 +73,30 @@ public enum WindowActions {
             completion?()
             return
         }
-        // Raise the one window, then activate its app. kAXFrontmostAttribute on the
-        // application brings forward every window of the app on every display, so a
-        // same-app window on another display jumped in front too (#41, measured with
-        // a two-display probe). activate() raises only the main and key windows. It is
+        // Raise the one window, activate its app, then raise the window again: the
+        // first raise alone can leave a window on another Space behind (#199).
+        // kAXFrontmostAttribute on the application brings forward every window of
+        // the app on every display, so a same-app window on another display jumped
+        // in front too (#41, measured with a two-display probe). activate() raises only the main and key windows. It is
         // cooperative and can be refused, so the AX attribute stays as a fall-back
         // when the app in front before the switch still is after a short wait.
         // Only the newest switch acts, at every stage: after two quick switches, a
         // slow first one would otherwise pull focus back to its app.
         let previous = FocusedApplication()
         let steps = ActivationStep.steps(isMinimized: window.isMinimized, selectsTab: tab != nil)
+        let stepsAfter = ActivationStep.stepsAfterActivation(selectsTab: tab != nil)
         let sequence = ActivationSequence(
             isNewest: { generation == activationGeneration },
             activate: {
                 app.runningApplication.activate()
                 fallBackIfRefused(app, generation: generation, previous: previous, completion: completion)
+            },
+            afterActivation: {
+                BackgroundWork.axActionsQueue.async {
+                    if generations.withLock({ $0 }) == generation {
+                        for step in stepsAfter { perform(step, on: ax, tab: tab) }
+                    }
+                }
             },
             superseded: { completion?() })
         BackgroundWork.axActionsQueue.async {
