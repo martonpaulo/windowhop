@@ -59,9 +59,6 @@
    "Sources/WindowHopCore/UI/MainMenuBuilder.swift": {
     "repeated": 1
    },
-   "Sources/WindowHopCore/UI/PanelSpacingPreview.swift": {
-    "number": 10
-   },
    "Sources/WindowHopCore/UI/PointSlider.swift": {
     "number": 1
    },
@@ -73,9 +70,6 @@
    },
    "Sources/WindowHopCore/UI/StatusItemController.swift": {
     "repeated": 1
-   },
-   "Sources/WindowHopCore/UI/StyleThumbnail.swift": {
-    "number": 6
    },
    "Sources/WindowHopCore/UI/SwitcherPanel.swift": {
     "number": 1,

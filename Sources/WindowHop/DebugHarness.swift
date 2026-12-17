@@ -27,37 +27,6 @@ enum DebugHarness {
     /// ~/Library/Preferences (#184).
     static let preferencesSuiteName = ScratchDefaults.suiteName("WindowHop.DebugHarness")
 
-    /// Every Settings render, in order.
-    private static func settingsRenders(paneNames: [String]) -> [SettingsRender] {
-        let appearances = [("", NSAppearance.Name.aqua), ("-dark", .darkAqua)]
-        // every pane in Light, then every pane in Dark
-        var renders = appearances.flatMap { suffix, appearance in
-            paneNames.indices.map {
-                SettingsRender(
-                    index: $0, name: paneNames[$0] + suffix, appearance: appearance, mode: nil, bound: .none)
-            }
-        }
-        guard let appearanceIndex = paneNames.firstIndex(of: "appearance") else { return renders }
-        // then Appearance with every size slider at its lower, then upper
-        // bound, so each default tick shows beside the knob (#181), in App
-        // Icons and then Window Previews; then Window Previews, with its
-        // preview-only rows such as Thumbnail size (#140), after every other
-        // render used this App Icons domain; then List, without them (#147)
-        let variants: [(String, AppearanceMode?, SizeBound)] = [
-            ("small", nil, .lower), ("large", nil, .upper),
-            ("previews-small", .windowPreviews, .lower), ("previews-large", .windowPreviews, .upper),
-            ("previews", .windowPreviews, .none), ("list", .list, .none),
-        ]
-        for (name, mode, bound) in variants {
-            renders += appearances.map { suffix, appearance in
-                SettingsRender(
-                    index: appearanceIndex, name: "appearance-\(name)" + suffix,
-                    appearance: appearance, mode: mode, bound: bound)
-            }
-        }
-        return renders + diagnosticsRenders(paneNames: paneNames, appearances: appearances)
-    }
-
     static func makePreferences(suite: String = preferencesSuiteName) -> Preferences {
         UserDefaults.standard.removePersistentDomain(forName: suite)
         return Preferences(defaults: UserDefaults(suiteName: suite) ?? .standard)
@@ -336,6 +305,7 @@ enum DebugHarness {
                 if let apps = render.diagnostics { demoDiagnostics.show(apps) }
                 tabs.selectedTabViewItemIndex = render.index
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                    if render.scrolledToEnd { settingsWindow.contentView?.scrollToEnd() }
                     if let frameView = settingsWindow.contentView?.superview {
                         write(frameView, "settings-\(render.name)")
                     }
@@ -914,37 +884,4 @@ extension DebugHarness {
                 "🎉 Launch checklist for the café opening weekend — Notes", "Notes", "com.apple.Notes", nil, nil, false),
         ])
     }
-}
-
-/// Where a Settings render puts the Appearance size sliders (#181): at their
-/// defaults, or all at the lower or upper bound of their `PointSetting`.
-enum SizeBound {
-    case none, lower, upper
-
-    @MainActor
-    func apply(to preferences: Preferences) {
-        func value(_ setting: PointSetting, _ fallback: Double) -> Double {
-            switch self {
-            case .none: fallback
-            case .lower: setting.range.lowerBound
-            case .upper: setting.range.upperBound
-            }
-        }
-        preferences.iconSize = value(.iconSize, Preferences.Defaults.iconSize)
-        preferences.thumbnailWidth = value(.thumbnailWidth, Preferences.Defaults.thumbnailWidth)
-        preferences.panelPadding = value(.panelPadding, Preferences.Defaults.panelPadding)
-        preferences.previewBadgeSize = value(.previewBadgeSize, Preferences.Defaults.previewBadgeSize)
-    }
-}
-
-/// One Settings render: the pane, the file name, the appearance, and the
-/// Appearance style and slider bound it sets first, if any.
-struct SettingsRender {
-    let index: Int
-    let name: String
-    let appearance: NSAppearance.Name
-    let mode: AppearanceMode?
-    let bound: SizeBound
-    /// The Diagnostics rows to show first, if any (#157).
-    var diagnostics: [AppDiagnostics]? = nil
 }

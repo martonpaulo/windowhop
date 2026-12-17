@@ -2,6 +2,7 @@ import AppKit
 import Testing
 
 @testable import WindowHopCore
+@testable import WindowHopKit
 
 extension SharedAppState {
     /// The Settings window's position survives relaunch through AppKit's frame
@@ -124,16 +125,53 @@ extension SharedAppState {
             #expect(restored.frame.size == first.frame.size)
         }
 
-        @Test func switchingPanesKeepsTheWindowSize() throws {
+        /// Neither selecting a pane nor a change inside one moves or resizes the
+        /// window (#203). The panes used to be as tall as their content.
+        @Test func everyPaneKeepsTheWindowFrame() throws {
             let window = launch()
-            let tabs = try #require(window.contentViewController as? NSTabViewController)
+            let tabs = try #require(window.contentViewController as? SettingsTabViewController)
             let original = tabs.selectedTabViewItemIndex
-            let size = window.frame.size
-            for index in tabs.tabViewItems.indices {
-                tabs.selectedTabViewItemIndex = index
-                #expect(window.frame.size == size, "pane \(index)")
+            defer { tabs.selectedTabViewItemIndex = original }
+            let frame = window.frame
+            #expect(window.contentLayoutRect.width == DesignTokens.settingsPaneWidth)
+            func expectSameFrame(_ context: String) throws {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                window.layoutIfNeeded()
+                #expect(window.frame == frame, "\(context)")
+                let controller = try #require(tabs.tabViewItems[tabs.selectedTabViewItemIndex].viewController)
+                #expect(controller.preferredContentSize == tabs.paneSize, "\(context)")
             }
-            tabs.selectedTabViewItemIndex = original
+            for pane in SettingsPane.allCases {
+                tabs.select(pane)
+                try expectSameFrame(pane.rawValue)
+            }
+            tabs.select(.appearance)
+            for mode in AppearanceMode.allCases {
+                isolated.preferences.appearanceMode = mode
+                try expectSameFrame("Appearance in \(mode)")
+            }
+        }
+
+        /// On a display shorter than the window, every pane is shorter alike, and
+        /// a taller display brings the full size back, with the same top edge.
+        @Test(.disabled("no display") { await MainActor.run { NSScreen.main == nil } })
+        func aShorterDisplayShortensEveryPane() throws {
+            var usableHeight: CGFloat = 560
+            let controller = SettingsWindowController(
+                dependencies: isolated.settingsDependencies, registerOwnWindow: { _ in },
+                frameAutosaveName: autosaveName, usableHeight: { _ in usableHeight })
+            let window = controller.preparedWindow()
+            windows.append(window)
+            let tabs = try #require(window.contentViewController as? SettingsTabViewController)
+            #expect(window.frame.height <= usableHeight)
+            #expect(Set(tabs.tabViewItems.map { $0.viewController?.preferredContentSize.height }).count == 1)
+            let short = window.frame
+
+            usableHeight = 1_400
+            #expect(controller.preparedWindow() === window)
+            #expect(window.frame.height > short.height)
+            #expect(window.frame.minX == short.minX)
+            #expect(tabs.paneSize.height == DesignTokens.settingsPaneHeight)
         }
     }
 }

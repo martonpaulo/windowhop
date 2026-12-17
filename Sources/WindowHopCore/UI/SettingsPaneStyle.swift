@@ -3,14 +3,10 @@ import SwiftUI
 
 /// The layout every Settings pane shares.
 extension View {
-    /// Every pane is one fixed width and as tall as its content, which the
-    /// hosting controller turns into the window size. A pane taller than the
-    /// display stops at the display's usable height and scrolls.
+    /// The grouped form every pane is. It fills the pane's fixed size
+    /// (`SettingsPaneSize`), starts at the top and scrolls when it is longer.
     func settingsPane() -> some View {
         formStyle(.grouped)
-            .frame(width: DesignTokens.settingsPaneWidth)
-            .frame(maxHeight: settingsPaneMaxHeight())
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Secondary, callout-sized explanatory text: footers and inline notes.
@@ -19,10 +15,14 @@ extension View {
     }
 }
 
-/// The tallest pane that still leaves the window's title bar and toolbar on
-/// the main display.
-@MainActor
-private func settingsPaneMaxHeight() -> CGFloat {
-    let usable = NSScreen.main?.visibleFrame.height ?? DesignTokens.settingsPaneFallbackDisplayHeight
-    return max(usable - DesignTokens.settingsWindowChromeAllowance, DesignTokens.settingsPaneMinimumHeight)
+/// The one size of every Settings pane (#203).
+enum SettingsPaneSize {
+    /// The fixed size, or shorter on a display where the window, with its title
+    /// bar and toolbar, would not fit. Without a display, the fixed size.
+    static func fitting(usableHeight: CGFloat?) -> CGSize {
+        let available = usableHeight.map { $0 - DesignTokens.settingsWindowChromeAllowance }
+        let height = min(DesignTokens.settingsPaneHeight, available ?? DesignTokens.settingsPaneHeight)
+        return CGSize(
+            width: DesignTokens.settingsPaneWidth, height: max(height, DesignTokens.settingsPaneMinimumHeight))
+    }
 }

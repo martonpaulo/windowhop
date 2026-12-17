@@ -84,8 +84,9 @@ Preview regressions pin:
 - window↔snapshot matching: Chromium-style decorated titles, same-app windows sharing
   one frame, invisible helper windows, and indistinguishable windows that must stay
   without a preview instead of receiving a guess;
-- one shared Settings pane size, so selecting a pane never resizes the window;
-- the Settings window position restored across launches with the selected pane's size kept, and a
+- one shared Settings pane size, so neither selecting a pane nor a change inside one resizes or
+  moves the window, and a shorter size for every pane alike on a small display;
+- the Settings window position restored across launches with the one pane size kept, and a
   saved frame on a vanished display recovered onto the main display;
 - borderless App Icons selection and the shared semantic preview selection plate in
   Light and Dark Mode;
@@ -180,7 +181,7 @@ one browser at the same size and confirm every line resolves to its own title.
 - loaded, letterboxed, loading, unavailable, and permission-blocked previews;
 - expanded preview in both appearances;
 - multi-row overflow;
-- every Settings pane (content only), and Diagnostics also with no app and with 30 apps
+- every Settings pane at the window's one size, Appearance also scrolled to its end, and Diagnostics also with no app and with 30 apps
   ([#157](https://github.com/martonpaulo/windowhop/issues/157)).
 
 The published Settings images instead capture the real window, because its toolbar exists

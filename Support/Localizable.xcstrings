@@ -811,6 +811,16 @@
         }
       }
     },
+    "Go straight to the window you want." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go straight to the window you want."
+          }
+        }
+      }
+    },
     "Grant Permission…" : {
       "localizations" : {
         "en" : {
@@ -1482,6 +1492,16 @@
         }
       }
     },
+    "Picture of the switcher with three windows, in the chosen style and spacing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture of the switcher with three windows, in the chosen style and spacing"
+          }
+        }
+      }
+    },
     "Placement" : {
       "localizations" : {
         "en" : {
@@ -1521,6 +1541,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press a shortcut. %@ cancels, %@ clears."
+          }
+        }
+      }
+    },
+    "Preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
           }
         }
       }
@@ -2033,16 +2063,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch Windows with %@"
-          }
-        }
-      }
-    },
-    "Switch between windows, not just apps." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch between windows, not just apps."
           }
         }
       }

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Settings window keeps one size on every tab. A longer tab scrolls; before, the window
+  changed its height each time.
+- The picture of the switcher in Settings › Appearance no longer looks like a control. It has its
+  own Preview heading above the sliders, and shows the panel over a desktop with app icons, the
+  selection as the switcher draws it, and the app icon size and position of Window Previews.
+- Settings › About describes WindowHop in one new line: Go straight to the window you want.
 - **Report a Bug…** replaces Report an Issue… in the Help menu and in Settings › About. The form it
   opens has fewer questions, and its title, WindowHop version and macOS version are already
   filled in. You read it before you send it.

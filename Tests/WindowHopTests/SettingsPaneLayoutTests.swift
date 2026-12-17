@@ -1,13 +1,13 @@
 import AppKit
+import SwiftUI
 import Testing
 
 @testable import WindowHopCore
 @testable import WindowHopKit
 
 extension SharedAppState {
-    /// Every Settings pane has the one pane width and is as tall as its content,
-    /// up to the display's usable height (#121). General used to be taller than
-    /// a laptop display, so the cap is part of the contract.
+    /// Every Settings pane has the one size of `SettingsPaneSize`, whatever it
+    /// shows; a pane longer than that scrolls (#203).
     @MainActor
     final class SettingsPaneLayoutTests {
         private var isolated: IsolatedPreferences!
@@ -25,73 +25,67 @@ extension SharedAppState {
             width: CGFloat.greatestFiniteMagnitude,
             height: CGFloat.greatestFiniteMagnitude)
 
-        private func size(of pane: SettingsPane) -> CGSize {
-            pane.makeViewController(isolated.settingsDependencies).sizeThatFits(in: Self.unbounded)
-        }
-
-        /// The tallest a pane may be on this machine's main display.
-        private func heightCap() throws -> CGFloat {
-            let usable = try #require(NSScreen.main).visibleFrame.height
-            return max(
-                usable - DesignTokens.settingsWindowChromeAllowance, DesignTokens.settingsPaneMinimumHeight)
-        }
-
-        @Test func everyPaneHasThePaneWidthAndFitsTheDisplay() throws {
+        /// The height of a pane's whole content, as if nothing scrolled.
+        private func contentHeight(of pane: SettingsPane) -> CGFloat {
             _ = NSApplication.shared
-            let cap = try heightCap()
-            for pane in SettingsPane.allCases {
-                let size = size(of: pane)
-                #expect(size.width == DesignTokens.settingsPaneWidth, "the \(pane.rawValue) pane width")
-                #expect(size.height > 0)
-                #expect(size.height <= cap, "the \(pane.rawValue) pane runs off the display")
-            }
+            let content = pane.makeViewController(isolated.settingsDependencies).rootView
+                .frame(width: DesignTokens.settingsPaneWidth)
+                .fixedSize(horizontal: false, vertical: true)
+            return NSHostingController(rootView: content).sizeThatFits(in: Self.unbounded).height
         }
 
-        /// Panes differ in height: a fixed canvas left Shortcuts and Updates
-        /// half empty in 2.0.0.
-        @Test func panesFitTheirContent() {
-            _ = NSApplication.shared
-            let heights = Set(SettingsPane.allCases.map { size(of: $0).height })
-            #expect(heights.count > 1)
+        @Test func theSizeIsFixedAndShorterOnlyOnASmallDisplay() {
+            let fixed = CGSize(width: DesignTokens.settingsPaneWidth, height: DesignTokens.settingsPaneHeight)
+            #expect(SettingsPaneSize.fitting(usableHeight: 1_400) == fixed)
+            #expect(SettingsPaneSize.fitting(usableHeight: nil) == fixed)
+            let small = SettingsPaneSize.fitting(usableHeight: 640)
+            #expect(small == CGSize(width: fixed.width, height: 640 - DesignTokens.settingsWindowChromeAllowance))
+            #expect(
+                SettingsPaneSize.fitting(usableHeight: 100).height == DesignTokens.settingsPaneMinimumHeight)
         }
 
-        /// The preview-only rows appear in Window Previews and nowhere else. On
-        /// a display too short for the App Icons layout (a CI runner), both
-        /// layouts stop at the cap and scroll instead.
-        @Test func appearancePaneGrowsForWindowPreviews() throws {
-            _ = NSApplication.shared
-            let cap = try heightCap()
+        /// The reason for the height: these panes never scroll at the fixed size.
+        @Test(arguments: [SettingsPane.general, .switcher, .about])
+        func thePaneFitsWithoutScrolling(_ pane: SettingsPane) {
+            #expect(contentHeight(of: pane) <= DesignTokens.settingsPaneHeight)
+        }
+
+        /// The preview-only rows appear in Window Previews and nowhere else.
+        @Test func appearancePaneGrowsForWindowPreviews() {
             isolated.preferences.appearanceMode = .appIcons
-            let icons = size(of: .appearance).height
+            let icons = contentHeight(of: .appearance)
             isolated.preferences.appearanceMode = .windowPreviews
-            let previews = size(of: .appearance).height
-            if icons < cap {
-                #expect(previews > icons)
-            } else {
-                #expect(previews == cap)
-            }
+            #expect(contentHeight(of: .appearance) > icons)
         }
 
         /// List hides the Window Previews rows and has no size slider (#147),
-        /// so its pane is shorter than App Icons', unless both hit the cap.
-        @Test func appearancePaneInListHasNoPreviewRows() throws {
-            _ = NSApplication.shared
-            let cap = try heightCap()
+        /// so its content is shorter than App Icons'.
+        @Test func appearancePaneInListHasNoPreviewRows() {
             isolated.preferences.appearanceMode = .appIcons
-            let icons = size(of: .appearance).height
+            let icons = contentHeight(of: .appearance)
             isolated.preferences.appearanceMode = .list
-            let list = size(of: .appearance).height
-            #expect(list < icons || (list == cap && icons == cap))
+            #expect(contentHeight(of: .appearance) < icons)
+        }
+
+        /// The Preview section is a picture: one image for VoiceOver (#203).
+        @Test(.enabled("needs Accessibility trust to ask the app") { AXIsProcessTrusted() })
+        func theMiniatureIsOneImage() {
+            let elements = AppearanceModePickerAccessibilityTests.elements(
+                of: PanelSpacingPreview(
+                    mode: .windowPreviews, showTabCounts: false, padding: 16, canvasWidth: 188, iconSize: 88))
+            let labelled = elements.filter { $0.label?.isEmpty == false }
+            #expect(labelled.count == 1)
+            #expect(labelled.first?.role == NSAccessibility.Role.image.rawValue)
+            #expect(!elements.contains { $0.role == NSAccessibility.Role.button.rawValue })
         }
 
         /// The style moved to Appearance (#142): Switcher no longer changes
         /// with it.
         @Test func switcherPaneNoLongerDependsOnTheStyle() {
-            _ = NSApplication.shared
             isolated.preferences.appearanceMode = .appIcons
-            let icons = size(of: .switcher).height
+            let icons = contentHeight(of: .switcher)
             isolated.preferences.appearanceMode = .windowPreviews
-            #expect(size(of: .switcher).height == icons)
+            #expect(contentHeight(of: .switcher) == icons)
         }
 
         @Test func panesAreInPresentationOrder() {

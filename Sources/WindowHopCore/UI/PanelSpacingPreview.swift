@@ -7,14 +7,18 @@ import WindowHopKit
 /// width (#140). The scale is taken at the largest padding and the default
 /// width, so a padding change shows as the panel growing or shrinking around
 /// the same tiles; a width or an App Icons icon size (#145) above the default
-/// lowers it only as far as the panel must to fit. No animation; hidden from
-/// VoiceOver, since the slider already speaks the value.
+/// lowers it only as far as the panel must to fit.
+///
+/// It is a picture, not a control (#203): the panel floats over a desktop, its
+/// apps and selection are drawn as the real panel draws them, it ignores the
+/// pointer and the keyboard, and VoiceOver reads it as one image.
 struct PanelSpacingPreview: View {
     let mode: AppearanceMode
     let showTabCounts: Bool
     let padding: Double
     let canvasWidth: Double
     let iconSize: Double
+    var badgeStyle = PreviewBadgeStyle()
 
     static let tileCount = 3
 
@@ -70,45 +74,53 @@ struct PanelSpacingPreview: View {
             })
     }
 
+    private var metrics: SwitcherTileView.Metrics {
+        .metrics(
+            for: mode, showTabCounts: showTabCounts, canvasWidth: CGFloat(canvasWidth),
+            iconSize: CGFloat(iconSize))
+    }
+
     var body: some View {
         let layout = Self.layout(
             mode: mode, showTabCounts: showTabCounts, padding: padding, canvasWidth: canvasWidth,
             iconSize: iconSize)
+        let panelShape = RoundedRectangle(
+            cornerRadius: DesignTokens.panelCornerRadius * layout.scale, style: .continuous)
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(
-                cornerRadius: DesignTokens.panelCornerRadius * layout.scale,
-                style: .continuous
-            )
-            .fill(.background.secondary)
-            .overlay(
-                RoundedRectangle(
-                    cornerRadius: DesignTokens.panelCornerRadius * layout.scale,
-                    style: .continuous
-                )
-                .strokeBorder(.separator))
+            panelShape
+                .fill(Color(nsColor: .windowBackgroundColor).opacity(DesignTokens.settingsPreviewPanelOpacity))
+                .overlay(panelShape.strokeBorder(.separator))
+                .shadow(
+                    color: .black.opacity(DesignTokens.settingsPreviewPanelShadowOpacity),
+                    radius: DesignTokens.settingsPreviewPanelShadowRadius,
+                    y: DesignTokens.settingsPreviewPanelShadowOffset)
             ForEach(layout.tileFrames.indices, id: \.self) { index in
                 let frame = layout.tileFrames[index]
                 tile(index: index, scale: layout.scale)
-                    .frame(width: frame.width, height: frame.height)
-                    .background(
-                        RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius * layout.scale)
-                            .fill(index == 1 ? selectionFill : .clear)
-                    )
+                    .frame(width: frame.width, height: frame.height, alignment: .topLeading)
                     .offset(x: frame.minX, y: frame.minY)
             }
         }
-        .frame(width: layout.panelSize.width, height: layout.panelSize.height)
-        .frame(
-            width: DesignTokens.settingsSpacingPreviewWidth,
-            height: DesignTokens.settingsSpacingPreviewHeight
-        )
+        .frame(width: layout.panelSize.width, height: layout.panelSize.height, alignment: .topLeading)
         .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
+        .frame(height: DesignTokens.settingsSpacingPreviewHeight + DesignTokens.settingsPreviewDesktopMargin * 2)
+        .background(
+            LinearGradient(
+                colors: DesignTokens.settingsPreviewDesktopColors.map { Color(nsColor: $0) },
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
+            .opacity(DesignTokens.settingsPreviewDesktopOpacity)
+        )
+        .clipShape(
+            RoundedRectangle(cornerRadius: DesignTokens.settingsStyleThumbnailCornerRadius, style: .continuous)
+        )
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isImage)
+        .accessibilityLabel("Picture of the switcher with three windows, in the chosen style and spacing")
     }
 
-    /// One tile's content, at the real tile's proportions: the app icon, or
-    /// a window with the app's colour, above a title line; in List, a small
-    /// icon beside the title line (#147).
+    /// One tile's content at the real tile's proportions, the second one selected.
     @ViewBuilder
     private func tile(index: Int, scale: CGFloat) -> some View {
         if mode.usesListLayout {
@@ -118,46 +130,81 @@ struct PanelSpacingPreview: View {
         }
     }
 
+    private func titleLine(width: CGFloat, scale: CGFloat) -> some View {
+        Capsule()
+            .fill(Color.secondary.opacity(DesignTokens.miniatureTitleLineOpacity))
+            .frame(width: width, height: DesignTokens.settingsPreviewTitleLineHeight * scale)
+    }
+
+    /// `layoutListRow`'s row: a plate across it, a small icon, a title line (#147).
     private func listRow(index: Int, scale: CGFloat) -> some View {
         let icon = DesignTokens.listIconSize * scale
-        let color = StyleThumbnail.apps[index % StyleThumbnail.apps.count].color
         return HStack(spacing: DesignTokens.listIconTitleGap * scale) {
-            RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius * scale * 0.6)
-                .fill(color.gradient)
-                .frame(width: icon, height: icon)
-            Capsule()
-                .fill(Color.secondary.opacity(0.5))
-                .frame(
-                    width: icon * DesignTokens.settingsSpacingPreviewListTitleScales[index % 3],
-                    height: max(1, icon * 0.3))
-            Spacer(minLength: 0)
+            MiniatureAppIcon(index: index, size: icon)
+            titleLine(width: icon * DesignTokens.settingsSpacingPreviewListTitleScales[index], scale: scale)
         }
         .padding(.horizontal, DesignTokens.listRowHorizontalInset * scale)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background {
+            selectionPlate(index: index, radius: DesignTokens.listSelectionCornerRadius * scale)
+                .padding(.vertical, DesignTokens.listSelectionVerticalInset * scale)
+        }
     }
 
+    /// `SwitcherTileView.layout`'s card: the icon or window in its content box
+    /// with the selection plate just around it, and the title below.
     private func gridTile(index: Int, scale: CGFloat) -> some View {
-        let metrics = SwitcherTileView.Metrics.metrics(
-            for: mode, showTabCounts: showTabCounts, canvasWidth: CGFloat(canvasWidth),
-            iconSize: CGFloat(iconSize))
-        let inset = DesignTokens.tileLabelInset * scale
-        let contentHeight = metrics.contentHeight * scale
-        let contentWidth =
-            mode == .appIcons ? contentHeight : (metrics.tileSize.width - DesignTokens.tileLabelInset * 2) * scale
-        let color = StyleThumbnail.apps[index % StyleThumbnail.apps.count].color
-        return VStack(spacing: inset) {
-            RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius * scale)
-                .fill(mode == .appIcons ? AnyShapeStyle(color.gradient) : AnyShapeStyle(color.opacity(0.35)))
-                .frame(width: contentWidth, height: contentHeight)
-            Capsule()
-                .fill(Color.secondary.opacity(0.5))
-                .frame(width: contentWidth * 0.6, height: max(1, inset * 0.75))
-            Spacer(minLength: 0)
+        let icons = mode == .appIcons
+        let content = CGSize(
+            width: (metrics.tileSize.width - DesignTokens.tileLabelInset * 2) * scale,
+            height: metrics.contentHeight * scale)
+        let windowRadius = DesignTokens.previewCornerRadius * scale
+        let platePadding =
+            icons
+            ? DesignTokens.iconSelectionPadding * scale
+            : max(DesignTokens.previewSelectionPadding * scale, DesignTokens.settingsPreviewSelectionMinimumInset)
+        let plateRadius =
+            icons ? DesignTokens.iconSelectionCornerRadius * scale : windowRadius + platePadding
+        return VStack(spacing: 0) {
+            Group {
+                if icons {
+                    MiniatureAppIcon(index: index, size: CGFloat(iconSize) * scale)
+                } else {
+                    MiniatureWindow(size: content, cornerRadius: windowRadius)
+                        .overlay(alignment: .topLeading) { badge(index: index, canvas: content, scale: scale) }
+                }
+            }
+            .frame(width: content.width, height: content.height)
+            .background { selectionPlate(index: index, radius: plateRadius).padding(-platePadding) }
+            .padding(.bottom, DesignTokens.contentTitleGap * scale)
+            titleLine(width: content.width * DesignTokens.settingsPreviewTitleLineFractions[index], scale: scale)
+                .frame(height: DesignTokens.titleZoneHeight * scale)
+            if showTabCounts {
+                titleLine(width: content.width * DesignTokens.settingsPreviewCountLineFraction, scale: scale)
+                    .opacity(DesignTokens.miniatureTitleLineOpacity)
+                    .frame(height: DesignTokens.metadataHeight * scale)
+                    .padding(.top, DesignTokens.titleMetadataSpacing * scale)
+            }
         }
         .padding(.top, DesignTokens.contentTopInset * scale)
+        .padding(.horizontal, DesignTokens.tileLabelInset * scale)
     }
 
-    /// The real panel's selection, as `StyleThumbnail` draws it.
-    private var selectionFill: Color {
-        mode.capturesWindowPreviews ? Color.accentColor.opacity(0.78) : Color.primary.opacity(0.14)
+    /// The app badge, placed by the rule the real tile uses (#141); that rule
+    /// counts y up from the canvas's bottom, SwiftUI down from its top.
+    private func badge(index: Int, canvas: CGSize, scale: CGFloat) -> some View {
+        let frame = PreviewBadgeLayout.frame(
+            canvas: CGRect(origin: .zero, size: canvas), placement: badgeStyle.placement,
+            side: PreviewBadgeLayout.tileSide(size: badgeStyle.size, canvasWidth: canvasWidth) * scale,
+            cornerOverlap: DesignTokens.previewOverlayOverlap * scale)
+        return MiniatureAppIcon(index: index, size: frame.width)
+            .offset(x: frame.minX, y: canvas.height - frame.maxY)
+    }
+
+    @ViewBuilder
+    private func selectionPlate(index: Int, radius: CGFloat) -> some View {
+        if index == 1 {
+            RoundedRectangle(cornerRadius: radius, style: .continuous).fill(mode.miniatureSelectionFill)
+        }
     }
 }

@@ -4,8 +4,9 @@ import WindowHopKit
 
 /// The Settings window: a native multi-pane layout (toolbar-style
 /// NSTabViewController, like the settings of Safari or Mail) hosting SwiftUI
-/// content. Each pane is as tall as its content, so the window resizes when the
-/// pane changes, keeping its top edge in place (#121).
+/// content. Every pane has the one size of `SettingsPaneSize`, so neither
+/// selecting a pane nor a change inside it resizes or moves the window; a longer
+/// pane scrolls under the toolbar (#203).
 ///
 /// Its position survives relaunch through AppKit's frame autosave — OS/UI
 /// restoration state under AppKit's own key, not a `Preferences` value, so
@@ -23,17 +24,21 @@ public final class SettingsWindowController {
     public static let defaultFrameAutosaveName = "WindowHopSettings"
 
     private let frameAutosaveName: String
+    /// The usable height of the display a window is on; nil without a display.
+    private let usableHeight: (NSWindow) -> CGFloat?
     private var window: NSWindow?
 
     /// Owned by `AppDelegate`; tests pass their own autosave name.
     public init(
         dependencies: SettingsDependencies,
         registerOwnWindow: @escaping (NSWindow) -> Void,
-        frameAutosaveName: String = SettingsWindowController.defaultFrameAutosaveName
+        frameAutosaveName: String = SettingsWindowController.defaultFrameAutosaveName,
+        usableHeight: @escaping (NSWindow) -> CGFloat? = { ($0.screen ?? NSScreen.main)?.visibleFrame.height }
     ) {
         self.dependencies = dependencies
         self.registerOwnWindow = registerOwnWindow
         self.frameAutosaveName = frameAutosaveName
+        self.usableHeight = usableHeight
     }
 
     /// The settings UI, also used by the debug render harness, which can open
@@ -86,6 +91,7 @@ public final class SettingsWindowController {
         if let pane, let tabs = window.contentViewController as? SettingsTabViewController {
             tabs.select(pane)
         }
+        fitPanes(of: window)
         let recovered = WindowFrameRecovery.recoveredFrame(
             window.frame,
             visibleFrames: NSScreen.screens.map(\.visibleFrame),
@@ -96,13 +102,27 @@ public final class SettingsWindowController {
         return window
     }
 
+    /// Gives every pane the size for the window's display, keeping the top edge.
+    private func fitPanes(of window: NSWindow) {
+        guard let tabs = window.contentViewController as? SettingsTabViewController else { return }
+        let size = SettingsPaneSize.fitting(usableHeight: usableHeight(window))
+        guard size != tabs.paneSize else { return }
+        let topLeft = CGPoint(x: window.frame.minX, y: window.frame.maxY)
+        tabs.paneSize = size
+        window.setContentSize(size)
+        window.setFrameTopLeftPoint(topLeft)
+    }
+
     private func makeWindow() -> NSWindow {
         let newWindow = NSWindow(contentViewController: Self.makeContentViewController(dependencies))
         newWindow.styleMask = [.titled, .closable, .miniaturizable]
         newWindow.isReleasedWhenClosed = false
-        // the selected pane decides the size; only the top edge comes from the
-        // saved frame, so a frame saved with another pane, or by a build with
-        // another layout, cannot resize the window
+        // the tab controller attaches the toolbar and takes the pane's size only
+        // at the first layout, so without it the saved frame is compared with,
+        // and the window centered at, a size it never has
+        newWindow.layoutIfNeeded()
+        // only the top edge comes from the saved frame, so one saved by a build
+        // with another pane size cannot resize the window
         let canvasSize = newWindow.frame.size
         if newWindow.setFrameUsingName(frameAutosaveName) {
             let restored = newWindow.frame
@@ -233,7 +253,8 @@ enum SettingsPane: String, CaseIterable {
             hosting = NSHostingController(rootView: AnyView(content(dependencies)))
         }
         hosting.title = title
-        hosting.sizingOptions = .preferredContentSize
+        // the content never sizes the pane: `SettingsTabViewController` does
+        hosting.sizingOptions = []
         return hosting
     }
 }
@@ -243,6 +264,11 @@ final class SettingsTabViewController: NSTabViewController {
     /// Stores the pane's stable identifier, so adding or reordering panes never
     /// reopens Settings on a different one.
     static let selectedPaneKey = "settingsSelectedPaneIdentifier"
+
+    /// The size of every pane, and so of the window's content (#203).
+    var paneSize = SettingsPaneSize.fitting(usableHeight: NSScreen.main?.visibleFrame.height) {
+        didSet { applyPaneSize() }
+    }
 
     init(_ dependencies: SettingsDependencies) {
         super.init(nibName: nil, bundle: nil)
@@ -258,6 +284,7 @@ final class SettingsTabViewController: NSTabViewController {
                 accessibilityDescription: pane.title)
             addTabViewItem(item)
         }
+        applyPaneSize()
         if let saved = UserDefaults.standard.string(forKey: Self.selectedPaneKey),
             let pane = SettingsPane(savedIdentifier: saved)
         {
@@ -267,6 +294,10 @@ final class SettingsTabViewController: NSTabViewController {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    private func applyPaneSize() {
+        for item in tabViewItems { item.viewController?.preferredContentSize = paneSize }
+    }
 
     var selectedPane: SettingsPane? {
         guard tabViewItems.indices.contains(selectedTabViewItemIndex) else { return nil }
@@ -288,7 +319,7 @@ final class SettingsTabViewController: NSTabViewController {
 
 /// A permission's state as a row value: a green check when granted, an orange
 /// warning otherwise. The words carry the state, so color is never the only cue.
-private struct PermissionStatus: View {
+struct PermissionStatus: View {
     let granted: Bool
 
     var body: some View {
@@ -665,157 +696,6 @@ struct SwitcherPane: View {
     }
 }
 
-// MARK: - Appearance
-
-/// How the switcher looks: its style, what a tile shows, and the panel's
-/// spacing (#142). Only bounded options, each covered by Restore Defaults.
-struct AppearancePane: View {
-    @Bindable var preferences: Preferences
-    let evictPreviews: () -> Void
-    @State private var screenRecordingStatus = ScreenRecordingPermission.status
-
-    private var previewsSelected: Bool { preferences.appearanceMode == .windowPreviews }
-
-    var body: some View {
-        Form {
-            Section {
-                AppearanceModePicker(selection: $preferences.appearanceMode)
-                    .onChange(of: preferences.appearanceMode) { _, newValue in
-                        // ask for the permission only when the user opts into previews
-                        if newValue.capturesWindowPreviews, !ScreenRecordingPermission.isGranted {
-                            _ = ScreenRecordingPermission.request()
-                            screenRecordingStatus = ScreenRecordingPermission.status
-                        }
-                        if !newValue.capturesWindowPreviews {
-                            // a style without snapshots has no reason to retain any
-                            evictPreviews()
-                        }
-                    }
-                Toggle(isOn: $preferences.showTabCounts) {
-                    Text("Show tab counts")
-                    Text("The number of tabs in a window, beside its title.")
-                }
-                OptionPicker(
-                    selection: $preferences.titleTruncation, title: Text("Shorten long titles"),
-                    detail: Text("Where the “…” goes in a window title that is too long to show in full.")
-                )
-                .pickerStyle(.segmented)
-                // App Icons has no snapshot to enlarge and needs no extra
-                // permission; the stored delay is kept for a switch back
-                if previewsSelected {
-                    OptionPicker(
-                        selection: $preferences.expandedPreviewDelay, title: Text("Enlarge preview after a pause"),
-                        detail: Text("The window is not activated until you confirm.")
-                    )
-                    .pickerStyle(.menu)
-                    LabeledContent {
-                        PermissionStatus(granted: screenRecordingStatus.isAuthorized)
-                    } label: {
-                        Text("Screen Recording")
-                        Text("Captured only while the switcher is open. Never saved to disk or sent.")
-                    }
-                    if !screenRecordingStatus.isAuthorized {
-                        Button(
-                            screenRecordingStatus == .notDetermined
-                                ? "Grant Permission…"
-                                : "Open System Settings…"
-                        ) {
-                            if screenRecordingStatus == .notDetermined {
-                                _ = ScreenRecordingPermission.request()
-                                screenRecordingStatus = ScreenRecordingPermission.status
-                            } else {
-                                ScreenRecordingPermission.openSystemSettings()
-                            }
-                        }
-                    }
-                }
-            } header: {
-                Text("Style")
-            }
-            Section {
-                if let size = StyleSizeControl(mode: preferences.appearanceMode) {
-                    PointSlider(
-                        value: size.binding(preferences), setting: size.setting,
-                        defaultValue: size.defaultValue, title: Text(size.title), detail: Text(size.detail))
-                }
-                // the scaling of the canvas Thumbnail size sets, so it sits under it
-                if previewsSelected {
-                    OptionPicker(
-                        selection: $preferences.previewScaling, title: Text("Preview scaling"),
-                        detail: Text(
-                            "Fill covers each preview and crops the window's edges. Fit shows the whole window, with space around it."
-                        )
-                    )
-                    .pickerStyle(.segmented)
-                    // the badge sits on that canvas, so its controls follow (#141)
-                    PreviewBadgeControls(preferences: preferences)
-                }
-                PointSlider(
-                    value: $preferences.panelPadding,
-                    setting: .panelPadding,
-                    defaultValue: Preferences.Defaults.panelPadding,
-                    title: Text("Panel padding"),
-                    detail: Text("The space inside the panel's edge, equal on all four sides."))
-                PanelSpacingPreview(
-                    mode: preferences.appearanceMode,
-                    showTabCounts: preferences.showTabCounts,
-                    padding: preferences.panelPadding,
-                    canvasWidth: preferences.thumbnailWidth,
-                    iconSize: preferences.iconSize)
-            } header: {
-                Text("Size and spacing")
-            }
-        }
-        .settingsPane()
-        .onReceive(
-            NotificationCenter.default.publisher(
-                for: NSApplication.didBecomeActiveNotification)
-        ) { _ in
-            screenRecordingStatus = ScreenRecordingPermission.status
-        }
-    }
-}
-
-/// App Icons, Window Previews or List, chosen by a thumbnail of each, like the
-/// appearance picker in System Settings. It is one control for VoiceOver, with
-/// each option a selectable button.
-struct AppearanceModePicker: View {
-    @Binding var selection: AppearanceMode
-
-    var body: some View {
-        HStack(spacing: DesignTokens.settingsStyleOptionSpacing) {
-            ForEach(AppearanceMode.allCases) { mode in
-                let selected = selection == mode
-                Button {
-                    selection = mode
-                } label: {
-                    VStack(spacing: DesignTokens.settingsStyleLabelSpacing) {
-                        StyleThumbnail(mode: mode)
-                            .overlay(
-                                RoundedRectangle(
-                                    cornerRadius: DesignTokens.settingsStyleThumbnailCornerRadius
-                                        + DesignTokens.settingsStyleSelectionInset
-                                )
-                                .inset(by: -DesignTokens.settingsStyleSelectionInset)
-                                .strokeBorder(
-                                    selected ? Color.accentColor : .clear,
-                                    lineWidth: DesignTokens.settingsStyleSelectionWidth))
-                        Text(mode.displayName)
-                            .foregroundStyle(selected ? .primary : .secondary)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignTokens.settingsStylePickerPadding)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Switcher style")
-    }
-}
-
 // MARK: - About
 
 struct AboutPane: View {
@@ -852,7 +732,7 @@ struct AboutPane: View {
                         .accessibilityLabel("WindowHop application icon")
                     Text("WindowHop")
                         .font(.title2.weight(.semibold))
-                    Text("Switch between windows, not just apps.")
+                    Text("Go straight to the window you want.")
                         .foregroundStyle(.secondary)
                     Text(versionLine)
                         .settingsNote()

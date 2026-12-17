@@ -25,15 +25,18 @@ enum DesignTokens {
     static let chromeButtonDesignPadding: CGFloat = 16
 
     // MARK: Settings window
-    /// Every pane has this width and is as tall as its content, so the window
-    /// resizes when the pane changes, as in the settings of Safari or Mail
-    /// (#121). Each pane stays short enough for a laptop display.
+    /// Every pane has this one size, so the window never resizes (#203). The
+    /// height holds General in its tallest state (601 pt: Accessibility missing
+    /// and a login item problem), Switcher (429 pt), About with an update
+    /// (474 pt) and Diagnostics (231 pt and a row per app). Shortcuts (780 pt)
+    /// and Appearance (691 to 1160 pt) scroll: holding them too would leave the
+    /// other four more than half empty.
     static let settingsPaneWidth: CGFloat = 560
+    static let settingsPaneHeight: CGFloat = 610
     /// Room for the title bar, the toolbar, and a margin, taken from the
-    /// display's usable height to cap a pane; a taller pane scrolls.
+    /// display's usable height to shorten the panes on a small display.
     static let settingsWindowChromeAllowance: CGFloat = 120
     static let settingsPaneMinimumHeight: CGFloat = 320
-    static let settingsPaneFallbackDisplayHeight: CGFloat = 800
     /// Holds the recording prompt, the widest title the recorder shows: about
     /// 254 pt for a rounded button with the 13 pt system font (#131).
     static let settingsRecorderWidth: CGFloat = 260
@@ -66,6 +69,21 @@ enum DesignTokens {
     static let settingsSpacingPreviewHeight: CGFloat = 120
     /// The List rows' title lines in the Panel padding miniature, in icon widths (#147).
     static let settingsSpacingPreviewListTitleScales: [CGFloat] = [6, 4.5, 5.2]
+    /// The desktop behind that panel, and the panel's own surface (#203): the
+    /// real one is system glass, which an offscreen render cannot draw.
+    static let settingsPreviewDesktopMargin: CGFloat = 14
+    static let settingsPreviewDesktopOpacity: Double = 0.7
+    static let settingsPreviewPanelOpacity: Double = 0.82
+    static let settingsPreviewPanelShadowOpacity: Double = 0.3
+    static let settingsPreviewPanelShadowRadius: CGFloat = 8
+    static let settingsPreviewPanelShadowOffset: CGFloat = 3
+    /// The accent ring around the selected window stays visible at this scale.
+    static let settingsPreviewSelectionMinimumInset: CGFloat = 1.5
+    /// A title drawn as a line, in the real tile's points and content widths.
+    static let settingsPreviewTitleLineHeight: CGFloat = 8
+    static let settingsPreviewCountLineFraction: CGFloat = 0.3
+    static let settingsPreviewTitleLineFractions: [CGFloat] = [0.7, 0.5, 0.6]
+    static var settingsPreviewDesktopColors: [NSColor] { [.systemIndigo, .systemBlue, .systemTeal] }
     /// The selected miniature tile's plate, as in the real panel.
     static let settingsStyleThumbnailSelectionPadding: CGFloat = 3
     static let settingsStyleThumbnailSelectionCornerRadius: CGFloat = 8
@@ -86,8 +104,12 @@ enum DesignTokens {
     static let settingsStyleThumbnailLineSpacing: CGFloat = 3
     static let settingsStyleThumbnailLineFractions: [CGFloat] = [0.8, 0.55, 0.7]
     static let settingsStyleThumbnailBadgeSize: CGFloat = 12
-    static let settingsStyleThumbnailBadgeCornerRadius: CGFloat = 3
     static let settingsStyleThumbnailBadgeOverlap: CGFloat = 3
+    /// What every miniature drawing shades with.
+    static let miniatureWindowButtonOpacity: Double = 0.85
+    static let miniatureTitleBarOpacity: Double = 0.18
+    static let miniatureContentLineOpacity: Double = 0.35
+    static let miniatureTitleLineOpacity: Double = 0.5
     // The List miniature (#147): three rows of a small icon and a title.
     static let settingsStyleThumbnailRowHeight: CGFloat = 20
     static let settingsStyleThumbnailRowSpacing: CGFloat = 2

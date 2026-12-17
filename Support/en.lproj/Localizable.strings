@@ -162,6 +162,8 @@
 	<string>General</string>
 	<key>GitHub</key>
 	<string>GitHub</string>
+	<key>Go straight to the window you want.</key>
+	<string>Go straight to the window you want.</string>
 	<key>Grant Permission…</key>
 	<string>Grant Permission…</string>
 	<key>Help</key>
@@ -294,6 +296,8 @@
 	<string>Permissions</string>
 	<key>Picture in Picture</key>
 	<string>Picture in Picture</string>
+	<key>Picture of the switcher with three windows, in the chosen style and spacing</key>
+	<string>Picture of the switcher with three windows, in the chosen style and spacing</string>
 	<key>Placement</key>
 	<string>Placement</string>
 	<key>Press %@ to switch to this tab</key>
@@ -302,6 +306,8 @@
 	<string>Press %@ to switch to this window</string>
 	<key>Press a shortcut. %@ cancels, %@ clears.</key>
 	<string>Press a shortcut. %@ cancels, %@ clears.</string>
+	<key>Preview</key>
+	<string>Preview</string>
 	<key>Preview scaling</key>
 	<string>Preview scaling</string>
 	<key>Previous window</key>
@@ -404,8 +410,6 @@
 	<string>Style</string>
 	<key>Switch Windows with %@</key>
 	<string>Switch Windows with %@</string>
-	<key>Switch between windows, not just apps.</key>
-	<string>Switch between windows, not just apps.</string>
 	<key>Switch to a window by its letter</key>
 	<string>Switch to a window by its letter</string>
 	<key>Switch to the selected window</key>
