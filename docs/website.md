@@ -158,9 +158,9 @@ to the repository's home page, `https://github.com/martonpaulo/windowhop`, where
 button is ([#188](https://github.com/martonpaulo/windowhop/issues/188)). The page shows a
 count only from its threshold, the rule of Workbench's landing-page standard: stars from 10,
 downloads from 100; a count below it is left out with its separator, and with both below,
-the line stays hidden. The same step writes `/stats.json` (`{"downloads": N, "stars": N}`), which the README's
-shields.io downloads badge reads, so the README shows the site's count rather than GitHub's
-total, which also counts Sparkle update archives. The number is the sum of GitHub's
+the line stays hidden. The same step writes `/stats.json` (`{"downloads": N, "stars": N}`), and
+the two pictures `/readme/downloads.svg` and `/readme/stars.svg` that the README shows. The README so
+carries the site's count rather than GitHub's total, which also counts Sparkle update archives. The number is the sum of GitHub's
 `download_count` over every release's `WindowHop-<version>.dmg` and
 `WindowHop-<version>-Installer.zip`: the files a person downloads to install. Sparkle update
 archives are excluded because an update is an existing install (`docs/product.md`), and so is

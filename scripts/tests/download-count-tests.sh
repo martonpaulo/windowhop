@@ -44,4 +44,11 @@ check "a download count under 100 is left out" \
 check "with both under their thresholds the line stays hidden" \
     "$(hero_line 99 9)" '<p class="hero-stats" id="hero-stats" hidden></p>'
 
+# The README's two pictures carry the same counts, and an empty picture stands for one left out.
+hero_line $'1000\n234' 9 > /dev/null
+check "the downloads picture holds the grouped count" \
+    "$(grep -o '<title>.*</title>' "$SANDBOX/site/readme/downloads.svg")" "<title>1,234 downloads</title>"
+check "a star count under 10 gives an empty picture" \
+    "$(grep -c '<title>' "$SANDBOX/site/readme/stars.svg" || true)" "0"
+
 finish "download-count"

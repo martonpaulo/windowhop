@@ -23,7 +23,7 @@
 # The page shows a count only from its threshold, the one rule every site of the
 # owner follows (Workbench's landing-page standard): stars from 10, downloads from
 # 100. A count below it is left out of the page; with both below, the hero line
-# stays hidden. stats.json keeps both numbers for the README badges.
+# stays hidden. stats.json keeps both numbers, and the README shows two pictures of them.
 set -euo pipefail
 
 site_dir=${1:?usage: render-download-count.sh <staged-site-dir>}
@@ -114,9 +114,8 @@ elif [ -n "$star_count" ]; then
   parts+=("<a target=\"_blank\" href=\"$repo_url\" rel=\"noopener\">★ $grouped $noun</a>")
   echo "star count: $grouped"
 fi
-# The same two numbers as JSON, for the README's shields.io badges: the downloads
-# badge must match the site's count, which GitHub's own total does not (it also
-# counts Sparkle's update archives). A missing number is left out.
+# The same two numbers as JSON. The downloads are the installers only, which GitHub's
+# own total is not (it also counts Sparkle's update archives). A missing number is left out.
 {
   printf '{'
   [ -n "$total" ] && printf '"downloads": %s' "$total"
@@ -124,6 +123,32 @@ fi
   [ -n "$star_count" ] && printf '"stars": %s' "$star_count"
   printf '}\n'
 } > "$site_dir/stats.json"
+
+# The same two numbers as pictures, for the README, which can run no script and load
+# no font: /readme/downloads.svg and /readme/stars.svg. They carry their own dark
+# ground, so one file reads on GitHub's light and dark pages. A count that the page
+# leaves out gives an empty picture, because the README links to it either way.
+#   picture FILE COUNT SHOWN_FROM NOUN ICON_PATH
+picture() {
+  local file="$site_dir/readme/$1" count=$2 from=$3 noun=$4 icon=$5 number
+  if [ -z "$count" ] || [ "$count" -lt "$from" ]; then
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="64"/>\n' > "$file"
+    return
+  fi
+  number=$(group "$count")
+  local width=$((112 + ${#number} * 17))
+  [ "$width" -ge 172 ] || width=172
+  cat > "$file" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="$width" height="64" viewBox="0 0 $width 64" role="img" aria-label="$number $noun"><title>$number $noun</title>
+<rect width="$width" height="64" rx="14" fill="#14203f"/>
+<path transform="translate(20 18) scale(1.17)" d="$icon" fill="none" stroke="#ffd54a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#fff"><text x="64" y="32" font-size="26" font-weight="800">$number</text><text x="64" y="50" font-size="14" font-weight="600" fill="#b9c8f2">$noun</text></g></svg>
+SVG
+}
+mkdir -p "$site_dir/readme"
+picture downloads.svg "$total" "$DOWNLOADS_SHOWN_FROM" downloads 'M12 3v12M7 10l5 5 5-5M4 20h16'
+picture stars.svg "$star_count" "$STARS_SHOWN_FROM" stars \
+  'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z'
 
 if [ ${#parts[@]} -gt 0 ]; then
   joined=$(printf '%s' "${parts[@]}")

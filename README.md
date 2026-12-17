@@ -1,26 +1,21 @@
 <div align="center">
 
-<img src="site/social-card.jpg" width="100%" alt="WindowHop: go straight to the window you want. Six open windows on a desk, with one of them selected.">
+<a href="https://windowhop.martonpaulo.com/"><img src="site/social-card.jpg" width="100%" alt="WindowHop: go straight to the window you want. Six open windows on a desk, with one of them selected."></a>
 
 # WindowHop
 
 Go straight to the window you want. See every open window with ⌘Tab and pick the exact one. Free for Mac, open source, no tracking.
 
-<a href="https://github.com/martonpaulo/windowhop/releases/latest"><img src="docs/readme/download.svg" height="56" alt="Download for Mac"></a>
+<a href="https://github.com/martonpaulo/windowhop/releases/latest"><img src="docs/readme/download.svg" height="56" alt="Download for Mac"></a> &nbsp; <a href="https://windowhop.martonpaulo.com/"><img src="docs/readme/website.svg" height="56" alt="Visit the website"></a>
 
-[Website](https://windowhop.martonpaulo.com/) &nbsp; [Help](https://windowhop.martonpaulo.com/help/)
+<a href="https://github.com/martonpaulo/windowhop/releases"><img src="https://windowhop.martonpaulo.com/readme/downloads.svg" height="64" alt="Downloads"></a> &nbsp; <a href="https://github.com/martonpaulo/windowhop/stargazers"><img src="https://windowhop.martonpaulo.com/readme/stars.svg" height="64" alt="GitHub stars"></a>
 
-[![Downloads](https://img.shields.io/badge/dynamic/json?style=flat&labelColor=30363d&color=0a66c8&label=downloads&url=https%3A%2F%2Fwindowhop.martonpaulo.com%2Fstats.json&query=%24.downloads)](https://github.com/martonpaulo/windowhop/releases)
-[![Stars](https://img.shields.io/github/stars/martonpaulo/windowhop?style=flat&labelColor=30363d&color=0a66c8&label=stars)](https://github.com/martonpaulo/windowhop/stargazers)
-[![Latest release](https://img.shields.io/github/v/release/martonpaulo/windowhop?style=flat&labelColor=30363d&color=0a66c8&label=version)](https://github.com/martonpaulo/windowhop/releases/latest)
-[![License](https://img.shields.io/badge/license-GPL--3.0-0a66c8?style=flat&labelColor=30363d)](LICENSE)
+[![Version](https://img.shields.io/github/v/release/martonpaulo/windowhop?style=flat&labelColor=30363d&color=2558cc&label=version)](https://github.com/martonpaulo/windowhop/releases/latest)
+[![Released](https://img.shields.io/github/release-date/martonpaulo/windowhop?style=flat&labelColor=30363d&color=2558cc&label=released&display_date=published_at)](https://windowhop.martonpaulo.com/release-notes/)
+[![macOS 26 or later](https://img.shields.io/badge/macOS-26%2B-2558cc?style=flat&labelColor=30363d)](https://www.apple.com/macos/)
 
 [![Validate](https://img.shields.io/github/actions/workflow/status/martonpaulo/windowhop/validate.yml?branch=main&style=flat&labelColor=30363d&label=validate)](https://github.com/martonpaulo/windowhop/actions/workflows/validate.yml)
 [![Deploy](https://img.shields.io/github/actions/workflow/status/martonpaulo/windowhop/deploy.yml?branch=main&style=flat&labelColor=30363d&label=deploy)](https://github.com/martonpaulo/windowhop/actions/workflows/deploy.yml)
-[![Released](https://img.shields.io/github/release-date/martonpaulo/windowhop?style=flat&labelColor=30363d&color=0a66c8&label=released&display_date=published_at)](https://windowhop.martonpaulo.com/release-notes/)
-[![macOS 26+](https://img.shields.io/badge/macOS-26%2B-0a66c8?style=flat&labelColor=30363d)](https://www.apple.com/macos/)
-[![Swift 6.2](https://img.shields.io/badge/Swift-6.2-0a66c8?style=flat&labelColor=30363d)](https://swift.org/)
-[![Sparkle 2.10](https://img.shields.io/badge/Sparkle-2.10-0a66c8?style=flat&labelColor=30363d)](https://sparkle-project.org/)
 
 </div>
 
