@@ -6,19 +6,22 @@ public struct WindowFacts: Sendable {
     public var subrole: String?
     public var size: CGSize?
     public var title: String?
+    /// AXMain: the app treats this window as its document now.
+    public var isMain: Bool?
     public var bundleIdentifier: String?
     public var localizedAppName: String?
     public var executablePath: String?
 
     public init(
         role: String? = nil, subrole: String? = nil, size: CGSize? = nil,
-        title: String? = nil, bundleIdentifier: String? = nil,
+        title: String? = nil, isMain: Bool? = nil, bundleIdentifier: String? = nil,
         localizedAppName: String? = nil, executablePath: String? = nil
     ) {
         self.role = role
         self.subrole = subrole
         self.size = size
         self.title = title
+        self.isMain = isMain
         self.bundleIdentifier = bundleIdentifier
         self.localizedAppName = localizedAppName
         self.executablePath = executablePath
@@ -102,11 +105,15 @@ public enum WindowEligibility {
             openBoard(facts) || adobeFloatingWindow(facts) || steam(facts)
             || worldOfWarcraft(facts) || battleNetBootstrapper(facts) || firefox(facts)
             || vlcFullscreenVideo(facts) || androidEmulator(facts) || autocad(facts)
-        guard specialApp || standardSubrole || appSpecificSubrole else { return false }
+        // an app makes the window that is its document now main, whatever its subrole:
+        // a PowerPoint slide show is one. Panels and borderless helpers decline it.
+        let mainWindow = facts.isMain == true && facts.role == "AXWindow"
+        guard specialApp || standardSubrole || mainWindow || appSpecificSubrole else { return false }
         if !specialApp {
             guard
                 mustHaveIfJetbrainsApp(facts) && mustHaveIfSteam(facts)
                     && mustHaveIfFusion360(facts) && mustHaveIfColorSlurp(facts)
+                    && mustHaveIfAndroidEmulator(facts)
             else { return false }
         }
         return true
@@ -223,8 +230,10 @@ public enum WindowEligibility {
     }
 
     private static func adobeFloatingWindow(_ facts: WindowFacts) -> Bool {
-        (facts.bundleIdentifier == "com.adobe.Audition" || facts.bundleIdentifier == "com.adobe.AfterEffects")
-            && facts.subrole == "AXFloatingWindow"
+        // by prefix: recent versions add a suffix, such as com.adobe.AfterEffects.application
+        facts.subrole == "AXFloatingWindow"
+            && ["com.adobe.Audition", "com.adobe.AfterEffects", "com.adobe.PremierePro"]
+                .contains { facts.bundleIdentifier?.hasPrefix($0) ?? false }
     }
 
     private static func books(_ facts: WindowFacts) -> Bool {
@@ -256,7 +265,17 @@ public enum WindowEligibility {
 
     private static func androidEmulator(_ facts: WindowFacts) -> Bool {
         // the emulator's small vertical menu is a "window" with an empty title
-        hasTitle(facts) && (facts.executablePath?.contains("qemu-system") ?? false)
+        hasTitle(facts) && isAndroidEmulator(facts)
+    }
+
+    /// Each focus change also opens a dialog of the device's size for a moment; only
+    /// the device window has a title.
+    private static func mustHaveIfAndroidEmulator(_ facts: WindowFacts) -> Bool {
+        !isAndroidEmulator(facts) || hasTitle(facts)
+    }
+
+    private static func isAndroidEmulator(_ facts: WindowFacts) -> Bool {
+        facts.executablePath?.contains("qemu-system") ?? false
     }
 
     private static func crossoverWindow(_ facts: WindowFacts) -> Bool {

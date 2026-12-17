@@ -32,6 +32,9 @@ public final class TrackedWindow: SwitcherWindow {
     public internal(set) var isFullscreen: Bool
     public internal(set) var isOnCurrentSpace = true
     public internal(set) var frame: CGRect?
+    /// Once the app made it main it stays a window: a slide show stops being main as
+    /// soon as another app comes forward, and must not leave the list then.
+    private var hasBeenMain = false
     /// Result of WindowEligibility.isActualWindow at the latest attribute refresh.
     public internal(set) var isActual: Bool
     /// True when this window is really an inactive tab of a native tab group;
@@ -65,7 +68,10 @@ public final class TrackedWindow: SwitcherWindow {
         isMinimized = attributes.isMinimized ?? false
         isFullscreen = attributes.isFullscreen ?? false
         frame = TrackedWindow.frame(from: attributes)
-        isActual = WindowEligibility.isActualWindow(app.windowFacts(from: attributes))
+        hasBeenMain = hasBeenMain || attributes.isMain == true
+        var facts = app.windowFacts(from: attributes)
+        facts.isMain = hasBeenMain
+        isActual = WindowEligibility.isActualWindow(facts)
         titleBarButtons = attributes.titleBarButtons ?? PictureInPictureDetector.TitleBarButtons()
     }
 
@@ -99,7 +105,10 @@ public final class TrackedWindow: SwitcherWindow {
         isMinimized = attributes.isMinimized ?? false
         isFullscreen = attributes.isFullscreen ?? false
         frame = TrackedWindow.frame(from: attributes)
-        isActual = WindowEligibility.isActualWindow(app.windowFacts(from: attributes))
+        hasBeenMain = hasBeenMain || attributes.isMain == true
+        var facts = app.windowFacts(from: attributes)
+        facts.isMain = hasBeenMain
+        isActual = WindowEligibility.isActualWindow(facts)
         // only creation events carry the title-bar buttons; a new answer re-opens the PiP verdict
         if let buttons = attributes.titleBarButtons, buttons != titleBarButtons {
             titleBarButtons = buttons

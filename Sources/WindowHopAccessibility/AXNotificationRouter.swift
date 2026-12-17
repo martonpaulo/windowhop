@@ -16,6 +16,7 @@ final class AXNotificationRouter: Sendable {
     static let windowAttributeKeys = [
         kAXTitleAttribute, kAXRoleAttribute, kAXSubroleAttribute, kAXSizeAttribute,
         kAXPositionAttribute, kAXFullscreenAttribute, kAXMinimizedAttribute, kAXDocumentAttribute,
+        kAXMainAttribute,
     ]
 
     /// Read only on main, inside the blocks this router queues there.
@@ -72,7 +73,8 @@ final class AXNotificationRouter: Sendable {
 
     /// Reads the window's attributes (and tab group, off the latency-critical path),
     /// then hands plain values to the store. Runs on the AX reads queue.
-    func routeWindowEvent(_ notification: String, _ element: AXUIElement, _ pid: pid_t) {
+    /// A window that just opened is read again while it has no size yet (`NewWindowRead`).
+    func routeWindowEvent(_ notification: String, _ element: AXUIElement, _ pid: pid_t, attempt: Int = 0) {
         // reading our own AX children would call AppKit layout from this thread
         let isOwnProcess = pid == ProcessInfo.processInfo.processIdentifier
         // The title-bar buttons' enabled states separate browser PiP from ordinary floating
@@ -83,7 +85,13 @@ final class AXNotificationRouter: Sendable {
         let keys =
             Self.windowAttributeKeys + (isOwnProcess ? [] : [kAXChildrenAttribute])
             + (isCreation ? buttonKeys : [])
-        guard var read = try? element.attributes(keys) else { return }
+        let answer = try? element.attributes(keys)
+        if isCreation, let delay = NewWindowRead.delay(afterAttempt: attempt, size: answer?.size) {
+            BackgroundWork.axReadsQueue.asyncAfter(deadline: .now() + delay) {
+                self.routeWindowEvent(notification, element, pid, attempt: attempt + 1)
+            }
+        }
+        guard var read = answer else { return }
         if isCreation {
             read.titleBarButtons = PictureInPictureDetector.TitleBarButtons(
                 close: Self.isEnabled(read.closeButton),

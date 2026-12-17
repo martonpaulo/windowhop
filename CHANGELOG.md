@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   second one could do nothing.
 - When macOS refuses the shortcut for a moment, for example around a lock or a sleep, WindowHop
   takes it again by itself. Before, the macOS switcher could stay in its place.
+- A window that its app closes and builds again, as some apps do, stays in the list and keeps its
+  place. Before, it could be missing until you used it.
+- A window that opens while its app is still busy appears in the list. Before, it could stay missing.
+- One app that does not answer no longer makes WindowHop wait once for each of its windows.
+- PowerPoint slide shows and the floating windows of Premiere Pro and recent After Effects and
+  Audition versions are listed. The Android emulator's empty dialog is not.
 - A minimized window you choose leaves the Dock first and then comes forward.
 
 ## [2.6.0] - 2026-12-17

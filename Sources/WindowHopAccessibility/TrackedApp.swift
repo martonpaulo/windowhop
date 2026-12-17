@@ -65,6 +65,7 @@ public final class TrackedApp {
             subrole: attributes.subrole,
             size: attributes.size,
             title: attributes.title,
+            isMain: attributes.isMain,
             bundleIdentifier: bundleIdentifier,
             localizedAppName: name,
             executablePath: executablePath)

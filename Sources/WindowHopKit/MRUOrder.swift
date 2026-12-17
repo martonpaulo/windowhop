@@ -1,5 +1,11 @@
 import Foundation
 
+/// Where a removed item was in an `MRUOrder`, and whether a focus event put it there.
+public struct MRUPlace: Equatable, Sendable {
+    let index: Int
+    let wasUsed: Bool
+}
+
 /// Most-recently-used ordering. Index 0 is the currently focused item;
 /// index 1 is the previously focused one (the switcher's initial selection).
 /// New items enter at the end and move to the front when focused,
@@ -41,11 +47,19 @@ public struct MRUOrder<ID: Hashable> {
         if let front = reading.front, ids.contains(front) { focused(front) }
     }
 
-    public mutating func remove(_ id: ID) {
-        used.remove(id)
-        if let index = ids.firstIndex(of: id) {
-            ids.remove(at: index)
-        }
+    /// Removes an item and returns the place it had, nil when it was unknown.
+    @discardableResult
+    public mutating func remove(_ id: ID) -> MRUPlace? {
+        guard let index = ids.firstIndex(of: id) else { return nil }
+        ids.remove(at: index)
+        return MRUPlace(index: index, wasUsed: used.remove(id) != nil)
+    }
+
+    /// Adds an unknown item where a removed one was.
+    public mutating func add(_ id: ID, at place: MRUPlace) {
+        guard !ids.contains(id) else { return }
+        ids.insert(id, at: min(place.index, ids.count))
+        if place.wasUsed { used.insert(id) }
     }
 
     public func contains(_ id: ID) -> Bool {

@@ -36,6 +36,13 @@ public final class WindowStore {
     /// The windows tracked when the session last became unavailable; nil while it is usable.
     private var windowsBeforeUnavailable: Set<UUID>?
 
+    /// Where a window that was rebuilt by its app finds its old turn.
+    private var vacated = VacatedPlaces<pid_t>()
+    /// The apps whose windows are being read again after one went away.
+    private var rediscovering: Set<pid_t> = []
+    /// How an app's windows are read again; a test counts the calls instead.
+    lazy var rediscover: (TrackedApp) -> Void = { [weak self] in self?.discoverWindows(of: $0.observer) }
+
     /// Owned by `AppDelegate`; tests and the debug harness build their own.
     public init(preferences: Preferences, evictPreview: @escaping (AnyHashable) -> Void) {
         self.preferences = preferences
@@ -118,8 +125,9 @@ public final class WindowStore {
         guard let app = apps[pid] else { return }
         app.stopObserving()
         apps[pid] = nil
+        rediscoveryEnded(pid: pid)
         let removed = windows.filter { $0.app === app }
-        removed.forEach(forget)
+        for window in removed { forget(window) }
         Log.windows.debug("remove: app \(pid, privacy: .public) quit, \(removed.count, privacy: .public) window(s)")
         if !removed.isEmpty {
             discardPreviews(of: removed)
@@ -168,8 +176,11 @@ public final class WindowStore {
         let element = app.axElement
         let pid = app.pid
         let router = router
-        BackgroundWork.axReadsQueue.async {
-            guard let elements = element.windowElements().listedWindows else { return }
+        BackgroundWork.axReadsQueue.async { [weak self] in
+            guard let elements = element.windowElements().listedWindows else {
+                DispatchQueue.main.async { [weak self] in self?.rediscoveryEnded(pid: pid) }
+                return
+            }
             for windowElement in elements {
                 router.routeWindowEvent(kAXWindowCreatedNotification, windowElement, pid)
             }
@@ -179,7 +190,23 @@ public final class WindowStore {
             {
                 router.routeWindowEvent(kAXFocusedWindowChangedNotification, focused, pid)
             }
+            // after the events above, which go through main in order
+            DispatchQueue.main.async { [weak self] in self?.rediscoveryEnded(pid: pid) }
         }
+    }
+
+    /// Reads an app's windows again after one went away: an app that rebuilds a
+    /// window can destroy the old one and never announce the new one.
+    private func findReplacement(for window: TrackedWindow, place: MRUPlace?) {
+        guard let app = window.app, apps[app.pid] === app else { return }
+        if let place { vacated.record(app: app.pid, frame: window.frame, place: place) }
+        guard rediscovering.insert(app.pid).inserted else { return }
+        rediscover(app)
+    }
+
+    func rediscoveryEnded(pid: pid_t) {
+        rediscovering.remove(pid)
+        vacated.clear(app: pid)
     }
 
     func windowEvent(
@@ -202,7 +229,11 @@ public final class WindowStore {
             guard WindowEligibility.isActualWindow(facts) || isFocusEvent else { return }
             window = TrackedWindow(ax: element, app: app, attributes: attributes, tabs: tabs)
             windowsById[window.stableId] = window
-            order.add(window.stableId)
+            if let place = vacated.take(app: pid, frame: window.frame) {
+                order.add(window.stableId, at: place)
+            } else {
+                order.add(window.stableId)
+            }
             app.observer.enqueueWindowSubscription(element)
         }
         let tabsBefore = (isTabbed: window.isTabbed, groupCount: window.tabGroupIds?.count)
@@ -239,9 +270,10 @@ public final class WindowStore {
     }
 
     /// Drops a window from the MRU order; callers own preview eviction and onChange.
-    private func forget(_ window: TrackedWindow) {
-        order.remove(window.stableId)
+    @discardableResult
+    private func forget(_ window: TrackedWindow) -> MRUPlace? {
         windowsById[window.stableId] = nil
+        return order.remove(window.stableId)
     }
 
     /// A `kAXUIElementDestroyed` notification. While the session cannot report windows
@@ -261,8 +293,9 @@ public final class WindowStore {
     private func removeWindow(_ element: AXUIElement, reason: StaticString) {
         guard let removed = windows.first(where: { $0.ax == element }) else { return }
         Log.windows.debug("remove: \(reason, privacy: .public) \(Self.traceId(removed), privacy: .public)")
-        forget(removed)
+        let place = forget(removed)
         discardPreviews(of: [removed])
+        findReplacement(for: removed, place: place)
         if let groupIds = removed.tabGroupIds {
             Log.windows.debug(
                 """
@@ -575,7 +608,8 @@ public final class WindowStore {
         }
         let readEpoch = session.epoch
         BackgroundWork.axReadsQueue.async { [weak self] in
-            let dead = elements.filter { !$0.isStillValid() }
+            let dead = WindowProbe.ask(elements, app: \.owner) { $0.isStillValid() }
+                .filter { !$0.answer }.map(\.window)
             guard !dead.isEmpty else { return }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
@@ -611,9 +645,11 @@ public final class WindowStore {
         let keys = AXNotificationRouter.windowAttributeKeys + [kAXChildrenAttribute]
         BackgroundWork.axReadsQueue.async { [weak self] in
             let start = CFAbsoluteTimeGetCurrent()
-            let reads = targets.compactMap { id, element -> (UUID, AXUIElement, AXAttributes, TabObservation)? in
-                guard let attributes = try? element.attributes(keys) else { return nil }
-                return (id, element, attributes, AXUIElement.tabObservation(fromWindow: attributes))
+            let reads = WindowProbe.ask(targets, app: \.1.owner) { _, element in
+                guard let attributes = try? element.attributes(keys) else {
+                    return WindowProbe.Reply<(AXAttributes, TabObservation)>.silent
+                }
+                return .answer((attributes, AXUIElement.tabObservation(fromWindow: attributes)))
             }
             let rereadMs = (CFAbsoluteTimeGetCurrent() - start) * 1000
             Log.windows.debug(
@@ -623,7 +659,7 @@ public final class WindowStore {
                 """)
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.started, !reads.isEmpty else { return }
-                for (id, element, attributes, tabs) in reads {
+                for ((id, element), (attributes, tabs)) in reads {
                     guard let window = self.windowsById[id], window.ax == element else { continue }
                     window.update(from: attributes, tabs: tabs)
                     // a session-open re-read is not focus evidence (#82 rule 2)

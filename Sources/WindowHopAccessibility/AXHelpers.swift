@@ -34,6 +34,7 @@ public struct AXAttributes: Sendable {
     /// The value of an element whose value is a number, such as a tab button
     /// (1 when selected); nil for any other value.
     public var number: Int?
+    public var isMain: Bool?
     public var isMinimized: Bool?
     public var isFullscreen: Bool?
     public var document: String?
@@ -117,6 +118,7 @@ extension AXUIElement {
             case kAXRoleAttribute: result.role = castSafely(value)
             case kAXSubroleAttribute: result.subrole = castSafely(value)
             case kAXValueAttribute: result.number = (value as? NSNumber)?.intValue
+            case kAXMainAttribute: result.isMain = castSafely(value)
             case kAXMinimizedAttribute: result.isMinimized = castSafely(value)
             case kAXFullscreenAttribute: result.isFullscreen = castSafely(value)
             case kAXDocumentAttribute: result.document = castSafely(value)
@@ -207,10 +209,18 @@ extension AXUIElement {
     /// to any attribute read. Busy apps answer .cannotComplete and count as
     /// alive. Concept ported from AltTab's missing-window checks on trigger
     /// (upstream 39070383); without CGWindowIDs this is the public-API version.
-    public func isStillValid() -> Bool {
+    func isStillValid() -> WindowProbe.Reply<Bool> {
         var value: CFTypeRef?
-        let result = AXUIElementCopyAttributeValue(self, kAXRoleAttribute as CFString, &value)
-        return result != .invalidUIElement
+        switch AXUIElementCopyAttributeValue(self, kAXRoleAttribute as CFString, &value) {
+        case .cannotComplete: return .silent
+        case let result: return .answer(result != .invalidUIElement)
+        }
+    }
+
+    /// The process this element belongs to.
+    var owner: pid_t? {
+        var pid: pid_t = 0
+        return AXUIElementGetPid(self, &pid) == .success ? pid : nil
     }
 
     public func setAttribute(_ key: String, _ value: Any) throws {

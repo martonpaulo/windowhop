@@ -190,3 +190,35 @@ struct WindowEligibilityTests {
         }
     }
 }
+
+/// Rules AltTab added after the base (f3fe535a, 609872b1, c5eaa7af).
+struct WindowEligibilityUpstreamTests {
+    private func facts(_ subrole: String, title: String? = "A title", main: Bool? = nil) -> WindowFacts {
+        WindowFacts(
+            role: "AXWindow", subrole: subrole, size: CGSize(width: 900, height: 700), title: title, isMain: main)
+    }
+
+    @Test(arguments: ["com.adobe.AfterEffects.application", "com.adobe.Audition", "com.adobe.PremierePro.26"])
+    func adobeFloatingWindowsAreWindowsInEveryVersion(_ bundleIdentifier: String) {
+        var window = facts("AXFloatingWindow")
+        window.bundleIdentifier = bundleIdentifier
+        #expect(WindowEligibility.isActualWindow(window))
+        window.bundleIdentifier = "com.example.other"
+        #expect(!WindowEligibility.isActualWindow(window))
+    }
+
+    @Test func aSlideShowIsAWindowBecauseItsAppMadeItMain() {
+        #expect(WindowEligibility.isActualWindow(facts("AXUnknown", main: true)))
+        #expect(!WindowEligibility.isActualWindow(facts("AXUnknown", main: false)))
+        #expect(!WindowEligibility.isActualWindow(facts("AXUnknown")))
+    }
+
+    @Test func theEmulatorsUntitledDialogIsNotAWindow() {
+        var device = facts("AXStandardWindow")
+        device.executablePath = "/opt/sdk/emulator/qemu/qemu-system-aarch64"
+        #expect(WindowEligibility.isActualWindow(device))
+        var overlay = facts("AXDialog", title: "")
+        overlay.executablePath = device.executablePath
+        #expect(!WindowEligibility.isActualWindow(overlay))
+    }
+}
