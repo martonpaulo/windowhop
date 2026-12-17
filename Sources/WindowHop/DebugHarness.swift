@@ -124,44 +124,31 @@ enum DebugHarness {
         exit(64)
     }
 
+    /// A picture that cannot be made ends the run with its name.
+    private static func stop(_ error: any Error) -> Never {
+        FileHandle.standardError.write(Data("--render-ui: \(error)\n".utf8))
+        exit(1)
+    }
+
     /// Renders the real switcher panel and Settings window to PNGs, in Light and
     /// Dark appearance, using in-process view rendering (no capture permission).
     private static func renderUI(to directory: String) {
+        do { try OffscreenPictures.useOwnSettings() } catch { stop(error) }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         useRepositoryAppIcon()
-        let outputURL = URL(fileURLWithPath: directory)
-        try? FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
-
-        // Offscreen panels have no screen, so they would otherwise rasterize at
-        // 1x and every published screenshot would be soft. Drawing into an
-        // explicitly oversized bitmap whose logical size stays in points makes
-        // AppKit render text, icons and strokes at this scale natively.
-        let renderScale: CGFloat = 3
+        let pictures: OffscreenPictures
+        do {
+            // 3x: a tile's small text and its icon stay readable when a picture is enlarged to check it
+            pictures = try OffscreenPictures(
+                folder: URL(fileURLWithPath: directory), names: pictureNames, scale: 3)
+        } catch { stop(error) }
 
         func write(_ view: NSView, _ name: String) {
-            let size = view.bounds.size
-            guard size.width > 0, size.height > 0,
-                let rep = NSBitmapImageRep(
-                    bitmapDataPlanes: nil,
-                    pixelsWide: Int((size.width * renderScale).rounded()),
-                    pixelsHigh: Int((size.height * renderScale).rounded()),
-                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
-                let context = NSGraphicsContext(bitmapImageRep: rep)
-            else { return }
-            rep.size = size
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = context
-            context.cgContext.scaleBy(x: renderScale, y: renderScale)
-            view.displayIgnoringOpacity(view.bounds, in: context)
-            NSGraphicsContext.restoreGraphicsState()
-            if let png = rep.representation(using: .png, properties: [:]) {
-                try? png.write(to: outputURL.appendingPathComponent("\(name).png"))
-                writeLine(
-                    "wrote \(name).png (\(rep.pixelsWide)x\(rep.pixelsHigh) px, "
-                        + "\(Int(size.width))x\(Int(size.height)) pt)")
-            }
+            do {
+                try pictures.draw(view, named: name)
+                writeLine("wrote \(name).png (\(Int(view.bounds.width))x\(Int(view.bounds.height)) pt)")
+            } catch { stop(error) }
         }
 
         // Each panel reads its own settings, so the preview renders and the
@@ -176,6 +163,7 @@ enum DebugHarness {
             if pending == 0 {
                 UserDefaults.standard.removePersistentDomain(forName: preferencesSuiteName)
                 UserDefaults.standard.removePersistentDomain(forName: previewSuiteName)
+                do { try pictures.finish() } catch { stop(error) }
                 exit(0)
             }
         }
@@ -331,19 +319,6 @@ enum DebugHarness {
                 }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: renderNextPane)
-        }
-        for (name, viewController) in [(String, NSViewController)]() {
-            let window = NSWindow(contentViewController: viewController)
-            window.appearance = NSAppearance(named: .aqua)
-            window.orderBack(nil)
-            pending += 1
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                if let contentView = window.contentView?.superview ?? window.contentView {
-                    write(contentView, "settings-\(name)")
-                }
-                window.orderOut(nil)
-                finishOne()
-            }
         }
         app.run()
     }

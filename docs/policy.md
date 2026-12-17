@@ -104,9 +104,9 @@ by name, so a line keeps its name.
     `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID`, and `SPARKLE_PRIVATE_KEY` in the GitHub
     secret store; the Sparkle EdDSA private key also lives in the login Keychain. No key
     material, certificate password, or signing log ever enters the repository.
-- Skills baseline revision: `6dc77516b3c46e9ea70961fd563dbffabc3f548c`
+- Skills baseline revision: `6a8b36b69955381df4c4c9a4a4caa91553106756`
 - Skills baseline applied: `2026-12-17`
-- Skills baseline divergence `documentation-standard` at `6dc77516b3c46e9ea70961fd563dbffabc3f548c`: not adopted; the rules stay in `docs/patterns.md` and the pages it names. The owner has not decided yet: [#207](https://github.com/martonpaulo/windowhop/issues/207) holds the question
+- Skills baseline divergence `documentation-standard` at `6a8b36b69955381df4c4c9a4a4caa91553106756`: not adopted; the rules stay in `docs/patterns.md` and the pages it names. The owner has not decided yet: [#207](https://github.com/martonpaulo/windowhop/issues/207) holds the question
 
 Treat these values as stable project decisions. Change an established identifier, license,
 visibility, branch policy, versioning model, localization strategy, landing-page contract, or

@@ -193,9 +193,10 @@ never reads or writes yours ([#205](https://github.com/martonpaulo/windowhop/iss
 - every Settings pane at the window's one size, Appearance also scrolled to its end, and Diagnostics also with no app and with 30 apps
   ([#157](https://github.com/martonpaulo/windowhop/issues/157)).
 
-Run `--render-ui` from the debug binary only, never from a packaged `WindowHop.app`: rendering the
-Settings panes stores the last one as the selected pane, and a packaged build shares the installed
-app's settings. `--demo-settings` shows those real settings on screen; no Settings picture is published.
+`Sources/WindowHop/OffscreenPictures.swift`, Workbench's shared copy
+([workbench#2960](https://github.com/martonpaulo/workbench/issues/2960)), draws the pictures and gives the run settings of its own, so
+`--render-ui` never reads or changes the installed app's, from a packaged build either. It fails when a
+picture is empty, or has no name in `DebugHarness+Pictures.swift`. No Settings picture is published.
 
 Development comparison captures should retain the previous design plus the selected
 borderless/near-borderless, separator, and focus-plate candidates under `artifacts/`.

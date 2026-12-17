@@ -1,54 +1,104 @@
-#!/bin/bash
-# Writes WindowHop's installer download total and GitHub star count into a staged
-# copy of the site: "Downloaded N times" in the download section, and the same two
-# numbers in one line under the hero's buttons, each a link opened in a new tab: the
-# download count to the releases page, the star count to the repository's home page.
+#!/usr/bin/env bash
+# Canonical download and star counts for the owner's product sites (#2960). Copy it unchanged to
+# scripts/render-download-count.sh in each repository whose site-source/site.json shows the counts;
+# bench-setup alignment reports a drifted copy.
 #
-#   scripts/render-download-count.sh <staged-site-dir>
+# Writes GitHub's numbers into a staged copy of the site, for the deploy workflow:
+#   index.html              "Downloaded N times" in the empty download-count element, and both numbers, each a
+#                           link, in the empty hero-stats element, the two elements site.mjs writes hidden
+#   stats.json              {"downloads": N, "stars": N}, a missing number left out
+#   readme/downloads.svg    the same numbers as pictures for the README, which can run no script and load
+#   readme/stars.svg        no font; each carries its own dark ground, so one file reads on both GitHub pages
+# So the numbers are plain text in the published HTML: no request at view time, and the same with JavaScript off.
 #
-# The deploy workflow copies site/ to a temporary directory and runs this on the
-# copy, so the number is plain text in the published HTML: the page makes no
-# request to show it and it reads the same with JavaScript off. Never point this
-# at site/ itself; the committed page keeps the element empty and hidden.
+# What it counts comes from product.downloadUrl in site-source/site.json,
+# https://github.com/OWNER/NAME/releases/latest/download/<App>-<version>.dmg: every release's <App>-<version>.dmg
+# and <App>-<version>-Installer.zip, the files a person downloads to install. <App>-<version>.zip, Sparkle's
+# update archive, is not counted: an update is an existing install. --installers names another pattern.
+# The pictures' colors come from theme.look in the same file: the ground is the light text color, the icon the
+# first screen's button (white when that is the ground), the number white, the noun the dark page's muted text.
 #
-# Counted: every release's WindowHop-<version>.dmg and WindowHop-<version>-Installer.zip,
-# the two things a person downloads to install. Not counted: WindowHop-<version>.zip,
-# the Sparkle update archive, because an in-place update is an existing install
-# (docs/product.md), and checksums.txt.
-#
-# Any failure to get a number (no gh, no token, API error, a total of zero) leaves
-# that number out, and an element with no number stays hidden; the script exits 0
-# either way: a missing count must never block a deploy.
-#
-# The page shows a count only from its threshold, the one rule every site of the
-# owner follows (Workbench's landing-page standard): stars from 10, downloads from
-# 100. A count below it is left out of the page; with both below, the hero line
-# stays hidden. stats.json keeps both numbers, and the README shows two pictures of them.
+# Any failure to get a number (no gh, no token, an API error, a total of zero) leaves that number out, and the
+# script exits 0: a missing count never blocks a deploy. A page shows a count only from its threshold, as
+# landing-pages.md says: stars from 10, downloads from 100. A README picture left out is an empty one, because
+# the README links to it either way. Writes only into the staged copy, and refuses the tracked site/ itself.
 set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/lib/cli.sh"
+cd "$(dirname "$0")/.."
 
-site_dir=${1:?usage: render-download-count.sh <staged-site-dir>}
+usage() {
+  cat <<'USAGE'
+usage: scripts/render-download-count.sh --site <staged-dir> [--record <site.json>] [--installers <regex>]
+  --site <staged-dir>     a staged copy of site/ to write the counts into
+  --record <site.json>    the product's record (default site-source/site.json)
+  --installers <regex>    the release files to count, a jq regular expression (default: the record's
+                          <App>-<version>.dmg and <App>-<version>-Installer.zip)
+  --help                  show this help
+USAGE
+}
+
+site_dir=''
+record=site-source/site.json
+installers=''
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --site) need_value "$@"; site_dir=$2; shift 2 ;;
+    --record) need_value "$@"; record=$2; shift 2 ;;
+    --installers) need_value "$@"; installers=$2; shift 2 ;;
+    --help) usage; exit 0 ;;
+    *) fail_usage "unknown option $1" ;;
+  esac
+done
+[[ -n $site_dir ]] || fail_usage '--site is required'
+[[ -f $site_dir/index.html ]] || die "no index.html in $site_dir"
+site_dir=$(cd "$site_dir" && pwd -P)
+[[ ! $site_dir -ef site ]] || fail_usage 'write into a staged copy of site/, never site/ itself'
+[[ -f $record ]] || die "$record not found; the repository, the file names and the colors come from it"
+
+GITHUB=https://github.com
+# The pictures' colors when the record has no look: GitHub's own dark ground, white, and its gray on dark.
+NEUTRAL_GROUND=#1f2328 WHITE=#ffffff NEUTRAL_SOFT=#d1d9e0
+# One line each: the repository, the installers' pattern, and the pictures' four colors.
+fields=$(python3 - "$record" "$GITHUB" "$NEUTRAL_GROUND" "$WHITE" "$NEUTRAL_SOFT" <<'PY'
+import json
+import re
+import sys
+
+record, github, neutral_ground, white, neutral_soft = sys.argv[1:]
+with open(record, encoding="utf-8") as handle:
+    site = json.load(handle)
+url = site.get("product", {}).get("downloadUrl") or ""
+found = re.fullmatch(re.escape(github) + r"/([\w.-]+/[\w.-]+)/releases/latest/download/(.+)-[0-9][0-9.]*\.dmg", url)
+repository = found or re.match(re.escape(github) + r"/([\w.-]+/[\w.-]+)/releases/", url)
+if not repository:
+    sys.exit("error: %s: product.downloadUrl is not a GitHub release" % record)
+print(repository.group(1))
+# Bracketed, never a backslash, so the pattern needs no escaping in jq.
+print("^%s-[0-9.]+(-Installer[.]zip|[.]dmg)$" % re.sub(r"([.+*?()\[\]{}^$|])", r"[\1]", found.group(2)) if found else "")
+look = site.get("theme", {}).get("look", {}).get("palette", {})
+light, dark = look.get("light", {}), look.get("dark", {})
+first = {**light, **light.get("hero", {})}
+ground, icon = light.get("text", neutral_ground), first.get("button", white)
+colors = [ground, icon if icon.lower() != ground.lower() else white, white, dark.get("muted", neutral_soft)]
+for color in colors:
+    if not re.fullmatch(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?", color):
+        sys.exit("error: %s: %s is not a hex color" % (record, color))
+    print(color)
+PY
+)
+{ read -r repo; read -r pattern; read -r PICTURE_GROUND; read -r PICTURE_LIGHT; read -r PICTURE_INK; read -r PICTURE_SOFT; } <<<"$fields"
+installers=${installers:-$pattern}
+[[ -n $installers ]] || fail_usage "$record names no <App>-<version>.dmg; pass --installers"
+
 page="$site_dir/index.html"
 placeholder='<p class="download-count" id="download-count" hidden></p>'
-repo=${WINDOWHOP_REPOSITORY:-martonpaulo/windowhop}
-repo_url="https://github.com/$repo"
+stats_placeholder='<p class="hero-stats" id="hero-stats" hidden></p>'
+repo_url="$GITHUB/$repo"
 STARS_SHOWN_FROM=10
 DOWNLOADS_SHOWN_FROM=100
-# The README pictures: the site's night ground, its light, and two inks on them.
 SVG_NS="http://www.w3.org/2000/svg"
-PICTURE_GROUND=#14203f PICTURE_LIGHT=#ffd54a PICTURE_INK=#fff PICTURE_SOFT=#b9c8f2
 PICTURE_MIN_WIDTH=172
-
-test -f "$page" || { echo "no index.html in $site_dir" >&2; exit 1; }
-grep -Fq "$placeholder" "$page" || {
-  echo "$page has no empty download-count element to fill" >&2
-  exit 1
-}
-
-stats_placeholder='<p class="hero-stats" id="hero-stats" hidden></p>'
-grep -Fq "$stats_placeholder" "$page" || {
-  echo "$page has no empty hero-stats element to fill" >&2
-  exit 1
-}
+grep -Fq -e "$placeholder" -e "$stats_placeholder" "$page" || die "$page has no empty download-count or hero-stats element to fill"
 
 # A literal substring replace: awk's index() takes no pattern, and bash's own
 # ${var/old/new} treats quotes in the replacement differently across versions.
@@ -74,7 +124,7 @@ group() {
 downloads() {
   local counts count total=0
   counts=$(gh api --paginate "repos/$repo/releases" \
-    --jq '.[].assets[] | select(.name | test("^WindowHop-[0-9.]+(-Installer\\.zip|\\.dmg)$")) | .download_count') \
+    --jq ".[].assets[] | select(.name | test($(python3 -c 'import json, sys; print(json.dumps(sys.argv[1]))' "$installers"))) | .download_count") \
     || { echo "download count omitted: GitHub API request failed" >&2; return 0; }
   while IFS= read -r count; do
     [ -n "$count" ] || continue
@@ -95,31 +145,34 @@ stars() {
   echo "$count"
 }
 
-command -v gh >/dev/null 2>&1 || { echo "counts omitted: gh is not installed"; exit 0; }
-total=$(downloads)
-star_count=$(stars)
+total=''
+star_count=''
+if command -v gh >/dev/null 2>&1; then
+  total=$(downloads)
+  star_count=$(stars)
+else
+  echo "counts omitted: gh is not installed" >&2
+fi
 
 parts=()
 if [ -n "$total" ] && [ "$total" -lt "$DOWNLOADS_SHOWN_FROM" ]; then
-  echo "download count $total not shown: under $DOWNLOADS_SHOWN_FROM"
+  echo "download count $total not shown: under $DOWNLOADS_SHOWN_FROM" >&2
 elif [ -n "$total" ]; then
   grouped=$(group "$total")
   if [ "$total" -eq 1 ]; then noun="time"; else noun="times"; fi
   replace "$placeholder" "<p class=\"download-count\" id=\"download-count\">Downloaded $grouped $noun</p>"
   if [ "$total" -eq 1 ]; then noun="download"; else noun="downloads"; fi
   parts+=("<a target=\"_blank\" href=\"$repo_url/releases\" rel=\"noopener\">$grouped $noun</a>")
-  echo "download count: $grouped"
+  echo "download count: $grouped" >&2
 fi
 if [ -n "$star_count" ] && [ "$star_count" -lt "$STARS_SHOWN_FROM" ]; then
-  echo "star count $star_count not shown: under $STARS_SHOWN_FROM"
+  echo "star count $star_count not shown: under $STARS_SHOWN_FROM" >&2
 elif [ -n "$star_count" ]; then
   grouped=$(group "$star_count")
   if [ "$star_count" -eq 1 ]; then noun="star"; else noun="stars"; fi
   parts+=("<a target=\"_blank\" href=\"$repo_url\" rel=\"noopener\">★ $grouped $noun</a>")
-  echo "star count: $grouped"
+  echo "star count: $grouped" >&2
 fi
-# The same two numbers as JSON. The downloads are the installers only, which GitHub's
-# own total is not (it also counts Sparkle's update archives). A missing number is left out.
 {
   printf '{'
   [ -n "$total" ] && printf '"downloads": %s' "$total"
@@ -128,10 +181,6 @@ fi
   printf '}\n'
 } > "$site_dir/stats.json"
 
-# The same two numbers as pictures, for the README, which can run no script and load
-# no font: /readme/downloads.svg and /readme/stars.svg. They carry their own dark
-# ground, so one file reads on GitHub's light and dark pages. A count that the page
-# leaves out gives an empty picture, because the README links to it either way.
 #   picture FILE COUNT SHOWN_FROM NOUN ICON_PATH
 picture() {
   local file="$site_dir/readme/$1" count=$2 from=$3 noun=$4 icon=$5 number

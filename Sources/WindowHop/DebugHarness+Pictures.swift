@@ -1,0 +1,35 @@
+/// Every picture `--render-ui` makes. A new one fails the run until it has its name here, and a name that no
+/// longer gets a picture fails it too (OffscreenPictures.swift, Workbench's shared copy).
+extension DebugHarness {
+    static let pictureNames = [
+        "settings-about", "settings-about-dark", "settings-appearance", "settings-appearance-dark",
+        "settings-appearance-large", "settings-appearance-large-dark", "settings-appearance-list",
+        "settings-appearance-list-dark", "settings-appearance-previews", "settings-appearance-previews-dark",
+        "settings-appearance-previews-end", "settings-appearance-previews-end-dark",
+        "settings-appearance-previews-large", "settings-appearance-previews-large-dark",
+        "settings-appearance-previews-small", "settings-appearance-previews-small-dark", "settings-appearance-small",
+        "settings-appearance-small-dark", "settings-diagnostics", "settings-diagnostics-dark",
+        "settings-diagnostics-empty", "settings-diagnostics-empty-dark", "settings-diagnostics-many",
+        "settings-diagnostics-many-dark", "settings-general", "settings-general-dark", "settings-shortcuts",
+        "settings-shortcuts-dark", "settings-switcher", "settings-switcher-dark", "switcher-dark",
+        "switcher-expanded-center-dark", "switcher-expanded-center-light", "switcher-expanded-dark",
+        "switcher-expanded-light", "switcher-icons-128-dark", "switcher-icons-128-light", "switcher-icons-48-dark",
+        "switcher-icons-48-light", "switcher-light", "switcher-list-dark", "switcher-list-light",
+        "switcher-list-overflow-dark", "switcher-list-overflow-light", "switcher-list-padding-40-dark",
+        "switcher-list-padding-40-light", "switcher-list-padding-8-dark", "switcher-list-padding-8-light",
+        "switcher-list-titles-dark", "switcher-list-titles-light", "switcher-overflow", "switcher-padding-40-dark",
+        "switcher-padding-40-light", "switcher-padding-8-dark", "switcher-padding-8-light",
+        "switcher-permission-blocked-dark", "switcher-permission-blocked-light", "switcher-previews-128-dark",
+        "switcher-previews-128-light", "switcher-previews-360-dark", "switcher-previews-360-light",
+        "switcher-previews-badge-32-dark", "switcher-previews-badge-32-light", "switcher-previews-badge-64-dark",
+        "switcher-previews-badge-64-light", "switcher-previews-badge-center-128-dark",
+        "switcher-previews-badge-center-128-light", "switcher-previews-badge-center-188-dark",
+        "switcher-previews-badge-center-188-light", "switcher-previews-badge-center-360-dark",
+        "switcher-previews-badge-center-360-light", "switcher-previews-dark", "switcher-previews-fit-dark",
+        "switcher-previews-fit-light", "switcher-previews-fit-light-128", "switcher-previews-fit-light-360",
+        "switcher-previews-light", "switcher-titles-end-dark", "switcher-titles-end-light",
+        "switcher-titles-middle-128-dark", "switcher-titles-middle-128-light", "switcher-titles-middle-360-dark",
+        "switcher-titles-middle-360-light", "switcher-titles-middle-dark", "switcher-titles-middle-light",
+        "switcher-titles-start-dark", "switcher-titles-start-light",
+    ]
+}

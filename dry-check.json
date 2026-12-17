@@ -8,6 +8,7 @@
    "scripts/sleep_guard.py",
    "scripts/text_check.py",
    "scripts/croqui_check.py",
+   "Sources/WindowHop/OffscreenPictures.swift",
    "scripts/skd/**"
   ],
   "counts": {
@@ -21,7 +22,7 @@
     "number": 8
    },
    "Sources/WindowHop/DebugHarness.swift": {
-    "number": 66,
+    "number": 64,
     "repeated": 1
    },
    "Sources/WindowHop/UpdaterE2EHarness.swift": {
@@ -120,9 +121,6 @@
     "number": 38,
     "repeated": 1
    },
-   "scripts/render-download-count.sh": {
-    "url": 1
-   },
    "scripts/render-installer-icon.swift": {
     "colour": 8,
     "number": 40,
@@ -205,6 +203,12 @@
     "duration": {
      "count": 2,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#152)"
+    }
+   },
+   "scripts/render-download-count.sh": {
+    "repeated": {
+     "count": 1,
+     "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#143)"
     }
    }
   }

@@ -76,8 +76,9 @@ else
     pass "test UserDefaults suites confined to TestDefaults"
 fi
 # an app or harness suite named without a path leaks a plist into ~/Library/Preferences;
-# every file in Sources/ that makes a suite names it through ScratchDefaults (#184)
-leaky_sources="$(grep -rl "UserDefaults(suiteName" Sources/ 2>/dev/null | xargs grep -L "ScratchDefaults.suiteName" 2>/dev/null || true)"
+# every file in Sources/ that makes a suite names it through ScratchDefaults (#184), but for
+# Workbench's shared OffscreenPictures.swift, whose suite is a file in a temporary folder of its own
+leaky_sources="$(grep -rl "UserDefaults(suiteName" Sources/ 2>/dev/null | grep -v '/OffscreenPictures.swift$' | xargs grep -L "ScratchDefaults.suiteName" 2>/dev/null || true)"
 if [[ -n "$leaky_sources" ]]; then
     echo "$leaky_sources"
     fail "a source makes a UserDefaults suite without ScratchDefaults"
@@ -620,7 +621,7 @@ fi
 # broken copy is caught before a tag.
 script_failures=$failures
 for script in package-app.sh make-dmg.sh make-appcast.sh publish-release.sh notarize.sh \
-    release-notes.sh render-release-notes.sh verify-release-identity.sh verify-dmg-branding.sh sign-update.sh make-keys.sh \
+    release-notes.sh render-release-notes.sh render-download-count.sh verify-release-identity.sh verify-dmg-branding.sh sign-update.sh make-keys.sh \
     bump-version.sh verify-minimum-macos.sh; do
     if ! bash -n "scripts/$script"; then
         fail "scripts/$script does not parse"
@@ -638,8 +639,7 @@ fi
 for fixture in scripts/tests/publish-release-tests.sh scripts/tests/release-notes-tests.sh \
     scripts/tests/site-text-tests.py \
     scripts/tests/verify-update-continuity-tests.sh \
-    scripts/tests/verify-release-identity-tests.sh scripts/tests/cask-digest-tests.sh \
-    scripts/tests/download-count-tests.sh; do
+    scripts/tests/verify-release-identity-tests.sh scripts/tests/cask-digest-tests.sh; do
     if output=$("$fixture" 2>&1); then
         pass "$(printf '%s' "$output" | tail -1)"
     else

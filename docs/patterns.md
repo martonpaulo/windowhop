@@ -47,7 +47,7 @@ log stream --level debug --process WindowHop   # unified-log debug messages (Log
 ```
 
 The release scripts, `scripts/validate-site.sh`, `scripts/render-release-notes.sh`,
-`scripts/social-card.sh` and both `scripts/lib/capture*` files are byte-identical copies of Workbench's `bench-release` assets:
+`scripts/render-download-count.sh`, `scripts/social-card.sh` and both `scripts/lib/capture*` files are byte-identical copies of Workbench's `bench-release` assets:
 never edit them here; change the callers, or change them upstream and copy again.
 
 Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunning.

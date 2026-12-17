@@ -167,7 +167,9 @@ archives are excluded because an update is an existing install (`docs/product.md
 `checksums.txt`. The number is public release data; nothing is collected from visitors.
 
 The committed page keeps both elements (`#download-count`, `#hero-stats`) empty and
-`hidden`. At deploy time `scripts/render-download-count.sh` fills a staged copy of `site/`
+`hidden`. At deploy time `scripts/render-download-count.sh`, Workbench's shared copy
+([workbench#2960](https://github.com/martonpaulo/workbench/issues/2960)), reads the repository, the installer's name and the pictures' colors from
+`site-source/site.json` and fills a staged copy of `site/`
 (never `site/` itself) from the GitHub API, so the published HTML carries the numbers as
 text: no request at view time, and it reads the same with JavaScript off. When the API fails,
 or reports zero, the script leaves that number out (an element with no number stays hidden)
