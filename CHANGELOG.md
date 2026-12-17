@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Two quick switches in a row return to the window you started from. Before, the second one could pick
+  the same window again while its app was still coming forward.
+- Tab right after Escape opens the switcher again, also on a busy Mac, and a key held after it ended the
+  switcher is not typed into the app in front.
+- When macOS reports for a moment that the Accessibility permission is gone, WindowHop waits for a second
+  answer before it opens the setup window.
 - A window with the same name as a tab of another window of that app is listed. Before, it was hidden
   as if it were that tab.
 - A window title with a line break is shown on one line, so the tile has room for more of it.

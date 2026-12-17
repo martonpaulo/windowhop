@@ -186,6 +186,8 @@ extension SwitcherController: SwitcherSessionHost {
 
     var frontmostProcessID: pid_t? { NSWorkspace.shared.frontmostApplication?.processIdentifier }
 
+    func processID(of entry: SwitcherItem) -> pid_t? { entry.window?.appProcessID }
+
     func readTabs(
         of entries: [SwitcherItem], completion: @escaping @MainActor ([SwitcherItem], Int) -> Void
     ) {
@@ -324,6 +326,8 @@ extension SwitcherController: SwitcherSessionHost {
     func isPressed(_ modifier: CGEventFlags) -> Bool {
         NSEvent.modifierFlags.contains(nsModifier(of: modifier))
     }
+
+    var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
     func schedule(
         after delay: TimeInterval, repeats: Bool, _ action: @escaping @MainActor () -> Void

@@ -24,6 +24,16 @@ public enum SwitcherInputEvent: Equatable, Sendable {
     /// own assignment on main, so a reconciliation between the tap's decision
     /// and main can never activate the wrong window.
     case windowShortcut(keyCode: Int64)
+
+    /// The keys that always end an open session. The tap ends it with them at once,
+    /// as with the release: a Tab pressed right after Escape, while main is busy,
+    /// starts a new session and is not lost as a step of the old one (#177).
+    var endsTheSession: Bool {
+        switch self {
+        case .escape, .returnKey, .spaceKey, .openSettings: true
+        default: false
+        }
+    }
 }
 
 /// What the tap callback is allowed to consume right now. Kept in a tiny
@@ -90,8 +100,8 @@ public struct EventTapInterceptionState: Sendable {
     /// session when the next one has started here; what it then says about the old
     /// one must not touch the new one.
     private var unheardSessions = 0
-    /// True from the release that ended a held session until main ends it too.
-    private var heldSessionWasReleased = false
+    /// True from the key that ended a session here until main ends it too.
+    private var sessionEndedHere = false
 
     /// The letter keys the shown tiles carry (#139). Main sets it when the panel
     /// is revealed and on each reconciliation; it is empty before the reveal,
@@ -127,7 +137,7 @@ public struct EventTapInterceptionState: Sendable {
         sessionKind = .allWindows
         windowShortcutKeyCodes.removeAll()
         unheardSessions = 0
-        heldSessionWasReleased = false
+        sessionEndedHere = false
     }
 
     /// Main has received the event that started a session.
@@ -138,7 +148,7 @@ public struct EventTapInterceptionState: Sendable {
     /// Main shows the session it heard of last. A session that was released, or
     /// replaced by a newer one, meanwhile keeps the mode it has here.
     public mutating func sessionOpened(_ newMode: TapMode) {
-        guard unheardSessions == 0, !heldSessionWasReleased else { return }
+        guard unheardSessions == 0, !sessionEndedHere else { return }
         mode = newMode
     }
 
@@ -146,7 +156,7 @@ public struct EventTapInterceptionState: Sendable {
     /// WindowHop still intercepts at all.
     public mutating func sessionEnded(isEnabled: Bool) {
         guard !isEnabled || unheardSessions == 0 else { return }
-        heldSessionWasReleased = false
+        sessionEndedHere = false
         windowShortcutKeyCodes.removeAll()
         mode = isEnabled ? .watching : .off
     }
@@ -164,7 +174,7 @@ public struct EventTapInterceptionState: Sendable {
             // ended here at once: a press that arrives before main has ended the
             // session starts a new one, and was lost as a step of the old one
             mode = .watching
-            heldSessionWasReleased = true
+            sessionEndedHere = true
             return EventTapDecision(disposition: .pass, input: .modifierReleased)
         }
 
@@ -174,8 +184,10 @@ public struct EventTapInterceptionState: Sendable {
         // disabled (timeout, user input, sleep) heals at the next press of that key,
         // without a timer and without a reset that would leak a held session's Tab
         // release after the re-enable.
-        if type == .keyDown {
-            suppressedKeyUps.remove(keyCode)
+        if type == .keyDown, suppressedKeyUps.remove(keyCode) != nil, isRepeat, mode == .watching {
+            // the key that ended the session is still held: no app gets the rest of it
+            suppressedKeyUps.insert(keyCode)
+            return .consume
         }
 
         // Consume the matching release even when the controller moved back to
@@ -240,6 +252,10 @@ public struct EventTapInterceptionState: Sendable {
             }
             if type == .keyDown {
                 suppressedKeyUps.insert(keyCode)
+                if input.endsTheSession {
+                    mode = .watching
+                    sessionEndedHere = true
+                }
                 return EventTapDecision(disposition: .consume, input: input)
             }
             return type == .keyUp ? .consume : .pass
@@ -251,7 +267,7 @@ public struct EventTapInterceptionState: Sendable {
     ) {
         mode = newMode
         unheardSessions += 1
-        heldSessionWasReleased = false
+        sessionEndedHere = false
         sessionKind = kind
         openedHoldModifier = modifier
         // a new session never inherits the previous one's letters

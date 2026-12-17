@@ -97,6 +97,50 @@ extension SharedAppState {
             #expect(!host.calls.contains("activate B"))
         }
 
+        // MARK: Two quick switches (#177)
+
+        private func quickTap(after time: TimeInterval) {
+            host.now += time
+            session.handle(.trigger(backward: false))
+            session.handle(.modifierReleased)
+        }
+
+        @Test func twoQuickTapsReturnToTheFirstWindow() {
+            quickTap(after: 0)
+            quickTap(after: 0.05)
+            #expect(host.calls.filter { $0.hasPrefix("activate") } == ["activate B", "activate A"])
+        }
+
+        @Test func aTapAlsoReturnsWhileTheAppIsInFrontAndItsWindowIsNotReported() {
+            host.processes = ["B": 8]
+            quickTap(after: 0)
+            host.frontmostProcessID = 8
+            quickTap(after: 0.5)
+            #expect(host.calls.last == "activate A")
+        }
+
+        @Test func aSwitchThatMacOSRefusedCanBeRepeated() {
+            host.processes = ["B": 8]
+            quickTap(after: 0)
+            quickTap(after: 0.5)
+            #expect(host.calls.last == "activate B")
+        }
+
+        @Test func aWindowThatCameInFrontMeanwhileIsTheOrigin() {
+            quickTap(after: 0)
+            host.windows = ["C", "A", "B"]
+            quickTap(after: 0.05)
+            #expect(host.calls.last == "activate A")
+        }
+
+        @Test func theCurrentAppListFollowsASwitchOnItsWay() {
+            host.processes = ["B": 8]
+            quickTap(after: 0)
+            host.now += 0.05
+            session.handle(.triggerCurrentApp(backward: false))
+            #expect(host.scopes.last == .application(pid: 8))
+        }
+
         // MARK: Changes while open
 
         @Test func aNewWindowJoinsAtTheEndAndNothingMoves() {

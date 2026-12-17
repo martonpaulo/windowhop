@@ -59,11 +59,14 @@ final class FakeHost: SwitcherSessionHost {
     var offList: Set<String> = []
     var frontmostProcessID: pid_t? = 7
     var modifierIsDown = true
+    var now: TimeInterval = 100
+    var processes: [String: pid_t] = [:]
     var columns = 4
     /// What the person does while the close question is open.
     var whileAsking: () -> Void = {}
     private(set) var calls: [String] = []
     private(set) var shown: [String] = []
+    private(set) var scopes: [SwitcherScope] = []
     private(set) var watchesClicks = false
     private(set) var timers: [FakeTimer] = []
     private var pending: [@MainActor @Sendable () -> Void] = []
@@ -87,11 +90,13 @@ final class FakeHost: SwitcherSessionHost {
     }
 
     func entries(in scope: SwitcherScope, correctsOrder: Bool) -> [FakeEntry] {
-        windows.filter { !offList.contains($0) }.map(FakeEntry.init)
+        scopes.append(scope)
+        return windows.filter { !offList.contains($0) }.map(FakeEntry.init)
     }
     func isTracked(_ entry: FakeEntry) -> Bool { windows.contains(String(entry.name.prefix(1))) }
     func survivesLocationRefresh(_ entry: FakeEntry) -> Bool { offList.contains(entry.name) }
     func checkWindows(of entries: [FakeEntry], readsTabGroups: Bool) {}
+    func processID(of entry: FakeEntry) -> pid_t? { processes[entry.name] }
     func readTabs(of entries: [FakeEntry], completion: @escaping @MainActor ([FakeEntry], Int) -> Void) {
         tabs = completion
     }

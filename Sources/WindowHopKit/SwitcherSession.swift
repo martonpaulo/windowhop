@@ -30,6 +30,8 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
     /// The letters of the revealed session (#139); nil before the reveal.
     private var windowShortcuts: WindowShortcutSession<AnyHashable>?
     private var isEnabled = false
+    /// The latest switch to a window, for a press that follows it closely.
+    private var pendingSwitch: PendingSwitch<AnyHashable>?
     /// True while the tabs of the app in front are being read (#192), so a repeated
     /// press starts one read only.
     private var isReadingAppTabs = false
@@ -120,7 +122,7 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
         in scope: SwitcherScope, _ open: (inout SwitcherState, Int) -> SwitcherState.Command
     ) {
         // a trigger during a session is a step; it keeps the list
-        if !state.isActive { entries = host.entries(in: scope, correctsOrder: true) }
+        if !state.isActive { entries = landed(host.entries(in: scope, correctsOrder: true)) }
         perform(open(&state, entries.count))
         host.trace("session start: \(entries.count) entries, phase \(state.phase)")
         // the keys were taken at once; nothing to show after all
@@ -128,6 +130,19 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
             entries = []
             host.keys.sessionEnded(isEnabled: isEnabled)
         }
+    }
+
+    private var switchOnItsWay: PendingSwitch<AnyHashable>? {
+        guard let pendingSwitch,
+            pendingSwitch.isOnItsWay(frontmostProcess: host.frontmostProcessID, now: host.now)
+        else { return nil }
+        return pendingSwitch
+    }
+
+    private func landed(_ entries: [Entry]) -> [Entry] {
+        guard let switchOnItsWay else { return entries }
+        let byID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return switchOnItsWay.landed(in: entries.map(\.id)).compactMap { byID[$0] }
     }
 
     /// Opens a held session of the frontmost app's windows (#138), or steps an open
@@ -138,7 +153,8 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
             perform(state.step(backward: backward))
             return
         }
-        guard let pid = host.frontmostProcessID else {
+        // right after a switch its app is the current one, also before macOS shows it
+        guard let pid = switchOnItsWay?.targetProcess ?? host.frontmostProcessID else {
             host.keys.sessionEnded(isEnabled: isEnabled)
             return
         }
@@ -195,7 +211,13 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
         case .activate(let index):
             let chosen = entry(at: index).flatMap { host.isTracked($0) ? $0 : nil }
             release()
-            if let chosen { host.activate(chosen) }
+            if let chosen {
+                pendingSwitch = entries.first.map {
+                    PendingSwitch(
+                        origin: $0.id, target: chosen.id, targetProcess: host.processID(of: chosen), time: host.now)
+                }
+                host.activate(chosen)
+            }
         case .cancel:
             release()
         case .requestClose(let index):

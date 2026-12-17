@@ -41,21 +41,23 @@ struct AppTabsInterceptionTests {
 
     @Test func theOpenListOwnsItsKeysWithAndWithoutItsModifiers() {
         for flags in [CGEventFlags(), Self.flags] {
-            var state = watching()
-            let didBegin = state.beginAppTabsSession()
+            var opened = watching()
+            let didBegin = opened.beginAppTabsSession()
             #expect(didBegin)
-            #expect(state.mode == .sessionSticky)
+            #expect(opened.mode == .sessionSticky)
             for (keyCode, input) in [
                 (KeyCode.escape, SwitcherInputEvent.escape), (KeyCode.returnKey, .returnKey),
                 (KeyCode.space, .spaceKey), (KeyCode.downArrow, .arrow(.down)),
                 (KeyCode.grave, .step(backward: true, isRepeat: false)),
             ] {
+                // each key on its own: the first three end the session
+                var state = opened
                 #expect(
                     state.decide(type: .keyDown, keyCode: keyCode, flags: flags)
                         == EventTapDecision(disposition: .consume, input: input))
             }
             // a second press of the button neither closes nor reopens the list
-            #expect(state.decide(type: .keyDown, keyCode: Self.keyT, flags: Self.flags) == .consume)
+            #expect(opened.decide(type: .keyDown, keyCode: Self.keyT, flags: Self.flags) == .consume)
         }
     }
 

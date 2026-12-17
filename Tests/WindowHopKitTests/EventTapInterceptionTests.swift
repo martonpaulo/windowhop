@@ -340,7 +340,9 @@ struct EventTapInterceptionTests {
                         #expect(up == .pass, "\(label)")
                     }
                     #expect(state.suppressedKeyUps.isEmpty, "\(label)")
-                    #expect(state.mode == session.mode, "\(label): the session stays open")
+                    // these four end it in the tap at once (#177), every other key keeps it open
+                    let ends = down.input != nil && ["Escape", "Return", "Enter", "Space"].contains(key.name)
+                    #expect(state.mode == (ends ? .watching : session.mode), "\(label): the session's state")
                 }
                 var state = session.state()
                 #expect(
@@ -737,5 +739,42 @@ struct EventTapRapidPressTests {
         _ = press(&state)
         state.sessionEnded(isEnabled: false)
         #expect(state.mode == .off)
+    }
+
+    // MARK: - A key that ends the session (#177)
+
+    /// Main is busy, so the tap decides about Escape and the next Tab on its own.
+    @Test(arguments: [KeyCode.escape, KeyCode.returnKey])
+    func aPressRightAfterTheEndStartsANewSession(_ ending: Int64) {
+        var state = EventTapInterceptionState(mode: .watching)
+        #expect(press(&state) == .trigger(backward: false))
+        _ = state.decide(type: .keyDown, keyCode: ending, flags: .maskCommand)
+        #expect(press(&state) == .trigger(backward: false))
+        // main gets to the first session only now
+        state.sessionWasHeard()
+        state.sessionOpened(.sessionHeld)
+        state.sessionEnded(isEnabled: true)
+        #expect(state.mode == .sessionHeld)
+        #expect(release(&state) == .modifierReleased)
+    }
+
+    /// The key is still held after it ended the session: the app in front gets none of it.
+    @Test func theRestOfAHeldKeyStaysWithWindowHop() {
+        var state = EventTapInterceptionState(mode: .watching)
+        _ = press(&state)
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.returnKey, flags: .maskCommand)
+        #expect(state.decide(type: .keyDown, keyCode: KeyCode.returnKey, flags: [], isRepeat: true) == .consume)
+        #expect(state.decide(type: .keyUp, keyCode: KeyCode.returnKey, flags: []) == .consume)
+        #expect(state.decide(type: .keyDown, keyCode: KeyCode.returnKey, flags: []) == .pass)
+    }
+
+    @Test func mainDoesNotReopenASessionThatEscapeEnded() {
+        var state = EventTapInterceptionState(mode: .watching)
+        _ = press(&state)
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.escape, flags: .maskCommand)
+        state.sessionWasHeard()
+        state.sessionOpened(.sessionHeld)
+        #expect(state.mode == .watching)
+        #expect(state.decide(type: .keyUp, keyCode: KeyCode.escape, flags: .maskCommand) == .consume)
     }
 }

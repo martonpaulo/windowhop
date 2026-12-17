@@ -5,7 +5,7 @@
       "repo": "https://github.com/lwouis/alt-tab-macos",
       "ref": "refs/tags/v*",
       "commit": "317a485bcb090bf2b29e3f78872218f0099e1d62",
-      "reviewed": "9daadcac5eab7fd606a128a15cc8fd47be834678",
+      "reviewed": "88e404ca37221a95e5f673a865eed5a96dd0df40",
       "upstreamPaths": ["src", "Pods/ShortcutRecorder/Library"],
       "localPaths": ["Sources"],
       "patches": "UPSTREAM.md",

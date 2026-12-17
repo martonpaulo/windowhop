@@ -28,6 +28,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
     private let statusItem: StatusItemController
     private var quitSignals: QuitSignals?
     private var engineRunning = false
+    private var accessibilityLoss = AccessibilityLoss()
     private var menuIsRegular: Bool?
 
     override public init() {
@@ -255,18 +256,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
         }
         // permission granted or revoked while running
         AccessibilityPermission.observeChanges { [weak self] granted in
-            guard let self else { return }
-            if granted {
-                onboarding.close()
-                self.startEngine()
-                self.completeFirstLaunchIfNeeded()
-            } else {
-                // never partially intercept the shortcut without permission
-                self.stopEngine()
-                self.showOnboarding()
-            }
-            // the menu bar item shows the permission state
-            self.statusItem.apply()
+            self?.accessibilityAnswered(granted)
         }
         // macOS can silently disable event taps across sleep/wake and session
         // switches, and refuse one for a moment; each of these events asks again
@@ -283,6 +273,26 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
                 MainActor.assumeIsolated { switcher.restoreTap() }
             }
         }
+    }
+
+    private func accessibilityAnswered(_ granted: Bool) {
+        switch accessibilityLoss.review(isGranted: granted, now: ProcessInfo.processInfo.systemUptime) {
+        case .start:
+            onboarding.close()
+            startEngine()
+            completeFirstLaunchIfNeeded()
+        case .stop(let delay):
+            // never partially intercept the shortcut without permission
+            stopEngine()
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                self?.accessibilityAnswered(AccessibilityPermission.isGranted)
+            }
+        case .askThePerson:
+            stopEngine()
+            showOnboarding()
+        }
+        // the menu bar item shows the permission state
+        statusItem.apply()
     }
 
     private func showOnboarding() {

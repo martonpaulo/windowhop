@@ -283,6 +283,8 @@ through plain AppKit.
    draws its panels only after the `SwitcherRevealDelay` preference (default 150 ms),
    through one session-scoped timer; ending the session first invalidates it, so a quick
    press activates its target without drawing anything. Sticky sessions reveal immediately.
+   Until macOS shows the latest switch, a new session lists its target first
+   (`WindowHopKit/PendingSwitch.swift`), so a second quick press goes back.
    Disabling or losing permission tears the session down from any phase, including
    confirming (`SwitcherState.teardown`); deferred confirmation work is bound to its
    session id, so a stale callback never revives an ended or newer session.

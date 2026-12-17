@@ -55,6 +55,8 @@ public protocol SwitcherSessionHost: AnyObject {
     /// A session opened: checks in the background what notifications can miss.
     func checkWindows(of entries: [Entry], readsTabGroups: Bool)
     var frontmostProcessID: pid_t? { get }
+    /// The process that owns the window behind `entry`.
+    func processID(of entry: Entry) -> pid_t?
     /// Reads the tabs of `entries`' windows, off the main thread, and answers with
     /// one entry per tab and the one to select.
     func readTabs(of entries: [Entry], completion: @escaping @MainActor ([Entry], Int) -> Void)
@@ -94,6 +96,8 @@ public protocol SwitcherSessionHost: AnyObject {
     /// Starts or stops telling the session about clicks outside the panels.
     func watchOutsideClicks(_ isOn: Bool)
     func isPressed(_ modifier: CGEventFlags) -> Bool
+    /// Seconds on a clock that never goes back.
+    var now: TimeInterval { get }
     func schedule(
         after delay: TimeInterval, repeats: Bool, _ action: @escaping @MainActor () -> Void
     ) -> any SwitcherTimer
