@@ -79,7 +79,7 @@ to reopen the non-goal — an inconvenient feature request is not.
   checks are the only network activity the app is permitted to make. Privacy here is a property
   users can verify by reading the source, not a promise.
 - **Use private APIs.** Public Apple APIs only. This costs real capability — windows on a Space
-  the user has never visited stay undiscoverable — and the cost is accepted, because a switcher
+  the user has never visited can be detected but not reached, so they stay out of the list — and the cost is accepted, because a switcher
   that breaks on a macOS update is worse than one that misses a window.
 - **Localize.** English only. The copy lives in one English String Catalog ([#39](https://github.com/martonpaulo/windowhop/issues/39)), which holds no
   translation. A single maintainer cannot keep translations honest, and stale translations are
@@ -125,6 +125,7 @@ restate it.
 
 | Decision | Outcome | Canonical document | Deciding issue |
 | --- | --- | --- | --- |
+| Windows on a Space not visited yet | Not listed: the public window list finds them, but no public call reaches them | [architecture.md](architecture.md), "Windows on a Space not visited yet" | [#194](https://github.com/martonpaulo/windowhop/issues/194) |
 | Find a window by typing | Planned after 3.0.0; launching stays out | `docs/product.md`, What it will never do | [#208](https://github.com/martonpaulo/windowhop/issues/208) |
 | How WindowHop presents itself | The benefit first: «Go straight to the window you want», in every public text | [policy.md](policy.md), "Project identity and policy" | [#204](https://github.com/martonpaulo/windowhop/issues/204) |
 | What opens at launch and reopen | Settings opens at a normal launch only on first run or when both icons are hidden; missing Accessibility opens onboarding on any launch, login included | [architecture.md](architecture.md), "Launch and reopen" | [#80](https://github.com/martonpaulo/windowhop/issues/80) |

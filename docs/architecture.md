@@ -695,6 +695,27 @@ forward, also on another display. "Displays have separate Spaces" was off; chang
 login, so it is not measured. `activate()` alone never changes the Space to an app's window on
 another Space, with the setting on or off ([#194](https://github.com/martonpaulo/windowhop/issues/194)).
 
+### Windows on a Space not visited yet
+
+Accessibility returns no window on a Space not visited since WindowHop started, so the switcher
+does not list it. Measured on 2026-12-17 on macOS 27.2, one display, "Displays have separate
+Spaces" off, Reduce Motion on ([#194](https://github.com/martonpaulo/windowhop/issues/194)):
+
+- **Finding them works.** A window of a regular app, layer 0 and of normal size, that
+  `NSWindow.windowNumbers(options: [.allApplications, .allSpaces])` returns, that is not on screen
+  and that Accessibility does not know, is on another Space. With 9 windows of 9 apps on the other
+  Space it gave 8 candidates, 0 false and 0 missed entries, and took none of a closed, a hidden and
+  a minimized window. Without the `windowNumbers` filter, `CGWindowListCopyWindowInfo` alone also
+  took a browser helper. Cost: 1 to 5 ms for the first list, about 0.1 ms for the second.
+- **Reaching them does not.** Neither `NSRunningApplication.activate()` nor
+  `NSWorkspace.openApplication` changed the Space to an app whose only window was on another
+  Space, with "When switching to an application, switch to a Space with open windows for the
+  application" on and off. Accessibility has no element for that window to raise, and no public call
+  changes the Space.
+
+So an entry for such a window would lead nowhere, and a wrong entry is worse than a missing one:
+the switcher keeps listing only what it can reach, and the README names the limit.
+
 ### An app that does not answer
 
 `NSRunningApplication.activate()` does not bring forward an app that does not answer, here one

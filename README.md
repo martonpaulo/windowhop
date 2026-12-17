@@ -145,8 +145,9 @@ saved or sent.
 
 ## Limitations
 
-- Windows on a Space you have not visited since WindowHop started are not listed yet. This
-  is because WindowHop uses only public Apple interfaces.
+- Windows on a Space you have not visited since WindowHop started are not listed. The public
+  Apple interfaces WindowHop uses can tell that such a window exists, but cannot bring it
+  forward or change to its Space, so a list entry would lead nowhere. Visit that Space once.
 - Tab counts appear only for apps that use the standard macOS tabs.
 - WindowHop does not arrange windows or open apps. Finding a window by typing is planned for a later version.
 - English only.
