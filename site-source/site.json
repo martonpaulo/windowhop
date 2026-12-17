@@ -147,7 +147,7 @@
       },
       {
         "label": "Report a bug",
-        "href": "https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml"
+        "href": "https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml&title=WindowHop%3A%20"
       },
       {
         "label": "Source on GitHub",
