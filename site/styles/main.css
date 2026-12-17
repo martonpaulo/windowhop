@@ -104,7 +104,7 @@
   /* Text fills its column, the page width: no paragraph, list or heading takes
      a width of its own (workbench#2124). The one exception is the centred
      subtitle under the hero title, .hero-summary, kept short for the title's
-     sake; text_width_check.py holds both. */
+     sake; the gate's croqui_check.py holds both. */
   --width-subtitle: 44ch;
   --control-height: 3rem;
   --control-height-s: 2.25rem;

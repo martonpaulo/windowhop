@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-17
+
 ### Added
 
 - **Tabs of the current app**: an optional list of every tab in every window of the app in front.
@@ -14,11 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Finder and other apps with macOS tabs, and needs no new permission. It is off by default: turn
   it on and record its shortcut in Settings › Shortcuts. The switcher still shows one entry per
   window.
-
-### Fixed
-
-- A window you choose right after a switch stays in front. Before, WindowHop could bring the
-  first app back over a third app that you opened within a fraction of a second.
 
 ### Changed
 
@@ -29,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - WindowHop writes its rare failures, such as an app that stopped answering, to the macOS system
   log, so a wrong or missing window can be explained after it happened. The messages hold only
   counts and process numbers, never a window title or an app name, and stay on your Mac.
+
+### Fixed
+
+- A window you choose right after a switch stays in front. Before, WindowHop could bring the
+  first app back over a third app that you opened within a fraction of a second.
 
 ## [2.5.0] - 2026-12-05
 
@@ -784,7 +786,8 @@ apps exposing native tab groups; English-only interface.
   app's only network activity. No telemetry, no accounts.
 - Derived from AltTab v10.12.0 (GPL-3.0), rebuilt on public Apple APIs only.
 
-[Unreleased]: https://github.com/martonpaulo/windowhop/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/martonpaulo/windowhop/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.6.0
 [2.5.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.5.0
 [2.4.0]: https://github.com/martonpaulo/windowhop/releases/tag/v2.4.0
 [2.3.3]: https://github.com/martonpaulo/windowhop/releases/tag/v2.3.3
