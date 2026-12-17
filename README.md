@@ -4,7 +4,7 @@
 
 # WindowHop
 
-Go straight to the window you want. Press ⌘Tab on your Mac to see every open window and pick the exact one. Free, open source, no tracking.
+Go straight to the window you want. See every open window with ⌘Tab and pick the exact one. Free for Mac, open source, no tracking.
 
 <a href="https://github.com/martonpaulo/windowhop/releases/latest"><img src="docs/readme/download.svg" height="56" alt="Download for Mac"></a>
 
