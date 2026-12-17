@@ -13,11 +13,15 @@ extension DebugHarness {
 
     static func runActivationProbe(pid: pid_t, title: String, stopsTheApp: Bool) {
         let store = startDiscovery(for: "probe-activation")
+        // as the real app: macOS can refuse an activation asked by a process that can never be active
+        NSApplication.shared.setActivationPolicy(.accessory)
         DispatchQueue.main.asyncAfter(deadline: .now() + probeDiscoveryTime) {
-            guard let window = store.windows.first(where: { $0.appProcessID == pid && $0.title == title }) else {
-                writeLine("probe-activation: no window \"\(title)\" of process \(pid)")
+            let known = store.windows.filter { $0.appProcessID == pid }
+            guard let window = known.first(where: { $0.title == title }) else {
+                writeLine("probe-activation: no window \"\(title)\" of process \(pid); it has \(known.map(\.title))")
                 exit(1)
             }
+            writeLine("BEFORE \(frontState()), target window known: yes")
             if stopsTheApp { kill(pid, SIGSTOP) }
             let start = ContinuousClock.now
             WindowActions.activate(window)
@@ -27,11 +31,20 @@ extension DebugHarness {
                     let isInFront = WindowStore.onScreenWindowFacts().first { $0.layer == 0 }?.pid == pid
                     guard isInFront || elapsed > .seconds(probeTimeLimit) else { return }
                     if stopsTheApp { kill(pid, SIGCONT) }
+                    writeLine("AFTER \(frontState())")
                     writeLine(isInFront ? "IN_FRONT \(elapsed / .milliseconds(1)) ms" : "NOT_IN_FRONT")
                     exit(isInFront ? 0 : 1)
                 }
             }
         }
         NSApplication.shared.run()
+    }
+
+    /// The process of the first ordinary window, and the app macOS calls frontmost.
+    private static func frontState() -> String {
+        let window = WindowStore.onScreenWindowFacts().first { $0.layer == 0 }?.pid
+        let app = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        return
+            "front window: \(window.map { String($0) } ?? "none"), frontmost app: \(app.map { String($0) } ?? "none")"
     }
 }
