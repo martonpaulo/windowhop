@@ -100,7 +100,7 @@ to test credentials; use the local packaging commands and Apple tooling directly
 ## Ground rules
 
 - **Public Apple APIs only.** No private frameworks or `_`-prefixed SPI. The one recorded
-  exception is local screenshot tooling, `scripts/capture-display.m`, which is never built into the app.
+  exception is local screenshot tooling, `scripts/lib/capture-display.m`, which is never built into the app.
 - **Screen Recording stays opt-in.** ScreenCaptureKit is confined to
   `WindowHopCapture/PreviewProvider.swift`, runs only during an open Window Previews session,
   and never persists snapshots. App Icons must work without permission.

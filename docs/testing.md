@@ -335,8 +335,8 @@ published images.
 Requirements and constraints:
 
 - **The capture is 2x on any Mac.** A capture inherits the backing scale of the display the
-  window is on, so a 1x screen would halve every published image. When the main display is
-  1x, the script builds and starts `scripts/capture-display.m`: a temporary HiDPI virtual
+  window is on, so a 1x screen would halve every published image. When every display is
+  1x, the script builds and starts `scripts/lib/capture-display.m`: a temporary HiDPI virtual
   display, extended to the right of the main display with `kCGConfigureForAppOnly`, so the
   arrangement reverts and the display disappears when the script exits. The demos move their
   window to the display with the highest backing scale before they announce `SCALE`, so the
@@ -477,7 +477,7 @@ Screen Recording permission.
 - [ ] Other-Space and other-display toggles rebuild the list correctly.
 - [ ] Two extended displays, two apps with one window on each display ([#41](https://github.com/martonpaulo/windowhop/issues/41)): switching to
       one app's window on display A leaves display B's front window where it was. Without a
-      second monitor, `scripts/capture-display.m` adds one; the probe that measured this is
+      second monitor, `scripts/lib/capture-display.m` adds one; the probe that measured this is
       described in issue [#41](https://github.com/martonpaulo/windowhop/issues/41).
 
 - [ ] With Tabs of the current app on and a shortcut recorded ([#192](https://github.com/martonpaulo/windowhop/issues/192)), in a Chromium browser,

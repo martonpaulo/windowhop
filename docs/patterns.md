@@ -46,8 +46,8 @@ Runtime checks (Accessibility permission is inherited when run from a trusted te
 log stream --level debug --process WindowHop   # unified-log debug messages (Logger, subsystem = bundle id)
 ```
 
-The release scripts, `scripts/validate-site.sh`, `scripts/social-card.sh` and
-`scripts/lib/capture.sh` are byte-identical copies of Workbench's `bench-release` assets:
+The release scripts, `scripts/validate-site.sh`, `scripts/render-release-notes.sh`,
+`scripts/social-card.sh` and both `scripts/lib/capture*` files are byte-identical copies of Workbench's `bench-release` assets:
 never edit them here; change the callers, or change them upstream and copy again.
 
 Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunning.
@@ -55,7 +55,7 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
 ## Hard rules
 
 - **Public Apple APIs only.** No private frameworks, no `_`-prefixed SPI, no
-  `@_silgen_name`. One recorded exception outside the app: `scripts/capture-display.m`, local
+  `@_silgen_name`. One recorded exception outside the app: `scripts/lib/capture-display.m`, local
   screenshot tooling that is never compiled into WindowHop, uses the private
   `CGVirtualDisplay` class to create a temporary 2x display (Decided on [#116](https://github.com/martonpaulo/windowhop/issues/116)). AX attribute *strings* not in headers (e.g. `AXFullScreen`) are fine.
   For the same reason, so are the undeclared `com.apple.screenIsLocked` /
@@ -197,8 +197,8 @@ notes. A missing configurability decision is a review failure.
   captures each window with `screencapture -l<windowid>`, which is what gives the published
   images their rounded corners, real glass material, drop shadow, and elevation. The capture
   is taken at the backing scale of the display the window is on, so it must be 2x: when the
-  main display is 1x, the script creates a temporary 2x virtual display
-  (`scripts/capture-display.m`) and the demos draw there. `--render-ui` stays the offscreen layout/regression harness — it has no
+  displays are all 1x, the script creates a temporary 2x virtual display
+  (`scripts/lib/capture-display.m`) and the demos draw there. `--render-ui` stays the offscreen layout/regression harness — it has no
   shadow and no rounded corners, so it is not a source of published images.
 
 ## Code, comments, and documentation

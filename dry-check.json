@@ -90,11 +90,7 @@
     "repeated": 4
    },
    "scripts/capture-screenshots.sh": {
-    "duration": 1,
     "number": 1
-   },
-   "scripts/lib/capture.sh": {
-    "duration": 1
    },
    "scripts/make-appcast.sh": {
     "url": 4
@@ -203,6 +199,12 @@
     "url": {
      "count": 3,
      "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#134)"
+    }
+   },
+   "scripts/lib/capture.sh": {
+    "duration": {
+     "count": 2,
+     "reason": "canonical copy from the owner's shared scripts, kept byte-identical (#152)"
     }
    }
   }

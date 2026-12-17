@@ -8,17 +8,17 @@
 # that: square corners, no shadow, no elevation. `--render-ui` stays the
 # layout/regression harness; this script produces the images people look at.
 #
-# This is a driver over scripts/lib/capture.sh, skill-deck's canonical capture
+# This is a driver over scripts/lib/capture.sh, Workbench's shared capture
 # protocol, kept byte-identical: the demo prints SCALE, WINDOW_ID (and KEY for
 # Settings) and READY, and the library refuses a non-Retina scale, captures that
 # one window with its shadow, stops the demo and writes lossless WebP. What is
 # captured, the published widths and the srcset variants stay here.
 #
 # Requirements:
-#   * a 2x display for the demo windows; the library refuses anything less. When the
-#     main display is 1x, this script creates a temporary 2x display
-#     (scripts/capture-display.m) and the demos draw there, so the images are Retina
-#     on any Mac. The display disappears when the script exits;
+#   * a 2x display for the demo windows; the library refuses anything less. When every
+#     display is 1x, the library creates a temporary 2x one (scripts/lib/capture-display.m)
+#     and the demos draw there, so the images are Retina on any Mac. The display
+#     disappears when the script exits;
 #   * Screen Recording permission for the terminal running this;
 #   * the Xcode command line tools (clang) to build that display tool;
 #   * `swift build` already done;
@@ -29,12 +29,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/lib/capture.sh
 
-DISPLAY_PID=
-cleanup() {
-    capture_cleanup
-    [ -z "$DISPLAY_PID" ] || kill "$DISPLAY_PID" 2>/dev/null || true
-}
-trap cleanup EXIT
+trap capture_cleanup EXIT
 
 OUTPUT=${1:-site/screenshots}
 BINARY=${SWIFT_SCRATCH:-.build.noindex}/debug/WindowHop
@@ -43,28 +38,7 @@ BINARY=${SWIFT_SCRATCH:-.build.noindex}/debug/WindowHop
 capture_preflight
 command -v dwebp >/dev/null 2>&1 || { echo "dwebp is required (brew install webp)" >&2; exit 1; }
 
-# Adds the temporary 2x display when the main display is 1x (see capture-display.m).
-main_scale=$(swift -e 'import AppKit; print(Int(NSScreen.main?.backingScaleFactor ?? 1))' 2>/dev/null || echo 1)
-if [ "$main_scale" -lt 2 ]; then
-    mkdir -p artifacts
-    clang -fobjc-arc -framework Foundation -framework CoreGraphics \
-        scripts/capture-display.m -o artifacts/capture-display
-    artifacts/capture-display > artifacts/capture-display.log 2>&1 &
-    DISPLAY_PID=$!
-    for _ in $(seq 1 50); do
-        grep -q '^DISPLAY ' artifacts/capture-display.log && break
-        kill -0 "$DISPLAY_PID" 2>/dev/null || break
-        sleep 0.2
-    done
-    grep -q '^DISPLAY ' artifacts/capture-display.log || {
-        cat artifacts/capture-display.log >&2
-        echo "the temporary 2x display did not start" >&2
-        exit 1
-    }
-    # let the window server settle the new arrangement before the first demo opens
-    sleep 1
-    echo "capturing on a temporary 2x display ($(cat artifacts/capture-display.log))"
-fi
+capture_display_start
 
 # Captures one demo window through the library, then caps its published width.
 #
