@@ -17,12 +17,7 @@ public enum ActivationStep: Equatable, Sendable {
     }
 }
 
-/// When a window switch asks the app to activate (#196).
-///
-/// The steps above are answered by the target app, and each can wait for the
-/// Accessibility timeout, so a busy app held the switch back for up to about 2 s.
-/// The app is therefore asked once, at the first of two moments: when the steps
-/// are done, or at `limit`. The steps go first whenever the app answers in time,
+/// Asks the app to activate once the steps above are done (#196). They go first,
 /// because activation brings the app's main window forward: asking before the
 /// chosen window is the main one would raise another window, also on another
 /// display (#41).
@@ -31,13 +26,9 @@ public enum ActivationStep: Equatable, Sendable {
 /// one would take the front from the one chosen after it.
 @MainActor
 public final class ActivationSequence {
-    /// Long enough for an app that answers, short enough to feel immediate.
-    public static let limit: DispatchTimeInterval = .milliseconds(250)
-
     private let isNewest: () -> Bool
     private let activate: () -> Void
     private let superseded: () -> Void
-    private var isSettled = false
 
     public init(
         isNewest: @escaping () -> Bool, activate: @escaping () -> Void, superseded: @escaping () -> Void
@@ -47,11 +38,8 @@ public final class ActivationSequence {
         self.superseded = superseded
     }
 
-    /// Call when the steps are done and again when `limit` has passed; the first
-    /// call decides and the second does nothing.
-    public func settle() {
-        guard !isSettled else { return }
-        isSettled = true
+    /// Call when the steps are done.
+    public func stepsFinished() {
         if isNewest() {
             activate()
         } else {

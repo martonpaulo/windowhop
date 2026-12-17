@@ -97,9 +97,8 @@ public enum WindowActions {
             if generations.withLock({ $0 }) == generation {
                 for step in steps { perform(step, on: ax, tab: tab) }
             }
-            DispatchQueue.main.async { sequence.settle() }
+            DispatchQueue.main.async { sequence.stepsFinished() }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + ActivationSequence.limit) { sequence.settle() }
     }
 
     private nonisolated static func perform(_ step: ActivationStep, on window: AXUIElement, tab: AXUIElement?) {
@@ -140,7 +139,7 @@ public enum WindowActions {
     }
 
     /// The app in front before a switch: read and used on the actions queue, in
-    /// that order, also when the switch itself went ahead at its time limit.
+    /// that order.
     private final class FocusedApplication: Sendable {
         private let value = Mutex<pid_t?>(nil)
         nonisolated var pid: pid_t? { value.withLock { $0 } }
