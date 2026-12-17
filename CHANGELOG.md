@@ -7,54 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A new app icon that follows the icon style you chose for your Mac: light, dark, clear or tinted.
+  It shows two windows, and the one in front has its light on.
+- The menu bar icon is WindowHop's own: the two windows of the app icon. While WindowHop is off,
+  the front window shows only its outline. It shows an exclamation mark when WindowHop needs a
+  permission.
+
 ### Changed
 
-- The menu bar icon is WindowHop's own: the two windows of the app icon. The front window goes dark
-  while WindowHop is off, and shows an exclamation mark when it needs a permission.
-- The app icon follows the icon style you chose for your Mac: light, dark, clear or tinted. It shows
-  two windows, and the one in front has its light on.
-- The Settings window keeps one size on every tab. A longer tab scrolls; before, the window
-  changed its height each time.
-- The picture of the switcher in Settings › Appearance no longer looks like a control. It has its
-  own Preview heading above the sliders, and shows the panel over a desktop with app icons, the
-  selection as the switcher draws it, and the app icon size and position of Window Previews.
-- Settings › About describes WindowHop in one new line: Go straight to the window you want.
-- The update check asks windowhop.martonpaulo.com, where the release notes are. Before, it asked
+- The Settings window keeps one size on every tab. A longer tab scrolls; before, the window changed
+  its height each time.
+- Settings › Appearance has a Preview heading above the sliders. Its picture shows the switcher over
+  a desktop with the selection as the switcher draws it, and in Window Previews the app icon's
+  size and place. It no longer looks like a control.
+- Settings › About describes WindowHop in one line: Go straight to the window you want.
+- **Report a Bug…** replaces Report an Issue… in the Help menu and in Settings › About. Its form
+  has fewer questions, and its title, WindowHop version and macOS version are already filled in.
+  You read it before you send it.
+- Update checks ask windowhop.martonpaulo.com, where the release notes are, instead of
   raw.githubusercontent.com.
-- **Report a Bug…** replaces Report an Issue… in the Help menu and in Settings › About. The form it
-  opens has fewer questions, and its title, WindowHop version and macOS version are already
-  filled in. You read it before you send it.
 
 ### Fixed
 
-- Two quick switches in a row return to the window you started from. Before, the second one could pick
-  the same window again while its app was still coming forward.
-- Tab right after Escape opens the switcher again, also on a busy Mac, and a key held after it ended the
-  switcher is not typed into the app in front.
-- When macOS reports for a moment that the Accessibility permission is gone, WindowHop waits for a second
-  answer before it opens the setup window.
-- A window with the same name as a tab of another window of that app is listed. Before, it was hidden
-  as if it were that tab.
-- A window title with a line break is shown on one line, so the tile has room for more of it.
-- Quitting while a window preview is being taken lets it finish first, so macOS does not ask for
-  Screen Recording again.
-- A short title such as Downloads is no longer cut under a small app icon.
-- After two quick switches, the first app can no longer come back over the second.
-- The first switch after you log in or open WindowHop follows the windows on your screen, from
-  front to back. Before, the list started in no useful order.
-- The next switch after a busy app starts from the window that is really in front. Before, a change
-  that the app did not report could send you to the wrong window.
+- A switch to a window on another Space lands on that window, also with "When switching to an
+  application, switch to a Space with open windows for the application" off. Before, it could
+  change the Space and leave the app behind.
+- Two quick switches in a row return to the window you started from, and the first app no longer
+  comes back over the second.
 - Two quick presses of the shortcut are two switches, also while your Mac is busy. Before, the
   second one could do nothing.
+- Tab right after Escape opens the switcher again, also on a busy Mac. A key held after the
+  switcher closed is not typed into the app in front.
 - When macOS refuses the shortcut for a moment, for example around a lock or a sleep, WindowHop
-  takes it again by itself. Before, the macOS switcher could stay in its place.
-- A window that its app closes and builds again, as some apps do, stays in the list and keeps its
-  place. Before, it could be missing until you used it.
-- A window that opens while its app is still busy appears in the list. Before, it could stay missing.
+  takes it again by itself. Before, the macOS switcher could open instead.
+- A minimized window you choose leaves the Dock first and then comes forward.
 - One app that does not answer no longer makes WindowHop wait once for each of its windows.
+- The first switch after you log in or open WindowHop follows the windows on your screen, from
+  front to back. Before, the list started in no useful order.
+- The next switch after a busy app starts from the window that is really in front. Before, it
+  could send you to the wrong window.
+- A window that its app closes and builds again, as some apps do, stays in the list and keeps its
+  place. A window that opens while its app is still busy appears in the list.
+- A window with the same name as a tab of another window of that app is listed. Before, it was
+  hidden as if it were that tab.
 - PowerPoint slide shows and the floating windows of Premiere Pro and recent After Effects and
   Audition versions are listed. The Android emulator's empty dialog is not.
-- A minimized window you choose leaves the Dock first and then comes forward.
+- A window title with a line break is shown on one line, and a short title such as Downloads is no
+  longer cut under a small app icon.
+- When macOS reports for a moment that the Accessibility permission is gone, WindowHop waits for a
+  second answer before it opens the setup window.
+- Quitting while a window preview is being taken lets it finish first, so macOS does not ask for
+  Screen Recording again.
 
 ## [2.6.0] - 2026-12-17
 
