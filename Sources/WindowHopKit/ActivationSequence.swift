@@ -1,4 +1,4 @@
-import Dispatch
+import Foundation
 
 /// What a window switch asks of the chosen window, in order, before its app is
 /// asked to activate.
@@ -52,6 +52,10 @@ public final class ActivationSequence {
     public func settle() {
         guard !isSettled else { return }
         isSettled = true
-        isNewest() ? activate() : superseded()
+        if isNewest() {
+            activate()
+        } else {
+            superseded()
+        }
     }
 }
