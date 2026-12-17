@@ -6,7 +6,9 @@
 
 Go straight to the window you want. Press ⌘Tab on your Mac to see every open window and pick the exact one. Free, open source, no tracking.
 
-**[Download WindowHop](https://github.com/martonpaulo/windowhop/releases/latest)**, [Website](https://windowhop.martonpaulo.com/), [Help](https://windowhop.martonpaulo.com/help/)
+<a href="https://github.com/martonpaulo/windowhop/releases/latest"><img src="docs/readme/download.svg" height="56" alt="Download for Mac"></a>
+
+[Website](https://windowhop.martonpaulo.com/) &nbsp; [Help](https://windowhop.martonpaulo.com/help/)
 
 [![Downloads](https://img.shields.io/badge/dynamic/json?style=flat&labelColor=30363d&color=0a66c8&label=downloads&url=https%3A%2F%2Fwindowhop.martonpaulo.com%2Fstats.json&query=%24.downloads)](https://github.com/martonpaulo/windowhop/releases)
 [![Stars](https://img.shields.io/github/stars/martonpaulo/windowhop?style=flat&labelColor=30363d&color=0a66c8&label=stars)](https://github.com/martonpaulo/windowhop/stargazers)
