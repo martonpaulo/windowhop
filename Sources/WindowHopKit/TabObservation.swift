@@ -28,6 +28,11 @@ public enum TabObservation: Equatable, Sendable {
     /// Every tab button of the window's tab bar was read, in order.
     case group([String])
 
+    public var hasTabBar: Bool {
+        if case .group = self { return true }
+        return false
+    }
+
     /// One tab-bar child as read from AX.
     public struct TabButtonFacts: Sendable {
         public let subrole: AttributeRead<String>

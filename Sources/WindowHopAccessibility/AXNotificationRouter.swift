@@ -74,7 +74,11 @@ final class AXNotificationRouter: Sendable {
     /// Reads the window's attributes (and tab group, off the latency-critical path),
     /// then hands plain values to the store. Runs on the AX reads queue.
     /// A window that just opened is read again while it has no size yet (`NewWindowRead`).
-    func routeWindowEvent(_ notification: String, _ element: AXUIElement, _ pid: pid_t, attempt: Int = 0) {
+    /// `listed` is the app's window list when the caller has just read it.
+    func routeWindowEvent(
+        _ notification: String, _ element: AXUIElement, _ pid: pid_t,
+        listed: Set<AXUIElement>? = nil, attempt: Int = 0
+    ) {
         // reading our own AX children would call AppKit layout from this thread
         let isOwnProcess = pid == ProcessInfo.processInfo.processIdentifier
         // The title-bar buttons' enabled states separate browser PiP from ordinary floating
@@ -100,10 +104,17 @@ final class AXNotificationRouter: Sendable {
         }
         let attributes = read
         let tabs = AXUIElement.tabObservation(fromWindow: attributes)
+        // the list tells a tab from a window of the same name; only a new window or
+        // one with a tab bar needs it, and never during a drag
+        let isGeometry = notification == kAXWindowMovedNotification || notification == kAXWindowResizedNotification
+        let listedWindows =
+            listed
+            ?? (isCreation || (tabs.hasTabBar && !isGeometry)
+                ? AXUIElementCreateApplication(pid).windowElements().listedWindows : nil)
         DispatchQueue.main.async {
             self.store?.windowEvent(
                 notification, element: element, pid: pid,
-                attributes: attributes, tabs: tabs)
+                attributes: attributes, tabs: tabs, listed: listedWindows)
         }
     }
 

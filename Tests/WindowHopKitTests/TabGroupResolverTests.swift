@@ -14,11 +14,11 @@ struct TabGroupResolverTests {
     private func window(
         _ id: String, _ title: String,
         isTabbed: Bool = false, groupIds: [String]? = nil,
-        frame: CGRect?? = nil, reportedTabTitles: [String]? = nil
+        frame: CGRect?? = nil, reportedTabTitles: [String]? = nil, isListed: Bool = false
     ) -> Descriptor {
         Descriptor(
             id: id, title: title, isTabbed: isTabbed, groupIds: groupIds,
-            frame: frame ?? groupFrame, reportedTabTitles: reportedTabTitles)
+            frame: frame ?? groupFrame, reportedTabTitles: reportedTabTitles, isListed: isListed)
     }
 
     // MARK: - The canonical requirement
@@ -42,6 +42,35 @@ struct TabGroupResolverTests {
         #expect(changesB["B"] == State(isTabbed: false, groupIds: ["B"]))
         #expect(changesB["A"] == nil)
         // net effect: A and B both untabbed → exactly 2 entries, each with its own count
+    }
+
+    // MARK: - A window named like an inactive tab (#205)
+
+    /// Measured with AppKit: one window with the tabs Notes and Draft, and a window
+    /// Draft of its own. The second one was hidden as if it were the tab.
+    @Test func aWindowItsAppListsIsNeverHiddenAsATab() {
+        let changes = TabGroupResolver.resolve(
+            active: window("notes", "Notes", isListed: true), observation: .group(["Notes", "Draft"]),
+            sameAppWindows: [window("alone", "Draft", isListed: true)])
+        #expect(changes["alone"] == nil)
+        #expect(changes["notes"] == State(isTabbed: false, groupIds: ["notes"]))
+    }
+
+    /// The real tab is not in the list, so it is told from the window of its name.
+    @Test func theUnlistedTabIsHiddenAndTheListedWindowIsNot() {
+        let changes = TabGroupResolver.resolve(
+            active: window("notes", "Notes", isListed: true), observation: .group(["Notes", "Draft"]),
+            sameAppWindows: [window("alone", "Draft", isListed: true), window("tab", "Draft")])
+        #expect(changes["tab"]?.isTabbed == true)
+        #expect(changes["alone"] == nil)
+    }
+
+    /// The same window, found after the group's active tab.
+    @Test func aListedNewcomerDoesNotFillAnOpenTab() {
+        let changes = TabGroupResolver.resolveArrival(
+            newWindow: window("alone", "Draft", isListed: true),
+            sameAppWindows: [window("notes", "Notes", reportedTabTitles: ["Notes", "Draft"], isListed: true)])
+        #expect(changes["alone"]?.isTabbed != true)
     }
 
     // MARK: - Native window tabs (Finder/Terminal style)

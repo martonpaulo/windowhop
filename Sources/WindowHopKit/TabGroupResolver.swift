@@ -21,10 +21,15 @@ public enum TabGroupResolver {
         public let frame: CGRect?
         /// The titles of the window's last complete tab bar read (`.group`), if any.
         public let reportedTabTitles: [String]?
+        /// The app names this window in its window list right now. Measured for #205
+        /// on macOS 27: AppKit lists the active tab of a group and never an inactive
+        /// one, also after two windows became tabs of one, so a listed window is no
+        /// inactive tab, whatever its title. False also when nobody asked.
+        public let isListed: Bool
 
         public init(
             id: ID, title: String, isTabbed: Bool, groupIds: [ID]?, frame: CGRect?,
-            reportedTabTitles: [String]?
+            reportedTabTitles: [String]?, isListed: Bool = false
         ) {
             self.id = id
             self.title = title
@@ -32,6 +37,7 @@ public enum TabGroupResolver {
             self.groupIds = groupIds
             self.frame = frame
             self.reportedTabTitles = reportedTabTitles
+            self.isListed = isListed
         }
 
         func applying(_ change: WindowTabState<ID>?) -> WindowDescriptor<ID> {
@@ -39,7 +45,7 @@ public enum TabGroupResolver {
             return WindowDescriptor(
                 id: id, title: title, isTabbed: change.isTabbed,
                 groupIds: change.groupIds, frame: frame,
-                reportedTabTitles: reportedTabTitles)
+                reportedTabTitles: reportedTabTitles, isListed: isListed)
         }
     }
 
@@ -152,7 +158,8 @@ public enum TabGroupResolver {
 
     /// Which same-app windows are the inactive tabs behind `titles`. A title match
     /// alone is not proof: an independent window can share an inactive tab's title,
-    /// and AltTab v10.12.0's first-match rule could hide it. Candidates are ranked by
+    /// and AltTab v10.12.0's first-match rule could hide it. A window its app lists is
+    /// left out first (`WindowDescriptor.isListed`). The other candidates are ranked by
     /// facts, never by their position in `sameAppWindows`:
     /// 1. native tabs share their window's frame, so a frame equal to the active
     ///    tab's ranks first, an unknown frame second, and a different frame last
@@ -176,7 +183,7 @@ public enum TabGroupResolver {
             handledTitles.insert(title)
             var needed = titles.filter { $0 == title }.count
             let candidates = sameAppWindows.filter { candidate in
-                candidate.id != active.id && candidate.title == title
+                candidate.id != active.id && candidate.title == title && !candidate.isListed
                     && !ownsAnotherTabBar(candidate, active: active)
             }
             let order = [(0, true), (0, false), (1, true), (1, false), (2, true), (2, false)]

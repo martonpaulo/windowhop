@@ -61,6 +61,7 @@ git remote add upstream https://github.com/lwouis/alt-tab-macos
 | `src/switcher/state/WindowDiscriminator.swift`, after the base (`f3fe535a`, `609872b1`, `c5eaa7af`) | `WindowHopKit/WindowEligibility.swift` | Adobe windows by bundle prefix, Premiere Pro included; an app's main window, such as a slide show; no untitled emulator dialog ([#177](https://github.com/martonpaulo/windowhop/issues/177)) |
 | `src/main.swift` (signals), after the base (`79cb5559`, `c3304dde`) | `WindowHopCore/QuitSignals.swift` + `WindowHopKit/CaptureBudget.swift` (`close`) | a signal quits from a queue, unblocked first, and a quit waits one second at most for a running capture ([#205](https://github.com/martonpaulo/windowhop/issues/205)) |
 | `src/switcher/state/WindowTitle.swift`, after the base (`d0336cdf`) | `WindowHopKit/TitleResolver.swift` (`singleLine`) | a line break in a window title is a space ([#205](https://github.com/martonpaulo/windowhop/issues/205)) |
+| tab groups by element, after the base (`0053f3ab`) | `WindowHopKit/TabGroupResolver.swift` (`isListed`) | a window is not taken for another window's tab; AltTab compares a private element id, WindowHop asks the app's public window list ([#205](https://github.com/martonpaulo/windowhop/issues/205)) |
 
 ## Corrected (ported rule intentionally diverges from upstream)
 

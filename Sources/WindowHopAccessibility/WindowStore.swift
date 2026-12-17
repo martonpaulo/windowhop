@@ -182,7 +182,7 @@ public final class WindowStore {
                 return
             }
             for windowElement in elements {
-                router.routeWindowEvent(kAXWindowCreatedNotification, windowElement, pid)
+                router.routeWindowEvent(kAXWindowCreatedNotification, windowElement, pid, listed: elements)
             }
             // seed MRU: the frontmost app's focused window belongs at the front
             if app.runningApplication.isActive,
@@ -211,7 +211,7 @@ public final class WindowStore {
 
     func windowEvent(
         _ notification: String, element: AXUIElement, pid: pid_t,
-        attributes: AXAttributes, tabs: TabObservation
+        attributes: AXAttributes, tabs: TabObservation, listed: Set<AXUIElement>? = nil
     ) {
         guard started, let app = apps[pid] else { return }
         let existing = windows.first { $0.ax == element }
@@ -237,14 +237,14 @@ public final class WindowStore {
             app.observer.enqueueWindowSubscription(element)
         }
         let tabsBefore = (isTabbed: window.isTabbed, groupCount: window.tabGroupIds?.count)
-        updateTabGroup(for: window, tabs: tabs, isFocusEvent: isFocusEvent)
+        updateTabGroup(for: window, tabs: tabs, isFocusEvent: isFocusEvent, listed: listed)
         if existing == nil {
             // an active tab discovered earlier may be waiting for this window
             let sameApp = windows.filter { $0.app === app && $0 !== window }
             applyTabStates(
                 TabGroupResolver.resolveArrival(
-                    newWindow: tabDescriptor(window),
-                    sameAppWindows: sameApp.map(tabDescriptor)))
+                    newWindow: tabDescriptor(window, listed: listed),
+                    sameAppWindows: sameApp.map { tabDescriptor($0, listed: listed) }))
         }
         traceTabEvent(notification, window: window, tabs: tabs, before: tabsBefore)
         switch notification {
@@ -307,7 +307,7 @@ public final class WindowStore {
                 TabGroupResolver.resolveRemoval(
                     removedId: removed.stableId,
                     groupIds: groupIds,
-                    remainingWindows: remaining.map(tabDescriptor)))
+                    remainingWindows: remaining.map { tabDescriptor($0) }))
         }
         changed()
     }
@@ -399,91 +399,7 @@ public final class WindowStore {
         changed()
     }
 
-    // MARK: - Tab groups (tabs are never independent entries)
-
-    private func tabDescriptor(_ window: TrackedWindow)
-        -> TabGroupResolver.WindowDescriptor<UUID>
-    {
-        TabGroupResolver.WindowDescriptor(
-            id: window.stableId,
-            title: window.title,
-            isTabbed: window.isTabbed,
-            groupIds: window.tabGroupIds,
-            frame: window.frame,
-            reportedTabTitles: window.reportedTabTitles)
-    }
-
-    private func updateTabGroup(for window: TrackedWindow, tabs: TabObservation, isFocusEvent: Bool) {
-        // cheap fast path: an incomplete read changes nothing, and a window with no
-        // tab bar and no group membership has nothing to maintain
-        switch tabs {
-        case .unknown: return
-        case .standalone: guard window.tabGroupIds != nil else { return }
-        case .group: break
-        }
-        let sameApp = windows.filter { $0.app === window.app && $0 !== window }
-        applyTabStates(
-            TabGroupResolver.resolve(
-                active: tabDescriptor(window),
-                observation: tabs,
-                sameAppWindows: sameApp.map(tabDescriptor),
-                isFocusEvent: isFocusEvent))
-    }
-
-    private func applyTabStates(_ changes: [UUID: TabGroupResolver.WindowTabState<UUID>]) {
-        guard !changes.isEmpty else { return }
-        for window in windows {
-            if let change = changes[window.stableId] {
-                Log.windows.debug(
-                    """
-                    tabs: change \(Self.traceId(window), privacy: .public) \
-                    tabbed \(window.isTabbed, privacy: .public)->\(change.isTabbed, privacy: .public) \
-                    group \(window.tabGroupIds?.count ?? 0, privacy: .public)->\
-                    \(change.groupIds?.count ?? 0, privacy: .public)
-                    """)
-                window.isTabbed = change.isTabbed
-                window.tabGroupIds = change.groupIds
-            }
-        }
-    }
-
-    /// Title-free debug tab trace (#82): only windows with a tab bar or
-    /// a recorded group are logged. `frameEqualsGroup` compares the window's frame with
-    /// its group's active member, rounded like TabGroupResolver does.
-    private func traceTabEvent(
-        _ notification: String, window: TrackedWindow, tabs: TabObservation,
-        before: (isTabbed: Bool, groupCount: Int?)
-    ) {
-        guard Log.isWindowsDebugEnabled else { return }
-        let observation: String
-        switch tabs {
-        case .unknown: observation = "unknown"
-        case .standalone: observation = "standalone"
-        case .group(let titles): observation = "group(\(titles.count))"
-        }
-        guard before.groupCount != nil || window.tabGroupIds != nil || observation.hasPrefix("group")
-        else { return }
-        let activeMember = windows.first {
-            window.tabGroupIds?.contains($0.stableId) == true && !$0.isTabbed && $0 !== window
-        }
-        let frameEqualsGroup =
-            activeMember.map { member -> String in
-                guard let a = member.frame?.integral, let b = window.frame?.integral else { return "?" }
-                return a == b ? "yes" : "no"
-            } ?? "-"
-        let hiddenTabs = windows.filter { $0.app === window.app && $0.isTabbed }.count
-        Log.windows.debug(
-            """
-            tabs: \(notification, privacy: .public) \(Self.traceId(window), privacy: .public) \
-            \(observation, privacy: .public) \
-            tabbed \(before.isTabbed, privacy: .public)->\(window.isTabbed, privacy: .public) \
-            group \(before.groupCount ?? 0, privacy: .public)->\
-            \(window.tabGroupIds?.count ?? 0, privacy: .public) \
-            frameEqualsGroup \(frameEqualsGroup, privacy: .public) appHiddenTabs \(hiddenTabs, privacy: .public)
-            """)
-    }
-
-    private static func traceId(_ window: TrackedWindow) -> String {
+    static func traceId(_ window: TrackedWindow) -> String {
         String(window.stableId.uuidString.prefix(8))
     }
 
@@ -544,7 +460,8 @@ public final class WindowStore {
             for app in appsSnapshot {
                 let enumeration = app.axElement.windowElements()
                 for windowElement in enumeration.listedWindows ?? [] {
-                    router.routeWindowEvent(kAXWindowCreatedNotification, windowElement, app.pid)
+                    router.routeWindowEvent(
+                        kAXWindowCreatedNotification, windowElement, app.pid, listed: enumeration.listedWindows)
                 }
                 DispatchQueue.main.async { [weak self] in
                     self?.applyEnumeration(
@@ -651,6 +568,11 @@ public final class WindowStore {
                 }
                 return .answer((attributes, AXUIElement.tabObservation(fromWindow: attributes)))
             }
+            // one list per app, for the windows that showed a tab bar
+            let tabbedApps = Set(reads.filter(\.answer.1.hasTabBar).compactMap(\.window.1.owner))
+            let listed = tabbedApps.reduce(into: Set<AXUIElement>()) { all, pid in
+                all.formUnion(AXUIElementCreateApplication(pid).windowElements().listedWindows ?? [])
+            }
             let rereadMs = (CFAbsoluteTimeGetCurrent() - start) * 1000
             Log.windows.debug(
                 """
@@ -663,7 +585,7 @@ public final class WindowStore {
                     guard let window = self.windowsById[id], window.ax == element else { continue }
                     window.update(from: attributes, tabs: tabs)
                     // a session-open re-read is not focus evidence (#82 rule 2)
-                    self.updateTabGroup(for: window, tabs: tabs, isFocusEvent: false)
+                    self.updateTabGroup(for: window, tabs: tabs, isFocusEvent: false, listed: listed)
                 }
                 self.changed()
             }

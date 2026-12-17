@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A window with the same name as a tab of another window of that app is listed. Before, it was hidden
+  as if it were that tab.
 - A window title with a line break is shown on one line, so the tile has room for more of it.
 - Quitting while a window preview is being taken lets it finish first, so macOS does not ask for
   Screen Recording again.
