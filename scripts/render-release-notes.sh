@@ -140,6 +140,7 @@ KEY_CHORD = re.compile(r"^%s(?:[+ ]%s|(?:[%s]|%s)|(?<=[%s])[A-Za-z0-9])*$"
 
 
 TICKS = re.compile(r"`+")
+MODIFIERS = set("⌘⇧⌥⌃")
 PUNCTUATION_KEY = set("`~!@#$%^&*()-_=+[]{}\\|;:'\",.<>/?")
 # An option such as --cask or --dry-run, kept whole by the site's `code .flag` style (#2309).
 FLAG = re.compile(r"(?<![\w-])(--[a-z][a-z0-9]*(?:-[a-z0-9]+)*)")
@@ -149,8 +150,12 @@ def code_html(content):
     """One code span's HTML: keycaps when it holds only a key, a punctuation key or a key chord,
     else a code chip whose command-line options are each one flag span. The content is already
     escaped, so a punctuation key such as < arrives as &lt;."""
-    if html.unescape(content) in PUNCTUATION_KEY:
-        return "<kbd>%s</kbd>" % content
+    plain = html.unescape(content)
+    if plain in PUNCTUATION_KEY:
+        return '<kbd class="is-mark">%s</kbd>' % content
+    # Modifiers, then a punctuation key, as in ⌘`: each one a keycap (windowhop#190).
+    if len(plain) > 1 and plain[-1] in PUNCTUATION_KEY and all(key in MODIFIERS for key in plain[:-1]):
+        return "".join("<kbd>%s</kbd>" % key for key in plain[:-1]) + '<kbd class="is-mark">%s</kbd>' % html.escape(plain[-1], quote=False)
     if KEY_CHORD.match(content) and (len(content) > 1 or not content.isalnum()):
         keys = re.findall(KEY, content)
         return "".join("<kbd>%s</kbd>" % key for key in keys)

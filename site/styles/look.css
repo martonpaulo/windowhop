@@ -192,6 +192,12 @@ kbd + kbd {
   margin-left: 0.2em;
 }
 
+/* A punctuation key such as ` is a tiny mark at text size: drawn larger, so the key is not empty. */
+kbd.is-mark {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
 /* Inside a table, a key is only named: an outline in the text's color, so the eye goes to the
    product's column before it goes to a key. */
 :is(td, th) kbd {

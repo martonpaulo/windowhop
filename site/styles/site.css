@@ -9,6 +9,8 @@
   --lit-line: #d9ab1c;
   --night: #14203f;
   --dark-window: light-dark(#3a68d2, #1d3068);
+  --front-window: light-dark(#4a7ae0, #29418a);
+  --front-bar: light-dark(#4472da, #314d9e);
   --dark-bar: light-dark(#3561c9, #2a4286);
   --dark-line: light-dark(#6e97ec, #34509b);
   --panel: light-dark(#1d48ac, #16264f);
@@ -113,7 +115,7 @@
   container-type: inline-size;
   position: relative;
   height: clamp(230px, 27vw, 340px);
-  margin-block: 16px 36px;
+  margin-block: 40px 48px;
 }
 
 .window {
@@ -180,8 +182,14 @@
   background: var(--lit-line);
 }
 
+/* The window in front is lighter and casts a deeper shadow, as on the Mac. */
 .window.is-picked {
-  box-shadow: inset 0 0 0 2px #fff, 0 16px 40px #0b153359;
+  background: var(--front-window);
+  box-shadow: inset 0 0 0 1px #ffffff3d, 0 22px 48px #0b153366;
+}
+
+.window.is-picked:not([data-window="2"]) i {
+  background: var(--front-bar);
 }
 
 .window.is-picked[data-window="2"] {
