@@ -435,7 +435,7 @@ Screen Recording permission.
 
 ### Navigation
 
-- [ ] ⌘Tab opens immediately, cycles and wraps; Shift reverses; arrow navigation follows
+- [ ] ⌘Tab opens immediately, cycles and wraps; holding Tab stops at the last window; Shift reverses; arrow navigation follows
       rows; modifier release confirms the selected real window.
 - [ ] Escape or outside click closes WindowHop and leaves focus, stacking, Space, and MRU
       unchanged.

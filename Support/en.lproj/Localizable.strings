@@ -30,6 +30,8 @@
 	<string>1 second</string>
 	<key>100 ms</key>
 	<string>100 ms</string>
+	<key>150 ms</key>
+	<string>150 ms</string>
 	<key>2 seconds</key>
 	<string>2 seconds</string>
 	<key>200 ms</key>

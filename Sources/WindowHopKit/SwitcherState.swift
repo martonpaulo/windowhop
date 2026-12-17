@@ -91,8 +91,12 @@ public struct SwitcherState: Sendable {
         return finish(.activate(index: selectedIndex))
     }
 
-    public mutating func step(backward: Bool) -> Command {
+    /// A new press wraps at both ends. A repeat of a key that is held down
+    /// (`isRepeat`) stops there instead, like native ⌘Tab, so holding Tab runs to the
+    /// end of the list and never past it (#195).
+    public mutating func step(backward: Bool, isRepeat: Bool = false) -> Command {
         guard phase == .held || phase == .sticky, itemCount > 0 else { return .none }
+        if isRepeat, selectedIndex == (backward ? 0 : itemCount - 1) { return .none }
         selectedIndex =
             backward
             ? (selectedIndex - 1 + itemCount) % itemCount

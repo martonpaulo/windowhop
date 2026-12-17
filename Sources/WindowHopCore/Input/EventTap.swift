@@ -12,7 +12,8 @@ public enum SwitcherInputEvent: Equatable, Sendable {
     /// The tabs list's shortcut (#192). The tap keeps watching: main reads the
     /// tabs first and then starts the session (`EventTap.beginAppTabsSession`).
     case openAppTabs
-    case step(backward: Bool)
+    /// `isRepeat`: macOS sent the key-down again because the key is held (#195).
+    case step(backward: Bool, isRepeat: Bool)
     case modifierReleased
     case escape
     case returnKey
@@ -108,7 +109,8 @@ struct EventTapInterceptionState: Sendable {
     mutating func decide(
         type: CGEventType,
         keyCode: Int64,
-        flags: CGEventFlags
+        flags: CGEventFlags,
+        isRepeat: Bool = false
     ) -> EventTapDecision {
         if type == .flagsChanged {
             guard mode == .sessionHeld, !flags.contains(sessionHoldModifier) else {
@@ -176,8 +178,8 @@ struct EventTapInterceptionState: Sendable {
             // with the sticky owner modifiers, like Tab in the switcher's
             let input: SwitcherInputEvent
             if sessionKind == .currentApplication, isCurrentAppTrigger(keyCode: keyCode, flags: flags) {
-                input = .step(backward: flags.contains(.maskShift))
-            } else if let event = sessionEvent(for: keyCode, flags: flags, sticky: sticky) {
+                input = .step(backward: flags.contains(.maskShift), isRepeat: isRepeat)
+            } else if let event = sessionEvent(for: keyCode, flags: flags, sticky: sticky, isRepeat: isRepeat) {
                 input = event
             } else if isForeignCurrentAppChord(keyCode: keyCode, flags: flags) {
                 // WindowHop's own chord never leaks to the app, and never
@@ -249,7 +251,8 @@ struct EventTapInterceptionState: Sendable {
     private func sessionEvent(
         for keyCode: Int64,
         flags: CGEventFlags,
-        sticky: Bool
+        sticky: Bool,
+        isRepeat: Bool
     ) -> SwitcherInputEvent? {
         let opener = sessionKind == .applicationTabs ? appTabsShortcut : persistentShortcut
         let owner = sticky ? opener?.modifiers ?? [] : sessionHoldModifier
@@ -259,12 +262,12 @@ struct EventTapInterceptionState: Sendable {
                 ? .openSettings : nil
         }
         if keyCode == KeyCode.tab, isSwitcherTrigger(keyCode: keyCode, flags: flags) {
-            return .step(backward: flags.contains(.maskShift))
+            return .step(backward: flags.contains(.maskShift), isRepeat: isRepeat)
         }
         guard foreign.isEmpty else { return nil }
         switch keyCode {
         case KeyCode.tab:
-            return .step(backward: flags.contains(.maskShift))
+            return .step(backward: flags.contains(.maskShift), isRepeat: isRepeat)
         case KeyCode.escape:
             return .escape
         case KeyCode.returnKey, KeyCode.keypadEnter:
@@ -284,7 +287,8 @@ struct EventTapInterceptionState: Sendable {
         // native ⌘Tab steps back with ⌘` (#135); in a current-app session `
         // is the trigger key, forward and ⇧` back, like native ⌘` (#138)
         case KeyCode.grave:
-            return .step(backward: sessionKind != .currentApplication || flags.contains(.maskShift))
+            return .step(
+                backward: sessionKind != .currentApplication || flags.contains(.maskShift), isRepeat: isRepeat)
         default:
             return windowShortcutKeyCodes.contains(keyCode) ? .windowShortcut(keyCode: keyCode) : nil
         }
@@ -469,8 +473,9 @@ public final class EventTap {
         }
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         let flags = event.flags
+        let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
         let decision = tapThreadState.withLock {
-            $0.interception.decide(type: type, keyCode: keyCode, flags: flags)
+            $0.interception.decide(type: type, keyCode: keyCode, flags: flags, isRepeat: isRepeat)
         }
         if let input = decision.input {
             post(input)

@@ -74,6 +74,7 @@ public enum ExpandedPreviewDelay: String, CaseIterable, Identifiable, Sendable {
 public enum SwitcherRevealDelay: String, CaseIterable, Identifiable, Sendable {
     case off
     case milliseconds100
+    case milliseconds150
     case milliseconds200
     case milliseconds300
     case milliseconds500
@@ -84,6 +85,7 @@ public enum SwitcherRevealDelay: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .off: return String(localized: "Off")
         case .milliseconds100: return String(localized: "100 ms")
+        case .milliseconds150: return String(localized: "150 ms")
         case .milliseconds200: return String(localized: "200 ms")
         case .milliseconds300: return String(localized: "300 ms")
         case .milliseconds500: return String(localized: "500 ms")
@@ -94,6 +96,7 @@ public enum SwitcherRevealDelay: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .off: return nil
         case .milliseconds100: return 0.1
+        case .milliseconds150: return 0.15
         case .milliseconds200: return 0.2
         case .milliseconds300: return 0.3
         case .milliseconds500: return 0.5
@@ -183,7 +186,8 @@ public final class Preferences {
         public static let appTabsShortcut: PersistentShortcut? = nil
         public static let appearanceMode = AppearanceMode.appIcons
         public static let expandedPreviewDelay = ExpandedPreviewDelay.threeSeconds
-        public static let switcherRevealDelay = SwitcherRevealDelay.milliseconds100
+        /// The native ⌘Tab delay, measured for #168; 100 ms before 2.6.0.
+        public static let switcherRevealDelay = SwitcherRevealDelay.milliseconds150
         public static let switcherDisplayPlacement = SwitcherDisplayPlacement.allDisplays
         public static let switcherDisplayID: String? = nil
         public static let includeOtherSpaces = true

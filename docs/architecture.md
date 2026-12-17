@@ -272,7 +272,7 @@ through plain AppKit.
    `NSWorkspace.frontmostApplication` once on main and every snapshot of that session,
    `WindowStore.snapshot(scope:)`, filters by that pid before eligibility.
    A held session starts at once (input interception, modifier-release activation) but
-   draws its panels only after the `SwitcherRevealDelay` preference (default 100 ms),
+   draws its panels only after the `SwitcherRevealDelay` preference (default 150 ms),
    through one session-scoped timer; ending the session first invalidates it, so a quick
    press activates its target without drawing anything. Sticky sessions reveal immediately.
    Disabling or losing permission tears the session down from any phase, including

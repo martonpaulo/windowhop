@@ -149,6 +149,16 @@
         }
       }
     },
+    "150 ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "150 ms"
+          }
+        }
+      }
+    },
     "2 seconds" : {
       "localizations" : {
         "en" : {

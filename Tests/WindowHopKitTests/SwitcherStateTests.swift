@@ -47,6 +47,24 @@ struct SwitcherStateTests {
         #expect(state.step(backward: true) == .select(index: 2))
     }
 
+    /// Holding the trigger key runs to the end and stays there; a new press there
+    /// wraps. The same in a held and a sticky session (#195).
+    @Test(arguments: [false, true])
+    func aHeldKeyStopsAtBothEndsAndANewPressWraps(sticky: Bool) {
+        func open() -> SwitcherState {
+            var state = SwitcherState()
+            _ = sticky ? state.openPersistent(itemCount: 3) : state.trigger(backward: false, itemCount: 3)
+            return state  // selection 1
+        }
+        for (backward, end, wrapped) in [(false, 2, 0), (true, 0, 2)] {
+            var state = open()
+            #expect(state.step(backward: backward, isRepeat: true) == .select(index: end))
+            #expect(state.step(backward: backward, isRepeat: true) == .none)
+            #expect(state.selectedIndex == end)
+            #expect(state.step(backward: backward) == .select(index: wrapped))
+        }
+    }
+
     @Test func shiftMayBePressedAndReleasedMidSession() {
         var state = SwitcherState()
         _ = state.trigger(backward: false, itemCount: 4)  // 1

@@ -7,11 +7,14 @@ struct SwitcherRevealDelayTests {
     @Test func presetsExposeNamedDurationsRatherThanRawMilliseconds() {
         #expect(SwitcherRevealDelay.off.duration == nil)
         #expect(SwitcherRevealDelay.milliseconds100.duration == 0.1)
+        #expect(SwitcherRevealDelay.milliseconds150.duration == 0.15)
         #expect(SwitcherRevealDelay.milliseconds200.duration == 0.2)
         #expect(SwitcherRevealDelay.milliseconds300.duration == 0.3)
         #expect(SwitcherRevealDelay.milliseconds500.duration == 0.5)
         #expect(
-            SwitcherRevealDelay.allCases.map(\.displayName) == ["Off", "100 ms", "200 ms", "300 ms", "500 ms"])
+            SwitcherRevealDelay.allCases.map(\.displayName) == [
+                "Off", "100 ms", "150 ms", "200 ms", "300 ms", "500 ms",
+            ])
     }
 
     @Test func heldSessionsWaitForTheConfiguredDelay() {
@@ -36,7 +39,7 @@ struct SwitcherRevealDelayTests {
     @Test func theFirstTriggerOpensAHeldSessionThatWaits() {
         var state = SwitcherState()
         _ = state.trigger(backward: false, itemCount: 3)
-        #expect(Preferences.Defaults.switcherRevealDelay.delay(for: state.phase) == 0.1)
+        #expect(Preferences.Defaults.switcherRevealDelay.delay(for: state.phase) == 0.15)
     }
 
     @Test func openWindowHopOpensAStickySessionThatDoesNotWait() {

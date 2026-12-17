@@ -146,8 +146,8 @@ public final class SwitcherController {
             }
         case .openAppTabs:
             readAppTabs()
-        case .step(let backward):
-            perform(state.step(backward: backward))
+        case .step(let backward, let isRepeat):
+            perform(state.step(backward: backward, isRepeat: isRepeat))
         case .modifierReleased:
             perform(state.modifierReleased())
         case .escape:

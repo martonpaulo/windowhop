@@ -34,7 +34,7 @@ extension SharedAppState {
             #expect(preferences.appearanceMode == .appIcons)
             #expect(preferences.expandedPreviewDelay == .threeSeconds)
             #expect(preferences.expandedPreviewDelay.duration == 3)
-            #expect(preferences.switcherRevealDelay == .milliseconds100)
+            #expect(preferences.switcherRevealDelay == .milliseconds150)
             #expect(preferences.switcherDisplayPlacement == .allDisplays)
             #expect(preferences.switcherDisplayID == nil)
             #expect(preferences.includeOtherSpaces)
@@ -163,7 +163,7 @@ extension SharedAppState {
 
             #expect(restored.appearanceMode == .appIcons)
             #expect(restored.expandedPreviewDelay == .threeSeconds)
-            #expect(restored.switcherRevealDelay == .milliseconds100)
+            #expect(restored.switcherRevealDelay == .milliseconds150)
             #expect(restored.includeOtherSpaces)
             #expect(!restored.includeMinimizedWindows)
             #expect(!restored.showMenuBarItem)
@@ -216,6 +216,13 @@ extension SharedAppState {
 
             #expect(preferences.expandedPreviewDelay == .fiveSeconds)
             #expect(Preferences(defaults: defaults).expandedPreviewDelay == .fiveSeconds)
+        }
+
+        /// The default moved from 100 to 150 ms; a person who chose 100 ms keeps it (#195).
+        @Test func aStoredRevealDelayOutlivesTheNewDefault() {
+            #expect(preferences.switcherRevealDelay == .milliseconds150)
+            defaults.set("milliseconds100", forKey: Preferences.Key.switcherRevealDelay.rawValue)
+            #expect(Preferences(defaults: defaults).switcherRevealDelay == .milliseconds100)
         }
 
         @Test func switcherRevealDelayNotifiesObserversOncePerAssignment() {
@@ -560,7 +567,7 @@ extension SharedAppState {
             #expect(preferences.persistentShortcut == .optionTab)
             #expect(preferences.appearanceMode == .appIcons)
             #expect(preferences.expandedPreviewDelay == .threeSeconds)
-            #expect(preferences.switcherRevealDelay == .milliseconds100)
+            #expect(preferences.switcherRevealDelay == .milliseconds150)
             #expect(preferences.switcherDisplayPlacement == .allDisplays)
             #expect(preferences.switcherDisplayID == nil)
             #expect(preferences.includeOtherSpaces)

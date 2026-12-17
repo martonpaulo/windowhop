@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Holding Tab runs to the end of the list and stops there, as in the macOS switcher. A new press
+  at the end still goes back to the start.
+- The switcher waits 150 ms before it appears, as the macOS switcher does, so a quick press shows
+  no flash. It was 100 ms. A delay that you chose in Settings stays as it is.
 - WindowHop writes its rare failures, such as an app that stopped answering, to the macOS system
   log, so a wrong or missing window can be explained after it happened. The messages hold only
   counts and process numbers, never a window title or an app name, and stay on your Mac.

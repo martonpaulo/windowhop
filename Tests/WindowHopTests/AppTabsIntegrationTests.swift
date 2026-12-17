@@ -43,7 +43,7 @@ struct AppTabsInterceptionTests {
             for (keyCode, input) in [
                 (KeyCode.escape, SwitcherInputEvent.escape), (KeyCode.returnKey, .returnKey),
                 (KeyCode.space, .spaceKey), (KeyCode.downArrow, .arrow(.down)),
-                (KeyCode.grave, .step(backward: true)),
+                (KeyCode.grave, .step(backward: true, isRepeat: false)),
             ] {
                 #expect(
                     state.decide(type: .keyDown, keyCode: keyCode, flags: flags)

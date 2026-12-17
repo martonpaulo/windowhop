@@ -38,11 +38,22 @@ struct EventTapInterceptionTests {
                 flags: reverseFlags) == .consume)
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: false)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: false, isRepeat: false)))
         #expect(
             state.decide(
                 type: .keyUp, keyCode: KeyCode.tab,
                 flags: .maskCommand) == .consume)
+    }
+
+    /// A held Tab or ` reaches the session as a repeat; the press that follows does not (#195).
+    @Test func aHeldTriggerKeyIsMarkedAsARepeat() {
+        var state = EventTapInterceptionState(mode: .sessionHeld)
+        for (keyCode, backward) in [(KeyCode.tab, false), (KeyCode.grave, true)] {
+            for isRepeat in [true, false] {
+                let decision = state.decide(type: .keyDown, keyCode: keyCode, flags: .maskCommand, isRepeat: isRepeat)
+                #expect(decision.input == .step(backward: backward, isRepeat: isRepeat))
+            }
+        }
     }
 
     /// Native ⌘Tab steps back with ⌘` (#135): the key macOS binds ⌘` to, key code 50.
@@ -58,7 +69,7 @@ struct EventTapInterceptionTests {
 
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: true)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: true, isRepeat: false)))
         #expect(state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand) == .consume)
     }
 
@@ -277,7 +288,7 @@ struct EventTapInterceptionTests {
         -> [(name: String, keyCode: Int64, input: SwitcherInputEvent?)]
     {
         [
-            ("Tab", KeyCode.tab, .step(backward: flags.contains(.maskShift))),
+            ("Tab", KeyCode.tab, .step(backward: flags.contains(.maskShift), isRepeat: false)),
             ("Escape", KeyCode.escape, .escape),
             ("Return", KeyCode.returnKey, .returnKey),
             ("Enter", KeyCode.keypadEnter, .returnKey),
@@ -289,7 +300,7 @@ struct EventTapInterceptionTests {
             ("Delete", KeyCode.delete, .deleteKey),
             ("Forward Delete", KeyCode.forwardDelete, .deleteKey),
             // the trigger key of a current-app session, step-back elsewhere
-            ("Grave", KeyCode.grave, .step(backward: !currentApp || flags.contains(.maskShift))),
+            ("Grave", KeyCode.grave, .step(backward: !currentApp || flags.contains(.maskShift), isRepeat: false)),
         ]
     }
 
@@ -365,12 +376,12 @@ struct EventTapInterceptionTests {
         var state = Self.sessions[2].state()
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: false)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: false, isRepeat: false)))
         #expect(
             state.decide(
                 type: .keyDown, keyCode: KeyCode.tab,
                 flags: [.maskCommand, .maskShift])
-                == EventTapDecision(disposition: .consume, input: .step(backward: true)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: true, isRepeat: false)))
         #expect(
             state.decide(
                 type: .keyDown, keyCode: KeyCode.tab,
@@ -450,7 +461,7 @@ struct EventTapInterceptionTests {
 
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: false)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: false, isRepeat: false)))
         state.mode = .watching  // modifier released between the halves
         #expect(
             state.decide(type: .keyUp, keyCode: KeyCode.tab, flags: .maskCommand) == .consume,
@@ -560,14 +571,14 @@ extension EventTapInterceptionTests {
         _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand)
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: false)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: false, isRepeat: false)))
         _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand)
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskShift])
-                == EventTapDecision(disposition: .consume, input: .step(backward: true)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: true, isRepeat: false)))
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: false)),
+                == EventTapDecision(disposition: .consume, input: .step(backward: false, isRepeat: false)),
             "Tab keeps stepping forward")
     }
 
@@ -579,10 +590,10 @@ extension EventTapInterceptionTests {
         state.mode = .sessionSticky
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: false)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: false, isRepeat: false)))
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskShift])
-                == EventTapDecision(disposition: .consume, input: .step(backward: true)))
+                == EventTapDecision(disposition: .consume, input: .step(backward: true, isRepeat: false)))
     }
 
     @Test func inAnAllWindowsSessionGraveStepsBackAndAForeignCurrentAppChordIsSwallowed() {
@@ -590,7 +601,7 @@ extension EventTapInterceptionTests {
         _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: .maskCommand)
-                == EventTapDecision(disposition: .consume, input: .step(backward: true)), "#135")
+                == EventTapDecision(disposition: .consume, input: .step(backward: true, isRepeat: false)), "#135")
         _ = state.decide(type: .keyUp, keyCode: KeyCode.grave, flags: .maskCommand)
         #expect(
             state.decide(type: .keyDown, keyCode: KeyCode.grave, flags: [.maskCommand, .maskAlternate])
