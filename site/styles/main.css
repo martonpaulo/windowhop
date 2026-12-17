@@ -288,12 +288,11 @@ p,
 figcaption,
 li,
 td,
-th,
-summary {
+th {
   text-wrap: pretty;
 }
 
-:where(a, button, summary, input, select, [tabindex]):focus-visible {
+:where(a, button, input, select, [tabindex]):focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
   border-radius: var(--radius-s);
@@ -303,11 +302,11 @@ summary {
    - Anything clickable shows the pointer; nothing else does.
    - Controls and decorative drawings are not selectable, so a click or a drag
      never highlights their labels; running text always is. */
-:where(a[href], button, summary, [role="option"], label[for]) {
+:where(a[href], button, [role="option"], label[for]) {
   cursor: pointer;
 }
 
-:where(button, .button, .site-header, .pill, .keycap, .glyph-tile, .card-link, .demo, summary) {
+:where(button, .button, .site-header, .pill, .keycap, .glyph-tile, .card-link, .demo) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -548,7 +547,7 @@ main {
 }
 
 /* Command: one Terminal command to copy, drawn like a terminal line: a "$"
-   prompt, the command, and a copy icon that turns into "Copied!" (main.js makes
+   prompt, the command, and a copy icon that turns into a check (main.js makes
    the whole line a button). It scrolls sideways rather than wrapping. */
 .command {
   display: flex;
@@ -620,23 +619,15 @@ main {
   forced-color-adjust: preserve-parent-color;  /* the icon is a background, which forced colors drop */
 }
 
-.command-done {
-  display: none;
-  color: #7ee787;
-  font-family: var(--font-sans);
-  font-weight: var(--weight-strong);
-}
-
+/* The check has the copy icon's size, so the command never changes its lines. */
 .command.is-copied .command-icon {
-  display: none;
-}
-
-.command.is-copied .command-done {
-  display: inline;
+  -webkit-mask-image: var(--copied-glyph);
+  mask-image: var(--copied-glyph);
 }
 
 :root {
   --copy-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Crect x='5' y='5' width='9' height='9' rx='2'/%3E%3Cpath d='M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5'/%3E%3C/svg%3E");
+  --copied-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E");
 }
 
 .section > .command-label {
@@ -656,6 +647,101 @@ main {
 
 .download > .command {
   margin-inline: auto;
+}
+
+/* The viewer: a picture, a video or an embed over the page (scripts/main.js). */
+.viewer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-s);
+  border: 0;
+  background: none;
+  color: #fff;
+  overscroll-behavior: contain;
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-s);
+}
+
+.viewer::backdrop {
+  background: rgb(10 14 28 / 97%);
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.viewer-bar p {
+  flex: 1;
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+.viewer-bar button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 14%);
+  color: inherit;
+}
+
+.viewer-bar button[hidden] {
+  display: none;
+}
+
+.viewer-bar button:hover {
+  background: rgb(255 255 255 / 26%);
+}
+
+.viewer-bar button:focus-visible {
+  outline-color: #fff;
+}
+
+.viewer-bar svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.viewer-stage :is(img, video) {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.viewer-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
 }
 
 /* Card: the one surface for feature tiles, steps, comparisons, help, FAQ items
@@ -1534,7 +1620,7 @@ h1 {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
-.faq summary {
+.faq h3 {
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
 }

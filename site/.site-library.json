@@ -1,18 +1,18 @@
 {
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
-  "revision": "6dc77516b3c46e9ea70961fd563dbffabc3f548c",
+  "revision": "31e869db36368fcc0a276d18e9b429b8fe46224c",
   "files": {
     "404.html": "5a1f47b70714b7390d4a61a515f8a04e727178803bd2e612b15536a7ffec3489",
     "410.html": "9562497268fa5e75ad923c4a0f30f94d8d306bf547bafbb20a80fac69af9f734",
-    "alttab-alternative/index.html": "4b6299aa83cdd4b0e70a861ef46a8b09664e3ff43f78c30714a447e111ca9444",
-    "help/index.html": "db20fc6c4f260cf5e230d70bf1c1a6bc81d689a2b2b24884ececaaa48b518898",
-    "index.html": "5d5cabd15dc682752e6a45a52efc5e93401e907f301a3d7f5a77fa47e4b8cbed",
+    "alttab-alternative/index.html": "8a0fa29290069b7c51dce84fac9812085d43a4833f349f32006f5eab156898d7",
+    "help/index.html": "e73e3d8fc7c3482187fa67b007b8c6843c5df46ec7d62181ef69fb08ecdf5b68",
+    "index.html": "18e5a2cf055067121c20f7b8ed73001335227c7567e4cb3f5435d893fa4065c3",
     "privacy/index.html": "78d4a5a3b29093d9e7c5a03dc4b1ce1d7dbbc326b51315168a2de5ef6d0a6c93",
     "robots.txt": "82a4ee190f1ee2f34a92456d6a2d00afb5ad31f19e983550179d3e3562c7d7d3",
-    "scripts/main.js": "9796a5a89fd7952763f985811ba013d8fab999ce37846d9c910a40aa5ebe6138",
+    "scripts/main.js": "f51a9e3f077138fb5268972e82324bcb54584fc957b54d4112af24faa95582f6",
     "sitemap.xml": "56c2f24e8c5e6f19afed0a1999663548733407f21f643eae2fc41770caac5581",
     "styles/accent.css": "0a5145afc5d0dbe1983cb45eed651a8596472aae3e64fb67e17b77f8c756f0d1",
-    "styles/look.css": "bc2f7118308b77a37c7533079c6675755a4d1dfe4b5d7242ccebf647c8a8a043",
-    "styles/main.css": "12aca68f41a52114b4f835033859d857081df1b51033df4955cc8cedea0d249e"
+    "styles/look.css": "662bdd872f4f48889e574a4d7fe0b9b3eae21bee4768cff6870979be63108818",
+    "styles/main.css": "96c2347a0c6d6cd26f33abc0142bde0bdaa1b44b5b4c81c9f7e58fb81cbf141d"
   }
 }

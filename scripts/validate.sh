@@ -366,7 +366,7 @@ windowhop_site_checks() (
 
     for marker in 'id="features"' 'id="download"' 'id="install"' 'id="help"' "href=\"$DOWNLOAD_URL\"" \
                   'prefers-color-scheme: dark' 'prefers-reduced-motion: reduce' \
-                  'Developed by Marton Paulo' \
+                  'rel="author noopener">Marton Paulo<' \
                   'Download WindowHop <span data-site-version>' 'a[href^="http"]:not([data-site])::after' \
                   'id="alttab-alternative"' 'id="demo"'; do
       grep -R -Fq "$marker" "${indexed[@]}" site/styles/main.css site/styles/site.css || {
