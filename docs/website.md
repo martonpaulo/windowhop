@@ -105,7 +105,7 @@ links, external links, local references, breadcrumbs, and the deploy's asset-ver
 below: required files, version and download sync with `Support/Info.plist`, markers, the home
 page's JSON-LD description, no stylesheet rule whose selector runs into an at-rule
 ([#133](https://github.com/martonpaulo/windowhop/issues/133)), favicon sizes, 404 parity, the
-footer byte for byte, and screenshot twins ([#134](https://github.com/martonpaulo/windowhop/issues/134)).
+footer byte for byte, and no screenshot named for an appearance ([#134](https://github.com/martonpaulo/windowhop/issues/134)).
 
 `site/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) holds
 `Contact`, `Policy` and `Canonical`. A fixed `Expires` would go stale, so the deploy adds one,

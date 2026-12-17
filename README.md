@@ -30,8 +30,8 @@ until you reach the window, and let go. You are there, even if it was on another
 **It is for you** if you often have several windows of the same app open. If you keep one window
 per app, your Mac already does this well.
 
-- **You choose the look.** Large icons, a picture of each window, or a compact list with full
-  titles.
+- **You choose the look.** App Icons shows large icons, Window Previews a picture of each window,
+  and List one row for each window.
 - **Your Mac's switcher stays safe.** When WindowHop is closed, <kbd>⌘</kbd> <kbd>Tab</kbd> works
   as it always did.
 - **Nothing to sign up for.** It is free and open source, with no account and no tracking.
@@ -96,7 +96,7 @@ WindowHop again from Applications.
   Dock, and see whether Accessibility is allowed.
 - **Shortcuts**: the switcher shortcut (<kbd>⌘</kbd> <kbd>Tab</kbd>), the Open WindowHop
   shortcut (<kbd>⌥</kbd> <kbd>Tab</kbd>), the shortcut for the current app's windows
-  (<kbd>⌘</kbd> <kbd>`</kbd>), an optional list of the current app's tabs with its own
+  (<kbd>⌘</kbd> <kbd>`</kbd>), **Tabs of the current app**, an optional list with its own
   shortcut (off by default), a short delay before the switcher appears, and the
   keys you can use in it.
 - **Switcher**: which windows to list (other Spaces, other displays, minimized windows,

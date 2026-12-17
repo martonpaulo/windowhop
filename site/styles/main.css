@@ -281,8 +281,9 @@ h3 {
   text-wrap: balance;
 }
 
-/* Running text fills its column and avoids a last line of one word. List items,
-   table cells and questions are running text too. */
+/* Running text avoids a short last line (scripts/main.js also joins the last
+   three words of each block). List items, table cells and questions are running
+   text too: balanced, each one ended at its own width, far from the column's edge. */
 p,
 figcaption,
 li,

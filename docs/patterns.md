@@ -194,11 +194,11 @@ notes. A missing configurability decision is a review failure.
   product name stay plain. Interpolate an integer as `String(n)`, since `String(localized:)`
   formats numbers for the user's locale.
 - Published screenshots come from `scripts/capture-screenshots.sh` and must never show the
-  user's personal windows. It drives `--demo-switcher` / `--demo-settings` on screen and
+  user's personal windows. It drives `--demo-switcher` on screen and
   captures each window with `screencapture -l<windowid>`, which is what gives the published
   images their rounded corners, real glass material, drop shadow, and elevation. The capture
-  is taken at the backing scale of the display the window is on, so it must be 2x: when the
-  displays are all 1x, the script creates a temporary 2x virtual display
+  is taken at the backing scale of the display the window is on, so it must be 2x: when every
+  display is 1x, the script creates a temporary 2x virtual display
   (`scripts/lib/capture-display.m`) and the demos draw there. `--render-ui` stays the offscreen layout/regression harness — it has no
   shadow and no rounded corners, so it is not a source of published images.
 

@@ -246,7 +246,7 @@ CHANGELOG_VERSION=$(grep -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | hea
 MARKDOWN_FILES=$(git ls-files '*.md')
 
 # A screenshot is in use when Markdown links it or the site names it, as a src
-# or as a srcset candidate (the hero's narrower widths appear nowhere else).
+# or as a srcset candidate (the narrower widths appear nowhere else).
 while IFS= read -r screenshot; do
     [ -n "$screenshot" ] || continue
     site_path=${screenshot#site/}

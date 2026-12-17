@@ -193,16 +193,9 @@ never reads or writes yours ([#205](https://github.com/martonpaulo/windowhop/iss
 - every Settings pane at the window's one size, Appearance also scrolled to its end, and Diagnostics also with no app and with 30 apps
   ([#157](https://github.com/martonpaulo/windowhop/issues/157)).
 
-The published Settings images instead capture the real window, because its toolbar exists
-only on a real window:
-
-```sh
-build/WindowHop.app/Contents/MacOS/WindowHop --demo-settings switcher  # prints WINDOW_ID <n>, then READY
-screencapture -x -l<n> site/screenshots/settings-windows.png
-```
-
-`--demo-settings` shows the running user's real preferences, so set the documented
-defaults before capturing and restore them afterwards.
+Run `--render-ui` from the debug binary only, never from a packaged `WindowHop.app`: rendering the
+Settings panes stores the last one as the selected pane, and a packaged build shares the installed
+app's settings. `--demo-settings` shows those real settings on screen; no Settings picture is published.
 
 Development comparison captures should retain the previous design plus the selected
 borderless/near-borderless, separator, and focus-plate candidates under `artifacts/`.
@@ -322,10 +315,9 @@ real bundle identifier this run changes them for the installed app too.
 
 `scripts/capture-screenshots.sh` produces everything under `site/screenshots/`. It is a
 driver over `scripts/lib/capture.sh`, Workbench's canonical capture protocol, kept
-byte-identical. It launches `--demo-switcher` / `--demo-settings`, which print the handshake
-`SCALE <backing scale>`, `WINDOW_ID <n>` (Settings adds `KEY true|false`) and then `READY`
-once the window has settled; the library refuses a scale below 2 or a Settings window that
-is not key, captures that one window with `screencapture -l<n>`, stops the demo and writes
+byte-identical. It launches `--demo-switcher`, which prints the handshake
+`SCALE <backing scale>`, `WINDOW_ID <n>` and then `READY` once the window has settled; the library
+refuses a scale below 2, captures that one window with `screencapture -l<n>`, stops the demo and writes
 lossless WebP. The driver then caps the published width and writes the srcset variants.
 
 Capturing an on-screen window is what makes those images look like macOS: `screencapture`
@@ -352,34 +344,23 @@ Requirements and constraints:
   `-o` is deliberately not passed, because it would drop the shadow.
 - `--columns` pins the switcher grid, so wrapping does not follow whatever display the
   operator happens to use.
-- The Settings demo re-activates its window before announcing readiness; a capture taken
-  while it is not key documents a greyed-out title bar and inactive controls.
-- The Settings capture passes `--light`, which pins the window's appearance.
-  Without it the window follows the operator's system setting, so the published images would
-  change with whoever ran the script. Every published image is light, and the site shows it
-  to every visitor ([#189](https://github.com/martonpaulo/windowhop/issues/189)). For the same reason
-  it passes `-AppleShowScrollBars WhenScrolling`, an argument-domain override for that one
-  process, so an operator's "Show scroll bars: Always" does not draw a scroller track.
-- The Settings demo hides the window title (`titleVisibility = .hidden`): published images keep the
-  traffic lights and the toolbar, and the product name is already beside every image.
-- The `width`/`height` attributes in `site/index.html` are the captured pixels halved. Update
-  them whenever the captures change size, or the site reserves the wrong box and the hero
-  image lands misaligned.
+- Every published image is light, and the site shows it to every visitor
+  ([#189](https://github.com/martonpaulo/windowhop/issues/189)).
+- `width` and `height` of each picture in `site-source/site.json` are the file's pixels. Update them
+  whenever the captures change size, then rebuild the site, or the page reserves the wrong box.
 - Each capture declares a **maximum published width**, or `native`. A capture is taken at
   the display's backing scale, which is only the right size if the image is shown at half
   those pixels somewhere. The switcher panel is 1206 pt wide, so its capture is 2412 px,
-  while the site shows it in a 434 pt slot and the README at about 830 pt. Capping it at
-  twice the largest slot keeps it sharp everywhere and stops visitors paying for pixels
-  nobody displays. Resampling uses `sips`, which is built into macOS and indistinguishable
+  while the home page shows it at most 620 pt wide and opens the file itself on a click. The
+  cap keeps it sharp in both and stops visitors paying for pixels nobody displays. Resampling uses `sips`, which is built into macOS and indistinguishable
   here from ImageMagick's Lanczos.
 - Screenshots are published as **lossless WebP**, converted by the script with
   `cwebp -lossless`. The pixels are identical to the PNG, the alpha the shadow depends on
   survives, and the set drops from about 2.9 MB to 1.2 MB. Every browser on the supported
-  macOS versions reads WebP, and GitHub renders it in the README, so no PNG fallback is kept
-  — a second copy would only be an unreferenced file the repository validator rejects.
-- The hero is also published in narrower widths, `switcher-previews-{light,dark}-<width>.webp`
-  (480, 720, 958, 1200), which the site's `srcset` and preload `imagesrcset` list next to the
-  full-size file so a phone does not download 1916 px to draw about 350. The script resamples
+  macOS versions reads WebP, and no PNG fallback is kept: a second copy would only be an unreferenced file the repository
+  validator rejects.
+- The Window Previews picture is also published in narrower widths, `switcher-previews-<width>.webp`
+  (480, 720, 958, 1200), which the site's `srcset` lists next to the full-size file so a phone does not download 1916 px to draw about 350. The script resamples
   them from the lossless capture and encodes them `-near_lossless 60`: plain lossless makes a
   resampled screenshot so much larger that a narrower width can outweigh the full one.
   `make validate` checks that every `srcset` candidate exists.

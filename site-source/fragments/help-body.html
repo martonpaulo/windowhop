@@ -53,15 +53,23 @@
       <tr><td><kbd>Esc</kbd></td><td>Close the switcher and stay where you are</td></tr>
       <tr><td><kbd>Delete</kbd></td><td>Close the selected window (WindowHop asks first)</td></tr>
       <tr><td><kbd>⌘</kbd> <kbd>,</kbd></td><td>Open Settings</td></tr>
-      <tr><td>Click a tile</td><td>Switch to that window</td></tr>
+      <tr><td>The letter on a tile, or a click</td><td>Switch to that window</td></tr>
+      <tr><td><kbd>⌘</kbd> <kbd>`</kbd></td><td>Go through the windows of the current app only</td></tr>
     </tbody>
   </table>
 </section>
 
 <section class="section reveal" id="previews" aria-labelledby="previews-title">
-  <p class="eyebrow">Window Previews</p>
-  <h2 id="previews-title">See a picture of each window.</h2>
-  <p>App Icons, the default, needs nothing else. To see previews, choose <strong>Window Previews</strong> in Settings → Appearance. macOS then asks for <strong>Screen Recording</strong> permission. WindowHop takes the pictures only while the switcher is open, keeps them in memory, and never saves or sends them. Stay on one window for a moment (3 seconds by default) to see a larger picture of it.</p>
+  <p class="eyebrow">The three looks</p>
+  <h2 id="previews-title">Choose how windows look.</h2>
+  <p>Choose a look in Settings → Appearance. <strong>App Icons</strong> shows a large icon for each window, and <strong>List</strong> shows one row for each window. App Icons is the default, and both need no other permission.</p>
+  <p><strong>Window Previews</strong> shows a picture of each window. When you choose it, macOS asks for <strong>Screen Recording</strong> permission. WindowHop takes the pictures only while the switcher is open, keeps them in memory, and never saves or sends them. Stay on one window for a moment (3 seconds by default) to see a larger picture of it.</p>
+</section>
+
+<section class="section reveal" id="tabs" aria-labelledby="tabs-title">
+  <p class="eyebrow">Tabs</p>
+  <h2 id="tabs-title">Go to one tab of an app.</h2>
+  <p>The switcher shows one entry for each window, never one for each tab. A separate list shows the tabs of the app in front, from every window that the switcher lists. It is off by default. In Settings → Shortcuts, under <strong>Tabs of the current app</strong>, turn on <strong>List the tabs of the current app</strong>, then record a shortcut for it. Choose a tab, and WindowHop brings its window forward and selects the tab. It works in Safari, Chrome, Edge, Brave, Opera, Finder and other apps with macOS tabs, and needs no other permission.</p>
 </section>
 
 <section class="help section" id="help" aria-labelledby="troubleshooting-title">
@@ -84,8 +92,8 @@
       <p>A window on another Space appears after you visit that Space once while WindowHop is running. WindowHop uses only public Apple interfaces, and they show a Space’s windows only after a visit.</p>
     </article>
     <article class="card reveal" aria-labelledby="help-grey-title">
-      <h3 id="help-grey-title">Previews stay grey</h3>
-      <p>Screen Recording is not allowed. Use the button in the switcher or in Settings → Appearance, turn on WindowHop in System Settings, then come back. App Icons works without it.</p>
+      <h3 id="help-grey-title">Previews stay gray</h3>
+      <p>Screen Recording is not allowed. Use the button in the switcher or in Settings → Appearance, turn on WindowHop in System Settings, then come back. App Icons and List work without it.</p>
     </article>
     <article class="card reveal" aria-labelledby="help-uninstall-title">
       <h3 id="help-uninstall-title">Uninstall WindowHop</h3>
@@ -102,7 +110,7 @@
     <article class="card"><h3>Is WindowHop free?</h3><p>Yes. WindowHop is free and open source under GPL-3.0. There is no paid version, no account and no advertising.</p></article>
     <article class="card"><h3>Which Macs does WindowHop run on?</h3><p>Macs with Apple silicon (M1 or later) running macOS 26 or later. It does not run on Intel Macs.</p></article>
     <article class="card"><h3>Why does WindowHop need Accessibility permission?</h3><p>macOS lets an app see and switch windows only with Accessibility permission. WindowHop uses it to list your windows and to bring the one you choose to the front.</p></article>
-    <article class="card"><h3>Does WindowHop record my screen?</h3><p>Only if you choose Window Previews. Then it takes a small picture of each window while the switcher is open, keeps it in memory, and never saves or sends it. App Icons, the default, needs no Screen Recording permission.</p></article>
+    <article class="card"><h3>Does WindowHop record my screen?</h3><p>Only if you choose Window Previews. Then it takes a small picture of each window while the switcher is open, keeps it in memory, and never saves or sends it. App Icons, the default, and List need no Screen Recording permission.</p></article>
     <article class="card"><h3>Does WindowHop replace Apple’s ⌘Tab?</h3><p>It answers ⌘Tab while it runs, but it never turns off Apple’s switcher. If WindowHop quits, is turned off or cannot answer, ⌘Tab works as it always did.</p></article>
     <article class="card"><h3>How does WindowHop update?</h3><p>It checks for new versions and asks before it installs one. The update check is the only network activity it has. You can turn automatic checks off in Settings › About.</p></article>
     <article class="card"><h3>Can I search windows by title?</h3><p>No. WindowHop keeps one simple gesture: hold ⌘ and press Tab. If you want to type to find a window, AltTab Pro or Raycast are better choices.</p></article>

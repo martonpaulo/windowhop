@@ -9,8 +9,7 @@
 # layout/regression harness; this script produces the images people look at.
 #
 # This is a driver over scripts/lib/capture.sh, Workbench's shared capture
-# protocol, kept byte-identical: the demo prints SCALE, WINDOW_ID (and KEY for
-# Settings) and READY, and the library refuses a non-Retina scale, captures that
+# protocol, kept byte-identical: the demo prints SCALE, WINDOW_ID and READY, and the library refuses a non-Retina scale, captures that
 # one window with its shadow, stops the demo and writes lossless WebP. What is
 # captured, the published widths and the srcset variants stay here.
 #
@@ -47,10 +46,9 @@ capture_display_start
 # `max-width` caps the published pixel width. A capture is taken at the
 # display's backing scale, which is the right size only if the image is shown
 # at half those pixels somewhere. The switcher panel is 1206 pt wide, so its
-# capture is 2412 px, while the site shows it in a 434 pt slot and the README at
-# about 830 pt — more than 5x and 1.5x oversampled. Capping it at twice the
-# largest slot keeps it sharp everywhere and stops the page paying for pixels
-# nobody displays. `native` means the image is already at or below 2x of its
+# capture is 2412 px, while the home page shows it at most 620 pt wide and opens the
+# file itself on a click. The cap keeps it sharp in both and stops the page paying
+# for pixels nobody displays. `native` means the image is already at or below 2x of its
 # largest slot.
 capture() {
     local name=$1 max_width=$2
@@ -105,7 +103,7 @@ variants() {
 capture switcher                  1660 --demo-switcher --columns 8
 capture switcher-previews         native --demo-switcher --previews --columns 4
 
-# The hero's srcset and imagesrcset in site/index.html list exactly these widths.
+# The picture's srcset in site-source/site.json lists exactly these widths.
 variants switcher-previews 480 720 958 1200
 
 echo "captured into $OUTPUT"
