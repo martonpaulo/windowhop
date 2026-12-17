@@ -236,22 +236,20 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, MainMenuActions
             // the menu bar item shows the permission state
             self.statusItem.apply()
         }
-        // macOS can silently disable event taps across sleep/wake and session switches
-        NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
-        ) { [tap] _ in
-            MainActor.assumeIsolated { tap.reEnableIfNeeded() }
-        }
-        NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.screensDidWakeNotification,
-            object: nil, queue: .main
-        ) { [tap] _ in
-            MainActor.assumeIsolated { tap.reEnableIfNeeded() }
-        }
-        NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.sessionDidBecomeActiveNotification, object: nil, queue: .main
-        ) { [tap] _ in
-            MainActor.assumeIsolated { tap.reEnableIfNeeded() }
+        // macOS can silently disable event taps across sleep/wake and session
+        // switches, and refuse one for a moment; each of these events asks again
+        let workspace = NSWorkspace.shared.notificationCenter
+        let restoring: [(NotificationCenter, Notification.Name)] = [
+            (workspace, NSWorkspace.didWakeNotification),
+            (workspace, NSWorkspace.screensDidWakeNotification),
+            (workspace, NSWorkspace.sessionDidBecomeActiveNotification),
+            (workspace, NSWorkspace.didActivateApplicationNotification),
+            (DistributedNotificationCenter.default(), SessionMonitor.screenUnlockedNotification),
+        ]
+        for (center, name) in restoring {
+            center.addObserver(forName: name, object: nil, queue: .main) { [switcher] _ in
+                MainActor.assumeIsolated { switcher.restoreTap() }
+            }
         }
     }
 

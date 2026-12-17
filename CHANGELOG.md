@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   front to back. Before, the list started in no useful order.
 - The next switch after a busy app starts from the window that is really in front. Before, a change
   that the app did not report could send you to the wrong window.
+- Two quick presses of the shortcut are two switches, also while your Mac is busy. Before, the
+  second one could do nothing.
+- When macOS refuses the shortcut for a moment, for example around a lock or a sleep, WindowHop
+  takes it again by itself. Before, the macOS switcher could stay in its place.
 - A minimized window you choose leaves the Dock first and then comes forward.
 
 ## [2.6.0] - 2026-12-17

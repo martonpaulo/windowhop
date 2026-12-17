@@ -39,7 +39,16 @@ public final class EventTap {
 
     /// Owned by `AppDelegate` for the whole process, which is what makes the
     /// unretained `userInfo` pointer the C callback receives sound.
-    public init() {}
+    public convenience init() {
+        self.init(createTap: Self.createSystemTap)
+    }
+
+    /// A test passes its own maker, so it never taps the machine's keyboard.
+    init(createTap: @escaping (EventTap) -> CFMachPort?) {
+        self.createTap = createTap
+    }
+
+    private let createTap: (EventTap) -> CFMachPort?
 
     public var mode: TapMode {
         get { tapThreadState.withLock { $0.interception.mode } }
@@ -80,6 +89,21 @@ public final class EventTap {
         set { tapThreadState.withLock { $0.interception.windowShortcutKeyCodes = newValue } }
     }
 
+    /// See `EventTapInterceptionState.sessionWasHeard`.
+    public func sessionWasHeard() {
+        tapThreadState.withLock { $0.interception.sessionWasHeard() }
+    }
+
+    /// See `EventTapInterceptionState.sessionOpened`.
+    public func sessionOpened(_ mode: TapMode) {
+        tapThreadState.withLock { $0.interception.sessionOpened(mode) }
+    }
+
+    /// See `EventTapInterceptionState.sessionEnded`.
+    public func sessionEnded(isEnabled: Bool) {
+        tapThreadState.withLock { $0.interception.sessionEnded(isEnabled: isEnabled) }
+    }
+
     /// The modifier whose release ends the current held session; the tap is
     /// its only owner.
     public var sessionHoldModifier: CGEventFlags {
@@ -101,6 +125,26 @@ public final class EventTap {
             reEnableIfNeeded()
             return true
         }
+        guard let tap = createTap(self) else {
+            Log.store(.eventTapNotCreated)
+            return false
+        }
+        tapThreadState.withLock { $0.eventTap = TapPort(port: tap) }
+        let source = CFMachPortCreateRunLoopSource(nil, tap, 0)
+        runLoopSource = source
+        CFRunLoopAddSource(BackgroundWork.eventTapThread.runLoop, source, .commonModes)
+        return true
+    }
+
+    /// Brings the tap back after an event that can have cost it: a wake, an
+    /// unlock, a change of app. A tap that could not be made is made now, and one
+    /// that macOS turned off is turned on. Call only while WindowHop intercepts.
+    public func restore() {
+        let isMissing = tapThreadState.withLock { $0.eventTap == nil }
+        if start(), isMissing { mode = .watching }
+    }
+
+    private static func createSystemTap(for tap: EventTap) -> CFMachPort? {
         let mask: CGEventMask =
             (1 << CGEventType.keyDown.rawValue)
             | (1 << CGEventType.keyUp.rawValue)
@@ -108,20 +152,13 @@ public final class EventTap {
         // The C callback captures nothing: it reaches the tap through `userInfo`.
         // Unretained is safe because `AppDelegate` owns this instance for the whole
         // process.
-        guard
-            let tap = CGEvent.tapCreate(
-                tap: .cgSessionEventTap,
-                place: .headInsertEventTap,
-                options: .defaultTap,
-                eventsOfInterest: mask,
-                callback: eventTapCallback,
-                userInfo: Unmanaged.passUnretained(self).toOpaque())
-        else { return false }
-        tapThreadState.withLock { $0.eventTap = TapPort(port: tap) }
-        let source = CFMachPortCreateRunLoopSource(nil, tap, 0)
-        runLoopSource = source
-        CFRunLoopAddSource(BackgroundWork.eventTapThread.runLoop, source, .commonModes)
-        return true
+        return CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
+            place: .headInsertEventTap,
+            options: .defaultTap,
+            eventsOfInterest: mask,
+            callback: eventTapCallback,
+            userInfo: Unmanaged.passUnretained(tap).toOpaque())
     }
 
     public func stop() {

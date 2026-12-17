@@ -107,6 +107,13 @@ public final class SwitcherController {
         }
     }
 
+    /// After a wake, an unlock or a change of app: without this, a tap that macOS
+    /// refused or turned off left WindowHop looking active while ⌘Tab stayed native.
+    public func restoreTap() {
+        guard configuredEnabled else { return }
+        tap.restore()
+    }
+
     /// Driven by the Settings shortcut recorder: while it records, the tap passes
     /// every key in `watching`, so pressing an already-active chord reaches the
     /// recorder instead of opening a session.
@@ -115,6 +122,10 @@ public final class SwitcherController {
     }
 
     private func handle(_ event: SwitcherInputEvent) {
+        switch event {
+        case .trigger, .triggerCurrentApp, .openPersistent: tap.sessionWasHeard()
+        default: break
+        }
         switch event {
         case .trigger(let backward):
             let triggerStart = CFAbsoluteTimeGetCurrent()
@@ -130,7 +141,7 @@ public final class SwitcherController {
                 """)
             if !state.isActive {
                 // the tap flipped to .session optimistically; nothing to show after all
-                tap.mode = configuredEnabled ? .watching : .off
+                tap.sessionEnded(isEnabled: configuredEnabled)
             }
         case .triggerCurrentApp(let backward):
             beginCurrentAppSession(backward: backward)
@@ -149,7 +160,7 @@ public final class SwitcherController {
                 \(openMs, format: .fixed(precision: 2), privacy: .public)ms
                 """)
             if !state.isActive {
-                tap.mode = configuredEnabled ? .watching : .off
+                tap.sessionEnded(isEnabled: configuredEnabled)
             }
         case .openAppTabs:
             readAppTabs()
@@ -204,7 +215,7 @@ public final class SwitcherController {
             """)
         if !state.isActive {
             items = []
-            tap.mode = configuredEnabled ? .watching : .off
+            tap.sessionEnded(isEnabled: configuredEnabled)
         }
     }
 
@@ -282,7 +293,7 @@ public final class SwitcherController {
         case .show:
             // the session exists from here on: input is intercepted and modifier
             // release activates, whether or not the panels are drawn yet
-            tap.mode = sessionTapMode()
+            tap.sessionOpened(sessionTapMode())
             startSessionSupports()
             // a missed destroy notification once produced a duplicate entry;
             // validate the visible windows in the background and prune the dead
@@ -671,8 +682,7 @@ public final class SwitcherController {
         heldModifierGuard?.invalidate()
         heldModifierGuard = nil
         windowShortcuts = nil
-        tap.windowShortcutKeyCodes = []
-        tap.mode = configuredEnabled ? .watching : .off
+        tap.sessionEnded(isEnabled: configuredEnabled)
     }
 
     // MARK: - Non-activating expanded preview

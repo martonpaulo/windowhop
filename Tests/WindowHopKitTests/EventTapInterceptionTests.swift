@@ -677,3 +677,65 @@ extension EventTapInterceptionTests {
         #expect(reset.windowShortcutKeyCodes.isEmpty)
     }
 }
+
+// MARK: - Rapid presses while main is busy
+
+/// Main handles the tap's events in order and can be behind (AltTab 246d2ed6,
+/// 59881332): the second of two quick presses was taken as a step of the first
+/// session, which had already ended, and did nothing.
+struct EventTapRapidPressTests {
+    private func press(_ state: inout EventTapInterceptionState) -> SwitcherInputEvent? {
+        let input = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand).input
+        _ = state.decide(type: .keyUp, keyCode: KeyCode.tab, flags: .maskCommand)
+        return input
+    }
+
+    private func release(_ state: inout EventTapInterceptionState) -> SwitcherInputEvent? {
+        state.decide(type: .flagsChanged, keyCode: 55, flags: []).input
+    }
+
+    @Test func aPressAfterTheReleaseStartsASessionBeforeMainEndedTheFirst() {
+        var state = EventTapInterceptionState(mode: .watching)
+        #expect(press(&state) == .trigger(backward: false))
+        #expect(release(&state) == .modifierReleased)
+        #expect(press(&state) == .trigger(backward: false))
+    }
+
+    /// What main says about the first session arrives while the second is open.
+    @Test func endingTheFirstSessionLateLeavesTheSecondOpen() {
+        var state = EventTapInterceptionState(mode: .watching)
+        _ = press(&state)
+        _ = release(&state)
+        _ = press(&state)
+
+        state.sessionWasHeard()
+        state.sessionOpened(.sessionHeld)
+        state.sessionEnded(isEnabled: true)
+        #expect(state.mode == .sessionHeld, "the second press still owns the keys")
+
+        state.sessionWasHeard()
+        state.sessionOpened(.sessionHeld)
+        #expect(release(&state) == .modifierReleased)
+        state.sessionEnded(isEnabled: true)
+        #expect(state.mode == .watching)
+    }
+
+    /// Main opens the first session only after its release: the tap keeps watching,
+    /// so the next press is a new session and not a step.
+    @Test func openingAReleasedSessionDoesNotTakeTheKeysBack() {
+        var state = EventTapInterceptionState(mode: .watching)
+        _ = press(&state)
+        _ = release(&state)
+        state.sessionWasHeard()
+        state.sessionOpened(.sessionHeld)
+        #expect(state.mode == .watching)
+        #expect(press(&state) == .trigger(backward: false))
+    }
+
+    @Test func disablingEndsEverySession() {
+        var state = EventTapInterceptionState(mode: .watching)
+        _ = press(&state)
+        state.sessionEnded(isEnabled: false)
+        #expect(state.mode == .off)
+    }
+}

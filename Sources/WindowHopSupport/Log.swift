@@ -44,6 +44,8 @@ package enum Log {
         /// The switch to `pid` was refused, and the fall-back asked it to come forward.
         case activationFallback(pid: pid_t)
         case eventTapTurnedOnAgain(EventTapStop)
+        /// macOS refused the event tap, so the shortcuts stay native until it is made.
+        case eventTapNotCreated
         case sessionUnavailable(trackedWindows: Int)
         case sessionUsable(removedWindows: Int)
         /// Windows the pass after the session came back found dead.
@@ -68,6 +70,8 @@ package enum Log {
             session.notice("activation fall-back ran for pid=\(pid, privacy: .public)")
         case .eventTapTurnedOnAgain(let stop):
             input.notice("event tap turned on again, it was disabled: \(stop.rawValue, privacy: .public)")
+        case .eventTapNotCreated:
+            input.notice("event tap not created, shortcuts stay native")
         case .sessionUnavailable(let count):
             windows.notice("session unavailable, \(count, privacy: .public) window(s) tracked")
         case .sessionUsable(let count):

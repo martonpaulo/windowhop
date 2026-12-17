@@ -6,7 +6,7 @@ import WindowHopKit
 /// rule, and reports each one to its owner, `WindowStore` (#38). Observation only: no
 /// timer, and nothing runs between events.
 @MainActor
-final class SessionMonitor {
+package final class SessionMonitor {
     /// Posted by loginwindow on `DistributedNotificationCenter` when the screen locks and
     /// unlocks. No SDK header declares these names, but the API that delivers them is
     /// public: the same exception as undeclared AX attribute strings (AGENTS.md "Public
@@ -14,7 +14,7 @@ final class SessionMonitor {
     /// (upstream `97ec5cb1`, `src/events/ScreenLockEvents.swift`). If they stop firing,
     /// the session is never marked locked and behavior falls back to what it was before.
     static let screenLockedNotification = Notification.Name("com.apple.screenIsLocked")
-    static let screenUnlockedNotification = Notification.Name("com.apple.screenIsUnlocked")
+    package static let screenUnlockedNotification = Notification.Name("com.apple.screenIsUnlocked")
 
     private(set) var availability = SessionAvailability()
     private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []

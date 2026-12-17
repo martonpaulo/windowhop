@@ -85,6 +85,14 @@ public struct EventTapInterceptionState: Sendable {
     /// The modifier whose release ends the held session: the hold modifier of
     /// the shortcut that opened it, so a ⌥` session never releases on ⌘.
     public var sessionHoldModifier: CGEventFlags { openedHoldModifier ?? holdModifier }
+    /// Sessions this state started that main has not heard of yet. Main works
+    /// through the events in order, so on a busy Mac it can still be ending one
+    /// session when the next one has started here; what it then says about the old
+    /// one must not touch the new one.
+    private var unheardSessions = 0
+    /// True from the release that ended a held session until main ends it too.
+    private var heldSessionWasReleased = false
+
     /// The letter keys the shown tiles carry (#139). Main sets it when the panel
     /// is revealed and on each reconciliation; it is empty before the reveal,
     /// so letters pass through until the tiles show them.
@@ -118,6 +126,29 @@ public struct EventTapInterceptionState: Sendable {
         openedHoldModifier = nil
         sessionKind = .allWindows
         windowShortcutKeyCodes.removeAll()
+        unheardSessions = 0
+        heldSessionWasReleased = false
+    }
+
+    /// Main has received the event that started a session.
+    public mutating func sessionWasHeard() {
+        unheardSessions = max(0, unheardSessions - 1)
+    }
+
+    /// Main shows the session it heard of last. A session that was released, or
+    /// replaced by a newer one, meanwhile keeps the mode it has here.
+    public mutating func sessionOpened(_ newMode: TapMode) {
+        guard unheardSessions == 0, !heldSessionWasReleased else { return }
+        mode = newMode
+    }
+
+    /// Main ended a session, or had nothing to show for it. `isEnabled` is whether
+    /// WindowHop still intercepts at all.
+    public mutating func sessionEnded(isEnabled: Bool) {
+        guard !isEnabled || unheardSessions == 0 else { return }
+        heldSessionWasReleased = false
+        windowShortcutKeyCodes.removeAll()
+        mode = isEnabled ? .watching : .off
     }
 
     public mutating func decide(
@@ -130,6 +161,10 @@ public struct EventTapInterceptionState: Sendable {
             guard mode == .sessionHeld, !flags.contains(sessionHoldModifier) else {
                 return .pass
             }
+            // ended here at once: a press that arrives before main has ended the
+            // session starts a new one, and was lost as a step of the old one
+            mode = .watching
+            heldSessionWasReleased = true
             return EventTapDecision(disposition: .pass, input: .modifierReleased)
         }
 
@@ -215,6 +250,8 @@ public struct EventTapInterceptionState: Sendable {
         _ newMode: TapMode, kind: TapSessionKind, holdModifier modifier: CGEventFlags, keyCode: Int64
     ) {
         mode = newMode
+        unheardSessions += 1
+        heldSessionWasReleased = false
         sessionKind = kind
         openedHoldModifier = modifier
         // a new session never inherits the previous one's letters
