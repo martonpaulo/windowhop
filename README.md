@@ -30,8 +30,7 @@ You have three browser windows open and need one of them. <kbd>⌘</kbd> <kbd>Ta
 shows a single icon for the browser, so you open it and then look for the window.
 
 WindowHop uses the same keys and shows **all three**. Hold <kbd>⌘</kbd>, press <kbd>Tab</kbd>
-until you reach the window, and let go. You are there, even if it was on another Space or
-another display.
+until you reach the window, and let go. You are there, even if it was on another display.
 
 **It is for you** if you often have several windows of the same app open. If you keep one window
 per app, your Mac already does this well.

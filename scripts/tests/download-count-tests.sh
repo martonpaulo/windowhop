@@ -34,7 +34,7 @@ hero_line() {
 }
 
 DOWNLOADS='<a target="_blank" href="https://github.com/owner/app/releases" rel="noopener">1,234 downloads</a>'
-STARS='<a target="_blank" href="https://github.com/owner/app" rel="noopener">★ 28 stars on GitHub</a>'
+STARS='<a target="_blank" href="https://github.com/owner/app" rel="noopener">★ 28 stars</a>'
 check "both counts are links: downloads to releases, stars to the home page" \
     "$(hero_line $'1000\n234' 28)" "<p class=\"hero-stats\" id=\"hero-stats\">$DOWNLOADS$STARS</p>"
 check "a star count under 10 is left out" \

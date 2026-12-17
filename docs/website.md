@@ -4,11 +4,12 @@ The static product site is served from `site/` at <https://windowhop.martonpaulo
 It has no backend, package manager, analytics, or runtime dependency.
 
 **Generated from the shared site library** ([#158](https://github.com/martonpaulo/windowhop/issues/158)).
-`site-source/site.json` holds the content: the product, the accent tokens, the navigation, the
-footer and every page as the library's section types. `site-source/fragments/` holds the HTML
-those types do not cover: the live demo's `<noscript>` stand-in, the card glyphs and visuals, the
-screenshot figures, the download section (a fragment, because its command marks `--cask` and `--adopt` as flags, which the library's download type does not), the help and comparison bodies and the 404. Workbench's `site.mjs` writes
-every page, `styles/main.css`, `styles/accent.css`, `scripts/main.js` and
+`site-source/site.json` holds the content (the product, the navigation, the footer and every page as
+the library's blocks) and the look (`theme.look`: the palette by role, the font and the corners).
+`site-source/fragments/` holds the HTML the blocks do not cover: the game, the icon of its steps, the
+help and the comparison. `product.json` holds the addresses and the privacy facts, from which the
+privacy page, the 404 and the 410 are made. Workbench's `site.mjs` writes every page,
+`styles/main.css`, `styles/look.css`, `styles/accent.css`, `scripts/main.js` and
 `site/.site-library.json` (the library revision and each file's SHA-256):
 
 ```sh
@@ -17,8 +18,7 @@ node ~/proj/infra/workbench/skills/bench-setup/scripts/site.mjs build --check  #
 ```
 
 Never edit a generated file: `scripts/validate-site.sh` fails on any file that differs from its
-recorded hash. WindowHop's own rules (the live demo, the mini windows, the breadcrumb, the notes
-lists, and the [#170](https://github.com/martonpaulo/windowhop/issues/170) and [#178](https://github.com/martonpaulo/windowhop/issues/178) fixes the library lacks) live in `site/styles/site.css`, and the demo
+recorded hash. WindowHop's own rules (the blue first screen and the game) and the [#170](https://github.com/martonpaulo/windowhop/issues/170) and [#178](https://github.com/martonpaulo/windowhop/issues/178) fixes the library lacks) live in `site/styles/site.css`, and the demo
 in `site/scripts/demo.js`; both are hand-written. Every page has the library's System / Light /
 Dark control in its header; the release-notes pages take the same head and header from the 404.
 
@@ -32,13 +32,20 @@ Dark control in its header; the release-notes pages take the same head and heade
 
 ## Pages
 
-Three indexed pages, each targeting its own searches, plus the 404 ([#126](https://github.com/martonpaulo/windowhop/issues/126)):
+Four indexed pages, each for its own searches, plus the 404 and the 410 ([#126](https://github.com/martonpaulo/windowhop/issues/126)):
 
 | Page | File | Holds |
 | --- | --- | --- |
-| `/` | `site/index.html` | The live demo, how it works, the real screenshots, features, Settings, download |
+| `/` | `site/index.html` | The game, the two paths to one window, the keys, the looks, install, good to know |
 | `/help/` | `site/help/index.html` | Install steps, keys, Window Previews, troubleshooting, uninstall, FAQ |
 | `/alttab-alternative/` | `site/alttab-alternative/index.html` | The AltTab comparison ([#94](https://github.com/martonpaulo/windowhop/issues/94)) |
+| `/privacy/` | `site/privacy/index.html` | What the app and the site do with data, from `product.json` |
+
+**The look** ([#204](https://github.com/martonpaulo/windowhop/issues/204)). A building at night has many windows, and the eye goes to the lit one.
+Blue is the building. Yellow means the window the person wants, or a button that leads to it, and
+nothing else; the app icon says the same. On a light ground a yellow button fails the contrast
+rule, so buttons there are blue. The font is Gabarito (SIL OFL 1.1, its license beside it in
+`site/assets/fonts/`).
 
 Every page has its own `<title>`, meta description, canonical URL, `og:url`, Open Graph and
 Twitter tags, and a `sitemap.xml` entry. Each inner page carries a visible breadcrumb above
@@ -49,14 +56,11 @@ its title ("WindowHop", then the page) and a matching `BreadcrumbList`; the home
 share one header whose labels are identical on every page (the 404 included), and they load
 styles and scripts from root paths (`/styles/main.css`), so any page works at any depth.
 
-**The live demo.** `site/scripts/demo.js` draws an interactive switcher in the home page
-hero: a small desktop with five neutral windows in a cascade (no third-party brand) and
-WindowHop's panel over it. It plays the ⌘Tab gesture on its own and alternates between App
-Icons and Window Previews, naming the current style in a caption inside the screen, top right.
-A click, a tap, or the arrow keys and Return on the focused listbox switch by hand, and the
-demo resumes on its own six seconds later. The Pause/Play pill above the screen is its one
-control (WCAG 2.2.2); with Reduce Motion it starts paused, with the switcher open. Without JavaScript
-the `<noscript>` screenshot stands in, and the loop stops while the demo is off screen.
+**The game.** In the first screen the visitor looks for the window «Invoice 204» in two rounds
+(`site/scripts/demo.js`). «Your Mac» lists eight running apps by icon, some with no window, and then
+goes through the windows of one app. «WindowHop» lists the six windows by title. The result counts the
+visitor's own presses. The light follows the window in front. The windows and both lists are in the
+page's HTML, so nothing moves when the script starts, and without it the page still reads.
 
 **Motion.** Sections with `.reveal` fade up once as they scroll into view
 (`site/scripts/main.js`). The hidden start exists only when the inline head script set
@@ -148,7 +152,7 @@ or another version.
 
 The download section shows "Downloaded N times", and the hero shows the same total and the
 repository's GitHub star count in one quiet line of text under the buttons, «N downloads ·
-★ M stars on GitHub». Each count is its own link, opened in a new tab: the download count
+★ M stars». Each count is its own link, opened in a new tab: the download count
 to the releases page, `https://github.com/martonpaulo/windowhop/releases`, and the star count
 to the repository's home page, `https://github.com/martonpaulo/windowhop`, where the Star
 button is ([#188](https://github.com/martonpaulo/windowhop/issues/188)). The page shows a

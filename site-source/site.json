@@ -8,56 +8,131 @@
     "brew": "brew install --cask martonpaulo/tap/windowhop",
     "category": "UtilitiesApplication",
     "operatingSystem": "macOS 26 or later",
-    "license": { "name": "GPL-3.0", "url": "https://www.gnu.org/licenses/gpl-3.0.html" },
-    "author": { "name": "Marton Paulo", "url": "https://martonpaulo.com", "id": "https://martonpaulo.com/#person" },
+    "license": {
+      "name": "GPL-3.0",
+      "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+    },
+    "author": {
+      "name": "Marton Paulo",
+      "url": "https://martonpaulo.com",
+      "id": "https://martonpaulo.com/#person"
+    },
     "socialCard": {
       "path": "/social-card.jpg",
       "alt": "The words WindowHop, Go straight to the window you want, Free for Mac, open source, beside a drawing of open windows and a panel where one window, Invoice 204, is selected."
     },
     "screenshots": [
       "/screenshots/switcher-previews.webp",
-      "/screenshots/switcher.webp",
-      "/screenshots/settings-switcher.webp"
-    ]
+      "/screenshots/switcher.webp"
+    ],
+    "brewUrl": "https://github.com/martonpaulo/homebrew-tap"
   },
   "theme": {
-    "background": { "light": "#f5f5f7", "dark": "#08090b" },
-    "accent": {
-      "light": {
-        "accent": "#0067d6",
-        "accent-hover": "#0b5fbb",
-        "button-primary-fg": "#fff",
-        "button-primary-bg": "#0a66c8",
-        "button-primary-bg-hover": "#0b5fbb"
+    "look": {
+      "palette": {
+        "light": {
+          "page": "#e4ecff",
+          "band": "#f7f9ff",
+          "surface": "#d3dfff",
+          "text": "#14203f",
+          "muted": "#475685",
+          "accent": "#1d48ac",
+          "button": "#1d48ac",
+          "buttonText": "#ffffff",
+          "focus": "#1d48ac",
+          "key": "#ffffff",
+          "keyText": "#14203f"
+        },
+        "dark": {
+          "page": "#0f1c40",
+          "band": "#0b1633",
+          "surface": "#1b2d60",
+          "text": "#eef3ff",
+          "muted": "#a9b9e6",
+          "accent": "#ffd54a",
+          "button": "#ffd54a",
+          "buttonText": "#14203f",
+          "focus": "#ffd54a",
+          "key": "#ffffff",
+          "keyText": "#14203f"
+        }
       },
-      "dark": {
-        "accent": "#57a9ff",
-        "accent-hover": "#79baff",
-        "button-primary-fg": "#07111f",
-        "button-primary-bg": "#57a9ff",
-        "button-primary-bg-hover": "#79baff"
-      }
+      "font": {
+        "text": {
+          "family": "Gabarito",
+          "file": "/assets/fonts/gabarito.woff2",
+          "weight": "400 900",
+          "license": "/assets/fonts/Gabarito-OFL.txt"
+        },
+        "titleWeight": "800"
+      },
+      "radius": "28px"
     }
   },
   "icons": [
-    { "rel": "icon", "href": "/favicon.ico", "sizes": "16x16 32x32 48x48" },
-    { "rel": "icon", "type": "image/png", "href": "/favicon-192.png", "sizes": "192x192" },
-    { "rel": "apple-touch-icon", "href": "/apple-touch-icon.png" }
+    {
+      "rel": "icon",
+      "href": "/favicon.ico",
+      "sizes": "16x16 32x32 48x48"
+    },
+    {
+      "rel": "icon",
+      "type": "image/png",
+      "href": "/favicon-192.png",
+      "sizes": "192x192"
+    },
+    {
+      "rel": "apple-touch-icon",
+      "href": "/apple-touch-icon.png"
+    }
   ],
-  "styles": ["/styles/site.css"],
-  "homeScripts": ["/scripts/demo.js"],
+  "styles": [
+    "/styles/site.css"
+  ],
+  "homeScripts": [
+    "/scripts/demo.js"
+  ],
   "nav": [
-    { "label": "Features", "href": "#features" },
-    { "label": "Compare", "href": "/alttab-alternative/" },
-    { "label": "Help", "href": "/help/" },
-    { "label": "Releases", "href": "/release-notes/" },
-    { "label": "Download", "href": "#download" }
+    {
+      "label": "Features",
+      "href": "#features"
+    },
+    {
+      "label": "Compare",
+      "href": "/alttab-alternative/"
+    },
+    {
+      "label": "Help",
+      "href": "/help/"
+    },
+    {
+      "label": "Releases",
+      "href": "/release-notes/"
+    },
+    {
+      "label": "Download",
+      "href": "#download"
+    }
   ],
   "footer": {
-    "html": "Developed by Marton Paulo · GPL-3.0 licensed · © <span data-site-year>2026</span> WindowHop contributors.",
+    "html": "Developed by Marton Paulo. Based on AltTab by Louis Pontoise and contributors. GPL-3.0.",
     "links": [
-      { "label": "Report an Issue…", "href": "https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" },
-      { "label": "GitHub", "href": "https://github.com/martonpaulo/windowhop" }
+      {
+        "label": "Help",
+        "href": "/help/"
+      },
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Report a bug",
+        "href": "https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml"
+      },
+      {
+        "label": "Source on GitHub",
+        "href": "https://github.com/martonpaulo/windowhop"
+      }
     ]
   },
   "pages": [
@@ -68,74 +143,158 @@
       "sections": [
         {
           "type": "hero",
-          "eyebrow": "A native window switcher for macOS",
-          "title": "Switch between windows, not just apps.",
-          "summary": "Free and open source, with no telemetry. It runs on Apple silicon Macs with macOS 26 or later.",
+          "title": "Go straight to the window you want",
+          "note": "Free, for macOS 26 or later",
           "demo": "demo",
-          "stats": true
+          "demoLabel": "Try it: find the invoice"
+        },
+        {
+          "type": "paths",
+          "id": "why",
+          "title": "Your Mac opens the app. Then you look for the window",
+          "lead": "It also lists apps that have no window open, and puts all the windows of one app behind one icon.",
+          "rows": [
+            {
+              "name": "With your Mac",
+              "steps": [
+                {
+                  "text": "Browser",
+                  "icon": "icon-browser"
+                },
+                {
+                  "text": "Flight search",
+                  "icon": "icon-browser"
+                },
+                {
+                  "text": "Swift docs",
+                  "icon": "icon-browser"
+                },
+                {
+                  "text": "Invoice 204",
+                  "icon": "icon-browser"
+                }
+              ]
+            },
+            {
+              "name": "With WindowHop",
+              "steps": [
+                {
+                  "text": "Invoice 204",
+                  "icon": "icon-browser"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "steps",
           "id": "gesture",
-          "eyebrow": "How it works",
-          "title": "One gesture you already know.",
-          "lead": "WindowHop answers the same ⌘Tab as the Mac, but it lists windows instead of apps. The window you used last is already selected.",
+          "title": "The keys you already use",
           "items": [
-            { "keys": [{ "text": "⌘", "held": true }], "title": "Hold ⌘", "text": "Keep the Command key down, as you do for Apple’s app switcher." },
-            { "keys": [{ "text": "⌘", "held": true }, { "text": "Tab" }], "title": "Press Tab", "text": "Every window gets its own tile. Press Tab again, or an arrow key, to move." },
-            { "keys": [{ "text": "⌘" }], "title": "Release", "text": "You land on that exact window, also on another Space or another display." }
+            {
+              "keys": [
+                {
+                  "text": "⌘",
+                  "held": true
+                }
+              ],
+              "title": "Hold Command",
+              "text": "The same as always."
+            },
+            {
+              "keys": [
+                {
+                  "text": "⌘",
+                  "held": true
+                },
+                {
+                  "text": "Tab",
+                  "held": true
+                }
+              ],
+              "title": "Press Tab until you reach the window",
+              "text": "The last window you used comes first, so one press takes you back."
+            },
+            {
+              "keys": [
+                {
+                  "text": "⌘"
+                }
+              ],
+              "title": "Let go",
+              "text": "You are there, even if the window was on another display."
+            }
           ]
         },
         {
-          "type": "screenshots",
-          "id": "screenshots",
-          "eyebrow": "The real app",
-          "title": "Large app icons or live previews.",
-          "lead": "Choose the look in Settings. Both follow your Mac’s Light or Dark appearance.",
-          "figures": ["figure-previews", "figure-icons"]
-        },
-        {
-          "type": "features",
+          "type": "figures",
           "id": "features",
-          "eyebrow": "Made for the Mac",
-          "title": "Small, fast, and out of your way.",
-          "cards": [
-            { "title": "Keyboard first", "text": "⌘Tab to switch, ⌥Tab for a switcher that stays open, arrow keys to move. You choose both shortcuts.", "glyph": "glyph-keyboard", "visual": "visual-keys", "wide": true },
-            { "title": "Every Space and display", "text": "Windows on other Spaces and displays are included. Minimized windows, hidden apps and Picture in Picture are optional.", "glyph": "glyph-spaces" },
-            { "title": "Native look", "text": "System fonts, Light and Dark appearance, and a clear selection. Nothing to theme and nothing to learn.", "glyph": "glyph-native" },
-            { "title": "One tile per window", "text": "Three browser windows are three tiles. A window with ten tabs is still one tile.", "glyph": "glyph-tile", "visual": "visual-mini-windows", "wide": true },
-            { "title": "Larger preview", "text": "Stay on one window for a moment to see a bigger picture of it, without moving the real window.", "glyph": "glyph-preview" },
-            { "title": "Safe and private by design", "text": "If WindowHop is not running, ⌘Tab works as it always did. Nothing leaves your Mac except the update check.", "glyph": "glyph-private", "visual": "visual-privacy", "wide": true }
+          "title": "Choose how your windows look",
+          "lead": "App Icons is the default. There is also a compact List with full titles.",
+          "items": [
+            {
+              "src": "/screenshots/switcher-previews.webp",
+              "width": 1916,
+              "height": 964,
+              "srcset": "/screenshots/switcher-previews-480.webp 480w, /screenshots/switcher-previews-720.webp 720w, /screenshots/switcher-previews-958.webp 958w, /screenshots/switcher-previews-1200.webp 1200w, /screenshots/switcher-previews.webp 1916w",
+              "sizes": "(max-width: 820px) 86vw, 620px",
+              "alt": "The switcher with a picture of each window",
+              "title": "Window Previews.",
+              "text": "A live picture of each window."
+            },
+            {
+              "src": "/screenshots/switcher.webp",
+              "width": 1660,
+              "height": 336,
+              "alt": "The switcher with a large icon for each window",
+              "title": "App Icons.",
+              "text": "One large icon for each window."
+            }
           ]
         },
         {
-          "type": "showcase",
-          "id": "settings",
-          "eyebrow": "Settings",
-          "title": "Good defaults. Few choices.",
-          "text": "Settings has five short panes. Pick the windows to include, the display the switcher opens on, the style and the panel padding. Restore Defaults puts everything back.",
-          "figure": "settings-figure"
-        },
-        { "type": "fragment", "name": "download" },
-        {
-          "type": "links",
-          "id": "more",
-          "eyebrow": "Learn more",
-          "title": "Questions before you try it?",
-          "cards": [
-            { "href": "/help/", "title": "Help", "text": "Install in six steps, the keys, Window Previews, what to do when ⌘Tab still shows Apple’s switcher, and how to uninstall.", "label": "Read the help →" },
-            { "href": "/alttab-alternative/", "title": "WindowHop, AltTab or the Mac’s ⌘Tab?", "text": "A side-by-side table of the three switchers: what they switch, permissions, price and privacy.", "label": "Compare them →" }
-          ]
+          "type": "install",
+          "id": "download",
+          "title": "Install it",
+          "text": "You need a Mac with Apple silicon (M1 or later) and macOS 26.",
+          "count": true,
+          "steps": [
+            "Open the file you downloaded and drag WindowHop to Applications.",
+            "Open WindowHop.",
+            "When it asks for Accessibility, choose **Open System Settings…** and turn on WindowHop.",
+            "Hold `⌘` and press `Tab`. If you see your windows, it works."
+          ],
+          "releaseNotes": true
         },
         {
-          "type": "prose",
-          "id": "open-source",
-          "class": "open-source",
-          "eyebrow": "Open source",
-          "title": "Built in public.",
-          "paragraphs": [
-            { "html": "WindowHop is <a target=\"_blank\" href=\"https://github.com/martonpaulo/windowhop/blob/main/LICENSE\" rel=\"noopener\">GPL-3.0</a> free software developed by Marton Paulo. It is derived from AltTab by Louis Pontoise (lwouis) and contributors, with gratitude and their attribution kept." },
-            { "text": "No telemetry. No accounts. Update checks are WindowHop’s only network activity." }
+          "type": "questions",
+          "id": "safe",
+          "title": "Good to know",
+          "items": [
+            {
+              "question": "Is it free?",
+              "answer": "Yes. There is no paid version, and the code is open for anyone to read."
+            },
+            {
+              "question": "Is it private?",
+              "answer": "Yes. There is no account and no tracking. WindowHop only goes online to look for updates."
+            },
+            {
+              "question": "Is it for me?",
+              "answer": "Yes, if you often have several windows of the same app open. With one window per app, your Mac already does this well."
+            },
+            {
+              "question": "Can I go back to my Mac’s switcher?",
+              "answer": "Yes, at any time. Close WindowHop and ⌘Tab works as before."
+            },
+            {
+              "question": "Which permission does it use?",
+              "answer": "Accessibility. It is how macOS lets an app see your windows and bring one forward. If you turn on Window Previews, macOS also asks for Screen Recording, to show the pictures."
+            },
+            {
+              "question": "How is it different from AltTab?",
+              "answer": "WindowHop is based on AltTab and keeps fewer settings. AltTab has more options, and window search. [See both side by side](/alttab-alternative/)"
+            }
           ]
         }
       ]
@@ -153,7 +312,10 @@
           "title": "Install WindowHop and make your first switch.",
           "summary": "No account and no Terminal. WindowHop needs one permission, Accessibility, to see your windows and switch to them. This takes about two minutes."
         },
-        { "type": "fragment", "name": "help-body" }
+        {
+          "type": "fragment",
+          "name": "help-body"
+        }
       ]
     },
     {
@@ -169,15 +331,11 @@
           "title": "WindowHop, AltTab or the Mac’s own ⌘Tab?",
           "summary": "The Mac’s ⌘Tab stops at the app. AltTab reaches every window, with search and some styles in a paid Pro version. WindowHop reaches every window with everything free, no Screen Recording for its default style, and no telemetry."
         },
-        { "type": "fragment", "name": "compare-body" }
+        {
+          "type": "fragment",
+          "name": "compare-body"
+        }
       ]
-    },
-    {
-      "path": "404.html",
-      "title": "Page not found | WindowHop",
-      "description": "The page you asked for does not exist on the WindowHop website.",
-      "noindex": true,
-      "sections": [{ "type": "fragment", "name": "not-found" }]
     }
   ]
 }

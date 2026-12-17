@@ -1,0 +1,883 @@
+/* ==========================================================================
+   The product look (workbench#2954): written into a site by site.mjs only when
+   its site.json has theme.look, after main.css and before accent.css. It draws
+   the shared blocks with the product's own roles: one strong color, its ink, a
+   quiet surface, font and corners. Every value that belongs to one product is a token in accent.css,
+   never here; a product's demo is styled in its own styles/site.css.
+
+   1. Tokens    page edge, type scale, corners
+   2. Grounds   full-width bands and their order
+   3. Type      titles, small label, links, keys
+   4. Chrome    header, appearance control, footer
+   5. Controls  button, command
+   6. Blocks    hero, paths, steps, figures, questions, install, features, links
+   7. Inner     text pages, sign-in results, release notes, update window
+   8. Motion    none of the shared entrance motion
+   9. Responsive   the library's breakpoints: 1024px, 820px, 640px, 520px
+   ========================================================================== */
+
+/* --- 1. Tokens --------------------------------------------------------------- */
+
+/* A page with more than one ground needs its content edge inside each band, so
+   every band pads itself to the same left and right edge. The percentages count
+   the band's own width, so the reserved scrollbar space never shifts it. */
+:root {
+  --edge: max(5%, 1rem, (100% - 75rem) / 2);
+  --text-hero: clamp(2.5rem, 6.4vw, 5.25rem);
+  --text-2xl: clamp(1.875rem, 4vw, 3.125rem);
+  --text-page: clamp(2.125rem, 4.8vw, 3.75rem);
+  --text-item: 1.375rem;
+  --leading-hero: 0.98;
+  --leading-title: 1.06;
+  --band-space: clamp(2.75rem, 6vw, 5.75rem);
+  --column-gap: clamp(1.75rem, 6vw, 5.5rem);
+  --radius-l: calc(var(--radius-xl) * 0.72);
+  --radius-m: calc(var(--radius-xl) * 0.5);
+  --radius-s: calc(var(--radius-xl) * 0.3);
+  --tracking-display: -0.015em;
+  --tracking-body: 0;
+
+  /* What the palette does not say is mixed from what it does. */
+  --look-line: color-mix(in srgb, var(--text) 16%, transparent);
+  --look-button-hover: color-mix(in srgb, var(--button-primary-bg) 86%, var(--button-primary-fg));
+}
+
+/* --- 2. Grounds --------------------------------------------------------------- */
+
+main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+}
+
+main > * {
+  flex: none;
+}
+
+.section,
+.hero,
+.page-hero {
+  padding: var(--band-space) var(--edge);
+  border-top: 0;
+}
+
+/* The home page alternates its two grounds, whatever blocks it has. */
+.home main > :nth-child(even) {
+  background: var(--band);
+}
+
+/* An inner page is for reading: one title band, then one calm ground to the end. */
+body:not(.home) main {
+  background: var(--band);
+}
+
+body:not(.home) main > .page-hero {
+  background: var(--bg);
+}
+
+/* --- 3. Type ------------------------------------------------------------------- */
+
+body {
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+.brand,
+.button {
+  font-family: var(--font-display, var(--font-sans));
+}
+
+h1,
+.section h1 {
+  margin: 0;
+  font-size: var(--text-hero);
+  line-height: var(--leading-hero);
+}
+
+.section h2 {
+  line-height: var(--leading-title);
+}
+
+.section h3 {
+  margin: 0 0 var(--space-3xs);
+  font-size: var(--text-item);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-snug);
+}
+
+:where(.section) p {
+  margin: 0;
+}
+
+.section > :where(:not(.eyebrow, h2)) {
+  margin-top: var(--space-l);
+}
+
+.section > p:not(.eyebrow),
+.showcase-copy > p:not(.eyebrow) {
+  margin: var(--space-s) 0 0;
+  color: var(--text);
+  line-height: var(--leading-body);
+}
+
+/* A label above a title appears only when the product writes one, and reads as a
+   short line of text, never as tracked capitals. */
+.eyebrow {
+  color: var(--secondary);
+  font-size: 1rem;
+  font-weight: var(--weight-strong);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:where(p, li, td) a,
+.text-link {
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+.text-link {
+  font-size: 1rem;
+}
+
+:where(p, li, td) a:hover,
+.text-link:hover {
+  text-decoration-thickness: 0.14em;
+}
+
+/* A key in running text: raised on any ground, so it never needs a frame. */
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2em;
+  height: 1.85em;
+  padding: 0 0.5em;
+  border: 0;
+  border-radius: 0.5em;
+  background: var(--key);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--key-text) 22%, transparent);
+  color: var(--key-text);
+  font-size: 0.84em;
+  font-weight: var(--weight-strong);
+  line-height: 1;
+}
+
+kbd + kbd {
+  margin-left: 0.2em;
+}
+
+/* --- 4. Chrome ------------------------------------------------------------------ */
+
+.site-header {
+  border-bottom: 0;
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.site-header-inner,
+.site-footer-inner {
+  flex-wrap: wrap;
+  width: 100%;
+  padding-inline: var(--edge);
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: var(--weight-display);
+}
+
+.site-header nav a {
+  min-height: 2.75rem;
+  color: var(--text);
+  font-size: 1.0625rem;
+}
+
+.site-header nav a:hover,
+.site-header nav [aria-current],
+.site-footer a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.3em;
+}
+
+/* Each choice is 44px tall to a finger, while its pill stays small. */
+.theme-switch:not([hidden]) {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  padding-block: 0;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.theme-switch label {
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.theme-switch span {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.theme-switch input:checked + span {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+.site-footer {
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+  background: var(--band);
+  font-size: 1rem;
+}
+
+/* The footer takes the ground that the page does not end on. */
+.home:has(main > :last-child:nth-child(even)) .site-footer,
+body:not(.home):has(main > :nth-child(2)) .site-footer {
+  background: var(--bg);
+}
+
+.site-footer-inner {
+  align-items: center;
+  padding-block: var(--space-l);
+}
+
+.site-footer a {
+  min-height: 2.75rem;
+  color: var(--text);
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* --- 5. Controls ----------------------------------------------------------------- */
+
+.actions {
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+}
+
+/* With large text a button wraps its words, and never leaves the screen. */
+.button {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-height: 3.375rem;
+  padding-block: var(--space-2xs);
+  border-radius: var(--radius-m);
+  font-size: var(--text-md);
+  font-weight: var(--weight-display);
+}
+
+.button.primary,
+.button.primary:where(:not([aria-current], [aria-disabled="true"], :disabled)):is(:hover, :active) {
+  box-shadow: none;
+}
+
+.command {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.section > p.command,
+.install-get > p.command {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.command-prompt,
+.command-action,
+.command-done {
+  color: var(--secondary);
+}
+
+.command-action {
+  margin-left: auto;
+}
+
+/* A command wraps in a narrow column, so no part of it hides past the box. */
+.command code {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.command-note code,
+.notes-list code {
+  border: 0;
+  background: var(--surface);
+}
+
+/* On the surface itself, code takes the ground under it, or it would not show. */
+.card code,
+.notes-quote code {
+  border: 0;
+  background: var(--band);
+}
+
+/* --- 6. Blocks --------------------------------------------------------------------- */
+
+/* Hero: the title, then one button with one line and the counts under it, then
+   the product's own picture or demo, across the whole width. */
+.hero {
+  padding-top: clamp(1.5rem, 4vw, 3.5rem);
+  overflow: visible;
+  text-align: left;
+}
+
+.hero-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-m) clamp(2rem, 7vw, 6rem);
+}
+
+.hero-get {
+  display: grid;
+  justify-items: center;
+  width: fit-content;
+  max-width: 100%;
+  text-align: center;
+}
+
+.hero-note,
+.hero-stats {
+  margin: var(--space-xs) 0 0;
+  color: var(--secondary);
+  font-size: 1rem;
+  line-height: var(--leading-relaxed);
+}
+
+.hero-stats {
+  margin-top: 0;
+}
+
+.hero-stats a {
+  display: inline-block;
+  padding-block: var(--space-3xs);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.hero-stats a:is(:hover, :focus-visible) {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.hero-stats > * + * {
+  margin-left: var(--space-m);
+}
+
+.hero-stats > * + *::before {
+  content: none;
+}
+
+.hero > .demo,
+.hero > .hero-picture {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+/* The demo lies directly on the page ground, in the page's one strong color. A
+   product that names a second one, the stage, gets a framed scene in it. */
+.has-stage .hero > .demo,
+.has-stage .hero > .hero-picture {
+  padding: clamp(0.75rem, 2vw, 1.625rem);
+  border-radius: var(--radius-xl);
+  background: var(--stage);
+  color: var(--stage-text);
+}
+
+/* The ring on the stage itself is the stage's own text color. */
+.has-stage .hero > .demo :focus-visible {
+  outline-color: var(--stage-text);
+}
+
+/* Paths: each row is one way to the same goal, so the eye compares how far each
+   one goes. The arrow joins two steps; a screen reader reads the ordered list. */
+.paths {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-m) clamp(1.25rem, 3vw, 3.5rem);
+}
+
+.section .paths h3 {
+  margin: 0;
+}
+
+/* One row: a step wraps its own words before the goal would drop to a second row
+   and look like a row of its own. */
+.paths ol {
+  display: flex;
+  gap: 2.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paths li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.625rem;
+  padding: var(--space-2xs) var(--space-s);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.paths li:not(:last-child)::after {
+  content: "→" / "";
+  position: absolute;
+  right: -1.75rem;
+  font-weight: var(--weight-display);
+}
+
+/* With little room, or large text, the steps go down the page and so does the arrow.
+   The limit is 46rem, so it follows the reader's text size, not only the window. */
+@container (max-width: 46rem) {
+  .paths ol {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.75rem;
+  }
+
+  .paths li:not(:last-child)::after {
+    content: "↓" / "";
+    right: auto;
+    bottom: -1.75rem;
+    left: 1.75rem;
+  }
+}
+
+/* A drawing sits as far from the side as from the top. */
+.paths li:has(.path-icon) {
+  padding-left: 0.5625rem;
+}
+
+.paths .is-goal {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-fg);
+}
+
+.path-icon {
+  flex: none;
+  width: 2.5rem;
+}
+
+/* Steps with keys: three columns of text under large keys, no boxes. */
+.key-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-l) clamp(1.25rem, 4vw, 3.5rem);
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key-steps .keys {
+  display: flex;
+  gap: var(--space-2xs);
+  margin-bottom: var(--space-s);
+  font-size: 2.125rem;
+}
+
+.key-steps .keys .is-held {
+  background: var(--button-primary-bg);
+  box-shadow: none;
+  color: var(--button-primary-fg);
+  transform: translateY(3px);
+}
+
+/* Figures: each picture on the stage, or on the quiet surface without one; the first of two is the larger one. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(1.125rem, 3vw, 2.5rem);
+}
+
+.figures.is-pair {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+/* The pictures of one row share one height, whatever their captions need. */
+.figures figure {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.figure-open {
+  display: grid;
+  place-items: center;
+  padding: clamp(0.875rem, 2.4vw, 2rem);
+  border-radius: var(--radius-l);
+  background: var(--stage);
+}
+
+.figures figcaption {
+  padding: var(--space-xs) 0 0;
+  color: var(--text);
+  font-size: var(--text-md);
+}
+
+/* Questions and features are the same plain two columns: no box, no shadow. */
+.questions,
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-l) var(--column-gap);
+}
+
+.questions p,
+.feature-list p {
+  color: var(--secondary);
+}
+
+.questions a {
+  color: var(--accent);
+}
+
+.feature-list .is-wide {
+  grid-column: 1 / -1;
+}
+
+.feature-list .glyph-tile {
+  margin-bottom: var(--space-xs);
+  background: var(--stage);
+  color: var(--stage-text);
+}
+
+.feature-list .glyph-tile svg {
+  width: 55%;
+  height: 55%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Install: the download on the left, the numbered steps on the right. */
+.install-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-l) var(--column-gap);
+}
+
+.install-columns > :only-child {
+  grid-column: 1 / -1;
+}
+
+.section > .install-columns {
+  margin-top: 0;
+}
+
+.install-get > * + * {
+  margin-top: var(--space-s);
+}
+
+.install-get > .actions {
+  margin-top: var(--space-m);
+}
+
+.install-get > .command-label {
+  margin-top: var(--space-m);
+}
+
+.install-get > .command {
+  margin-top: var(--space-2xs);
+}
+
+.install-get > :is(.command-note, .download-count) {
+  color: var(--secondary);
+  font-size: 1rem;
+}
+
+.install-steps {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: var(--text-md);
+}
+
+.install-steps li {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.install-steps li::marker {
+  font-weight: var(--weight-display);
+}
+
+.link-rows {
+  display: grid;
+  gap: var(--space-m);
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-rows a {
+  font-size: var(--text-item);
+  font-weight: var(--weight-display);
+}
+
+.card {
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+/* The drawing stops before the step number in the card's corner. */
+.step-visual {
+  padding-right: var(--space-xl);
+}
+
+.showcase:not(.figure-first) .showcase-copy,
+.download {
+  text-align: left;
+}
+
+.download > img {
+  margin-inline: 0;
+}
+
+/* --- 7. Inner pages ------------------------------------------------------------------ */
+
+.page-hero {
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3rem);
+}
+
+.page-hero h1 {
+  font-size: var(--text-page);
+  line-height: 1.02;
+}
+
+.page-hero .hero-summary {
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
+.breadcrumb ol {
+  flex-wrap: wrap;
+  color: var(--secondary);
+  font-size: 1rem;
+}
+
+.breadcrumb a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+body:not(.home) .section {
+  padding-block: 0 var(--space-xl);
+}
+
+body:not(.home) .page-hero + .section {
+  padding-top: var(--space-xl);
+}
+
+body:not(.home) .section h2:not(.notes-type) {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+body:not(.home) .section > :where(:not(.eyebrow, h2)) {
+  margin-top: var(--space-s);
+}
+
+/* A page that is only its result (404, 410, a sign-in state) stays on the page
+   ground to the footer, like the first screen of the home page. */
+body:not(.home) main > .page-hero:only-child {
+  flex: 1 0 auto;
+}
+
+.notes-list {
+  color: var(--text);
+}
+
+.notes-quote {
+  border: 0;
+  background: var(--surface);
+}
+
+.pill {
+  background: var(--stage);
+  box-shadow: none;
+  color: var(--stage-text);
+}
+
+/* The update window is small and shows only notes: the calm ground, the product's
+   font and links, and nothing that asks for attention. */
+body.is-update,
+body.is-update main {
+  background: var(--band);
+}
+
+.is-update main > .section,
+body.is-update main > .section {
+  padding: 0;
+}
+
+/* --- 8. Motion -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Forced colors remove every ground, so the pieces that only a ground draws get an edge. */
+@media (forced-colors: active) {
+  kbd,
+  .button,
+  .command,
+  .has-stage .hero > .demo,
+  .has-stage .hero > .hero-picture,
+  .figure-open,
+  .paths li {
+    border: 1px solid CanvasText;
+  }
+
+  .theme-switch input:checked + span {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .paths .is-goal,
+  .key-steps .is-held {
+    border-width: 4px;
+  }
+}
+
+/* --- 9. Responsive ----------------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  /* Here a long nav may take a second row, too much of the screen to keep in view. */
+  :root {
+    --header-height: 0px;
+  }
+
+  .site-header {
+    position: static;
+  }
+
+  .site-header nav {
+    gap: 0 var(--space-s);
+  }
+
+  .site-header nav a {
+    font-size: 1rem;
+  }
+
+  .paths {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
+
+  .paths ol:not(:last-child) {
+    margin-bottom: var(--space-s);
+  }
+}
+
+@media (max-width: 820px) {
+  .site-header-inner {
+    justify-content: space-between;
+  }
+
+  .site-header nav {
+    justify-content: flex-start;
+    gap: 0 var(--space-m);
+  }
+
+  .site-footer-inner {
+    align-items: flex-start;
+  }
+
+  .section,
+  .hero,
+  .page-hero {
+    padding-inline: var(--edge);
+  }
+
+  .home main > .section {
+    padding-block: var(--band-space);
+  }
+
+  .hero {
+    padding-block: var(--space-m) var(--band-space);
+  }
+
+  .hero-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figures.is-pair,
+  .install-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .key-steps,
+  .questions,
+  .feature-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a phone the brand and the appearance control share a row, and so does the nav. */
+@media (max-width: 520px) {
+  .site-header-inner {
+    gap: 0 var(--space-2xs);
+  }
+
+  .site-header nav {
+    justify-content: space-between;
+    gap: 0 var(--space-2xs);
+  }
+
+  .site-header nav a {
+    font-size: 0.9375rem;
+  }
+
+  .theme-switch span {
+    padding-inline: var(--space-2xs);
+    font-size: var(--text-xs);
+  }
+
+  .actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .button {
+    width: auto;
+  }
+}

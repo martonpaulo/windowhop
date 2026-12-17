@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Page not found | WindowHop</title>
-  <meta name="description" content="The page you asked for does not exist on the WindowHop website.">
+  <meta name="description" content="Check the address, or start from the home page.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1c40" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e4ecff" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +16,9 @@
   <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
        this ran, and a stored appearance choice applies without a flash (#420). -->
   <script>(function () { var root = document.documentElement; root.classList.add("js"); try { var theme = localStorage.getItem("theme"); if (theme === "light" || theme === "dark") { root.setAttribute("data-theme", theme); var scheme = document.querySelector('meta[name="color-scheme"]'); if (scheme) scheme.setAttribute("content", theme); } } catch (error) {} })();</script>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/gabarito.woff2" crossorigin>
   <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/look.css">
   <link rel="stylesheet" href="/styles/accent.css">
   <link rel="stylesheet" href="/styles/site.css">
   <script src="/scripts/main.js" defer></script>
@@ -29,6 +31,11 @@
         <img src="/assets/app-icon.png" width="36" height="36" alt="">
         <span>WindowHop</span>
       </a>
+      <div class="theme-switch" role="radiogroup" aria-label="Appearance" data-theme-switch hidden>
+        <label><input type="radio" name="site-theme" value="system" checked><span>System</span></label>
+        <label><input type="radio" name="site-theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="site-theme" value="dark"><span>Dark</span></label>
+      </div>
       <nav aria-label="Site pages">
         <a href="/#features">Features</a>
         <a href="/alttab-alternative/">Compare</a>
@@ -36,35 +43,28 @@
         <a href="/release-notes/">Releases</a>
         <a href="/#download">Download</a>
       </nav>
-      <div class="theme-switch" role="radiogroup" aria-label="Appearance" data-theme-switch hidden>
-        <label><input type="radio" name="site-theme" value="system" checked><span>System</span></label>
-        <label><input type="radio" name="site-theme" value="light"><span>Light</span></label>
-        <label><input type="radio" name="site-theme" value="dark"><span>Dark</span></label>
-      </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="not-found-title">
-      <div class="hero-copy">
-        <img class="hero-icon" src="/assets/app-icon.png" width="160" height="160" alt="WindowHop application icon">
-        <p class="eyebrow">Error 404</p>
-        <h1 id="not-found-title">Page not found.</h1>
-        <p class="hero-summary">There is nothing at this address. Everything about WindowHop is on the home page and the help page.</p>
-        <div class="actions">
-          <a class="button primary" href="/">Go to the home page</a>
-          <a class="button secondary" href="/help/">Read the help</a>
-        </div>
+    <section class="page-hero" aria-labelledby="result-title">
+      <p class="eyebrow">404</p>
+      <h1 id="result-title">Page not found</h1>
+      <p class="hero-summary">Check the address, or start from the home page.</p>
+      <div class="actions">
+        <a class="button primary" href="/">Go to the home page</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <p>Developed by Marton Paulo · GPL-3.0 licensed · © <span data-site-year>2026</span> WindowHop contributors.</p>
+      <p>Developed by Marton Paulo. Based on AltTab by Louis Pontoise and contributors. GPL-3.0.</p>
       <nav aria-label="Site links">
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report an Issue…<span class="visually-hidden"> (opens in a new tab)</span></a>
-        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a href="/help/">Help</a>
+        <a href="/privacy/">Privacy</a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml" rel="noopener">Report a bug<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a target="_blank" href="https://github.com/martonpaulo/windowhop" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
       </nav>
     </div>
   </footer>

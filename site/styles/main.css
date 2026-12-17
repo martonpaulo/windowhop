@@ -113,7 +113,8 @@
   --glyph-tile: 3rem;
   --brand-icon: 2.25rem;
   /* The sticky header's own height (brand icon + padding + hairline): what an
-     in-page link has to clear so its target does not park underneath it. */
+     in-page link has to clear so its target does not park underneath it.
+     scripts/main.js replaces it with the measured height (#2308). */
   --header-height: 3.8125rem;
 
   /* Motion. Only something clickable moves under the pointer: it lifts by
@@ -611,6 +612,7 @@ main {
   background: currentColor;
   -webkit-mask: var(--copy-glyph) center / contain no-repeat;
   mask: var(--copy-glyph) center / contain no-repeat;
+  forced-color-adjust: preserve-parent-color;  /* the icon is a background, which forced colors drop */
 }
 
 .command-done {
@@ -882,13 +884,20 @@ figcaption {
 /* The appearance control (#420): System, Light and Dark as real radio buttons,
    so the arrow keys move the choice. Each input covers its label invisibly; the
    label's text shows the checked state and the keyboard focus ring. It stays
-   hidden until scripts/main.js wires it, so it never shows without JavaScript. */
+   hidden until scripts/main.js wires it, so it never shows without JavaScript.
+   It comes before the nav in the markup and on the screen at every width, so Tab
+   follows what the eye sees (#2308). */
 .site-header nav {
   margin-left: auto;
 }
 
+.theme-switch:not([hidden]) + nav {
+  margin-left: 0;
+}
+
 .theme-switch:not([hidden]) {
   display: inline-flex;
+  margin-left: auto;
   flex: none;
   gap: var(--space-3xs);
   padding: var(--space-3xs);
@@ -1597,7 +1606,7 @@ body.is-update {
   border-top: 0;
 }
 
-.is-update .section :is(h1, h2) {
+.is-update .section :is(h1, h2:not(.notes-type)) {
   font-size: var(--text-xl);
 }
 
@@ -1611,6 +1620,7 @@ body.is-update {
   margin-top: var(--space-l);
   font-size: var(--text-lg);
   font-weight: var(--weight-strong);
+  line-height: var(--leading-body);
   letter-spacing: var(--tracking-display);
 }
 
@@ -1787,12 +1797,16 @@ body.is-update {
 @media (max-width: 820px) {
   :root {
     --page-width: min(100% - 1.75rem, 73.75rem);  /* 14px gutters */
-    --header-height: 6rem;                          /* the nav wraps to a second row */
+    --header-height: 7rem;                          /* the nav wraps to a second row */
   }
 
   .site-header-inner {
     flex-wrap: wrap;
     justify-content: center;
+  }
+
+  .theme-switch:not([hidden]) {
+    margin-left: 0;
   }
 
   /* The nav wraps to a full-width second row. */

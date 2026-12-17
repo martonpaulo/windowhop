@@ -59,6 +59,18 @@ if (themeSwitch) {
   themeSwitch.hidden = false;
 }
 
+// A section's link stops clear of the sticky header (#2308): its height depends on
+// how many rows the nav takes, so it is measured, never guessed per width. The
+// stylesheet's value holds until this runs and without JavaScript.
+const siteHeader = document.querySelector(".site-header");
+if (siteHeader && "ResizeObserver" in window) {
+  new ResizeObserver(() => {
+    const sticky = getComputedStyle(siteHeader).position === "sticky";
+    const height = sticky ? Math.ceil(siteHeader.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty("--header-height", `${height}px`);
+  }).observe(siteHeader);
+}
+
 // No line of running text ends with only one or two words: the last three words
 // of each block are joined with non-breaking spaces, so they wrap together.
 // CSS text-wrap: pretty only prevents a single word, and only in some browsers.

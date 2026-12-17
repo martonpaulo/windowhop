@@ -111,7 +111,7 @@ if [ -n "$star_count" ] && [ "$star_count" -lt "$STARS_SHOWN_FROM" ]; then
 elif [ -n "$star_count" ]; then
   grouped=$(group "$star_count")
   if [ "$star_count" -eq 1 ]; then noun="star"; else noun="stars"; fi
-  parts+=("<a target=\"_blank\" href=\"$repo_url\" rel=\"noopener\">★ $grouped $noun on GitHub</a>")
+  parts+=("<a target=\"_blank\" href=\"$repo_url\" rel=\"noopener\">★ $grouped $noun</a>")
   echo "star count: $grouped"
 fi
 # The same two numbers as JSON, for the README's shields.io badges: the downloads

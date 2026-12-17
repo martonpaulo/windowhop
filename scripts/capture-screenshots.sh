@@ -130,10 +130,6 @@ variants() {
 # (#189, workbench#2706). The page may still follow the visitor's appearance.
 capture switcher                  1660 --demo-switcher --columns 8
 capture switcher-previews         native --demo-switcher --previews --columns 4
-# The argument domain pins overlay scroll bars for this one process, so the operator's
-# "Show scroll bars: Always" setting does not draw a scroller track into the image.
-capture settings-switcher         native --demo-settings switcher --light \
-    -AppleShowScrollBars WhenScrolling
 
 # The hero's srcset and imagesrcset in site/index.html list exactly these widths.
 variants switcher-previews 480 720 958 1200

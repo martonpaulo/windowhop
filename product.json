@@ -1,0 +1,28 @@
+{
+  "id": "windowhop",
+  "form": "public-site",
+  "paths": [
+    "/",
+    "/privacy/",
+    "/release-notes/",
+    "/release-notes/<version>/update/",
+    "/404.html",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/.well-known/security.txt",
+    "/appcast.xml"
+  ],
+  "report_bug": "https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml",
+  "privacy": {
+    "summary": "WindowHop has no account and no tracking. It looks at your windows only to show them to you.",
+    "collected": [],
+    "kept": "Your settings stay on your Mac. Pictures of your windows stay in memory and are never saved.",
+    "services": [
+      "GitHub serves this site, the download and the update check. GitHub receives each request, with your IP address, as its privacy statement describes."
+    ],
+    "retention": "WindowHop keeps no data about you, so it deletes none. Your settings stay until you remove the app and its settings file.",
+    "rights": "WindowHop holds no data about you, so there is nothing to see, correct or delete here.",
+    "contact": "info@martonpaulo.com",
+    "changed": "2026-12-17"
+  }
+}

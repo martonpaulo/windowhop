@@ -104,8 +104,8 @@
     "repeated": 2
    },
    "scripts/make-icon.swift": {
-    "colour": 8,
-    "number": 66,
+    "colour": 6,
+    "number": 60,
     "repeated": 3
    },
    "scripts/make-keys.sh": {
@@ -155,9 +155,6 @@
    },
    "scripts/verify-update-continuity.sh": {
     "repeated": 4
-   },
-   "site/scripts/demo.js": {
-    "number": 8
    },
    "site/scripts/main.js": {
     "number": 2

@@ -273,6 +273,8 @@ windowhop_site_checks() (
       site/index.html
       site/help/index.html
       site/alttab-alternative/index.html
+      site/privacy/index.html
+      site/410.html
       site/styles/main.css
       site/styles/accent.css
       site/styles/site.css
@@ -303,8 +305,8 @@ windowhop_site_checks() (
     # Link destinations and the displayed version live in the HTML, so the page works
     # without scripts; Support/Info.plist is the one source they must match.
     # Every published page, and the ones search engines index (all but the 404).
-    pages=(site/index.html site/help/index.html site/alttab-alternative/index.html site/404.html)
-    indexed=(site/index.html site/help/index.html site/alttab-alternative/index.html)
+    pages=(site/index.html site/help/index.html site/alttab-alternative/index.html site/privacy/index.html site/404.html site/410.html)
+    indexed=(site/index.html site/help/index.html site/alttab-alternative/index.html site/privacy/index.html)
     if grep -n 'href="#"' "${pages[@]}"; then
       echo "website has a link without a destination (href=\"#\")" >&2
       exit 1
@@ -355,7 +357,7 @@ windowhop_site_checks() (
     for marker in 'id="features"' 'id="download"' 'id="install"' 'id="help"' "href=\"$DOWNLOAD_URL\"" \
                   'prefers-color-scheme: dark' 'prefers-reduced-motion: reduce' \
                   'Developed by Marton Paulo' \
-                  'Download WindowHop <span data-site-version>' 'a[href^="http"]::after' \
+                  'Download WindowHop <span data-site-version>' 'a[href^="http"]:not([data-site])::after' \
                   'id="alttab-alternative"' 'id="demo"'; do
       grep -R -Fq "$marker" "${indexed[@]}" site/styles/main.css site/styles/site.css || {
         echo "website is missing required marker: $marker" >&2
@@ -397,14 +399,13 @@ PY
     # The outward-link arrow is a currentColor background behind a mask; forced colours
     # repaint that background as Canvas, and `none` paints it in the author's colour,
     # white on the light Canvas for the download button. Only preserve-parent-color keeps
-    # the link's own forced colour (#178). The shared library lacks it, so WindowHop's
-    # own site.css adds it (#158).
-    python3 - site/styles/site.css <<'PY' || exit 1
+    # the link's own forced colour (#178). The shared library carries the rule.
+    python3 - site/styles/main.css <<'PY' || exit 1
 import re, sys
 text = re.sub(r"/\*.*?\*/", "", open(sys.argv[1]).read(), flags=re.S)
-block = re.search(r'a\[href\^="http"\]::after\s*\{([^}]*)\}', text)
+block = re.search(r'a\[href\^="http"\]:not\(\[data-site\]\)::after\s*\{([^}]*)\}', text)
 if not block or not re.search(r"forced-color-adjust\s*:\s*preserve-parent-color", block.group(1)):
-    print(f'{sys.argv[1]}: a[href^="http"]::after lacks forced-color-adjust: preserve-parent-color, so forced colours hide the arrow', file=sys.stderr)
+    print(f'{sys.argv[1]}: the outward-link rule lacks forced-color-adjust: preserve-parent-color, so forced colours hide the arrow', file=sys.stderr)
     sys.exit(1)
 PY
     # About (#123) and the site keep the AltTab credit as text; a bare "AltTab on GitHub"
