@@ -117,6 +117,14 @@ else
     fail "Support/ must hold Localizable.xcstrings and no *.lproj; packaging compiles the catalog"
 fi
 
+# VoiceOver already says "image" for the .isImage trait, so a label never repeats it (#210)
+redundant_labels="$(grep -rniE 'accessibilityLabel\("(a |the )?(picture|image|photo|icon) of' Sources || true)"
+if [ -z "$redundant_labels" ]; then
+    pass "no accessibility label names its own kind"
+else
+    fail "an accessibility label starts with Picture of, Image of, Photo of or Icon of; VoiceOver says the kind: $redundant_labels"
+fi
+
 # --- privacy manifest and encryption (#186) -----------------------------------
 if python3 - <<'PY'
 import plistlib, sys

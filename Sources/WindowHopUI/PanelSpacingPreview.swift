@@ -117,7 +117,7 @@ struct PanelSpacingPreview: View {
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isImage)
-        .accessibilityLabel("Picture of the switcher with three windows, in the chosen style and spacing")
+        .accessibilityLabel("The switcher with three windows, in the chosen style and spacing")
     }
 
     /// One tile's content at the real tile's proportions, the second one selected.

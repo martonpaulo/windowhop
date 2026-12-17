@@ -1492,16 +1492,6 @@
         }
       }
     },
-    "Picture of the switcher with three windows, in the chosen style and spacing" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Picture of the switcher with three windows, in the chosen style and spacing"
-          }
-        }
-      }
-    },
     "Placement" : {
       "localizations" : {
         "en" : {
@@ -2213,6 +2203,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The space inside the panel's edge, equal on all four sides."
+          }
+        }
+      }
+    },
+    "The switcher with three windows, in the chosen style and spacing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The switcher with three windows, in the chosen style and spacing"
           }
         }
       }
