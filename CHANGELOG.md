@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A window you choose right after a switch stays in front. Before, WindowHop could bring the
   first app back over a third app that you opened within a fraction of a second.
 
+### Changed
+
+- WindowHop writes its rare failures, such as an app that stopped answering, to the macOS system
+  log, so a wrong or missing window can be explained after it happened. The messages hold only
+  counts and process numbers, never a window title or an app name, and stay on your Mac.
+
 ## [2.5.0] - 2026-12-05
 
 ### Added

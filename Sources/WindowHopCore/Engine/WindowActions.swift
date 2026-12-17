@@ -98,6 +98,7 @@ public enum WindowActions {
                             focusedPID: focusedApplicationPID(), previousPID: previousPID, targetPID: pid)
                         {
                             try? app.axElement.setAttribute(kAXFrontmostAttribute, true)
+                            Log.store(.activationFallback(pid: pid))
                         }
                         DispatchQueue.main.async { completion?() }
                     }

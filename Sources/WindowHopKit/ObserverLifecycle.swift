@@ -72,6 +72,10 @@ public struct ObserverLifecycle: Equatable, Sendable {
     /// Set when an attempt ends in idle, cleared when a subscription succeeds.
     public private(set) var lastFailure: Failure?
 
+    /// The app never answered, and no attempt has succeeded since. It stays true while
+    /// a revive tries again, so it changes once per failure and once per recovery (#200).
+    public private(set) var hasGivenUp = false
+
     public init(maxAttempts: Int, retryDelay: TimeInterval) {
         precondition(maxAttempts > 0, "at least one attempt is required")
         self.maxAttempts = maxAttempts
@@ -110,6 +114,7 @@ public struct ObserverLifecycle: Equatable, Sendable {
         case (.subscribing(let current, _), .subscriptionSucceeded(let result)) where result == current:
             phase = .ready(generation: current)
             lastFailure = nil
+            hasGivenUp = false
             return [
                 .subscribeRemainingNotifications(generation: current),
                 .discoverWindows(generation: current),
@@ -120,6 +125,7 @@ public struct ObserverLifecycle: Equatable, Sendable {
                 // retries exhausted or refused: a later `start` restarts with a new generation
                 phase = .idle
                 lastFailure = retryable ? .exhausted : .refused
+                if retryable { hasGivenUp = true }
                 return []
             }
             phase = .subscribing(generation: current, attemptsLeft: attemptsLeft - 1)

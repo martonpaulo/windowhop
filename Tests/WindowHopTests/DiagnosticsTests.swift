@@ -74,6 +74,37 @@ extension SharedAppState {
             #expect(changes.value == changesWhileOpen)
         }
 
+        /// macOS keeps one message for the failure and one for the recovery, none for a
+        /// revive that fails again (#200).
+        @Test(.timeLimit(.minutes(1)))
+        func givingUpAndRecoveringAreStoredOnceEach() async throws {
+            let isolated = try IsolatedPreferences()
+            defer { isolated.remove() }
+            let store = WindowStore(preferences: isolated.preferences, previews: isolated.previews)
+            let responsive = Locked(false)
+            let retries = HeldDiagnosticsRetries()
+            let app = TrackedApp(
+                try Self.finder(), router: store.router, retryScheduler: retries.schedule,
+                firstSubscriber: { _, _, _, _ in
+                    guard responsive.value else { throw WindowHopCore.AXError.runtimeError }
+                    return true
+                })
+            defer { app.stopObserving() }
+            let stored = try await StoredLog.notices {
+                _ = await status(of: app)
+                while retries.runAll(on: BackgroundWork.axReadsQueue) > 0 {
+                    _ = await status(of: app)
+                }
+                app.reviveIfEligible()
+                #expect(await status(of: app) == .gaveUp)
+                responsive.update { $0 = true }
+                app.reviveIfEligible()
+                #expect(await status(of: app) == .observing)
+            }
+            let observer = "observer pid=\(app.pid) "
+            #expect(stored.filter { $0.hasPrefix(observer) } == [observer + "gave up", observer + "recovered"])
+        }
+
         @Test func countsMatchTheSnapshotsAndTheReportHoldsNoTitle() throws {
             let isolated = try IsolatedPreferences()
             defer { isolated.remove() }

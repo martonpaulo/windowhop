@@ -69,6 +69,9 @@ public final class WindowStore {
     private var sessionMonitor: SessionMonitor?
     private var session: SessionAvailability { sessionMonitor?.availability ?? SessionAvailability() }
 
+    /// The windows tracked when the session last became unavailable; nil while it is usable.
+    private var windowsBeforeUnavailable: Set<UUID>?
+
     /// Owned by `AppDelegate`; tests and the debug harness build their own.
     public init(preferences: Preferences, previews: PreviewProvider) {
         self.preferences = preferences
@@ -113,6 +116,7 @@ public final class WindowStore {
             self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
         sessionMonitor?.stop()
         sessionMonitor = nil
+        windowsBeforeUnavailable = nil
         for app in apps.values { app.stopObserving() }
         apps = [:]
         discardPreviews(of: windows)
@@ -500,8 +504,23 @@ public final class WindowStore {
             lifecycle: \(event.rawValue, privacy: .public), \
             session \(self.session.isUsable ? "usable" : "unavailable", privacy: .public)
             """)
+        storeSessionChange(isUsable: session.isUsable)
         // one event-driven pass: what was read in the dark was never applied
-        if needsRecovery { refreshInventory(reason: "recovery after \(event.rawValue)") }
+        if needsRecovery {
+            refreshInventory(reason: "recovery after \(event.rawValue)", isSessionRecovery: true)
+        }
+    }
+
+    /// Stores one message when the session becomes unavailable and one when it is usable
+    /// again; a lock and a sleep together are one period (#200).
+    func storeSessionChange(isUsable: Bool) {
+        if !isUsable, windowsBeforeUnavailable == nil {
+            windowsBeforeUnavailable = Set(windowsById.keys)
+            Log.store(.sessionUnavailable(trackedWindows: windowsById.count))
+        } else if isUsable, let before = windowsBeforeUnavailable {
+            windowsBeforeUnavailable = nil
+            Log.store(.sessionUsable(removedWindows: before.subtracting(windowsById.keys).count))
+        }
     }
 
     /// Re-enumerates every app: discovers windows we could not see before (other-Space
@@ -509,7 +528,7 @@ public final class WindowStore {
     /// current-Space flag. Runs on Space changes and once when the session becomes usable
     /// again after a lock, a session switch or a sleep (#38). Asks nothing while the
     /// session cannot report windows: the recovery pass follows.
-    func refreshInventory(reason: String) {
+    func refreshInventory(reason: String, isSessionRecovery: Bool = false) {
         guard started else { return }
         let session = self.session
         guard session.isUsable else {
@@ -531,7 +550,8 @@ public final class WindowStore {
                     router.routeWindowEvent(kAXWindowCreatedNotification, windowElement, app.pid)
                 }
                 DispatchQueue.main.async { [weak self] in
-                    self?.applyEnumeration(enumeration, of: app, readEpoch: readEpoch)
+                    self?.applyEnumeration(
+                        enumeration, of: app, readEpoch: readEpoch, isSessionRecovery: isSessionRecovery)
                 }
             }
         }
@@ -539,7 +559,7 @@ public final class WindowStore {
 
     private func applyEnumeration(
         _ enumeration: WindowEnumeration<AXUIElement>, of app: TrackedApp,
-        readEpoch: UInt64
+        readEpoch: UInt64, isSessionRecovery: Bool
     ) {
         let appWindows = windows.filter { $0.app === app }
         // a failed read, or one taken while the session could not report windows, keeps
@@ -567,7 +587,7 @@ public final class WindowStore {
         // a window absent from kAXWindows is either on another Space (keep it) or
         // silently dead — a missed destroy notification once produced duplicate
         // entries. Validate and prune.
-        pruneIfDead(reconciliation.suspects)
+        pruneIfDead(reconciliation.suspects, recoveredPID: isSessionRecovery ? app.pid : nil)
     }
 
     private static func traceKind(_ enumeration: WindowEnumeration<AXUIElement>) -> String {
@@ -581,7 +601,9 @@ public final class WindowStore {
     /// Validates possibly-stale AX elements off the main thread and removes the
     /// dead ones. Cheap (one attribute read per suspect) and strictly event-driven.
     /// A probe taken while the session cannot report windows proves nothing (#38).
-    func pruneIfDead(_ elements: [AXUIElement]) {
+    /// `recoveredPID` names the app when the pass follows an unavailable session, whose
+    /// removals are stored (#200).
+    func pruneIfDead(_ elements: [AXUIElement], recoveredPID: pid_t? = nil) {
         guard !elements.isEmpty else { return }
         guard session.isUsable else {
             Log.windows.debug("prune: \(elements.count, privacy: .public) suspect(s) skipped, session unavailable")
@@ -600,6 +622,9 @@ public final class WindowStore {
                     \(confirmed.count, privacy: .public) removed
                     """)
                 for element in confirmed { self.removeWindow(element, reason: "pruned") }
+                if let recoveredPID, !confirmed.isEmpty {
+                    Log.store(.recoveryRemoved(windows: confirmed.count, pid: recoveredPID))
+                }
             }
         }
     }

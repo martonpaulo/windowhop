@@ -51,6 +51,7 @@ struct ObserverLifecycleTests {
         // the app refused the notification; a later eligibility change restarts
         #expect(lifecycle.handle(.subscriptionFailed(generation: 1, retryable: false)) == [])
         #expect(lifecycle.phase == .idle)
+        #expect(!lifecycle.hasGivenUp, "a refusal is an answer (#200)")
         #expect(lifecycle.handle(.start) == [.subscribe(generation: 2)])
         #expect(lifecycle.handle(.subscriptionSucceeded(generation: 1)) == [])
         #expect(lifecycle.handle(.retryDue(generation: 1)) == [])
@@ -90,6 +91,21 @@ struct ObserverLifecycleTests {
                 .subscribeRemainingNotifications(generation: 2), .discoverWindows(generation: 2),
             ])
         #expect(lifecycle.phase == .ready(generation: 2))
+    }
+
+    /// The stored log gets one message per failure and one per recovery, never one per
+    /// session while an app stays unresponsive (#200).
+    @Test func givingUpStaysTrueThroughFailedRevivesUntilTheAppAnswers() {
+        var lifecycle = makeLifecycle(attempts: 1)
+        let steps: [(ObserverLifecycle.Event, hasGivenUp: Bool)] = [
+            (.start, false), (.subscriptionFailed(generation: 1, retryable: true), true),
+            (.revive, true), (.subscriptionFailed(generation: 2, retryable: true), true),
+            (.revive, true), (.subscriptionSucceeded(generation: 3), false),
+        ]
+        for (event, hasGivenUp) in steps {
+            _ = lifecycle.handle(event)
+            #expect(lifecycle.hasGivenUp == hasGivenUp, "\(event)")
+        }
     }
 
     @Test func reviveMakesOneAttemptAndSchedulesNoRetry() {

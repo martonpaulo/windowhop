@@ -483,10 +483,10 @@ struct EventTapInterceptionTests {
 
     /// Loop re-enables only after a timeout (#36 survey); WindowHop recovers from both.
     @Test func bothTapDisableReasonsReEnableTheTap() {
-        #expect(EventTap.reEnablesTap(after: .tapDisabledByTimeout))
-        #expect(EventTap.reEnablesTap(after: .tapDisabledByUserInput))
+        #expect(EventTap.tapStop(.tapDisabledByTimeout) == .timeout)
+        #expect(EventTap.tapStop(.tapDisabledByUserInput) == .userInput)
         for type: CGEventType in [.keyDown, .keyUp, .flagsChanged] {
-            #expect(!EventTap.reEnablesTap(after: type))
+            #expect(EventTap.tapStop(type) == nil)
         }
     }
 }

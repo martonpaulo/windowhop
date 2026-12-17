@@ -391,10 +391,8 @@ public final class EventTap {
     /// fails (no Accessibility permission).
     @discardableResult
     public func start() -> Bool {
-        if let eventTap = tapThreadState.withLock({ $0.eventTap?.port }) {
-            if !CGEvent.tapIsEnabled(tap: eventTap) {
-                CGEvent.tapEnable(tap: eventTap, enable: true)
-            }
+        if tapThreadState.withLock({ $0.eventTap != nil }) {
+            reEnableIfNeeded()
             return true
         }
         let mask: CGEventMask =
@@ -444,6 +442,7 @@ public final class EventTap {
             !CGEvent.tapIsEnabled(tap: eventTap)
         else { return }
         CGEvent.tapEnable(tap: eventTap, enable: true)
+        Log.store(.eventTapTurnedOnAgain(.foundOff))
     }
 
     // MARK: - Callback (runs on the tap thread; must stay small and non-blocking)
@@ -451,14 +450,20 @@ public final class EventTap {
     /// Both disable notices re-enable the tap. The interception state is kept on
     /// purpose: a held session stays owned, and a key-up missed while the tap was
     /// off heals at the next key-down of that key (`EventTapInterceptionState.decide`).
-    nonisolated static func reEnablesTap(after type: CGEventType) -> Bool {
-        type == .tapDisabledByTimeout || type == .tapDisabledByUserInput
+    nonisolated static func tapStop(_ type: CGEventType) -> Log.EventTapStop? {
+        switch type {
+        case .tapDisabledByTimeout: .timeout
+        case .tapDisabledByUserInput: .userInput
+        default: nil
+        }
     }
 
     fileprivate nonisolated func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        if Self.reEnablesTap(after: type) {
+        if let stop = Self.tapStop(type) {
             if let eventTap = tapThreadState.withLock({ $0.eventTap?.port }) {
                 CGEvent.tapEnable(tap: eventTap, enable: true)
+                // the callback only decides and posts; main writes the message
+                DispatchQueue.main.async { Log.store(.eventTapTurnedOnAgain(stop)) }
             }
             return Unmanaged.passUnretained(event)
         }

@@ -245,15 +245,27 @@ title, to paste into an issue. When the pane does not explain the missing window
      -e 'key code 53' -e 'key up command' -e 'return found' -e 'end tell'
    ```
 
-4. Check whether the app's observer gave up. With the stream from step 2 running, activate
+4. Read what WindowHop stored in the last two days. macOS keeps only these rare events, at
+   `notice` level: an app's observer gave up or recovered, the activation fall-back ran, macOS
+   disabled the event tap and WindowHop turned it on again, and the session became unavailable
+   or usable again with the number of windows removed ([#200](https://github.com/martonpaulo/windowhop/issues/200)). They hold process numbers and
+   counts, never a title or an app name. Use the full path, because `log` alone is a zsh builtin:
+
+   ```sh
+   /usr/bin/log show --last 48h --style compact --predicate 'subsystem == "com.martonpaulo.windowhop"'
+   ```
+
+   `Log.StoredEvent` (`Sources/WindowHopCore/App/Log.swift`) is the only place that stores a
+   message. A new one must be rare and hold numbers only.
+
+5. Follow an observer step by step. With the stream from step 2 running, activate
    the app or open a new window of it. A healthy observer logs `windows` lines for it. Each
    lifecycle step is a line `observer pid=<app pid> <event> -> <phase>`: `-> idle` after a
    series of `subscriptionFailed` means WindowHop stopped listening to that app, and the
-   next session or activation logs `revive -> subscribing`. Debug lines are not stored, so a
-   failure at login is visible only if the stream was already running; `log show` cannot
-   recover it later.
+   next session or activation logs `revive -> subscribing`. These lines are not
+   stored: after a failure at login, step 4 shows only that the observer gave up.
 
-5. Reproduce an app that does not answer Accessibility while WindowHop starts. Calculator
+6. Reproduce an app that does not answer Accessibility while WindowHop starts. Calculator
    holds no data, so freezing it is safe:
 
    ```sh

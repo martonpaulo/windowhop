@@ -188,7 +188,12 @@ actor AppObserver {
     /// Feeds one event to the lifecycle and runs its commands.
     private func handle(_ event: ObserverLifecycle.Event) {
         let phaseBefore = lifecycle.phase
+        let hadGivenUp = lifecycle.hasGivenUp
         let commands = lifecycle.handle(event)
+        // only the change is stored: a revive that fails again repeats at every session
+        if lifecycle.hasGivenUp != hadGivenUp {
+            Log.store(lifecycle.hasGivenUp ? .observerGaveUp(pid: pid) : .observerRecovered(pid: pid))
+        }
         if lifecycle.phase != phaseBefore {
             // an open Diagnostics pane reloads; with it closed the store drops the call
             DispatchQueue.main.async { [router] in router.store?.observerStatusChanged() }
