@@ -507,7 +507,7 @@ struct ShortcutsPane: View {
         SwitchingGuide(
             switcherShortcut: preferences.shortcut,
             persistentShortcut: preferences.persistentShortcut,
-            currentAppShortcut: preferences.currentAppShortcut,
+            currentAppShortcut: preferences.currentAppShortcut, appTabsShortcut: preferences.appTabsShortcut,
             enabled: preferences.switcherEnabled)
     }
 
@@ -543,6 +543,7 @@ struct ShortcutsPane: View {
                         validationMessage: $shortcutValidationMessage,
                         switcherShortcut: preferences.shortcut,
                         currentAppShortcut: preferences.currentAppShortcut,
+                        otherShortcut: .appTabs(preferences.appTabsShortcut),
                         onRecordingChanged: setShortcutRecordingActive
                     )
                     .frame(width: DesignTokens.settingsRecorderWidth)
@@ -562,6 +563,7 @@ struct ShortcutsPane: View {
                 )
                 .pickerStyle(.menu)
             }
+            AppTabsSection(preferences: preferences, hint: guide.appTabsHint, onRecording: setShortcutRecordingActive)
             Section {
                 ForEach(guide.sessionKeys) { row in
                     LabeledContent(row.action) {

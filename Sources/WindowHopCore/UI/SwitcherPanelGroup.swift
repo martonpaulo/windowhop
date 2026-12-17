@@ -57,7 +57,8 @@ public final class SwitcherPanelGroup {
     func prepare(
         for targets: [(descriptor: DisplayDescriptor, screen: NSScreen)],
         tileCount: Int,
-        metrics: SwitcherTileView.Metrics
+        metrics: SwitcherTileView.Metrics,
+        fixedStyle: AppearanceMode? = nil
     ) {
         let descriptors = targets.map(\.descriptor)
         captureScale = SwitcherGridCapacity.captureScale(descriptors, fallback: 2)
@@ -66,6 +67,7 @@ public final class SwitcherPanelGroup {
         resizePool(to: targets.count)
         for (panel, target) in zip(panels, targets) {
             panel.placementScreen = target.screen
+            panel.fixedStyle = fixedStyle
             panel.sharedColumnLimit = limits.columns
             panel.sharedRowLimit = limits.rows
             panel.sharedVisibleWidth = limits.width

@@ -147,6 +147,9 @@ their object without a global:
 
 ### Tabs are never entries
 
+This holds for every switcher session: ⌘Tab, Open WindowHop and the current-app shortcut. The
+tabs list below is a separate, opt-in surface, and nothing in this section depends on it.
+
 Native NSWindow tabs (Finder, Terminal, …) are real AX windows; only the visible tab
 exposes the `AXTabGroup` child. `TabGroupResolver` (pure, ported from AltTab's
 TabGroup.updateState) matches the reported tab titles against same-app windows and marks
@@ -187,6 +190,37 @@ Safari-style browsers expose one AX window per browser window, so nothing matche
 each window simply carries its own tab count. Counts come only from counting
 `AXTabButton` children — never guessed, never parsed from titles.
 
+### The tabs list
+
+An opt-in view ([#192](https://github.com/martonpaulo/windowhop/issues/192)), off by default, with its own recorded shortcut and no default chord. It
+lists the tabs of every listed window of the app in front, and choosing one brings its window
+forward and selects the tab. The switcher's lists, keys and styles do not change.
+
+- **Source.** Public Accessibility, with the grant WindowHop already holds. Measured on macOS
+  27.2: Brave exposes every tab, scrolled-out ones included, as an `AXTabButton` with a title, a
+  selected value and `AXPress`, about 8 levels inside the window, and Finder exposes the same in
+  its native tab bar. Apple Events would give the same tabs at the price of one Automation prompt
+  per browser and a script dialect per browser family, so they are not used. Website icons and
+  pictures of background tabs are not available either way; a row shows the app's icon.
+- **Where tabs are looked for.** `WindowHopKit/AppTabs.swift` owns the rules. `TabSource` names
+  the browsers, by bundle identifier, whose window is searched for a tab strip; every other app
+  is read only for a native tab bar, so a tab view inside a document is never taken for tabs.
+  `TabStripSearch` never enters a web page and is bounded in depth and reads.
+- **Opening.** The tap consumes the chord and stays in `watching`. Main takes the app's windows
+  from `snapshot(scope: .applicationTabs)`, under the same inclusion policy as the switcher, and
+  `WindowStore.readTabs` reads them on the AX reads queue (24 ms for 33 tabs in two windows). The
+  list then opens as a sticky session, only while the same app is in front and no other session
+  started. `AppTabList` starts it on the current tab, so confirming at once changes nothing.
+- **Nothing readable.** A window with no readable tabs is listed as a window. An app that does
+  not answer costs one AX timeout (1 s) and is listed as windows.
+- **During the session.** `SwitcherScope.applicationTabs` fixes the style to List, because tabs
+  of one app share its icon, and turns off Delete and the Close control, because closing acts on
+  the whole window. The entries are read once: they only leave, with their window. Nothing is
+  captured.
+- **Choosing.** `WindowActions.activate(_:tab:)` raises the window first and presses the tab
+  after: each native tab is a window of its own, and raising the earlier one would select its tab
+  again. Opening and dismissing the list only reads, so it changes no tab, window or order.
+
 ### The own-window exception
 
 WindowHop's own pid is never tracked through AX, which keeps the panel, alerts,
@@ -202,7 +236,8 @@ through plain AppKit.
    thread. The callback reads a mutex-protected mode — `off`, `watching`, `sessionHeld`,
    `sessionSticky`, `passthrough` — and decides synchronously whether to consume;
    semantic events are posted to the main thread. `flagsChanged` is never consumed.
-2. In `watching` it matches three chords: the switcher shortcut (modifier+Tab, Shift
+2. In `watching` it matches four chords. The last one, the tabs list's, exists only while that
+   list is on ("The tabs list" above). The other three are the switcher shortcut (modifier+Tab, Shift
    reverses) opening a **held** session, the optional persistent shortcut
    (`PersistentShortcut`, exact modifier match) opening a **sticky** session, and the
    optional current-app shortcut (`CurrentAppShortcut`, modifier + key code 50) opening a

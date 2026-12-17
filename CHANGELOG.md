@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Tabs of the current app**: an optional list of every tab in every window of the app in front.
+  Choose a tab to bring its window forward and select it. It works in Chromium browsers, Safari,
+  Finder and other apps with macOS tabs, and needs no new permission. It is off by default: turn
+  it on and record its shortcut in Settings › Shortcuts. The switcher still shows one entry per
+  window.
+
 ## [2.5.0] - 2026-12-05
 
 ### Added

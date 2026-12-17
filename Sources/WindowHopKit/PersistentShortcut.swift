@@ -1,8 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// The configurable "Open WindowHop" shortcut: any modifier+key chord that opens a
-/// persistent switcher session (no held modifier required).
+/// A recorded shortcut: any modifier+key chord that opens a persistent session (no
+/// held modifier required). Open WindowHop and the tabs list (#192) each have one.
 ///
 /// Identity is physical: `keyCode` is the virtual key code that is stored and
 /// that `EventTap` matches. A keyboard-layout change never rewrites it; only the
@@ -38,6 +38,10 @@ public struct PersistentShortcut: Equatable, Sendable {
         case conflictsWithSwitcherShortcut
         /// The chord the current-app switcher already holds (#138).
         case conflictsWithCurrentAppShortcut
+        /// The chord Open WindowHop already holds.
+        case conflictsWithOpenWindowHop
+        /// The chord the tabs list already holds (#192).
+        case conflictsWithAppTabsShortcut
         /// A chord macOS keeps for itself, such as Force Quit (⌘⌥⎋).
         case reservedByMacOS(chord: String)
         /// A standard app command such as Quit (⌘Q): taking it globally would
@@ -62,6 +66,11 @@ public struct PersistentShortcut: Equatable, Sendable {
             case .conflictsWithCurrentAppShortcut:
                 return String(
                     localized: "This already switches windows of the current app. Choose a different combination.")
+            case .conflictsWithOpenWindowHop:
+                return String(localized: "This already opens WindowHop. Choose a different combination.")
+            case .conflictsWithAppTabsShortcut:
+                return String(
+                    localized: "This already lists the tabs of the current app. Choose a different combination.")
             case .reservedByMacOS(let chord):
                 return String(localized: "\(chord) is reserved by macOS. Choose a different combination.")
             case .standardApplicationCommand(let chord, let command):
@@ -79,9 +88,10 @@ public struct PersistentShortcut: Equatable, Sendable {
     /// nil means the shortcut is valid alongside the given switcher shortcut and
     /// current-app shortcut. Shift is ignored in both comparisons, because Shift
     /// reverses inside a held session, so the tap would read the chord as that
-    /// session's trigger.
+    /// session's trigger. The other recorded chord, if any, matches exactly.
     public func validate(
-        against switcherShortcut: ShortcutSpec, currentApp: CurrentAppShortcut? = nil
+        against switcherShortcut: ShortcutSpec, currentApp: CurrentAppShortcut? = nil,
+        other: OtherRecorded? = nil
     ) -> ValidationError? {
         let nonShiftModifiers = modifiers.subtracting(.maskShift)
         if nonShiftModifiers.isEmpty {
@@ -97,7 +107,15 @@ public struct PersistentShortcut: Equatable, Sendable {
         {
             return .conflictsWithCurrentAppShortcut
         }
+        if other == .openWindowHop(self) { return .conflictsWithOpenWindowHop }
+        if other == .appTabs(self) { return .conflictsWithAppTabsShortcut }
         return nil
+    }
+
+    /// The recorded shortcut this one must differ from, and which one it is.
+    public enum OtherRecorded: Equatable, Sendable {
+        case openWindowHop(PersistentShortcut?)
+        case appTabs(PersistentShortcut?)
     }
 
     /// Why Open WindowHop lost this chord when the current-app shortcut was

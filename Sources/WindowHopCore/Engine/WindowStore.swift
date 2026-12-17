@@ -19,6 +19,11 @@ public struct SwitcherItem {
     /// The tile's letter while a revealed session shows it (#139); the
     /// controller sets it, the store never does.
     public var shortcut: WindowShortcut?
+    /// The tab button this entry selects in `window`; only the tabs list sets
+    /// it (#192). The switcher's entries are windows.
+    public var tab: AXUIElement?
+    /// False in the tabs list, where closing would act on the whole window.
+    public var isClosable = true
 
     public init(
         id: AnyHashable, window: TrackedWindow?, title: String,

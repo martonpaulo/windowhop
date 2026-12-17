@@ -111,6 +111,8 @@ extension SwitcherTileView {
         /// Part of the content so a badge change reconfigures a pooled tile (#141).
         let badgeStyle: PreviewBadgeStyle
         let shortcutLabel: String?
+        /// Part of the content so a pooled tile gains or loses its Close control (#192).
+        let isClosable: Bool
 
         init(
             item: SwitcherItem, mode: AppearanceMode, showTabCounts: Bool, canvasWidth: CGFloat,
@@ -120,6 +122,7 @@ extension SwitcherTileView {
             badgeStyle: PreviewBadgeStyle = PreviewBadgeStyle()
         ) {
             shortcutLabel = item.shortcut?.label
+            isClosable = item.isClosable
             displayTitle = item.displayTitle
             appName = item.appName
             icon = item.icon
@@ -142,7 +145,7 @@ extension SwitcherTileView {
                 && lhs.canvasWidth == rhs.canvasWidth && lhs.iconSize == rhs.iconSize
                 && lhs.titleTruncation == rhs.titleTruncation
                 && lhs.previewScaling == rhs.previewScaling && lhs.badgeStyle == rhs.badgeStyle
-                && lhs.shortcutLabel == rhs.shortcutLabel
+                && lhs.shortcutLabel == rhs.shortcutLabel && lhs.isClosable == rhs.isClosable
         }
     }
 

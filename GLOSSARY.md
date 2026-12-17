@@ -10,5 +10,6 @@ The words WindowHop and its code use for one thing each.
 | Thumbnail size | The width of the preview canvas inside a Window Previews tile, set in Settings › Appearance; the height keeps a 16:10 shape ([#140](https://github.com/martonpaulo/windowhop/issues/140)). Not the whole tile. | preview width, card size |
 | App Icons | The switcher style whose tiles show the application's icon. | icon mode |
 | Shortcut | The key combination that opens the switcher and moves through it. | hotkey, binding |
+| Tabs list | The opt-in list of the tabs of the app in front, with its own shortcut ([#192](https://github.com/martonpaulo/windowhop/issues/192)). Not the switcher, whose entries are windows. | tab switcher, tab mode |
 | Tracked app | A running application whose windows WindowHop observes. | watched app, monitored process |
 | Capture budget | The limit on window captures that run at once. | capture pool, throttle |

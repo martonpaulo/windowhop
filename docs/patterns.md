@@ -72,7 +72,8 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
   consume/pass with plain comparisons, post to main, return. Never do AX/IO there.
 - **Never consume `flagsChanged` events**, and never disable the native Cmd-Tab symbolic
   hotkey. Fail-safe = if WindowHop dies, native switching works untouched.
-- **One entry per top-level window; tabs are never entries** (see TabGroupResolver).
+- **One entry per top-level window; tabs are never entries** (see TabGroupResolver). The opt-in
+  tabs list is a separate surface and the only place that lists tabs (Decided on [#192](https://github.com/martonpaulo/windowhop/issues/192)).
   The own-process exclusion has exactly one exception: the registered Settings window.
 - **Sparkle is the only runtime dependency**, and update checks are the only permitted
   network activity. No telemetry, no analytics, no accounts, no Pro/license code.

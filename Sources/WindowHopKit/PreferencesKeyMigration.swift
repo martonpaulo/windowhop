@@ -26,7 +26,7 @@ public enum PreferencesKeyMigration {
     /// unversioned name to move.
     public static let keysAddedAfterSchemaOne: Set<Preferences.Key> = [
         .panelPadding, .currentAppShortcut, .thumbnailWidth, .titleTruncation, .iconSize,
-        .previewScaling, .previewBadgePlacement, .previewBadgeSize,
+        .previewScaling, .previewBadgePlacement, .previewBadgeSize, .appTabsEnabled, .appTabsShortcut,
     ]
 
     /// Every key that moved, with the name it had before schema 1.
@@ -58,11 +58,11 @@ public enum PreferencesKeyMigration {
         case .switcherEnabled, .launchAtLogin, .includeOtherSpaces, .includeOtherDisplays,
             .includeMinimizedWindows, .includeHiddenApplicationWindows,
             .includePictureInPictureWindows, .showTabCounts, .showMenuBarItem, .showDockIcon,
-            .automaticUpdateChecks, .firstLaunchCompleted:
+            .automaticUpdateChecks, .firstLaunchCompleted, .appTabsEnabled:
             return value is Bool
         case .shortcut:
             return (value as? String).flatMap(ShortcutSpec.init(rawValue:)) != nil
-        case .persistentShortcut:
+        case .persistentShortcut, .appTabsShortcut:
             // an empty string is an explicit "unassigned", a real choice to keep
             guard let encoded = value as? String else { return false }
             return encoded.isEmpty || PersistentShortcut(encoded: encoded) != nil

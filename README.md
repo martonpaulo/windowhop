@@ -98,7 +98,8 @@ WindowHop again from Applications. Settings has four panes:
   Dock, and see whether Accessibility is allowed.
 - **Shortcuts**: the switcher shortcut (<kbd>⌘</kbd> <kbd>Tab</kbd>), the Open WindowHop
   shortcut (<kbd>⌥</kbd> <kbd>Tab</kbd>), the shortcut for the current app's windows
-  (<kbd>⌘</kbd> <kbd>`</kbd>), a short delay before the switcher appears, and the
+  (<kbd>⌘</kbd> <kbd>`</kbd>), an optional list of the current app's tabs with its own
+  shortcut (off by default), a short delay before the switcher appears, and the
   keys you can use in it.
 - **Switcher**: which windows to list (other Spaces, other displays, minimized windows,
   hidden apps, Picture in Picture), and the display the switcher opens on.

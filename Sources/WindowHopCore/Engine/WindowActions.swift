@@ -43,8 +43,11 @@ public enum WindowActions {
         }
     }
 
+    /// Brings `window` forward and, for an entry of the tabs list, selects
+    /// `tab` in it (#192).
     public static func activate(
         _ window: TrackedWindow,
+        tab: AXUIElement? = nil,
         completion: (@MainActor @Sendable () -> Void)? = nil
     ) {
         // Every activation makes the earlier ones' pending fall-backs stale,
@@ -74,6 +77,12 @@ public enum WindowActions {
         BackgroundWork.axActionsQueue.async {
             try? ax.setAttribute(kAXMainAttribute, true)
             try? ax.performAction(kAXRaiseAction)
+            // after the raise: each native tab is a window of its own, and raising
+            // the group's earlier window would select its tab again. A tab that is
+            // already selected is left alone, and a closed one answers with an error.
+            if let tab, (try? tab.attributes([kAXValueAttribute]))?.number != 1 {
+                try? tab.performAction(kAXPressAction)
+            }
             DispatchQueue.main.async {
                 app.runningApplication.activate()
                 DispatchQueue.main.asyncAfter(deadline: .now() + ActivationFallback.delay) {

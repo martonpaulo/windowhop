@@ -661,6 +661,16 @@
         }
       }
     },
+    "Every tab of every window of the app in front, in a separate list." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every tab of every window of the app in front, in a separate list."
+          }
+        }
+      }
+    },
     "Expanded preview of %@, %@" : {
       "localizations" : {
         "en" : {
@@ -1028,6 +1038,36 @@
         }
       }
     },
+    "List tabs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List tabs"
+          }
+        }
+      }
+    },
+    "List tabs shortcut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List tabs shortcut"
+          }
+        }
+      }
+    },
+    "List the tabs of the current app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List the tabs of the current app"
+          }
+        }
+      }
+    },
     "Menu bar" : {
       "localizations" : {
         "en" : {
@@ -1114,6 +1154,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No apps are tracked. WindowHop tracks apps once it has Accessibility access."
+          }
+        }
+      }
+    },
+    "No shortcut. Record one to open the list of tabs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shortcut. Record one to open the list of tabs."
           }
         }
       }
@@ -1428,6 +1478,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Placement"
+          }
+        }
+      }
+    },
+    "Press %@ to switch to this tab" : {
+      "comment" : "The placeholder is the letter key shown on the tab's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press %@ to switch to this tab"
           }
         }
       }
@@ -2066,6 +2127,16 @@
         }
       }
     },
+    "Tabs of the current app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs of the current app"
+          }
+        }
+      }
+    },
     "The display with the pointer" : {
       "localizations" : {
         "en" : {
@@ -2132,6 +2203,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The window is not activated until you confirm."
+          }
+        }
+      }
+    },
+    "This already lists the tabs of the current app. Choose a different combination." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This already lists the tabs of the current app. Choose a different combination."
+          }
+        }
+      }
+    },
+    "This already opens WindowHop. Choose a different combination." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This already opens WindowHop. Choose a different combination."
           }
         }
       }
@@ -2494,6 +2585,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Windows unknown"
+          }
+        }
+      }
+    },
+    "Works in Safari, Chromium browsers, Finder and other apps with macOS tabs. A window with no tabs is listed as a window." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works in Safari, Chromium browsers, Finder and other apps with macOS tabs. A window with no tabs is listed as a window."
           }
         }
       }

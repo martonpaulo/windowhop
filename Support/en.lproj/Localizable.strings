@@ -132,6 +132,8 @@
 	<string>Enter</string>
 	<key>Escape</key>
 	<string>Escape</string>
+	<key>Every tab of every window of the app in front, in a separate list.</key>
+	<string>Every tab of every window of the app in front, in a separate list.</string>
 	<key>Expanded preview of %@, %@</key>
 	<string>Expanded preview of %@, %@</string>
 	<key>Expanded window preview</key>
@@ -204,6 +206,12 @@
 	<string>Letter on its tile</string>
 	<key>List</key>
 	<string>List</string>
+	<key>List tabs</key>
+	<string>List tabs</string>
+	<key>List tabs shortcut</key>
+	<string>List tabs shortcut</string>
+	<key>List the tabs of the current app</key>
+	<string>List the tabs of the current app</string>
 	<key>Menu bar</key>
 	<string>Menu bar</string>
 	<key>Middle</key>
@@ -222,6 +230,8 @@
 	<string>Next window</string>
 	<key>No apps are tracked. WindowHop tracks apps once it has Accessibility access.</key>
 	<string>No apps are tracked. WindowHop tracks apps once it has Accessibility access.</string>
+	<key>No shortcut. Record one to open the list of tabs.</key>
+	<string>No shortcut. Record one to open the list of tabs.</string>
 	<key>No shortcut. Record one to open the switcher without holding a key.</key>
 	<string>No shortcut. Record one to open the switcher without holding a key.</string>
 	<key>None</key>
@@ -284,6 +294,8 @@
 	<string>Picture in Picture</string>
 	<key>Placement</key>
 	<string>Placement</string>
+	<key>Press %@ to switch to this tab</key>
+	<string>Press %@ to switch to this tab</string>
 	<key>Press %@ to switch to this window</key>
 	<string>Press %@ to switch to this window</string>
 	<key>Press a shortcut. %@ cancels, %@ clears.</key>
@@ -410,6 +422,8 @@
 	<string>Tab</string>
 	<key>Tabs of one window are one entry. Menus and system overlays are never listed.</key>
 	<string>Tabs of one window are one entry. Menus and system overlays are never listed.</string>
+	<key>Tabs of the current app</key>
+	<string>Tabs of the current app</string>
 	<key>The display with the pointer</key>
 	<string>The display with the pointer</string>
 	<key>The native %@ app switcher takes over until you open WindowHop again.</key>
@@ -424,6 +438,10 @@
 	<string>The width of each window preview. The height keeps a 16:10 shape.</string>
 	<key>The window is not activated until you confirm.</key>
 	<string>The window is not activated until you confirm.</string>
+	<key>This already lists the tabs of the current app. Choose a different combination.</key>
+	<string>This already lists the tabs of the current app. Choose a different combination.</string>
+	<key>This already opens WindowHop. Choose a different combination.</key>
+	<string>This already opens WindowHop. Choose a different combination.</string>
 	<key>This already switches windows of the current app. Choose a different combination.</key>
 	<string>This already switches windows of the current app. Choose a different combination.</string>
 	<key>This is already the switcher shortcut. Choose a different combination.</key>
@@ -496,6 +514,8 @@
 	<string>WindowHop, paused</string>
 	<key>Windows unknown</key>
 	<string>Windows unknown</string>
+	<key>Works in Safari, Chromium browsers, Finder and other apps with macOS tabs. A window with no tabs is listed as a window.</key>
+	<string>Works in Safari, Chromium browsers, Finder and other apps with macOS tabs. A window with no tabs is listed as a window.</string>
 	<key>Zoom</key>
 	<string>Zoom</string>
 	<key>macOS requires this permission to list your windows and to switch between them with the keyboard. It is the only permission WindowHop always needs: the default App Icons appearance works without Screen Recording. If you turn on Window Previews, WindowHop asks for Screen Recording and takes snapshots only while the switcher is open, keeping them in memory — they are never saved or sent anywhere. The only time WindowHop uses the network is to check for and download its own updates.</key>

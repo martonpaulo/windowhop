@@ -70,14 +70,17 @@ public struct SwitcherState: Sendable {
     /// The "Open WindowHop" shortcut: opens a session that survives modifier release.
     /// Selection starts on the previously focused window, like a normal trigger.
     /// Invoking it while a session is already open keeps the current session as-is.
-    public mutating func openPersistent(itemCount count: Int) -> Command {
+    /// The tabs list (#192) opens the same way, with its own scope and start.
+    public mutating func openPersistent(
+        itemCount count: Int, scope newScope: SwitcherScope = .allWindows, selecting initialIndex: Int = 1
+    ) -> Command {
         guard phase == .inactive else { return .none }
         guard count > 0 else { return .none }
         itemCount = count
-        scope = .allWindows
+        scope = newScope
         phase = .sticky
         sessionID &+= 1
-        selectedIndex = min(1, count - 1)
+        selectedIndex = max(0, min(initialIndex, count - 1))
         return .show(selectedIndex: selectedIndex)
     }
 
@@ -153,7 +156,7 @@ public struct SwitcherState: Sendable {
     /// same flow aimed at the current selection. The selection is left untouched so
     /// a cancelled confirmation restores exactly the previous state.
     public mutating func closeRequested(index: Int) -> Command {
-        guard phase == .held || phase == .sticky,
+        guard phase == .held || phase == .sticky, scope.allowsClosing,
             index >= 0, index < itemCount
         else { return .none }
         phase = .confirming

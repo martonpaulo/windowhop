@@ -454,6 +454,11 @@ Screen Recording permission.
       second monitor, `scripts/capture-display.m` adds one; the probe that measured this is
       described in issue [#41](https://github.com/martonpaulo/windowhop/issues/41).
 
+- [ ] With Tabs of the current app on and a shortcut recorded ([#192](https://github.com/martonpaulo/windowhop/issues/192)), in a Chromium browser,
+      Safari and Finder: the list shows every tab of every listed window and starts on the current
+      one; choosing a tab of a window behind another selects it and brings that window forward;
+      Escape changes nothing. With the switch off, the same keys reach the app.
+
 ### Visuals and accessibility
 
 - [ ] App Icons has no unselected border; its selected state is one rounded background in

@@ -33,6 +33,9 @@ public final class SwitcherController {
     /// The letters of the revealed session (#139); nil before the reveal.
     private var windowShortcuts: WindowShortcutSession<AnyHashable>?
     private var configuredEnabled = false
+    /// True while the tabs of the app in front are being read (#192), so a
+    /// repeated press starts one read only.
+    private var isReadingAppTabs = false
 
     /// Owned by `AppDelegate`.
     public init(
@@ -85,6 +88,7 @@ public final class SwitcherController {
         tap.holdModifier = preferences.shortcut.holdModifier
         tap.persistentShortcut = preferences.persistentShortcut
         tap.currentAppShortcut = preferences.currentAppShortcut
+        tap.appTabsShortcut = preferences.activeAppTabsShortcut
         configuredEnabled = enabled && granted
         if configuredEnabled {
             if tap.start(), !state.isActive {
@@ -140,6 +144,8 @@ public final class SwitcherController {
             if !state.isActive {
                 tap.mode = configuredEnabled ? .watching : .off
             }
+        case .openAppTabs:
+            readAppTabs()
         case .step(let backward):
             perform(state.step(backward: backward))
         case .modifierReleased:
@@ -194,6 +200,44 @@ public final class SwitcherController {
         }
     }
 
+    /// The tabs list (#192), first half: reads the tabs of the app in front, off
+    /// the main thread. Reading changes nothing in that app, and until the read
+    /// ends there is no session, so an app that does not answer delays nothing.
+    private func readAppTabs() {
+        guard !state.isActive, !isReadingAppTabs,
+            let app = NSWorkspace.shared.frontmostApplication
+        else { return }
+        let pid = app.processIdentifier
+        let windows = store.snapshot(scope: .applicationTabs(pid: pid))
+        guard !windows.isEmpty else { return }
+        isReadingAppTabs = true
+        let sessionID = state.sessionID
+        store.readTabs(of: windows, source: TabSource(bundleIdentifier: app.bundleIdentifier)) {
+            [weak self] items, initialIndex in
+            guard let self else { return }
+            self.isReadingAppTabs = false
+            // the list answers the press only while nothing else happened since:
+            // no other session, the same app in front, the feature still on
+            guard self.configuredEnabled, self.preferences.activeAppTabsShortcut != nil,
+                !self.state.isActive, self.state.sessionID == sessionID,
+                NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+            else { return }
+            self.beginAppTabsSession(items: items, selecting: initialIndex, pid: pid)
+        }
+    }
+
+    /// Second half: the tabs are read, so the list opens as a persistent session.
+    private func beginAppTabsSession(items tabItems: [SwitcherItem], selecting index: Int, pid: pid_t) {
+        items = tabItems.filter(isStillTracked)
+        guard !items.isEmpty, tap.beginAppTabsSession() else { return }
+        perform(state.openPersistent(itemCount: items.count, scope: .applicationTabs(pid: pid), selecting: index))
+        Log.session.debug("tabs list opened: \(self.items.count, privacy: .public) items")
+    }
+
+    private func isStillTracked(_ item: SwitcherItem) -> Bool {
+        store.windows.contains { $0 === item.window }
+    }
+
     /// Ends the switcher without committing its target, then opens the global
     /// Settings action. Settings intentionally becomes the next active window;
     /// no preview tile click is allowed to leak through.
@@ -234,9 +278,10 @@ public final class SwitcherController {
             startSessionSupports()
             // a missed destroy notification once produced a duplicate entry;
             // validate the visible windows in the background and prune the dead
-            store.pruneIfDead(items.compactMap { $0.window?.ax })
+            // once per window: the tabs list has several entries for one
+            store.pruneIfDead(Array(Set(items.compactMap { $0.window?.ax })))
             // a live window merge sends no notification; see the tab bars now
-            store.rereadTabGroups(of: items)
+            if !state.scope.listsTabs { store.rereadTabGroups(of: items) }
             // an app that ignored AX while it launched is otherwise never seen (#156)
             store.reviveObservers()
             scheduleReveal()
@@ -252,7 +297,7 @@ public final class SwitcherController {
             }
             endSession()
             if let window {
-                WindowActions.activate(window)
+                WindowActions.activate(window, tab: item?.tab)
             }
             expandedPreview.reset()
         case .cancel:
@@ -399,7 +444,9 @@ public final class SwitcherController {
     private func refreshDuringSession() {
         guard state.isActive else { return }
         let selectedId = state.selectedIndex < items.count ? items[state.selectedIndex].id : nil
-        let fresh = store.snapshot(scope: state.scope)
+        // the tabs list was read once, when it opened: it only loses the tabs of
+        // a window that closed, and never gains entries
+        let fresh = state.scope.listsTabs ? items.filter(isStillTracked) : store.snapshot(scope: state.scope)
         let freshById = Dictionary(fresh.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let sessionById = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let preserved = Set(
@@ -509,8 +556,9 @@ public final class SwitcherController {
                 pointerDisplayID: DisplayRegistry.pointerDisplayID()
             ).map(\.id))
         let targets = connected.filter { targetIDs.contains($0.descriptor.id) }
-        let metrics = SwitcherTileView.Metrics.current(preferences)
-        panels.prepare(for: targets, tileCount: tileCount, metrics: metrics)
+        let fixedStyle = state.scope.fixedStyle
+        let metrics = SwitcherTileView.Metrics.current(preferences, mode: fixedStyle)
+        panels.prepare(for: targets, tileCount: tileCount, metrics: metrics, fixedStyle: fixedStyle)
         Log.panel.debug(
             """
             panels prepared: \(targets.count, privacy: .public) display(s), \
@@ -556,6 +604,8 @@ public final class SwitcherController {
             selectedIndex: selectedIndex,
             presentationMode: state.phase == .sticky ? .persistent : .cycling)
         state.updateColumns(panels.columnsPerRow)
+        // a tabs list shows no picture: nothing to ask for or capture (#192)
+        guard !state.scope.listsTabs else { return }
         // one preflight per session: it costs 14-18 ms on main (#120), and the
         // provider reuses this read for every window that joins the session
         let permissionStatus = ScreenRecordingPermission.status
@@ -572,12 +622,14 @@ public final class SwitcherController {
 
     /// Gives each shown tile its letter and hands the keys to the tap. The
     /// layout is read once per reveal, on main; the Open WindowHop key is left
-    /// out because the tap matches that chord first.
+    /// out because the tap matches that chord first, and so is the tabs list's.
     private func assignWindowShortcuts() {
         if windowShortcuts == nil {
             let start = CFAbsoluteTimeGetCurrent()
             let keys = WindowShortcutAllocator.availableKeys(
-                excluding: Set([preferences.persistentShortcut?.keyCode].compactMap { $0 }))
+                excluding: Set(
+                    [preferences.persistentShortcut?.keyCode, preferences.activeAppTabsShortcut?.keyCode]
+                        .compactMap { $0 }))
             windowShortcuts = WindowShortcutSession(keys: keys)
             Log.session.debug(
                 """
@@ -650,7 +702,7 @@ public final class SwitcherController {
     private func scheduleExpandedPreview(
         _ request: ExpandedPreviewSession<AnyHashable>.Request?
     ) {
-        guard preferences.appearanceMode.supportsExpandedPreview,
+        guard (state.scope.fixedStyle ?? preferences.appearanceMode).supportsExpandedPreview,
             let request,
             let delay = preferences.expandedPreviewDelay.duration
         else { return }

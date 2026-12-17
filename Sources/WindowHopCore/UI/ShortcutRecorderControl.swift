@@ -219,6 +219,10 @@ struct ShortcutRecorderField: NSViewRepresentable {
     let switcherShortcut: ShortcutSpec
     /// The current-app shortcut, which a recorded chord must not repeat (#138).
     var currentAppShortcut: CurrentAppShortcut?
+    /// The other recorded shortcut, which a recorded chord must not repeat (#192).
+    var otherShortcut: PersistentShortcut.OtherRecorded?
+    /// What VoiceOver calls the recorder.
+    var accessibilityName = String(localized: "Open WindowHop shortcut")
     /// Forwarded from the recorder: `true` when recording starts, `false` once
     /// when it ends. Settings uses it to pause global interception meanwhile.
     var onRecordingChanged: ((Bool) -> Void)?
@@ -267,9 +271,11 @@ struct ShortcutRecorderField: NSViewRepresentable {
     }
 
     private func applyConfiguration(to control: ShortcutRecorderControl) {
+        control.setAccessibilityLabel(accessibilityName)
         control.onCapture = { [weak control] captured in
             let assessment = captured.assessCapture(
-                against: switcherShortcut, currentApp: currentAppShortcut, current: shortcut,
+                against: switcherShortcut, currentApp: currentAppShortcut, other: otherShortcut,
+                current: shortcut,
                 systemShortcuts: systemShortcuts())
             switch assessment {
             case .accept:

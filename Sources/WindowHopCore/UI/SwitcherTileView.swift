@@ -226,6 +226,7 @@ final class SwitcherTileView: NSView {
     private let titleLabel = NSTextField(labelWithString: "")
     private let tabsLabel = NSTextField(labelWithString: "")
     private let closeButton = OverlayCloseButton()
+    private var isClosable = true
     private let keycapView = TileKeycapView()
     private var trackingArea: NSTrackingArea?
     private var suppressHoverForRendering = false
@@ -369,16 +370,24 @@ final class SwitcherTileView: NSView {
 
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
-        // essential actions stay keyboard-reachable (Delete); this mirrors the
-        // hover control for VoiceOver users
+        applyClosability()
+        applySelectionStyle()
+    }
+
+    /// Essential actions stay keyboard-reachable (Delete); the custom action
+    /// mirrors the hover control for VoiceOver users. The tabs list has neither.
+    private func applyClosability() {
+        guard isClosable else {
+            closeButton.isHidden = true
+            setAccessibilityCustomActions([])
+            return
+        }
         setAccessibilityCustomActions([
             NSAccessibilityCustomAction(name: String(localized: "Close Window")) { [weak self] in
                 self?.onCloseRequest?()
                 return true
             }
         ])
-
-        applySelectionStyle()
     }
 
     /// What a screen reader says for `item`: the tile's label and the selection
@@ -403,7 +412,12 @@ final class SwitcherTileView: NSView {
     /// announcement is all VoiceOver hears while the switcher is open.
     static func shortcutHint(for item: SwitcherItem) -> String? {
         item.shortcut.map { shortcut in
-            String(
+            if item.tab != nil {
+                return String(
+                    localized: "Press \(shortcut.label) to switch to this tab",
+                    comment: "The placeholder is the letter key shown on the tab's row.")
+            }
+            return String(
                 localized: "Press \(shortcut.label) to switch to this window",
                 comment: "The placeholder is the letter key shown on the tile.")
         }
@@ -440,6 +454,10 @@ final class SwitcherTileView: NSView {
         self.showTabCounts = showTabCounts
         self.previewScaling = previewScaling
         self.badgeStyle = badgeStyle
+        if isClosable != item.isClosable {
+            isClosable = item.isClosable
+            applyClosability()
+        }
         let list = mode.usesListLayout
         closeButton.visibleSize = list ? DesignTokens.listCloseVisibleSize : DesignTokens.closeButtonVisibleSize
         closeButton.glyphSize = list ? DesignTokens.listCloseGlyphSize : DesignTokens.closeButtonGlyphSize
@@ -891,7 +909,7 @@ final class SwitcherTileView: NSView {
     override func mouseEntered(with event: NSEvent) {
         guard !suppressHoverForRendering else { return }
         isHovered = true
-        closeButton.isHidden = false
+        closeButton.isHidden = !isClosable
     }
 
     override func mouseExited(with event: NSEvent) {

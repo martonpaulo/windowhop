@@ -31,6 +31,9 @@ public struct AXAttributes: Sendable {
     public var title: String?
     public var role: String?
     public var subrole: String?
+    /// The value of an element whose value is a number, such as a tab button
+    /// (1 when selected); nil for any other value.
+    public var number: Int?
     public var isMinimized: Bool?
     public var isFullscreen: Bool?
     public var document: String?
@@ -113,6 +116,7 @@ extension AXUIElement {
             case kAXTitleAttribute: result.title = castSafely(value)
             case kAXRoleAttribute: result.role = castSafely(value)
             case kAXSubroleAttribute: result.subrole = castSafely(value)
+            case kAXValueAttribute: result.number = (value as? NSNumber)?.intValue
             case kAXMinimizedAttribute: result.isMinimized = castSafely(value)
             case kAXFullscreenAttribute: result.isFullscreen = castSafely(value)
             case kAXDocumentAttribute: result.document = castSafely(value)

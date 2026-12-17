@@ -131,6 +131,9 @@ public final class Preferences {
         case persistentShortcut = "persistentShortcut.v1"
         /// Added after schema 1, so it has no unversioned name to migrate.
         case currentAppShortcut = "currentAppShortcut.v1"
+        /// Added after schema 1, so they have no unversioned names to migrate (#192).
+        case appTabsEnabled = "appTabsEnabled.v1"
+        case appTabsShortcut = "appTabsShortcut.v1"
         case appearanceMode = "appearanceMode.v1"
         /// Kept only to migrate 1.1.2 dwell presets; never versioned.
         case navigationPreviewDelay
@@ -175,6 +178,9 @@ public final class Preferences {
         /// Taken over while WindowHop runs; left unassigned when the Open
         /// WindowHop chord already uses it (Decided on #138).
         public static let currentAppShortcut: CurrentAppShortcut? = .commandGrave
+        /// The tabs list is opt-in, and no chord is taken until one is recorded (#192).
+        public static let appTabsEnabled = false
+        public static let appTabsShortcut: PersistentShortcut? = nil
         public static let appearanceMode = AppearanceMode.appIcons
         public static let expandedPreviewDelay = ExpandedPreviewDelay.threeSeconds
         public static let switcherRevealDelay = SwitcherRevealDelay.milliseconds100
@@ -219,6 +225,8 @@ public final class Preferences {
         .shortcut,
         .persistentShortcut,
         .currentAppShortcut,
+        .appTabsEnabled,
+        .appTabsShortcut,
         .appearanceMode,
         .expandedPreviewDelay,
         .switcherRevealDelay,
@@ -248,6 +256,8 @@ public final class Preferences {
         Key.shortcut.rawValue: Defaults.shortcut.rawValue,
         Key.persistentShortcut.rawValue: Defaults.persistentShortcut?.encoded ?? "",
         Key.currentAppShortcut.rawValue: Defaults.currentAppShortcut?.rawValue ?? "",
+        Key.appTabsEnabled.rawValue: Defaults.appTabsEnabled,
+        Key.appTabsShortcut.rawValue: Defaults.appTabsShortcut?.encoded ?? "",
         Key.appearanceMode.rawValue: Defaults.appearanceMode.rawValue,
         Key.expandedPreviewDelay.rawValue: Defaults.expandedPreviewDelay.rawValue,
         Key.switcherRevealDelay.rawValue: Defaults.switcherRevealDelay.rawValue,
@@ -301,6 +311,19 @@ public final class Preferences {
             defaults.set(currentAppShortcut?.rawValue ?? "", forKey: Key.currentAppShortcut.rawValue)
         }
     }
+
+    /// Whether the tabs list exists at all (#192). Off takes no key.
+    public var appTabsEnabled: Bool {
+        didSet { defaults.set(appTabsEnabled, forKey: Key.appTabsEnabled.rawValue) }
+    }
+
+    /// The recorded chord of the tabs list; nil until the user records one.
+    public var appTabsShortcut: PersistentShortcut? {
+        didSet { defaults.set(appTabsShortcut?.encoded ?? "", forKey: Key.appTabsShortcut.rawValue) }
+    }
+
+    /// The chord that opens the tabs list now, or nil while it is off.
+    public var activeAppTabsShortcut: PersistentShortcut? { appTabsEnabled ? appTabsShortcut : nil }
 
     public var appearanceMode: AppearanceMode {
         didSet { defaults.set(appearanceMode.rawValue, forKey: Key.appearanceMode.rawValue) }
@@ -527,6 +550,18 @@ public final class Preferences {
             // chord without the user choosing it
             defaults.set("", forKey: Key.currentAppShortcut.rawValue)
         }
+        appTabsEnabled = Self.bool(defaults, .appTabsEnabled, fallback: Defaults.appTabsEnabled)
+        // Resolved last, so it never takes a chord from an existing shortcut: a
+        // stored one that another shortcut holds loads unassigned, as above.
+        let storedAppTabsShortcut = Self.string(defaults, .appTabsShortcut).flatMap(PersistentShortcut.init(encoded:))
+        let appTabsConflicts =
+            storedAppTabsShortcut?.validate(
+                against: loadedShortcut, currentApp: currentAppConflicts ? nil : resolvedCurrentAppShortcut,
+                other: .openWindowHop(validPersistentShortcut)) != nil
+        appTabsShortcut = appTabsConflicts ? nil : storedAppTabsShortcut
+        if appTabsConflicts {
+            defaults.set("", forKey: Key.appTabsShortcut.rawValue)
+        }
         appearanceMode =
             AppearanceMode(
                 rawValue: Self.string(defaults, .appearanceMode) ?? "")
@@ -688,6 +723,8 @@ public final class Preferences {
             case .shortcut: shortcut = Defaults.shortcut
             case .persistentShortcut: persistentShortcut = Defaults.persistentShortcut
             case .currentAppShortcut: currentAppShortcut = Defaults.currentAppShortcut
+            case .appTabsEnabled: appTabsEnabled = Defaults.appTabsEnabled
+            case .appTabsShortcut: appTabsShortcut = Defaults.appTabsShortcut
             case .appearanceMode: appearanceMode = Defaults.appearanceMode
             case .expandedPreviewDelay:
                 expandedPreviewDelay = Defaults.expandedPreviewDelay

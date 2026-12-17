@@ -51,6 +51,9 @@ screen. That is a positioning choice, not a claim of superiority.
 - Lands on the exact window selected, including windows on another Space or another display.
 - Shows one entry per top-level window. Tab groups collapse to their visible window, so a
   ten-tab Safari window is one tile, never ten.
+- Lists the tabs of the app in front in a separate view, the tabs list, for people who turn it
+  on and record a shortcut for it. It is off by default, and the switcher itself never shows
+  tabs ([#192](https://github.com/martonpaulo/windowhop/issues/192)).
 - Works with no Screen Recording permission at all in its default App Icons style and in List.
   Window Previews is an opt-in that captures only while the switcher is open.
 - Stays out of the way when it cannot help: if WindowHop is not running, is disabled, lacks
@@ -133,6 +136,7 @@ restate it.
 | App Icons icon size | Configurable 48–128 pt, default 88 pt; text and controls keep their size | [feature-defaults.md](feature-defaults.md), "Icon size" | [#145](https://github.com/martonpaulo/windowhop/issues/145) |
 | Current-app shortcut default | ⌘` is taken over while WindowHop runs, and is left unassigned when the Open WindowHop chord already uses it | [feature-defaults.md](feature-defaults.md), "Current-app shortcut" | [#138](https://github.com/martonpaulo/windowhop/issues/138) |
 | Letters during a session | Each shown tile carries a letter that activates it; not configurable, and Q, W and H are never used | [feature-defaults.md](feature-defaults.md), "Direct window selection by letter" | [#139](https://github.com/martonpaulo/windowhop/issues/139) |
+| Where tabs can be chosen | A separate, opt-in tabs list with its own shortcut, off by default and read through Accessibility only; tabs are never entries in the switcher | [architecture.md](architecture.md), "The tabs list" | [#192](https://github.com/martonpaulo/windowhop/issues/192) |
 | How screenshots reach 2x without a Retina screen | A temporary virtual HiDPI display (`CGVirtualDisplay`, private) in local capture tooling only, never in the app | [testing.md](testing.md), screenshot requirements | [#116](https://github.com/martonpaulo/windowhop/issues/116) |
 | Benefit-first description | Names all three looks: large app icons, live previews or a compact list | [AGENTS.md](../AGENTS.md), "Project identity and policy" | [#183](https://github.com/martonpaulo/windowhop/issues/183) |
 

@@ -44,6 +44,9 @@ public struct SwitchingGuide: Equatable, Sendable {
     /// Under the current-app shortcut: how its held session works, or that
     /// native ⌘` keeps working while it is Off (#138).
     public let currentAppHint: Phrase
+    /// Under the tabs list's recorder: how it works, or that it has no
+    /// shortcut yet (#192).
+    public let appTabsHint: Phrase
     /// Under the session keys while the current-app shortcut is on; nil when Off.
     public let currentAppKeysNote: Phrase?
     /// The keys that work in either session, one row per action. They describe
@@ -54,6 +57,7 @@ public struct SwitchingGuide: Equatable, Sendable {
         switcherShortcut: ShortcutSpec,
         persistentShortcut: PersistentShortcut?,
         currentAppShortcut: CurrentAppShortcut?,
+        appTabsShortcut: PersistentShortcut? = nil,
         enabled: Bool
     ) {
         status =
@@ -61,7 +65,12 @@ public struct SwitchingGuide: Equatable, Sendable {
             ? Self.enabledStatus(switcherShortcut)
             : Self.disabledStatus
         heldHint = Self.heldHint(switcherShortcut)
-        persistentHint = Self.persistentHint(persistentShortcut)
+        persistentHint = Self.persistentHint(
+            persistentShortcut,
+            unassigned: String(localized: "No shortcut. Record one to open the switcher without holding a key."))
+        appTabsHint = Self.persistentHint(
+            appTabsShortcut,
+            unassigned: String(localized: "No shortcut. Record one to open the list of tabs."))
         currentAppHint = Self.currentAppHint(currentAppShortcut)
         currentAppKeysNote = Self.currentAppKeysNote(currentAppShortcut)
         sessionKeys = Self.sessionKeyRows()
@@ -106,10 +115,9 @@ public struct SwitchingGuide: Equatable, Sendable {
         }
     }
 
-    private static func persistentHint(_ shortcut: PersistentShortcut?) -> Phrase {
+    private static func persistentHint(_ shortcut: PersistentShortcut?, unassigned: String) -> Phrase {
         guard shortcut != nil else {
-            let text = String(localized: "No shortcut. Record one to open the switcher without holding a key.")
-            return Phrase(display: text, spoken: text)
+            return Phrase(display: unassigned, spoken: unassigned)
         }
         return phrase(key(KeyCode.returnKey), key(KeyCode.space)) { returnKey, space in
             String(

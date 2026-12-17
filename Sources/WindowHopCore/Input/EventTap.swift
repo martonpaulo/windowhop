@@ -9,6 +9,9 @@ public enum SwitcherInputEvent: Equatable, Sendable {
     /// The current-app shortcut: a held session of the frontmost app's windows (#138).
     case triggerCurrentApp(backward: Bool)
     case openPersistent
+    /// The tabs list's shortcut (#192). The tap keeps watching: main reads the
+    /// tabs first and then starts the session (`EventTap.beginAppTabsSession`).
+    case openAppTabs
     case step(backward: Bool)
     case modifierReleased
     case escape
@@ -50,6 +53,8 @@ enum EventTapDisposition: Equatable, Sendable {
 enum TapSessionKind: Equatable, Sendable {
     case allWindows
     case currentApplication
+    /// The tabs list (#192): keys as in a persistent session.
+    case applicationTabs
 }
 
 struct EventTapDecision: Equatable, Sendable {
@@ -70,6 +75,8 @@ struct EventTapInterceptionState: Sendable {
     var persistentShortcut: PersistentShortcut?
     /// The optional current-app trigger; nil when it is Off.
     var currentAppShortcut: CurrentAppShortcut?
+    /// The tabs list's chord; nil while the list is off or has none (#192).
+    var appTabsShortcut: PersistentShortcut?
     /// The hold modifier of the shortcut that opened the session, set when the
     /// tap consumes a trigger; nil before any did, and then the switcher's.
     private(set) var openedHoldModifier: CGEventFlags?
@@ -151,11 +158,16 @@ struct EventTapInterceptionState: Sendable {
                     disposition: .consume,
                     input: .triggerCurrentApp(backward: flags.contains(.maskShift)))
             }
+            // last, so the list never takes a chord from a switcher shortcut
+            if let appTabsShortcut, appTabsShortcut.matches(keyCode: keyCode, flags: flags) {
+                suppressedKeyUps.insert(keyCode)
+                return EventTapDecision(disposition: .consume, input: .openAppTabs)
+            }
             return .pass
         case .sessionHeld, .sessionSticky:
             let sticky = mode == .sessionSticky
-            if let persistentShortcut,
-                persistentShortcut.matches(keyCode: keyCode, flags: flags)
+            if persistentShortcut?.matches(keyCode: keyCode, flags: flags) == true
+                || appTabsShortcut?.matches(keyCode: keyCode, flags: flags) == true
             {
                 if type == .keyDown { suppressedKeyUps.insert(keyCode) }
                 return .consume
@@ -194,6 +206,17 @@ struct EventTapInterceptionState: Sendable {
         suppressedKeyUps.insert(keyCode)
     }
 
+    /// Starts the tabs list's session once main has its tabs, unless another
+    /// session started or the tap stopped watching in the meantime.
+    mutating func beginAppTabsSession() -> Bool {
+        guard mode == .watching else { return false }
+        mode = .sessionSticky
+        sessionKind = .applicationTabs
+        openedHoldModifier = nil
+        windowShortcutKeyCodes.removeAll()
+        return true
+    }
+
     private func isCurrentAppTrigger(keyCode: Int64, flags: CGEventFlags) -> Bool {
         guard let currentAppShortcut, keyCode == KeyCode.grave else { return false }
         let modifier = currentAppShortcut.holdModifier
@@ -203,7 +226,7 @@ struct EventTapInterceptionState: Sendable {
     /// The current-app chord pressed inside a session it did not open, with
     /// whatever else is held (⌥` while ⌘Tab is held).
     private func isForeignCurrentAppChord(keyCode: Int64, flags: CGEventFlags) -> Bool {
-        guard sessionKind == .allWindows, let currentAppShortcut, keyCode == KeyCode.grave else {
+        guard sessionKind != .currentApplication, let currentAppShortcut, keyCode == KeyCode.grave else {
             return false
         }
         return flags.contains(currentAppShortcut.holdModifier)
@@ -228,7 +251,8 @@ struct EventTapInterceptionState: Sendable {
         flags: CGEventFlags,
         sticky: Bool
     ) -> SwitcherInputEvent? {
-        let owner = sticky ? persistentShortcut?.modifiers ?? [] : sessionHoldModifier
+        let opener = sessionKind == .applicationTabs ? appTabsShortcut : persistentShortcut
+        let owner = sticky ? opener?.modifiers ?? [] : sessionHoldModifier
         let foreign = flags.intersection(Self.chordModifiers).subtracting(owner)
         if keyCode == KeyCode.comma {
             return flags.contains(.maskCommand) && foreign.subtracting(.maskCommand).isEmpty
@@ -260,7 +284,7 @@ struct EventTapInterceptionState: Sendable {
         // native ⌘Tab steps back with ⌘` (#135); in a current-app session `
         // is the trigger key, forward and ⇧` back, like native ⌘` (#138)
         case KeyCode.grave:
-            return .step(backward: sessionKind == .allWindows || flags.contains(.maskShift))
+            return .step(backward: sessionKind != .currentApplication || flags.contains(.maskShift))
         default:
             return windowShortcutKeyCodes.contains(keyCode) ? .windowShortcut(keyCode: keyCode) : nil
         }
@@ -331,6 +355,17 @@ public final class EventTap {
     public var currentAppShortcut: CurrentAppShortcut? {
         get { tapThreadState.withLock { $0.interception.currentAppShortcut } }
         set { tapThreadState.withLock { $0.interception.currentAppShortcut = newValue } }
+    }
+
+    /// The tabs list's chord; nil while the list is off or has none (#192).
+    public var appTabsShortcut: PersistentShortcut? {
+        get { tapThreadState.withLock { $0.interception.appTabsShortcut } }
+        set { tapThreadState.withLock { $0.interception.appTabsShortcut = newValue } }
+    }
+
+    /// See `EventTapInterceptionState.beginAppTabsSession`.
+    func beginAppTabsSession() -> Bool {
+        tapThreadState.withLock { $0.interception.beginAppTabsSession() }
     }
 
     /// The letters the shown tiles carry; only main writes it (#139).

@@ -98,6 +98,8 @@ public final class SwitcherPanel: NSPanel {
     /// The warm cache a tile shows first, before its live capture arrives.
     private let previews: PreviewProvider
     private var mode = AppearanceMode.appIcons
+    /// The session's own style, or nil for the chosen one (`SwitcherScope.fixedStyle`).
+    var fixedStyle: AppearanceMode?
     private var items: [SwitcherItem] = []
     private var itemIds: [AnyHashable] = []
     /// Per-window acquisition state for the session. Tiles are pooled by
@@ -354,7 +356,7 @@ public final class SwitcherPanel: NSPanel {
     }
 
     public func update(items: [SwitcherItem], selectedIndex index: Int) {
-        mode = preferences.appearanceMode
+        mode = fixedStyle ?? preferences.appearanceMode
         // An unrelated metadata or list refresh must not collapse an expanded
         // preview: only losing the window, the selection or the mode does.
         let selectedID = index >= 0 && index < items.count ? items[index].id : nil
