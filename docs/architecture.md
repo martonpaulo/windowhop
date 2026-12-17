@@ -8,7 +8,7 @@ package dependencies. `WindowHopCore` (`Sources/WindowHopCore/`: `Engine/`, `Inp
 `App/`) depends on it and on Sparkle, and every file that uses a Kit type says
 `import WindowHopKit`. The compiler therefore enforces the direction of knowledge: a Kit file
 cannot name an Engine, Input, UI or App type. `scripts/validate.sh` enforces the Kit import
-allowlist recorded in `AGENTS.md` (Foundation, CoreGraphics value types, Observation,
+allowlist recorded in [patterns.md](patterns.md) (Foundation, CoreGraphics value types, Observation,
 Synchronization) and rejects AX, `NSWorkspace` and ScreenCaptureKit references in
 the Kit. Tests follow the same split: `WindowHopKitTests` depends only on the Kit, and
 `WindowHopTests` covers the integration layers. Both also depend on
@@ -693,7 +693,7 @@ done; it is set once Accessibility is granted, is not user-configurable, and Res
 does not reset it. A login-item launch is detected from the `kAEOpenApplication` event's
 `keyAELaunchedAsLogInItem` property.
 
-**Recorded exception to the shared shell standard** (`skd-macos-app-shell`, launch rule "a
+**Recorded exception to the shared shell standard** (`bench-apple-app-shell`, launch rule "a
 login-item launch never opens a window"): a login launch without Accessibility opens
 onboarding. Native ⌘Tab keeps working when WindowHop cannot intercept it, so without a window
 nothing would reveal that WindowHop is inert, and with both icons hidden by default there is

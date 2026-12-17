@@ -1,8 +1,7 @@
 # WindowHop working rules
 
-The build, rules, architecture, interface, documentation, test and release sections, moved
-unchanged out of `AGENTS.md` to keep it under the 24,000-byte budget ([#154](https://github.com/martonpaulo/windowhop/issues/154)).
-`AGENTS.md` routes here before any edit; its route map names this file.
+The rules that are WindowHop's own: build, hard rules, architecture, interface, documentation, tests
+and releases ([#154](https://github.com/martonpaulo/windowhop/issues/154)). `AGENTS.md` holds the general agreements and routes here before any edit.
 
 ## Contents
 
@@ -47,7 +46,7 @@ log stream --level debug --process WindowHop   # unified-log debug messages (Log
 ```
 
 The release scripts, `scripts/validate-site.sh`, `scripts/social-card.sh` and
-`scripts/lib/capture.sh` are byte-identical copies of skill-deck's `project-release` assets:
+`scripts/lib/capture.sh` are byte-identical copies of Workbench's `bench-release` assets:
 never edit them here; change the callers, or change them upstream and copy again.
 
 Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunning.
@@ -177,17 +176,6 @@ notes. A missing configurability decision is a review failure.
 
 ## Product interface and accessibility
 
-- Prefer native platform components and established macOS patterns. Custom UI must provide
-  clear product value.
-- Before creating or changing an interface, a style, or a visual asset, name what the product
-  should communicate and how it should feel to the person using it, from `docs/product.md` and
-  recorded brand decisions. Judge typography, colour, density, contrast, motion, imagery and
-  copy tone by that intent, not only as layout mechanics. When no intent is recorded, state the
-  one you infer and ask before a consequential visual change.
-- Define layout, hierarchy, controls, loading, content, empty, error, retry, disabled,
-  cancellation, and destructive states when applicable.
-- Include keyboard navigation, focus, screen-reader labels, scalable text, contrast, reduced
-  motion, and non-color status cues in the same change.
 - Accessibility evidence is automated and inspectable: semantics, roles, names and states,
   focus and keyboard order, contrast, and automated audits. Manual screen-reader passes are
   not run; the owner accepts that gap, recorded once in `docs/product.md` under
@@ -198,10 +186,6 @@ notes. A missing configurability decision is a review failure.
   Log messages, harness output, defaults keys, identifiers, URLs, key glyphs and the bare
   product name stay plain. Interpolate an integer as `String(n)`, since `String(localized:)`
   formats numbers for the user's locale.
-- Keep expensive work out of render paths and latency-sensitive paths. Prefer event-driven,
-  on-demand, bounded, incremental, and cancelable work.
-- Measure before claiming a performance problem, and optimize measured user-visible
-  bottlenecks.
 - Published screenshots come from `scripts/capture-screenshots.sh` and must never show the
   user's personal windows. It drives `--demo-switcher` / `--demo-settings` on screen and
   captures each window with `screencapture -l<windowid>`, which is what gives the published
@@ -213,32 +197,12 @@ notes. A missing configurability decision is a review failure.
 
 ## Code, comments, and documentation
 
-- Conventional Commits; English in code, comments, commits, filenames, tests, configuration,
-  and developer documentation.
-- Write human-facing English (README, documentation, landing page, product copy, error
-  messages) in plain international English that non-native readers understand: one precise
-  verb instead of a phrasal verb (`investigate`, not `look into`), internationally known
-  words, no idioms or slang, and short active sentences. Established technical terms
-  (`log in`, `set up`, `roll back`), commands, identifiers and quoted text stay exactly as they
-  are. Clarity comes first; never replace a clear everyday word with a rare formal one.
-- Follow the existing formatter, naming, file layout, and architectural conventions.
-- Prefer clear types, explicit ownership, and simple control flow over cleverness.
-- Comments state constraints the code can't show (ported-rule provenance, macOS quirks). Link
-  official documentation when an external rule or workaround must stay visible to prevent a
-  regression.
 - GPL-3.0 with AltTab attribution is non-negotiable; update `UPSTREAM.md` when porting
   upstream rules (include the upstream commit hash). Never remove upstream notices.
-- Update the smallest canonical documentation section when a durable contract changes. Do not
-  create empty documentation for possible future use.
-- Record a consequential decision in the canonical document that owns the rule, with the
-  deciding issue cited beside it as `Decided on #N`. Consequential means that reversing it
-  later would cost real work or surprise a user: for example, what opens at launch, the
-  supported OS floor, or a data-retention choice. No issue, wiki page or long-lived comment
-  serves as a decision register.
-- Index those decisions in the `## Decision index` of `docs/product.md`, one row per decision:
-  the decision, its outcome, the canonical document, and the deciding issue. The index points
-  to the rule and never restates it; an ADR in `docs/adr/` stays the owner of an architectural
-  decision, and its row links the ADR.
+- A decision is consequential when reversing it later would cost real work or surprise a user: for
+  example, what opens at launch, the supported OS floor, or a data-retention choice. Cite the issue
+  beside the rule as `Decided on #N`; an ADR in `docs/adr/` owns an architectural decision, and its
+  index row links the ADR.
 - Keep the README easy to scan: benefit, behavior, requirements, install, usage, validation,
   privacy, limitations, landing page, download. It opens with the social card
   (`site/social-card.jpg`) and shows no screenshots; screenshots belong to the landing page.
@@ -250,28 +214,13 @@ notes. A missing configurability decision is a review failure.
 
 ## Tests and validation
 
-- Add or update focused tests for changed behavior, regressions, persistence, migrations,
-  validation, and critical accessibility. Business rules in `WindowHopKit` ship with unit tests.
-  Every test uses Swift Testing (`import Testing`), never XCTest; `docs/testing.md` owns the
-  rules for suites that share process-wide state.
 - A behavioral bug fix includes a regression test proven to fail without the fix: run it
   against the unfixed code and see it fail before committing.
-- Test observable contracts at stable seams; avoid tests that only mirror implementation
-  details or framework behavior.
-- Run the smallest relevant check during iteration. Inspect the first useful failure and make a
-  relevant change before rerunning.
 - Once stable, run `swift build && swift test` plus `make validate` — both must pass with
   zero warnings before a commit.
 - When a change alters behavior, run the real app with its native diagnostics (the runtime
   check flags above, `log stream --level debug --process WindowHop`) and observe the changed
   behavior. Green tests are not seeing it run.
-- Never claim a check passed unless it ran successfully. Report exact skips, blockers, residual
-  risk, what was verified manually, and what remains unverified.
-- A piped check reports the exit code of the last command, not its own: `swift test | tail -3`
-  exits 0 when a test fails, and `set -e` does not catch it. Run a gating check unpiped; to
-  trim its output, use `set -o pipefail`, or capture it to a file and check the status
-  separately. Never chain `&&` off a piped check. A check whose exit code you did not observe
-  has not run and is never reported as passing.
 - Local browser checks of the website (`docs/website.md`) stay inside these limits:
   - during iteration, check one engine and only the affected pages;
   - run browser automation with one worker;
@@ -281,32 +230,19 @@ notes. A missing configurability decision is a review failure.
 
 ## Git and releases
 
-- Follow the branch, commit, push, and versioning policies recorded above.
-- Check status and branch before editing and before the final report. Work only on task files
-  and leave unrelated changes untouched.
 - End a commit subject with its issue number when the commit belongs to one:
   `feat: add the export button (#54)`. Use the issue number, never the pull request's, and
   leave the suffix off when there is no issue.
 - Merge a branch with all of its commits: `gh pr merge <number> --merge --delete-branch`.
   Never squash — it discards the one-commit-per-concern history and every issue suffix but one.
   This covers bot pull requests too.
-- Inspect the diff before committing. Never commit secrets, caches, generated logs, temporary
-  artifacts, or unrelated formatting churn.
-- Inspect only the exact intended payload before each GitHub publication, including the
-  outgoing commit range before pushing. Never publish credentials or sensitive personal data;
-  a suspected value stops that mutation and is described without printing it. If a credential
-  may already be public, stop its spread and require revocation or rotation before considering
-  cleanup; deleting it from the latest tree does not remove the exposure.
-- If a commit or push fails, report the exact failure without claiming success.
 - Close an issue resolved as `completed` only with one signed closing comment on the issue that
   names the resolving commit, what was verified (checks, tests, manual runs), and what was not
-  verified. `skd-github-publishing-conventions` owns the format.
-- Release flow: bump the version and build number (and the site's version, as `docs/website.md`
-  describes: `site-source/site.json`, then `site.mjs build`), move `CHANGELOG.md`'s `[Unreleased]` to
-  `[X.Y.Z] - date` (and its link reference), build and validate
+  verified. The `bench-github-publishing` skill owns the format.
+- Release flow: bump with `scripts/bump-version.sh X.Y.Z` (and the site's version, as `docs/website.md`
+  describes: `site-source/site.json`, then `site.mjs build`), build and validate
   from a clean tree, rehearse signing and notarization locally with `scripts/` when needed,
   then tag `vX.Y.Z` → `.github/workflows/release.yml`, which signs, notarizes, publishes, and
   commits the appcast entry. Verify the install and Sparkle update paths and the published
   download surfaces.
-- Do not publish a release or change a version unless the task explicitly authorizes it.
 - Pass `-R martonpaulo/windowhop` to `gh`; without it the wrong repository can be selected.
