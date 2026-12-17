@@ -27,8 +27,8 @@ cd "$repo_root"
 
 catalog=Support/Localizable.xcstrings
 # A separate scratch path: the extra compiler flags would otherwise invalidate the
-# normal .build products on every run.
-scratch=.build/strings
+# normal products on every run.
+scratch=${SWIFT_SCRATCH:-.build.noindex}/strings
 work="$(mktemp -d "${TMPDIR:-/tmp}/windowhop-strings.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 

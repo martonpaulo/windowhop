@@ -37,7 +37,7 @@ cleanup() {
 trap cleanup EXIT
 
 OUTPUT=${1:-site/screenshots}
-BINARY=.build/debug/WindowHop
+BINARY=${SWIFT_SCRATCH:-.build.noindex}/debug/WindowHop
 
 [ -x "$BINARY" ] || { echo "$BINARY missing; run swift build first" >&2; exit 1; }
 capture_preflight

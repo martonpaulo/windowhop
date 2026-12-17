@@ -96,6 +96,7 @@ jobs:
     # this job has them: SwiftPM on Linux fails when DEVELOPER_DIR names a missing Xcode.
     env:
       XCODE_VERSION: "26.6"
+      SWIFT_SCRATCH: .build.noindex  # the packaging step reuses the release build
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,8 +109,8 @@ jobs:
       - name: Restore the SwiftPM build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .build
-          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('Package.resolved') }}
+          path: .build.noindex
+          key: swiftpm-noindex-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('Package.resolved') }}
       # A release build, the tests that need a Mac, and strings-check. The catalog's keys come from a
       # compiler build of every module, so that check lives here (#99).
       - name: Check (release build, Mac tests, String Catalog)

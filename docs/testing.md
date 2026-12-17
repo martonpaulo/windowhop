@@ -164,14 +164,14 @@ creating a release.
 ## Debug and visual harness
 
 ```sh
-.build/debug/WindowHop --dump-windows [--wait <seconds>]
-.build/debug/WindowHop --dump-permissions
-.build/debug/WindowHop --dump-previews
-.build/debug/WindowHop --demo-switcher [--dark] [--many]
-.build/debug/WindowHop --demo-settings [pane]
-.build/debug/WindowHop --render-ui <directory>
-.build/debug/WindowHop --probe-activation <pid> "<window title>" [--stop]   # on the real screen, with a disposable app only
-.build/debug/WindowHop
+.build.noindex/debug/WindowHop --dump-windows [--wait <seconds>]
+.build.noindex/debug/WindowHop --dump-permissions
+.build.noindex/debug/WindowHop --dump-previews
+.build.noindex/debug/WindowHop --demo-switcher [--dark] [--many]
+.build.noindex/debug/WindowHop --demo-settings [pane]
+.build.noindex/debug/WindowHop --render-ui <directory>
+.build.noindex/debug/WindowHop --probe-activation <pid> "<window title>" [--stop]   # on the real screen, with a disposable app only
+.build.noindex/debug/WindowHop
 log stream --level debug --process WindowHop   # in a second terminal
 ```
 
@@ -221,7 +221,7 @@ title, to paste into an issue. When the pane does not explain the missing window
 1. Compare the running app with a fresh engine:
 
    ```sh
-   .build/debug/WindowHop --dump-windows
+   .build.noindex/debug/WindowHop --dump-windows
    ```
 
    If the fresh dump lists the window and the running app does not, the running app lost
@@ -284,7 +284,7 @@ title, to paste into an issue. When the pane does not explain the missing window
 
    ```sh
    open -a Calculator; sleep 3; kill -STOP "$(pgrep -x Calculator)"
-   .build/debug/WindowHop --dump-windows --wait 66 &
+   .build.noindex/debug/WindowHop --dump-windows --wait 66 &
    sleep 50; kill -CONT "$(pgrep -x Calculator)"
    sleep 3; osascript -e 'tell application "Calculator" to activate'
    wait

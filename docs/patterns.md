@@ -18,8 +18,7 @@ and releases ([#154](https://github.com/martonpaulo/windowhop/issues/154)). `AGE
 ## Build and validate
 
 ```sh
-swift build && swift test        # must pass, zero warnings (Package.swift makes warnings errors)
-make build && make test          # also fail on any Sources/ or Tests/ `warning:` line
+make build && make test          # must pass, zero warnings; build into .build.noindex, which Spotlight skips
 make check-portable              # the half CI runs on Linux: lint, the Kit's tests, validate
 make check-mac                   # the half CI runs on macOS: build, the other tests, strings-check
 make validate                    # repository invariants (must pass); runs scripts/validate.sh
@@ -38,12 +37,12 @@ scripts/sign-update.sh --archive <zip>  # Sparkle EdDSA attributes (login Keycha
 Runtime checks (Accessibility permission is inherited when run from a trusted terminal):
 
 ```sh
-.build/debug/WindowHop --dump-windows           # real discovery works?
-.build/debug/WindowHop --dump-previews          # entry → captured window pairing (no image)
-.build/debug/WindowHop --render-ui /tmp/shots   # switcher + settings renders, light/dark/overflow
-.build/debug/WindowHop --demo-switcher [--dark] [--many]  # on-screen panel demo
-.build/debug/WindowHop --updater-e2e <feed-url> # headless Sparkle end-to-end (see docs/testing.md)
-.build/debug/WindowHop                          # run it; diagnose input/session behavior with:
+.build.noindex/debug/WindowHop --dump-windows           # real discovery works?
+.build.noindex/debug/WindowHop --dump-previews          # entry → captured window pairing (no image)
+.build.noindex/debug/WindowHop --render-ui /tmp/shots   # switcher + settings renders, light/dark/overflow
+.build.noindex/debug/WindowHop --demo-switcher [--dark] [--many]  # on-screen panel demo
+.build.noindex/debug/WindowHop --updater-e2e <feed-url> # headless Sparkle end-to-end (see docs/testing.md)
+.build.noindex/debug/WindowHop                          # run it; diagnose input/session behavior with:
 log stream --level debug --process WindowHop   # unified-log debug messages (Logger, subsystem = bundle id)
 ```
 

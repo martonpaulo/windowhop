@@ -49,7 +49,7 @@ Swift 6 language mode). No paid Apple account is needed.
 | `make screenshots` | Capture the published screenshots, at 2x, which needs Screen Recording permission (a 1x Mac gets a temporary 2x display) |
 | `make keys` | One-time: make sure the login Keychain holds the Sparkle key and `SUPublicEDKey` matches it |
 | `make appcast VERSION=… BUILD_NUMBER=… ARCHIVE=… SIGNATURE=…` | Add one release entry to `appcast.xml` for Sparkle (a rehearsal or a recovery; the release workflow does it) |
-| `make clean` | Remove `.build`, `build` and `artifacts` |
+| `make clean` | Remove the build folders (`.build.noindex`, `.build`), `build` and `artifacts` |
 | `scripts/sign-update.sh --archive <zip>` | Sign an update archive with the resolved Sparkle `sign_update` and print its appcast attributes |
 | `scripts/validate-site.sh` | Check the site's host, canonical URL, `robots.txt` and sitemap (Workbench's canonical copy; `make validate` adds WindowHop's own site checks) |
 | `scripts/social-card.sh` | Render `design/social-card/social-card.html` to `site/social-card.jpg` (needs Node and ImageMagick) |

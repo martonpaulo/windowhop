@@ -15,8 +15,14 @@ export LOCAL_SIGNING_IDENTITY
 # Any compiler warning fails `build` and `test`, locally and in CI. Package.swift turns
 # warnings into errors (`.treatAllWarnings(as: .error)`), but some Swift 6 diagnostics stay
 # warnings anyway, so scripts/fail-on-warnings.sh also fails on any `warning:` line for a
-# file of this repository outside .build. Plain `swift build` does not run that second check.
+# file of this repository outside .build*. Plain `swift build` does not run that second check.
 CONFIGURATION ?= debug
+
+# Build output goes to a folder Spotlight does not index (workbench#1517). Every script that
+# calls SwiftPM or looks for its products reads the same variable.
+SWIFT_SCRATCH ?= .build.noindex
+export SWIFT_SCRATCH
+SCRATCH := --scratch-path "$(SWIFT_SCRATCH)"
 SWIFT_SOURCES ?= Sources Tests
 
 # The test targets that build and run on Linux too. `~/Library/Preferences` exists on macOS only.
@@ -38,16 +44,16 @@ help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  make %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 build: ## Build (CONFIGURATION=debug|release); fails on any warning
-	scripts/fail-on-warnings.sh -- swift build -c $(CONFIGURATION)
+	scripts/fail-on-warnings.sh -- swift build $(SCRATCH) -c $(CONFIGURATION)
 
 test: test-kit test-mac ## Every test; fails on any warning or a leaked test defaults suite
 
 test-kit: ## The tests that need no Mac, on macOS or Linux (#191)
-	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test --filter '$(KIT_TESTS)'
+	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test $(SCRATCH) --filter '$(KIT_TESTS)'
 
 # One at a time: AppKit state is process-wide, and Xcode 26's SwiftPM runs every target in one process.
 test-mac: ## The tests that need a Mac
-	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test --no-parallel --skip '$(KIT_TESTS)'
+	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test $(SCRATCH) --no-parallel --skip '$(KIT_TESTS)'
 
 # Both tools read the repository-root .swiftlint.yml and .swift-format, which are unchanged
 # copies of the shared Workbench files; --strict turns every warning into a failure.
@@ -121,5 +127,4 @@ appcast: ## Add one appcast.xml entry: VERSION, BUILD_NUMBER, ARCHIVE and SIGNAT
 		--full-release-notes-url "https://$(SITE_HOST)/release-notes/"
 
 clean: ## Remove the SwiftPM build, build/ and artifacts/
-	swift package clean
-	rm -rf .build build artifacts
+	rm -rf .build .build.noindex build artifacts
