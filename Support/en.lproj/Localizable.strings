@@ -328,8 +328,8 @@
 	<string>Redo</string>
 	<key>Refused</key>
 	<string>Refused</string>
-	<key>Report an Issue…</key>
-	<string>Report an Issue…</string>
+	<key>Report a Bug…</key>
+	<string>Report a Bug…</string>
 	<key>Report copied to the clipboard</key>
 	<string>Report copied to the clipboard</string>
 	<key>Rescan</key>

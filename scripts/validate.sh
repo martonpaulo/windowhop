@@ -161,9 +161,9 @@ for stamped_key in AppReleaseDate AppBuildCommit; do
     fi
 done
 
-# "Report an Issue…" prefills these bug-report inputs by id (WindowHopKit/ProjectLinks.swift);
+# "Report a Bug…" prefills these bug-report inputs by id (WindowHopKit/ProjectLinks.swift);
 # renaming one would silently drop the prefill
-for field_id in windowhop-version macos-version; do
+for field_id in version system; do
     if grep -qE "^[[:space:]]*id: $field_id[[:space:]]*$" .github/ISSUE_TEMPLATE/bug_report.yml; then
         pass "bug report form declares id: $field_id"
     else

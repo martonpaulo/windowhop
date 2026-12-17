@@ -1,39 +1,35 @@
+# The shared bug form of every public repository (workbench#2406), copied unchanged to
+# .github/ISSUE_TEMPLATE/bug_report.yml. An app's or site's «Report a Bug» link fills fields by
+# their `id`, so the ids never change: bench-setup's references/project-layout.md › The report shortcut.
 name: Bug report
-description: Something doesn't work the way it should
-labels: ["type: bug"]
+description: Something does not work as it should
 body:
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened?
-      description: What did you do, what did you expect, and what happened instead?
+      label: What happened
+      description: What you did and what you saw.
     validations:
       required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
   - type: input
-    id: macos-version
+    id: version
     attributes:
-      label: macOS version
-      placeholder: e.g. macOS 26.5
-    validations:
-      required: true
+      label: Version
+      description: The app's or plugin's version and build, when it has one.
   - type: input
-    id: windowhop-version
+    id: system
     attributes:
-      label: WindowHop version
-      description: Shown in Settings › About.
-      placeholder: e.g. 1.0.0
-    validations:
-      required: true
-  - type: input
-    id: app
-    attributes:
-      label: Affected application (if any)
-      description: Some apps expose unusual window metadata; naming the app helps a lot.
-      placeholder: e.g. Firefox, IntelliJ IDEA
-  - type: checkboxes
-    id: checks
-    attributes:
-      label: Checks
-      options:
-        - label: Accessibility permission is granted to WindowHop
-        - label: The problem still happens after quitting and reopening WindowHop
+      label: System
+      description: macOS, browser or device, with its version.

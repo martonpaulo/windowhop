@@ -96,7 +96,7 @@ extension SharedAppState {
             #expect(help === submenu(built, "Help"))
             #expect(
                 entries(help) == [
-                    Entry(title: "Report an Issue…", action: "reportIssue:", key: "", modifiers: 0)
+                    Entry(title: "Report a Bug…", action: "reportIssue:", key: "", modifiers: 0)
                 ])
         }
 

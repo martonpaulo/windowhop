@@ -11,13 +11,15 @@ public enum ProjectLinks {
     /// The bug-report issue form and the ids of the inputs this link fills in.
     /// `scripts/validate.sh` checks that `.github/ISSUE_TEMPLATE/bug_report.yml`
     /// still declares both ids, so renaming a field cannot silently drop the
-    /// prefill.
+    /// prefill. The form is Workbench's shared one (#185).
     static let bugReportTemplate = "bug_report.yml"
-    static let windowHopVersionField = "windowhop-version"
-    static let macOSVersionField = "macos-version"
+    static let versionField = "version"
+    static let systemField = "system"
+    /// Starts the report's title, so the list of issues names the product.
+    static let bugReportTitle = "WindowHop: "
 
-    /// "Report an Issue…": the public bug-report form with the app version,
-    /// build, release date and macOS version filled in. The repository uses
+    /// "Report a Bug…": the public bug-report form with a title prefix, the app
+    /// version, build, release date and macOS version filled in. The repository uses
     /// YAML issue forms with blank issues disabled, so fields are prefilled by
     /// their `id` as query parameters (a plain `body=` would be dropped):
     /// https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
@@ -31,8 +33,9 @@ public enum ProjectLinks {
     ) -> URL {
         repository.appending(path: "issues/new").appending(queryItems: [
             URLQueryItem(name: "template", value: bugReportTemplate),
-            URLQueryItem(name: windowHopVersionField, value: reportedVersion(version)),
-            URLQueryItem(name: macOSVersionField, value: reportedMacOS(macOS)),
+            URLQueryItem(name: "title", value: bugReportTitle),
+            URLQueryItem(name: versionField, value: reportedVersion(version)),
+            URLQueryItem(name: systemField, value: reportedMacOS(macOS)),
         ])
     }
 

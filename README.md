@@ -141,7 +141,7 @@ per window, it works. If you see Apple's app switcher instead, read the next sec
   there, and allow it again.
 
 Still stuck? [Report an issue](https://github.com/martonpaulo/windowhop/issues/new/choose),
-or use **Report an Issue…** in Settings → About, which fills in your versions for you.
+or use **Report a Bug…** in Settings → About, which fills in your versions for you.
 
 ## Privacy
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Report a Bug…** replaces Report an Issue… in the Help menu and in Settings › About. The form it
+  opens has fewer questions, and its title, WindowHop version and macOS version are already
+  filled in. You read it before you send it.
+
 ## [2.6.0] - 2026-12-17
 
 ### Added

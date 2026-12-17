@@ -1655,12 +1655,12 @@
         }
       }
     },
-    "Report an Issue…" : {
+    "Report a Bug…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report an Issue…"
+            "value" : "Report a Bug…"
           }
         }
       }

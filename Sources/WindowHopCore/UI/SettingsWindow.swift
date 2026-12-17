@@ -908,7 +908,7 @@ struct AboutPane: View {
                         // opens the prefilled form in the browser; nothing is sent
                         // until the person reviews and submits it there
                         Link(
-                            "Report an Issue…",
+                            "Report a Bug…",
                             destination: ProjectLinks.issueReport(
                                 for: appVersion, macOS: ProcessInfo.processInfo.operatingSystemVersion))
                     }

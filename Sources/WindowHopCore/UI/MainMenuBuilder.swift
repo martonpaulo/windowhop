@@ -88,7 +88,7 @@ public enum MainMenuBuilder {
         if isRegular {
             // no "WindowHop Help" item: the project ships no help documentation
             let help = NSMenu(title: String(localized: "Help"))
-            help.addItem(item(String(localized: "Report an Issue…"), #selector(MainMenuActions.reportIssue(_:))))
+            help.addItem(item(String(localized: "Report a Bug…"), #selector(MainMenuActions.reportIssue(_:))))
             mainMenu.addItem(menuBarItem(help))
             helpMenu = help
         }

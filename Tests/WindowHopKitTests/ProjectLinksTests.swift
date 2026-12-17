@@ -3,7 +3,7 @@ import Testing
 
 @testable import WindowHopKit
 
-/// "Report an Issue…" opens the public bug-report form with public build
+/// "Report a Bug…" opens the public bug-report form with public build
 /// metadata and the macOS version filled in, and nothing else.
 struct ProjectLinksTests {
     private let macOS = OperatingSystemVersion(majorVersion: 26, minorVersion: 6, patchVersion: 2)
@@ -26,14 +26,15 @@ struct ProjectLinksTests {
         #expect(
             try queryItems(url) == [
                 URLQueryItem(name: "template", value: "bug_report.yml"),
-                URLQueryItem(name: "windowhop-version", value: "1.6.2 (build 10602, released 2026-09-15)"),
-                URLQueryItem(name: "macos-version", value: "macOS 26.6.2"),
+                URLQueryItem(name: "title", value: "WindowHop: "),
+                URLQueryItem(name: "version", value: "1.6.2 (build 10602, released 2026-09-15)"),
+                URLQueryItem(name: "system", value: "macOS 26.6.2"),
             ])
     }
 
     @Test func missingReleaseDateIsLeftOut() throws {
         let items = try queryItems(ProjectLinks.issueReport(for: version(date: nil), macOS: macOS))
-        #expect(items.first { $0.name == "windowhop-version" }?.value == "1.6.2 (build 10602)")
+        #expect(items.first { $0.name == "version" }?.value == "1.6.2 (build 10602)")
     }
 
     @Test func developmentBuildSaysSo() throws {
@@ -41,7 +42,7 @@ struct ProjectLinksTests {
             ProjectLinks.issueReport(
                 for: AppVersion(infoDictionary: [:]),
                 macOS: macOS))
-        #expect(items.first { $0.name == "windowhop-version" }?.value == "Development build")
+        #expect(items.first { $0.name == "version" }?.value == "Development build")
     }
 
     @Test func macOSWithoutPatchNumber() {
@@ -59,8 +60,8 @@ struct ProjectLinksTests {
                 || query.contains("1.6.2%20%28build%2010602%2C%20released%202026-09-15%29"), "\(query)")
     }
 
-    @Test func nothingBeyondTheThreeFields() throws {
+    @Test func nothingBeyondTheKnownFields() throws {
         let items = try queryItems(ProjectLinks.issueReport(for: version(), macOS: macOS))
-        #expect(items.map(\.name) == ["template", "windowhop-version", "macos-version"])
+        #expect(items.map(\.name) == ["template", "title", "version", "system"])
     }
 }
