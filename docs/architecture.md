@@ -695,6 +695,14 @@ forward, also on another display. "Displays have separate Spaces" was off; chang
 login, so it is not measured. `activate()` alone never changes the Space to an app's window on
 another Space, with the setting on or off ([#194](https://github.com/martonpaulo/windowhop/issues/194)).
 
+### An app that does not answer
+
+`NSRunningApplication.activate()` does not bring forward an app that does not answer, here one
+stopped with `SIGSTOP`: measured on 2026-12-17, it was never in front within 400 ms, while an app
+that answers was in front in 30 to 41 ms. A 250 ms limit on the Accessibility steps before the
+activation changed nothing, so the steps keep no limit; the slow app showed only the chosen window,
+2 to 4 s later ([#196](https://github.com/martonpaulo/windowhop/issues/196)).
+
 ## Launch and reopen
 
 Decided on [#80](https://github.com/martonpaulo/windowhop/issues/80) (option C, the
