@@ -1,12 +1,12 @@
 {
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
-  "revision": "b64ab716df1444da2a51de50c4032cd23ba19e9b",
+  "revision": "052db41d3358454175312d225a8de3c47c2dd220",
   "files": {
     "404.html": "3b7dcfd800b2686e61427c529236df4763b3a48cbc8f25b1e680c5cd921cc62a",
     "410.html": "540cdee0a0424e4e840df1c8d65c18f6d2b22027102367a0049d27512b9a755d",
     "alttab-alternative/index.html": "e533653042fba328b49fdb08f23bb5e9dd97ea9e6e933c5ea705cb1e4d8bf159",
     "help/index.html": "7531fd00ed73f74028ad40daf2662187dcce2736d494eb44e85fc626623abdc7",
-    "index.html": "f040d803864fe83282ae3c4b09ea33f8db59f4ee174a79808e05eef602c1a726",
+    "index.html": "9a0a8c00eb8c4e31f7acd60cfe7076c2c9b23bfea8ebce2cf0f327ab8facd3ae",
     "privacy/index.html": "ff854bc20f54103c8d2ffecb9662d00696609a2d90e600a5c1b7fd041b852a3a",
     "robots.txt": "82a4ee190f1ee2f34a92456d6a2d00afb5ad31f19e983550179d3e3562c7d7d3",
     "scripts/main.js": "77e4a9141957e7c698007f5418f9aba197b22b3c572c523df3a6b7b1388eb5c6",

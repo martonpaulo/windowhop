@@ -258,6 +258,129 @@
   stroke-linejoin: round;
 }
 
+.turn small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+/* Found: the window says so itself, and the panel turns into the answer. */
+.is-found .window:not(.is-picked) {
+  opacity: 0.45;
+}
+
+.is-found .window.is-picked {
+  overflow: visible;
+  box-shadow: 0 0 0 6px #fff, 0 0 110px #ffd54acc;
+}
+
+.is-found .window.is-picked i {
+  border-radius: 12px 12px 0 0;
+}
+
+.is-found .window.is-picked::after {
+  content: "\2713  Found it";
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: #14203f;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.panel {
+  display: grid;
+}
+
+.play,
+.result {
+  grid-area: 1 / 1;
+}
+
+.is-found .play {
+  visibility: hidden;
+}
+
+.result:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 6px 10px;
+}
+
+.result > div {
+  flex: 1 1 380px;
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(1.625rem, 3.4vw, 2.625rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.result .go {
+  min-height: 58px;
+  padding: 0 26px;
+  font-size: 1.25rem;
+}
+
+.score {
+  margin-top: 14px;
+}
+
+.score p {
+  display: grid;
+  grid-template-columns: 6.2em minmax(0, 1fr) 5.4em;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.score i {
+  height: 20px;
+}
+
+.score i::before {
+  content: "";
+  display: block;
+  width: max(20px, calc(var(--part) * 100%));
+  height: 100%;
+  border-radius: 6px;
+  background: light-dark(#6e97ec, #4a6ac0);
+}
+
+.score [data-bar="hop"]::before {
+  background: var(--lit);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-found .window.is-picked::after {
+    animation: found-it 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .score i::before {
+    transform-origin: left;
+    animation: score-grow 0.5s ease-out;
+  }
+}
+
+@keyframes found-it {
+  from { transform: scale(0.6); }
+}
+
+@keyframes score-grow {
+  from { transform: scaleX(0); }
+}
+
 @media (max-width: 640px) {
   .choices.is-hop {
     grid-template-columns: repeat(3, minmax(0, 1fr));

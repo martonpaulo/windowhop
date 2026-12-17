@@ -1,8 +1,8 @@
 <div class="game">
   <h2 class="task">Find the invoice</h2>
   <div class="turn" role="group" aria-label="Switcher" hidden>
-    <button type="button" data-round="mac" aria-pressed="true">Your Mac</button>
-    <button type="button" data-round="hop" aria-pressed="false">WindowHop</button>
+    <button type="button" data-round="mac" aria-pressed="true"><small>Round 1</small> Your Mac</button>
+    <button type="button" data-round="hop" aria-pressed="false"><small>Round 2</small> WindowHop</button>
   </div>
 </div>
 <div class="desk" aria-hidden="true">
@@ -14,6 +14,7 @@
     <div class="window is-picked" data-window="5" style="--x:26;--y:26;--z:5"><i>Meeting notes</i><div><u></u><u style="width:80%"></u><u style="width:55%"></u></div></div>
 </div>
 <div class="panel">
+  <div class="play">
   <div class="lists">
     <div class="choices is-mac" data-choices="mac">
       <button type="button" disabled data-app="files" data-own="" aria-pressed="false" aria-label="Files"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg></span><b>Files</b></button>
@@ -35,7 +36,18 @@
     </div>
   </div>
   <div class="foot">
-    <p role="status">⌘Tab shows your apps. Which one has it?</p>
+    <p role="status">⌘Tab shows your apps. Which one has the invoice?</p>
     <button type="button" class="go" hidden></button>
+  </div>
+</div>
+  <div class="result" hidden>
+    <div>
+      <p class="headline"></p>
+      <div class="score" hidden>
+        <p><span>Your Mac</span><i data-bar="mac"></i><b data-count="mac"></b></p>
+        <p><span>WindowHop</span><i data-bar="hop"></i><b data-count="hop"></b></p>
+      </div>
+    </div>
+    <button type="button" class="go" data-next></button>
   </div>
 </div>

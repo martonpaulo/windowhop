@@ -10,7 +10,12 @@
   const windows = [...desk.children].sort((a, b) => a.dataset.window - b.dataset.window);
   const names = windows.map((el) => el.querySelector("i").textContent);
   const status = demo.querySelector("[role=status]");
-  const go = demo.querySelector(".go");
+  const go = demo.querySelector(".foot .go");
+  const play = demo.querySelector(".play");
+  const result = demo.querySelector(".result");
+  const headline = result.querySelector(".headline");
+  const score = result.querySelector(".score");
+  const onward = result.querySelector("[data-next]");
   const rounds = [...demo.querySelectorAll("[data-round]")];
   const lists = [...demo.querySelectorAll("[data-choices]")];
   const choices = [...demo.querySelectorAll(".choices button")];
@@ -29,15 +34,31 @@
     go.innerHTML = label || "";
     go.onclick = act;
   };
+  // The result takes the place of the list, in the same space: a large answer, then the next step.
   const found = () => {
     done[mode] = moves;
-    if (mode === "mac") {
-      say(`Found in ${count(moves)}.`);
-      next("Now try it with WindowHop", () => round("hop"));
+    demo.classList.add("is-found");
+    play.inert = true;
+    result.hidden = false;
+    const both = done.mac && done.hop;
+    score.hidden = !both;
+    if (both) {
+      const saved = done.mac - done.hop;
+      headline.textContent = saved > 0
+        ? `WindowHop saved you ${count(saved)}`
+        : "You found it both times";
+      const most = Math.max(done.mac, done.hop);
+      for (const name of ["mac", "hop"]) {
+        score.querySelector(`[data-bar=${name}]`).style.setProperty("--part", done[name] / most);
+        score.querySelector(`[data-count=${name}]`).textContent = count(done[name]);
+      }
     } else {
-      say(done.mac ? `Found in ${count(moves)}. Your Mac took ${count(done.mac)}.` : `Found in ${count(moves)}.`);
-      next(done.mac ? "Play again" : "Compare with your Mac", () => { done = {}; round("mac"); });
+      headline.textContent = `Found it in ${count(moves)}`;
     }
+    const other = mode === "mac" ? "hop" : "mac";
+    onward.textContent = both ? "Play again" : other === "hop" ? "Round 2: find it with WindowHop" : "Now find it with your Mac";
+    onward.onclick = () => { if (both) done = {}; round(both ? "mac" : other); };
+    onward.focus({ preventScroll: true });
   };
   // A move is one press of the visitor: an icon, or the Mac's key for the next window of the same app.
   const bring = (i, text) => {
@@ -48,7 +69,10 @@
     else say(text);
   };
   function round(name) {
-    const hadFocus = document.activeElement === go;
+    const hadFocus = [go, onward].includes(document.activeElement);
+    demo.classList.remove("is-found");
+    play.inert = false;
+    result.hidden = true;
     mode = name;
     moves = 0;
     order = FIRST_ORDER;
@@ -57,7 +81,7 @@
     press(rounds, rounds.find((button) => button.dataset.round === name));
     press(choices);
     lists.forEach((list) => { list.hidden = list.dataset.choices !== name; });
-    say(name === "mac" ? "⌘Tab shows your apps. Which one has it?" : "The same keys show your windows.");
+    say(name === "mac" ? "⌘Tab shows your apps. Which one has the invoice?" : "Same keys, same invoice. Now ⌘Tab shows your windows.");
     // The button that started the round is gone, so the focus goes to what replaced it.
     if (hadFocus) lists.find((list) => !list.hidden).querySelector("button").focus();
   }
