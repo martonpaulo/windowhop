@@ -19,17 +19,18 @@
 # from actool, so a Support/Info.plist that already sets them is refused. A privacy manifest at
 # Support/PrivacyInfo.xcprivacy is copied to Contents/Resources before anything is signed (#641).
 #
-# Signing: the identity is --identity, else LOCAL_SIGNING_IDENTITY (an Apple Development
-# certificate, for local builds), else DEVELOPER_ID_IDENTITY, else "-" (ad-hoc). A stable identity
-# keeps the designated requirement, and with it Keychain access and privacy grants, across builds;
-# an ad-hoc signature changes with every build. Every stable identity signs with the hardened
-# runtime (--options runtime), so dyld ignores DYLD_INSERT_LIBRARIES and no debugger attaches to an
-# app that something trusts by its signature (#668). An identity named "Developer ID Application"
-# also adds --timestamp, which notarization requires and which calls Apple's timestamp server;
-# --hardened adds the timestamp and the runtime to any other identity, ad-hoc included. A project
-# script that re-signs the app after packaging must keep the flags
-# (--preserve-metadata=entitlements,flags); with entitlements alone it drops the runtime. When Support/<CFBundleExecutable>.entitlements exists, it signs the app's
-# main executable, never the nested Sparkle code or the framework (#518); without it the app is
+# Signing: every build is signed with the keychain's Developer ID Application certificate, which the
+# script finds itself (signing_identity in lib/cli.sh, workbench#2970). --identity, else
+# DEVELOPER_ID_IDENTITY, a name or a SHA-1, only chooses between several. No other certificate is
+# taken, and with none the build stops; only in CI (CI=true) is a test build then ad hoc. One stable
+# identity keeps the designated requirement, and with it Keychain access and privacy grants, across
+# builds. It signs with --timestamp, which notarization requires and which calls Apple's timestamp
+# server, and the hardened runtime (--options runtime), so dyld ignores DYLD_INSERT_LIBRARIES and no
+# debugger attaches to an app that something trusts by its signature (#668); --hardened gives both to
+# an ad-hoc CI build too. An install target runs --check-signature on the built app before it
+# replaces the installed one. A project script that re-signs the app after packaging must keep the
+# flags (--preserve-metadata=entitlements,flags); with entitlements alone it drops the runtime. When
+# Support/<CFBundleExecutable>.entitlements exists, it signs the app's main executable, never the nested Sparkle code or the framework (#518); without it the app is
 # signed with no entitlements, the stable empty set verify-release-identity.sh expects then.
 #
 # Copies every file in Support/Resources/ to Contents/Resources/ before signing (workbench#2504).
@@ -50,19 +51,22 @@ cd "$(dirname "$0")/.."
 usage() {
   cat <<USAGE
 usage: scripts/package-app.sh [options]
+       scripts/package-app.sh --check-signature <App.app>
   --output <App.app>      bundle to create (default build/<Name>.app)
   --archive <path.zip>    archive to create (default artifacts/<Name>-<version>.zip)
-  --identity <id>         codesign identity (default \$LOCAL_SIGNING_IDENTITY, else
-                          \$DEVELOPER_ID_IDENTITY, else "-" ad-hoc)
+  --identity <id>         Developer ID Application certificate, by name or SHA-1 (default
+                          \$DEVELOPER_ID_IDENTITY, else the only one in the keychain);
+                          "-" (ad hoc) only in CI
   --version <X.Y.Z>       short version to stamp (requires --build-number)
   --build-number <N>      build number to stamp (requires --version)
   --release-date <date>   release date to stamp, YYYY-MM-DD (default: the commit date)
   --arch <arch>           build architecture (default arm64)
-  --hardened              secure timestamp, and hardened runtime, for an identity that is
-                          not a "Developer ID Application" one, which always gets them; any
-                          other stable identity gets the hardened runtime without it
+  --hardened              secure timestamp and hardened runtime for an ad-hoc CI build too; a
+                          Developer ID build always gets them
                           (Support/<Executable>.entitlements, when present, signs the app)
   --force                 replace an existing bundle or archive
+  --check-signature <App.app>  build nothing: fail unless the app is signed with a
+                          Developer ID Application certificate (run before an install)
   --help                  show this help
 USAGE
 }
@@ -70,8 +74,7 @@ USAGE
 
 app=''
 archive=''
-identity=${LOCAL_SIGNING_IDENTITY:-${DEVELOPER_ID_IDENTITY:--}}
-identity_given=0
+identity=${DEVELOPER_ID_IDENTITY:-}
 version=''
 build_number=''
 release_date=''
@@ -82,7 +85,7 @@ while [[ $# -gt 0 ]]; do
   case $1 in
     --output) need_value "$@"; app=$2; shift 2 ;;
     --archive) need_value "$@"; archive=$2; shift 2 ;;
-    --identity) need_value "$@"; identity=$2; identity_given=1; shift 2 ;;
+    --identity) need_value "$@"; identity=$2; shift 2 ;;
     --version) need_value "$@"; version=$2; shift 2 ;;
     --build-number) need_value "$@"; build_number=$2; shift 2 ;;
     --release-date)
@@ -94,6 +97,7 @@ while [[ $# -gt 0 ]]; do
     --arch) need_value "$@"; arch=$2; shift 2 ;;
     --hardened) hardened=1; shift ;;
     --force) force=1; shift ;;
+    --check-signature) need_value "$@"; require_developer_id "$2"; exit 0 ;;
     --help) usage; exit 0 ;;
     *) fail_usage "unknown option $1" ;;
   esac
@@ -101,11 +105,7 @@ done
 if [[ -n $version && -z $build_number || -z $version && -n $build_number ]]; then
   fail_usage '--version and --build-number must be given together'
 fi
-# Only an identity taken from DEVELOPER_ID_IDENTITY must be a release one; --identity and
-# LOCAL_SIGNING_IDENTITY take any (#2291).
-if (( ! identity_given )) && [[ -z ${LOCAL_SIGNING_IDENTITY:-} ]]; then
-  require_release_identity "${DEVELOPER_ID_IDENTITY:-}"
-fi
+identity=$(signing_identity "$identity")
 
 [[ -f $PLIST ]] || { echo "error: $PLIST not found; run this from an app repository" >&2; exit 1; }
 read_key() { # $1 key, $2 plist
@@ -285,11 +285,8 @@ if [[ $packaged_id != "$bundle_id" ]]; then
 fi
 
 sign=(codesign --force --sign "$identity")
-if (( hardened )) || [[ $identity == 'Developer ID Application:'* ]]; then
+if (( hardened )) || [[ $identity != - ]]; then
   sign+=(--timestamp --options runtime)
-elif [[ $identity != - ]]; then
-  # A local build gets the runtime without the timestamp, so it needs no network (#668).
-  sign+=(--options runtime)
 fi
 # Nested code first, then each framework, then the app. The version directories are discovered,
 # because the letter is each framework's to choose. The nested code is what Sparkle ships (its XPC

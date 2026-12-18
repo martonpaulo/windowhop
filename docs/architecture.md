@@ -664,8 +664,8 @@ checks bundle id, Team ID, hardened runtime, entitlements, every nested Mach-O s
 and the exact designated requirement. The workflow submits both the app archive and final
 DMG through `scripts/notarize.sh` (`notarytool --wait`), staples and validates both tickets, runs Gatekeeper on the
 app and DMG, preserves the branded DMG resource fork in an installer ZIP, then signs the
-Sparkle archive and publishes. Local packages may remain ad-hoc signed only when release
-identity validation is explicitly inapplicable.
+Sparkle archive and publishes. Local packages carry the same Developer ID signature;
+only a CI test build may be ad hoc.
 
 ## Public-API replacements for AltTab's private calls
 

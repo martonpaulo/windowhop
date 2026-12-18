@@ -408,10 +408,11 @@ empty digest or a failed call's error body stops the step ([#159](https://github
 
 ### Release rehearsal
 
-An ad-hoc rehearsal of every local step, with no secret and no publication:
+A rehearsal of every local step, signed with the Keychain's Developer ID certificate, with no
+publication:
 
 ```sh
-scripts/package-app.sh --force                     # ad-hoc: DEVELOPER_ID_IDENTITY unset
+scripts/package-app.sh --force                     # finds the Developer ID certificate
 scripts/make-dmg.sh --force
 scripts/verify-dmg-branding.sh --dmg artifacts/WindowHop-<version>.dmg
 scripts/sign-update.sh --archive artifacts/WindowHop-<version>.zip   # login-Keychain key

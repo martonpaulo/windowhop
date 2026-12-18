@@ -4,14 +4,6 @@
 
 .DEFAULT_GOAL := help
 
-# Optional and never committed: LOCAL_SIGNING_IDENTITY for local builds (.env.example). A worktree
-# without a .env reads the main checkout's, so its builds keep the same identity (#161).
--include .env
-ifeq ($(LOCAL_SIGNING_IDENTITY)$(DEVELOPER_ID_IDENTITY),)
--include $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/../.env
-endif
-export LOCAL_SIGNING_IDENTITY
-
 .PHONY: help build test test-kit test-mac lint format validate strings strings-check \
 	check check-portable check-mac \
 	app dmg icon screenshots keys appcast clean
@@ -91,7 +83,7 @@ check-portable: lint test-kit validate ## The half that needs no Mac
 check-mac: build test-mac strings-check ## The half that needs a Mac
 	scripts/tests/verify-minimum-macos-tests.sh
 
-app: ## build/WindowHop.app and its update zip (signed with LOCAL_SIGNING_IDENTITY, else DEVELOPER_ID_IDENTITY, else ad-hoc; FORCE=1 replaces)
+app: ## build/WindowHop.app and its update zip (signed with the Keychain's Developer ID certificate; FORCE=1 replaces)
 	scripts/package-app.sh $(FORCE_FLAG)
 
 dmg: app ## The branded DMG from build/WindowHop.app, with the committed art (FORCE=1 replaces)

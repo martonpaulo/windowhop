@@ -75,12 +75,12 @@ The app itself reads none of these: every secret below belongs to the release pi
 | `NOTARY_API_ISSUER_ID` | Actions secret, `release.yml` | Required for a release. The App Store Connect Issuer ID |
 | `NOTARY_PROFILE` | Local shell, `scripts/notarize.sh` | Optional. The Keychain profile for a local rehearsal; defaults to `skd-notary` |
 | `SPARKLE_PRIVATE_KEY` | Actions secret, `release.yml`, mirroring the login Keychain | Required for a release. The EdDSA key that signs the update archive |
-| `LOCAL_SIGNING_IDENTITY` | `.env`, read by `make app` | Optional. An Apple Development identity on your Mac, so that macOS keeps the Accessibility permission across local builds; see `.env.example` |
-| `DEVELOPER_ID_IDENTITY` | Local shell, `scripts/package-app.sh` | Optional. Names the approved Developer ID identity; without it, packaging is ad-hoc signed |
+| `DEVELOPER_ID_IDENTITY` | Local shell and `release.yml`, `scripts/package-app.sh` and `scripts/make-dmg.sh` | Optional. A Developer ID Application certificate, by name or SHA-1, to choose between several; unset, the script finds the only one in the Keychain |
 
 ## Official releases
 
-Local packaging may use the script's ad-hoc signature. A `vX.Y.Z` tag is an official
+Every local package is signed with the Keychain's Developer ID Application certificate, and
+without one the build stops; only a CI test build may be ad hoc. A `vX.Y.Z` tag is an official
 release and intentionally fails unless it points at the current `main` commit and the
 repository has all of these Actions secrets:
 

@@ -29,7 +29,7 @@ make format                      # rewrite Sources/ and Tests/ with swift-format
 make check                       # build, lint, test, validate, strings-check: the gate before a commit
 make help                        # every target: also app, dmg, icon, screenshots, keys, appcast, clean
 make screenshots                 # published screenshots (2x; adds a temporary 2x display on a 1x Mac)
-make app FORCE=1                 # .app with Sparkle + zip (scripts/package-app.sh; LOCAL_SIGNING_IDENTITY in .env, else ad-hoc)
+make app FORCE=1                 # .app with Sparkle + zip (scripts/package-app.sh; signed with the Developer ID)
 make dmg FORCE=1                 # app, then the DMG (scripts/make-dmg.sh)
 scripts/sign-update.sh --archive <zip>  # Sparkle EdDSA attributes (login Keychain key)
 ```

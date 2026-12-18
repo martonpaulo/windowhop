@@ -6,7 +6,8 @@
 # without scripting Finder, so it works headless. The spec is written with absolute paths into a
 # work directory that is kept, because it records what was built. When the Command Line Tools'
 # Rez and SetFile are present, the .dmg file also gets the installer icon as a resource fork.
-# The DMG is signed only when DEVELOPER_ID_IDENTITY is set, and always verified.
+# The app must carry a Developer ID Application signature, and the DMG is signed with the same kind of
+# certificate, found as package-app.sh finds it (workbench#2970), in CI too; then it is verified.
 #
 # Needs build/<Name>.app from scripts/package-app.sh, Support/AppInstallerIcon.icns and
 # Support/<Name>InstallerBackground.tiff. The geometry flags must match the background artwork.
@@ -67,7 +68,6 @@ while [[ $# -gt 0 ]]; do
     *) fail_usage "unknown option $1" ;;
   esac
 done
-require_release_identity "${DEVELOPER_ID_IDENTITY:-}"
 
 [[ -f $PLIST ]] || { echo "error: $PLIST not found; run this from an app repository" >&2; exit 1; }
 read_key() { # $1 key, $2 plist
@@ -85,6 +85,9 @@ background=Support/${name}InstallerBackground.tiff
 for asset in "$icon" "$background"; do
   [[ -f $asset ]] || { echo "error: $asset not found; the installer needs it" >&2; exit 1; }
 done
+require_developer_id "$app"
+identity=$(signing_identity "${DEVELOPER_ID_IDENTITY:-}")
+[[ $identity != - ]] || die 'a disk image needs a Developer ID Application certificate in the keychain'
 node_version=$(node --version 2>/dev/null) || { echo "error: Node.js is required to run appdmg $APPDMG_VERSION" >&2; exit 1; }
 node_major=${node_version#v}
 node_major=${node_major%%.*}
@@ -148,9 +151,7 @@ if xcrun --find Rez >/dev/null 2>&1 && command -v SetFile >/dev/null 2>&1; then
   SetFile -a C "$dmg" >&2
 fi
 
-if [[ -n ${DEVELOPER_ID_IDENTITY:-} ]]; then
-  codesign --force --timestamp --sign "$DEVELOPER_ID_IDENTITY" "$dmg" >&2
-fi
+codesign --force --timestamp --sign "$identity" "$dmg" >&2
 hdiutil verify -quiet "$dmg" >&2
 echo "Created $name $version installer." >&2
 printf '%s\n' "$dmg"
