@@ -5,6 +5,7 @@
 - [Automated suite](#automated-suite)
 - [Release and identity validators](#release-and-identity-validators)
 - [Debug and visual harness](#debug-and-visual-harness)
+- [Known pitfalls](#known-pitfalls)
 - [Sparkle end-to-end](#sparkle-end-to-end)
 - [Published screenshots](#published-screenshots)
 - [Release publication order](#release-publication-order)
@@ -293,6 +294,30 @@ title, to paste into an issue. When the pane does not explain the missing window
    activation: a frozen app cannot become active, and an activation that never happens
    proves nothing. A real browser is a poor substitute: launched by hand, it usually
    answers within a second, so freezing it after launch misses the window.
+
+## Known pitfalls
+
+Each of these cost a debugging session once.
+
+- **Permissions come from the terminal app.** A process started in a terminal uses the Accessibility and Screen
+  Recording grants of that terminal. Engine tests, `--dump-previews` and `screencapture` therefore work from a
+  shell once the terminal has both.
+- **A bare debug build reads the `WindowHop` settings domain**, not the domain of the installed app. When it
+  ignores every shortcut, run `defaults read WindowHop switcherEnabled`.
+- **Test the live keyboard with one WindowHop at a time.** Ask the owner of the Mac first. Quit the installed app,
+  run `.build.noindex/debug/WindowHop`, post the keys with a `CGEvent` helper at `.cghidEventTap` and read the log.
+  Then stop that process by its own number and open the installed app again.
+- **A downloaded disk image always fails the first check of `verify-dmg-branding.sh`.** The Finder custom-icon flag is
+  a local file attribute, and a download loses it. Mount the image and check the volume icon, the layout, the
+  background, the Applications link and the signature by hand.
+- **`secrets` in the `if:` of a workflow step breaks the whole file**: every push then fails after 0 seconds.
+  Set an `env` flag on the job and test the flag.
+- **The `awk` of macOS refuses a newline in a `-v` value.** Pass such a text through a file or standard input.
+- **Brave can ignore the AppleScript `quit` command.** `kill -TERM` closes it, but its tabs may not come back.
+  Save the address of every tab first.
+- **A site check needs a browser that allows it.** A browser built into an agent's app can refuse to write to the
+  clipboard and can have Reduce Motion on, so the demo starts paused. Safari refuses `http://127.0.0.1` when its
+  HTTPS-only setting is on.
 
 ## Sparkle end-to-end
 
