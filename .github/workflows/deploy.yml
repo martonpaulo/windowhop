@@ -135,7 +135,7 @@ jobs:
       # The deployed commit, which the deploy job's last step reads back from the live site.
       - name: Record the deployed commit
         run: git rev-parse HEAD > "$RUNNER_TEMP/site/build.txt"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site
           # /.well-known/security.txt is a dot folder, which the action leaves out by default (#190).
