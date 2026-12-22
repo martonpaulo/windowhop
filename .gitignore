@@ -15,3 +15,7 @@ docs/legal-risks.md
 
 # Local signing identity (#161)
 .env
+lan/
+cloud/
+.cache/
+/notes
