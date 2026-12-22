@@ -140,6 +140,9 @@
    "scripts/verify-dmg-branding.sh": {
     "repeated": 2
    },
+   "scripts/verify-minimum-macos.sh": {
+    "repeated": 1
+   },
    "scripts/verify-release-identity.sh": {
     "repeated": 2
    },

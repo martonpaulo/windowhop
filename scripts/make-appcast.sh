@@ -219,7 +219,6 @@ item = (
     "      <sparkle:version>%s</sparkle:version>\n"
     "      <sparkle:shortVersionString>%s</sparkle:shortVersionString>\n"
     "      <sparkle:minimumSystemVersion>%s</sparkle:minimumSystemVersion>\n"
-    "      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>\n"
     '      <enclosure url=%s sparkle:edSignature=%s length=%s type="application/octet-stream"/>\n'
     "    </item>\n" % (
         escape(version), published, escape(notes_url), full_notes, escape(build_number),

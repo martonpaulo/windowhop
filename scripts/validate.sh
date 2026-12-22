@@ -252,6 +252,16 @@ else
 fi
 CHANGELOG_VERSION=$(grep -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | head -1 | tr -d '#[] ' || true)
 
+# 3.0.0, the release the page offers, runs on Apple silicon only, so the texts that name the processor
+# change with the next release and not before it (#212).
+if [ "$VERSION" != 3.0.0 ]; then
+    if git grep -nE 'Apple [Ss]ilicon (Mac|\(M1)|needs Apple silicon|on Apple Silicon|You have an Intel Mac|>Apple silicon, macOS|not run on Intel' -- README.md site-source; then
+        fail "these still ask for Apple silicon; $VERSION runs on macOS 26 or later, on Apple silicon or Intel"
+    else
+        pass "the README and the site offer $VERSION for Apple silicon and Intel"
+    fi
+fi
+
 MARKDOWN_FILES=$(git ls-files '*.md')
 
 # A screenshot is in use when Markdown links it or the site names it, as a src
@@ -623,7 +633,7 @@ else
 fi
 
 # --- canonical release scripts ------------------------------------------------
-# All but verify-minimum-macos.sh are byte-identical copies of Workbench's bench-release assets, whose
+# These are byte-identical copies of Workbench's bench-release assets, whose
 # own suites own their behavior (the conventions check reports a drifted copy).
 # Here each one must parse and answer --help (notarize.sh has no --help), so a
 # broken copy is caught before a tag.
@@ -655,16 +665,6 @@ for fixture in scripts/tests/publish-release-tests.sh scripts/tests/release-note
         fail "$(basename "$fixture") reported failures"
     fi
 done
-
-# This one compiles a Mach-O file. On Linux the Mac job runs it (`make check-mac`).
-if [ "$(uname -s)" != Darwin ]; then
-    echo "skip: verify-minimum-macos fixtures need Xcode's compiler"
-elif output=$(scripts/tests/verify-minimum-macos-tests.sh 2>&1); then
-    pass "$(printf '%s' "$output" | tail -1)"
-else
-    printf '%s\n' "$output"
-    fail "verify-minimum-macos-tests.sh reported failures"
-fi
 
 # --- one Swift for CI and a cloud session (#191) --------------------------------
 CI_IMAGE=$(sed -nE 's/^ +container: ([^ ]+)$/\1/p' .github/workflows/validate.yml)

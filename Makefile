@@ -4,7 +4,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test test-kit test-mac lint format validate strings strings-check \
+.PHONY: help build test test-kit test-mac live-switch lint format validate strings strings-check \
 	check check-portable check-mac \
 	app dmg icon screenshots keys appcast clean
 
@@ -49,7 +49,13 @@ test-kit: ## The tests that need no Mac, on macOS or Linux (#191)
 
 # One at a time: AppKit state is process-wide, and Xcode 26's SwiftPM runs every target in one process.
 test-mac: ## The tests that need a Mac
-	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test $(SCRATCH) --no-parallel --skip '$(KIT_TESTS)'
+	$(LEAK_CHECK) scripts/fail-on-warnings.sh -- swift test $(SCRATCH) --no-parallel --skip '$(KIT_TESTS)' \
+		$(if $(SKIP_TESTS),--skip '$(SKIP_TESTS)')
+
+live-switch: ## Real keys in the packaged build/WindowHop.app; runs only in CI (#212)
+	mkdir -p artifacts/live-switch
+	swiftc -o build/live-switch scripts/tests/live-switch.swift
+	build/live-switch build/WindowHop.app artifacts/live-switch
 
 # Both tools read the repository-root .swiftlint.yml and .swift-format, which are unchanged
 # copies of the shared Workbench files; --strict turns every warning into a failure.
@@ -81,7 +87,6 @@ check: build lint test validate strings-check ## Everything a commit needs, stop
 check-portable: lint test-kit validate ## The half that needs no Mac
 
 check-mac: build test-mac strings-check ## The half that needs a Mac
-	scripts/tests/verify-minimum-macos-tests.sh
 
 app: ## build/WindowHop.app and its update zip (signed with the Keychain's Developer ID certificate; FORCE=1 replaces)
 	scripts/package-app.sh $(FORCE_FLAG)

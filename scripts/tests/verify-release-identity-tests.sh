@@ -1,12 +1,13 @@
 #!/bin/bash
 # Executable fixtures for scripts/verify-release-identity.sh's nested-code check (#167). The app is
-# a throwaway directory, and a fake `codesign`, `lipo` and `file` answer for it: no signing
-# identity, no real release, no network.
+# a throwaway directory, and fake commands answer for it: no signing identity, no real release, no
+# network.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
 . "$REPO_ROOT/scripts/tests/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/fake-universal.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -42,9 +43,8 @@ case $1 in
     *) exit 1 ;;
 esac
 FAKE
-printf '#!/bin/bash\necho arm64\n' >"$SANDBOX/bin/lipo"
-printf '#!/bin/bash\necho "$1: Mach-O 64-bit executable arm64"\n' >"$SANDBOX/bin/file"
-chmod +x "$SANDBOX/bin/codesign" "$SANDBOX/bin/lipo" "$SANDBOX/bin/file"
+chmod +x "$SANDBOX/bin/codesign"
+fake_universal_tools "$SANDBOX/bin"
 export PATH="$SANDBOX/bin:$PATH"
 
 subject() {
@@ -66,6 +66,7 @@ make_app() {
     subject CN | tr -d '\n' >"$app/fake/authority"
     subject OU | tr -d '\n' >"$app/fake/team"
     cp Support/ReleaseCertificate.cer "$app/fake/leaf"
+    cp Support/Info.plist "$app/Contents/Info.plist"
     echo "$app"
 }
 identity() { "$REPO_ROOT/scripts/verify-release-identity.sh" --app "$1" >/dev/null 2>&1; echo $?; }

@@ -65,7 +65,9 @@ Keep task logs in `artifacts/` (gitignored). Inspect a failed log before rerunni
 - **Every release runs on macOS 26.0 and later** (Decided on [#201](https://github.com/martonpaulo/windowhop/issues/201)). Only the owner raises the
   minimum; the SDK that builds the app may be newer. A macOS 27 API goes behind `#available`,
   with a macOS 26 path that a test covers on CI's macOS 26 runner.
-  `scripts/verify-minimum-macos.sh` refuses a packaged app that needs more.
+  Every binary in the app is universal, `arm64` and `x86_64` (Decided on [#212](https://github.com/martonpaulo/windowhop/issues/212)).
+  `scripts/verify-minimum-macos.sh` refuses a packaged app that needs more or lacks a processor;
+  `package-app.sh` runs it on every build.
 - **Screen Recording is opt-in only**: ScreenCaptureKit may be used exclusively in
   `WindowHopCapture/PreviewProvider.swift` (validate.sh enforces this), only during an open
   session in Window Previews mode, never idle-capturing, never persisting images.

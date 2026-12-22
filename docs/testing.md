@@ -113,10 +113,19 @@ scripts/verify-minimum-macos.sh --app build/WindowHop.app
 ```
 
 `verify-minimum-macos.sh` fails when the main binary, an embedded framework or helper, or an
-`LSMinimumSystemVersion` needs more than macOS 26.0 ([#201](https://github.com/martonpaulo/windowhop/issues/201)). `--launch` also starts the app and
-requires it to stay up; it works only in CI, where `validate.yml` and `release.yml` run it on a
-macOS 26 runner. `scripts/tests/verify-minimum-macos-tests.sh` (run by `make validate`) covers
-the rules with binaries whose minimum `vtool` rewrites.
+`LSMinimumSystemVersion` needs more than macOS 26.0 ([#201](https://github.com/martonpaulo/windowhop/issues/201)), or when a binary lacks a
+processor, `arm64` or `x86_64` ([#212](https://github.com/martonpaulo/windowhop/issues/212)). `--launch` also starts the app and requires it to stay up; it
+works only in CI, where `validate.yml` runs it on macOS 26 with each processor and `release.yml` on
+the signed app. Workbench owns the script and tests its rules.
+
+`make live-switch` then presses the real keys in that packaged app, on each processor: ⌘Tab with
+the live previews, a switch to another window, and a close through its question. It opens windows
+and takes the keyboard, so it refuses to run outside CI, where GitHub's macOS runners give the
+shell Accessibility and Screen Recording. A failure keeps its screenshots as an artifact of the run.
+The close is proved on Apple silicon only: on GitHub's Intel runner macOS's own icon service aborts at
+each start, `NSAlert` waits for it, and the test says «not checked» when it reads exactly that in the app.
+For the same reason the Intel job skips `WindowHopCoreTests` and `WindowHopUITests`, which passed on a
+real Intel Mac.
 
 `verify-release-identity.sh` fails unless the app has:
 

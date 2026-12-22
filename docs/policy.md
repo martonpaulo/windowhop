@@ -21,7 +21,8 @@ by name, so a line keeps its name.
 - Landing page: <https://windowhop.martonpaulo.com/> (custom domain in `site/CNAME`),
   published from `site/` by `.github/workflows/deploy.yml`. It lives in this repository;
   there is no separate site repo. `docs/` holds developer documentation and is never published.
-- Minimum system: macOS 26.0, raised only by the owner (Decided on [#201](https://github.com/martonpaulo/windowhop/issues/201));
+- Minimum system: macOS 26.0, raised only by the owner (Decided on [#201](https://github.com/martonpaulo/windowhop/issues/201)),
+  on Apple silicon and Intel (Decided on [#212](https://github.com/martonpaulo/windowhop/issues/212));
   [patterns.md](patterns.md#hard-rules) names the check.
 - License: `GPL-3.0-only`, with AltTab attribution recorded in `UPSTREAM.md`
 - Copyright: two lines, `© 2026 Marton Paulo. Licensed under GPL-3.0.` then

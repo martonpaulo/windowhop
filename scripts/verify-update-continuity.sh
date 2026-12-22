@@ -85,6 +85,9 @@ else
     mkdir -p "$fixtures/scripts/lib" "$fixtures/Support"
     cp scripts/verify-release-identity.sh "$fixtures/scripts/"
     cp scripts/lib/cli.sh "$fixtures/scripts/lib/"
+    # Which Macs a release runs on is a rule for the candidate; the previous app may be older than it (#212).
+    printf '#!/bin/sh\n' >"$fixtures/scripts/verify-minimum-macos.sh"
+    chmod +x "$fixtures/scripts/verify-minimum-macos.sh"
     cp Support/Info.plist Support/ReleaseCertificate.cer "$fixtures/Support/"
     "${PLIST_BUDDY:-/usr/libexec/PlistBuddy}" -c "Set :CFBundleIdentifier $OLD_ID" "$fixtures/Support/Info.plist"
     printf '%s\n' "identifier \"$OLD_ID\" ${expected#"identifier \"$NEW_ID\" "}" \

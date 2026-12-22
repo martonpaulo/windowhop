@@ -54,7 +54,7 @@ Swift 6 language mode). No paid Apple account is needed.
 | `scripts/validate-site.sh` | Check the site's host, canonical URL, `robots.txt` and sitemap (Workbench's canonical copy; `make validate` adds WindowHop's own site checks) |
 | `scripts/social-card.sh` | Render `design/social-card/social-card.html` to `site/social-card.jpg` (needs Node and ImageMagick) |
 | `scripts/bump-version.sh <X.Y.Z>` | Move `Support/Info.plist` and `CHANGELOG.md` to a new version, only during a release |
-| `scripts/verify-minimum-macos.sh --app <App.app>` | Check that nothing in the packaged app needs more than macOS 26.0 |
+| `scripts/verify-minimum-macos.sh --app <App.app>` | Check that everything in the packaged app runs on macOS 26, on Apple silicon and Intel; `make app` runs it on every build |
 | `scripts/verify-release-identity.sh [--app <App.app>]` | Check the signed app against the recorded release identity |
 | `scripts/verify-dmg-branding.sh --dmg <path.dmg>` | Check the DMG branding release gate |
 | `scripts/verify-update-continuity.sh` | Check the Sparkle update-continuity release gate |

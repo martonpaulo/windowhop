@@ -1,13 +1,14 @@
 #!/bin/bash
 # Executable fixtures for scripts/verify-update-continuity.sh, including its
 # --identifier-transition mode (#43). The apps are throwaway directories and a
-# fake `codesign` and `lipo` answer for them from files inside each one: no
-# signing identity, no real release, no network.
+# fake `codesign` answers for them from files inside each one: no signing
+# identity, no real release, no network.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 REPO_ROOT=$PWD
 
 . "$REPO_ROOT/scripts/tests/lib/check.sh"
+. "$REPO_ROOT/scripts/tests/lib/fake-universal.sh"
 
 SANDBOX=$(mktemp -d)
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -41,8 +42,8 @@ case $1 in
     *) exit 1 ;;
 esac
 FAKE
-printf '#!/bin/bash\necho arm64\n' >"$SANDBOX/bin/lipo"
-chmod +x "$SANDBOX/bin/codesign" "$SANDBOX/bin/lipo"
+chmod +x "$SANDBOX/bin/codesign"
+fake_universal_tools "$SANDBOX/bin"
 export PATH="$SANDBOX/bin:$PATH"
 
 NEW_ID=$("${PLIST_BUDDY:-/usr/libexec/PlistBuddy}" -c 'Print :CFBundleIdentifier' Support/Info.plist)
@@ -59,12 +60,13 @@ make_app() {
     local app="$SANDBOX/$1/WindowHop.app"
     mkdir -p "$app/Contents/MacOS" "$app/fake"
     printf '#!/bin/sh\n' >"$app/Contents/MacOS/WindowHop"
-    chmod +x "$app/Contents/MacOS/WindowHop"
+    chmod 644 "$app/Contents/MacOS/WindowHop" # the fake tools vouch for it; there is no nested code here
     printf '%s' "$2" >"$app/fake/identifier"
     printf '%s' "$3" >"$app/fake/requirement"
     printf '%s' "$AUTHORITY" >"$app/fake/authority"
     printf '%s' "$TEAM" >"$app/fake/team"
     cp "${4:-Support/ReleaseCertificate.cer}" "$app/fake/leaf"
+    cp Support/Info.plist "$app/Contents/Info.plist"
     echo "$app"
 }
 continuity() { "$REPO_ROOT/scripts/verify-update-continuity.sh" "$@" >/dev/null 2>&1; echo $?; }

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- WindowHop now runs on Intel Macs too, with macOS 26 or later. It needed Apple silicon before.
+
 ## [3.0.0] - 2026-12-18
 
 ### Added

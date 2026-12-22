@@ -58,7 +58,7 @@ jobs:
           echo "changed files:"; echo "$CHANGED"
           changed() { if grep -qE "^($SHARED|$2)" <<<"$CHANGED"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
           changed swift 'Tests/|[.]swift-format|[.]swiftlint[.]yml'
-          changed mac 'Tests/WindowHop(Accessibility|Capture|Core|Keyboard|UI)Tests/|scripts/(package-app|verify-minimum-macos|strings|check-test-defaults-leak)[.]sh|scripts/tests/verify-minimum-macos'
+          changed mac 'Tests/WindowHop(Accessibility|Capture|Core|Keyboard|UI)Tests/|scripts/(package-app|verify-minimum-macos|strings|check-test-defaults-leak)[.]sh|scripts/tests/live-switch[.]swift'
 
   kit:
     needs: scope
@@ -96,7 +96,7 @@ jobs:
     # this job has them: SwiftPM on Linux fails when DEVELOPER_DIR names a missing Xcode.
     env:
       XCODE_VERSION: "26.6"
-      SWIFT_SCRATCH: .build.noindex  # the packaging step reuses the release build
+      SWIFT_SCRATCH: .build.noindex  # the packaging step reuses the Sparkle download
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -119,5 +119,48 @@ jobs:
       # runner (#201). release.yml runs the same check on the signed app.
       - name: Check that the packaged app runs on macOS 26
         run: |
-          scripts/package-app.sh
+          scripts/package-app.sh --archive artifacts/WindowHop-test.zip
           scripts/verify-minimum-macos.sh --app build/WindowHop.app --max 26.0 --launch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: WindowHop-test
+          path: artifacts/WindowHop-test.zip
+          retention-days: 1
+      - name: Switch and close windows with real keys
+        run: make live-switch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: live-switch-arm64
+          path: artifacts/live-switch
+          retention-days: 5
+
+  # The same packaged app opens on an Intel Mac, and the tests pass there (#212).
+  mac-intel:
+    needs: build-and-test
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: WindowHop-test
+          path: artifacts
+      - name: Open the packaged app
+        run: |
+          ditto -x -k artifacts/WindowHop-test.zip build
+          scripts/verify-minimum-macos.sh --app build/WindowHop.app --launch
+      - name: Switch and close windows with real keys
+        run: make live-switch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: live-switch-x86_64
+          path: artifacts/live-switch
+          retention-days: 5
+      # macOS's own icon service aborts at each start on this runner, and these two targets wait for the
+      # app's icon. `build-and-test` runs them, and they passed on a real Intel Mac (#212).
+      - name: Test all that needs no icon
+        run: make test SKIP_TESTS='^WindowHop(Core|UI)Tests[.]'

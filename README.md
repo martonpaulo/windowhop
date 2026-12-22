@@ -38,8 +38,8 @@ per app, your Mac already does this well.
 
 ## Requirements
 
-- A Mac with Apple silicon (M1 or later)
 - macOS 26 or later
+- A Mac with Apple silicon or an Intel processor. The latest release, 3.0.0, still needs Apple silicon
 
 ## Install
 

@@ -109,7 +109,8 @@ has recorded 56 total asset downloads, which cannot distinguish a user from a Sp
 
 ## Constraints
 
-- macOS 26 or later on Apple Silicon only; releases are built for arm64 and do not run on Intel Macs.
+- macOS 26 or later, on Apple silicon and Intel, in one universal app ([#212](https://github.com/martonpaulo/windowhop/issues/212)).
+  Releases up to 3.0.0 run on Apple silicon only.
 - Accessibility permission is mandatory; Screen Recording is optional and only for previews.
 - Sparkle is the only runtime dependency.
 - GPL-3.0-only, with AltTab attribution preserved in [UPSTREAM.md](../UPSTREAM.md).
@@ -145,6 +146,7 @@ restate it.
 | Benefit-first description | Names all three looks: large app icons, live previews or a compact list | [policy.md](policy.md), "Project identity and policy" | [#183](https://github.com/martonpaulo/windowhop/issues/183) |
 | The size of the Settings window | One fixed size for every pane, with the toolbar tabs; a longer pane scrolls | [feature-defaults.md](feature-defaults.md), "Uniform Settings pane size" | [#203](https://github.com/martonpaulo/windowhop/issues/203), replacing the fitted panes of [#121](https://github.com/martonpaulo/windowhop/issues/121) |
 | The oldest macOS a release runs on | macOS 26.0, checked in the packaged app; newer features need a tested macOS 26 path | [patterns.md](patterns.md), "Hard rules" | [#201](https://github.com/martonpaulo/windowhop/issues/201) |
+| Which processors a release runs on | Apple silicon and Intel, from the release after 3.0.0; it was Apple silicon only | [patterns.md](patterns.md), "Hard rules" | [#212](https://github.com/martonpaulo/windowhop/issues/212) |
 
 ## Accepted evidence gaps
 

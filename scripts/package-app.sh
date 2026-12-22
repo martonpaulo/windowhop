@@ -19,6 +19,10 @@
 # from actool, so a Support/Info.plist that already sets them is refused. A privacy manifest at
 # Support/PrivacyInfo.xcprivacy is copied to Contents/Resources before anything is signed (#641).
 #
+# Every build is universal, arm64 and x86_64, in one executable that SwiftPM writes, and
+# verify-minimum-macos.sh reads the bundle before it is signed: a file that lacks a processor, or
+# that needs more than the standard's macOS, stops the build (workbench#2952).
+#
 # Signing: every build is signed with the keychain's Developer ID Application certificate, which the
 # script finds itself (signing_identity in lib/cli.sh, workbench#2970). --identity, else
 # DEVELOPER_ID_IDENTITY, a name or a SHA-1, only chooses between several. No other certificate is
@@ -60,7 +64,8 @@ usage: scripts/package-app.sh [options]
   --version <X.Y.Z>       short version to stamp (requires --build-number)
   --build-number <N>      build number to stamp (requires --version)
   --release-date <date>   release date to stamp, YYYY-MM-DD (default: the commit date)
-  --arch <arch>           build architecture (default arm64)
+  --arch <arch>           build only this architecture, for a test; repeat it for more
+                          (default arm64 and x86_64, as every release needs)
   --hardened              secure timestamp and hardened runtime for an ad-hoc CI build too; a
                           Developer ID build always gets them
                           (Support/<Executable>.entitlements, when present, signs the app)
@@ -78,7 +83,7 @@ identity=${DEVELOPER_ID_IDENTITY:-}
 version=''
 build_number=''
 release_date=''
-arch=arm64
+archs=()
 hardened=0
 force=0
 while [[ $# -gt 0 ]]; do
@@ -94,7 +99,7 @@ while [[ $# -gt 0 ]]; do
       release_date=$2
       shift 2
       ;;
-    --arch) need_value "$@"; arch=$2; shift 2 ;;
+    --arch) need_value "$@"; archs+=("$2"); shift 2 ;;
     --hardened) hardened=1; shift ;;
     --force) force=1; shift ;;
     --check-signature) need_value "$@"; require_developer_id "$2"; exit 0 ;;
@@ -105,6 +110,7 @@ done
 if [[ -n $version && -z $build_number || -z $version && -n $build_number ]]; then
   fail_usage '--version and --build-number must be given together'
 fi
+(( ${#archs[@]} )) || archs=(arm64 x86_64)
 identity=$(signing_identity "$identity")
 
 [[ -f $PLIST ]] || { echo "error: $PLIST not found; run this from an app repository" >&2; exit 1; }
@@ -149,11 +155,13 @@ for existing in "$app" "$archive"; do
   fi
 done
 
-echo "Building $executable $version ($build_number) for $arch." >&2
+echo "Building $executable $version ($build_number) for ${archs[*]}." >&2
 scratch=()
 [[ -z ${SWIFT_SCRATCH:-} ]] || scratch=(--scratch-path "$SWIFT_SCRATCH")
-swift build -c release --arch "$arch" --product "$executable" ${scratch[@]+"${scratch[@]}"} >&2
-bin_path=$(swift build -c release --arch "$arch" --product "$executable" ${scratch[@]+"${scratch[@]}"} --show-bin-path)
+build=(swift build -c release --product "$executable" ${scratch[@]+"${scratch[@]}"})
+for arch in "${archs[@]}"; do build+=(--arch "$arch"); done
+"${build[@]}" >&2
+bin_path=$("${build[@]}" --show-bin-path)
 
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin_path/$executable" "$app/Contents/MacOS/$executable"
@@ -283,6 +291,9 @@ if [[ $packaged_id != "$bundle_id" ]]; then
   echo "error: the packaged bundle identifier is $packaged_id, but $PLIST says $bundle_id" >&2
   exit 1
 fi
+
+# Which Macs the build runs on, read from the bundle itself before anything is signed (workbench#2952).
+scripts/verify-minimum-macos.sh --app "$app" --archs "${archs[*]}" >&2
 
 sign=(codesign --force --sign "$identity")
 if (( hardened )) || [[ $identity != - ]]; then

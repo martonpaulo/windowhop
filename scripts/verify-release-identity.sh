@@ -16,7 +16,9 @@
 #       codesign -dr - <a signed release build>
 # The identifier and executable are CFBundleIdentifier and CFBundleExecutable in Support/Info.plist.
 #
-# Checks, in order, for each app: arm64 only; a strict deep verification; the identifier, team,
+# Checks, first on the candidate, that verify-minimum-macos.sh accepts it: every binary universal and
+# for the standard's macOS (workbench#2952); a previous release may be older than that rule. Then, in
+# order, for each app: a strict deep verification; the identifier, team,
 # authority, hardened runtime and secure timestamp; the entitlements; the designated requirement; the leaf certificate's issuer; the leaf byte for byte; and every nested
 # Mach-O verified and signed by the same team. The candidate's certificate must not have expired,
 # and one expiring within --warn-days prints a renewal warning.
@@ -136,12 +138,8 @@ read_expectation() { # $1 app, $2 expectation directory
 
 # Checks one signed app against the expected_* values; sets actual_requirement and leaf_issuer.
 verify_app() { # $1 app
-  local target=$1 archs signature runtime=0 line entitlements requirement_output description \
+  local target=$1 signature runtime=0 line entitlements requirement_output description \
     actual_entitlements wanted_entitlements nested nested_signature certificates
-  # Apple silicon only: the main executable carries exactly one arm64 slice.
-  archs=$(lipo -archs "$target/Contents/MacOS/$executable") || fail "lipo could not read the main executable"
-  [[ $archs == arm64 ]] || fail "the main executable must be arm64 only, found: $archs"
-
   codesign --verify --deep --strict --verbose=2 "$target" >&2 || fail "the deep strict verification failed"
 
   signature=$(codesign -dvvv "$target" 2>&1) || fail "codesign could not display the signature"
@@ -227,6 +225,7 @@ if [[ -n $previous && $previous_team != "$team" ]]; then
   fail "the team changed across the transition: previous $previous_team, candidate $team"
 fi
 
+scripts/verify-minimum-macos.sh --app "$app" >&2 || fail "the app does not run on every Mac the standard names"
 verify_app "$app"
 candidate_issuer=$leaf_issuer
 candidate_requirement=$actual_requirement
