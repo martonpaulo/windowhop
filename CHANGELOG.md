@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Type to find a window. While the switcher is open, type part of the window's title or of its app's
+  name: only the windows that match stay, with the best match selected. Capital letters and accents do
+  not count. Delete removes the last letter, and Escape clears the text before it closes the switcher.
+  It works in App Icons, Window Previews, List and the list of tabs.
+
 ### Changed
 
+- The letter on a tile now needs Option, such as ⌥J, because a letter alone types. When you hold Option
+  or Control to switch, it needs Command, and the tile shows it.
 - WindowHop now runs on Intel Macs too, with macOS 26 or later. It needed Apple silicon before.
 
 ### Fixed

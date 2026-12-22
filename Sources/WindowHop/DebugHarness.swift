@@ -330,6 +330,7 @@ enum DebugHarness {
         _ variants: [(name: String, previews: Bool, configure: (Preferences) -> Void)],
         items makeItems: @MainActor () -> [SwitcherItem] = demoItems,
         selectedIndex: Int = 1,
+        typing text: String? = nil,
         begin: () -> Void,
         write: @escaping (NSView, String) -> Void,
         finish: @escaping () -> Void
@@ -346,9 +347,14 @@ enum DebugHarness {
                     previews: PreviewProvider(preferences: preferences),
                     rasterizableBackground: true)
                 panel.appearance = NSAppearance(named: appearance)
-                let items = makeItems()
-                panel.sharedColumnLimit = variant.previews ? 4 : items.count
-                panel.show(items: items, selectedIndex: selectedIndex, presentationMode: .persistent)
+                let listed = makeItems()
+                panel.sharedColumnLimit = variant.previews ? 4 : listed.count
+                panel.show(items: listed, selectedIndex: selectedIndex, presentationMode: .persistent)
+                let items = text.map { found($0, in: listed) } ?? listed
+                if let text {
+                    let search = ShownSearch(text: text, listedCount: listed.count)
+                    panel.update(items: items, selectedIndex: 0, search: search)
+                }
                 if variant.previews {
                     for (index, item) in items.enumerated() {
                         let size = index % 3 != 2 ? NSSize(width: 456, height: 286) : NSSize(width: 240, height: 380)
@@ -359,7 +365,7 @@ enum DebugHarness {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                     // the first tile's Close control sits closest to the panel corner
                     let list = preferences.appearanceMode.usesListLayout
-                    panel.prepareCloseForRendering(at: variant.previews ? nil : (list ? 2 : 0))
+                    panel.prepareCloseForRendering(at: variant.previews || text != nil ? nil : (list ? 2 : 0))
                     if let contentView = panel.contentView {
                         write(contentView, name)
                     }
@@ -471,7 +477,7 @@ enum DebugHarness {
     /// table so every render and screenshot is the same on any layout.
     private static func withWindowShortcuts(_ items: [SwitcherItem]) -> [SwitcherItem] {
         var session = WindowShortcutSession<AnyHashable>(
-            keys: WindowShortcutAllocator.availableKeys(labels: ANSIKeyLabels()))
+            keys: WindowShortcutAllocator.availableKeys(labels: ANSIKeyLabels(), modifier: .maskAlternate))
         let assigned = session.assign(items.map(\.id))
         return items.map { item in
             var item = item
@@ -816,6 +822,47 @@ extension DebugHarness {
         renderPanelVariants(
             [("switcher-list-overflow", false, { $0.appearanceMode = .list })],
             items: manyDemoItems, selectedIndex: 60, begin: begin, write: write, finish: finish)
+        renderSearches(begin: begin, write: write, finish: finish)
+    }
+
+    /// Finding a window by typing (#208): three of the demo windows in each style, also at
+    /// its smallest and largest size, then no match, then one listed window, for which the
+    /// panel is widened.
+    private static func renderSearches(
+        begin: () -> Void, write: @escaping (NSView, String) -> Void, finish: @escaping () -> Void
+    ) {
+        func variants(_ names: [String]) -> [(name: String, previews: Bool, configure: (Preferences) -> Void)] {
+            (sizeVariants() + listVariants()
+                + [("switcher", false, { _ in }), ("switcher-previews", true, { _ in })])
+                .filter { names.contains($0.name) }
+                .map {
+                    ($0.name.replacingOccurrences(of: "switcher", with: "switcher-search"), $0.previews, $0.configure)
+                }
+        }
+        renderPanelVariants(
+            variants([
+                "switcher", "switcher-icons-48", "switcher-icons-128", "switcher-previews", "switcher-previews-128",
+                "switcher-previews-360", "switcher-list", "switcher-list-padding-8", "switcher-list-padding-40",
+            ]),
+            typing: "not", begin: begin, write: write, finish: finish)
+        func renamed(_ suffix: String) -> [(name: String, previews: Bool, configure: (Preferences) -> Void)] {
+            variants(["switcher", "switcher-previews", "switcher-list"])
+                .map { ("\($0.name)-\(suffix)", $0.previews, $0.configure) }
+        }
+        renderPanelVariants(renamed("none"), typing: "xyz", begin: begin, write: write, finish: finish)
+        renderPanelVariants(
+            renamed("one"), items: { [demoItems()[0]] }, selectedIndex: 0,
+            typing: "a long text that is wider than the field it is typed in, to its last word",
+            begin: begin, write: write, finish: finish)
+    }
+
+    private static func found(_ text: String, in items: [SwitcherItem]) -> [SwitcherItem] {
+        var search = WindowSearch()
+        search.type(text)
+        let matches = search.filter(
+            items.map { WindowSearch.Candidate(id: $0.id, title: $0.displayTitle, appName: $0.appName) }
+        ).matches
+        return items.filter { matches.contains($0.id) }
     }
 
     /// List at the default, the smallest and the largest Panel padding (#147).

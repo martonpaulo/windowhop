@@ -186,6 +186,9 @@ public struct SwitchingGuide: Equatable, Sendable {
                 action: String(localized: "Switch to a window by its letter"),
                 keys: [letterOnTile]),
             KeyRow(
+                action: String(localized: "Find a window by its title or app"),
+                keys: [typing]),
+            KeyRow(
                 action: String(localized: "Close the selected window…"),
                 keys: [key(KeyCode.delete)]),
             KeyRow(
@@ -197,10 +200,19 @@ public struct SwitchingGuide: Equatable, Sendable {
         ]
     }
 
-    /// The key cap that stands for every tile's own letter (#139).
+    /// The key cap that stands for every tile's own letter (#139). Option, because a
+    /// letter alone types (#208); a session held with another key shows its own chord.
     private static var letterOnTile: Phrase {
-        let text = String(
-            localized: "Letter on its tile", comment: "Stands for the letter key shown on each switcher tile.")
+        phrase(key(modifiers: .maskAlternate), key(modifiers: [])) { option, _ in
+            String(
+                localized: "\(option) and the letter on its tile",
+                comment: "The placeholder is the Option key; the letter is shown on each switcher tile.")
+        }
+    }
+
+    /// The key cap that stands for typing any text (#208).
+    private static var typing: Phrase {
+        let text = String(localized: "Type part of it", comment: "A part of the window's title or app name.")
         return Phrase(display: text, spoken: text)
     }
 

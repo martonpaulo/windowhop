@@ -25,6 +25,7 @@ Dark control in its header; the release-notes pages take the same head and heade
 ## Contents
 
 - [Pages](#pages)
+- [Texts for the next release](#texts-for-the-next-release)
 - [Local preview](#local-preview)
 - [Download link and download count](#download-link-and-download-count)
 - [Release notes pages](#release-notes-pages)
@@ -84,6 +85,28 @@ from markup. `site.mjs` writes the same header and footer into each page, and
 appearance in its name, and every page shows it in both appearances; the page itself still
 follows the visitor's appearance ([#189](https://github.com/martonpaulo/windowhop/issues/189)).
 `make validate` fails on a file named `-light` or `-dark`.
+
+## Texts for the next release
+
+The site describes the release it offers, 3.0.0, which needs Apple silicon and has no search. The next
+release changes both ([#212](https://github.com/martonpaulo/windowhop/issues/212),
+[#208](https://github.com/martonpaulo/windowhop/issues/208)). `make validate` fails on the old texts as
+soon as `Support/Info.plist` has another version. The version bump puts these in their place and then
+deletes this section:
+
+| Where | New text |
+| --- | --- |
+| `compare-body.html`, Search by typing | `<span class="yes">Yes, free</span>` |
+| `compare-body.html`, Choose AltTab if | Delete «You want to search windows by typing today…»; «Your macOS version is older than macOS 26.» |
+| `compare-body.html`, Macs | `<span class="yes">Intel and Apple silicon, macOS 26 or later</span>`; «You have a Mac with macOS 26 or later.» |
+| `help-body.html`, keys | `<kbd>⌥</kbd>` and the letter on a tile, or a click: Switch to that window. New row: Part of a title or an app's name: Show only the windows that match |
+| `help-body.html`, Which Macs | Any Mac with macOS 26 or later, with Apple silicon or an Intel processor. |
+| `help-body.html`, Can I search windows by title? | Yes. While the switcher is open, type part of the window's title or of its app's name. Delete removes a letter, and Escape clears the text. |
+| `site.json`, How is it different from AltTab? | WindowHop is based on AltTab and keeps fewer settings. AltTab has more options, and a paid Pro version. |
+| `site.json`, home description | …for macOS 26. Free and open source. |
+| `site.json`, what you need | You need a Mac with macOS 26 or later. |
+| `site.json`, comparison summary | …AltTab reaches every window, with some styles and the search in a paid Pro version… |
+| `README.md` | Requirements without the sentence on 3.0.0; «WindowHop does not arrange windows or open apps.» |
 
 ## Local preview
 

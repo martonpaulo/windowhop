@@ -251,12 +251,18 @@ through plain AppKit.
    on ⌥, never on the switcher's ⌘. In a current-app session `` ` `` is the trigger key:
    it steps forward and ⇧` back, even after the session turns sticky. In an all-windows
    session the current-app chord with another modifier held is swallowed with no input.
-   Once the panel is shown, each tile's letter is a session key too ([#139](https://github.com/martonpaulo/windowhop/issues/139)): main hands
+   Once the panel is shown, each tile's letter is a session key too ([#139](https://github.com/martonpaulo/windowhop/issues/139)), with
+   `windowShortcutModifier` held (Option, or Command in a session held with Option or Control): main hands
    the tap the set of allocated key codes (`windowShortcutKeyCodes`, under the same mutex
    as the mode) at the reveal and at each reconciliation, and the tap posts
    `.windowShortcut(keyCode:)`. Main resolves the code against its own assignment, so a
-   reconciliation between the two threads cannot activate the wrong window. The set is
-   cleared when a session starts and ends, so letters pass through before the reveal.
+   reconciliation between the two threads cannot activate the wrong window.
+   A key with no other meaning in the session types ([#208](https://github.com/martonpaulo/windowhop/issues/208)). The tap owns the text (`WindowSearch`),
+   because the text decides in the callback whether Escape, Delete and sticky Space belong to it, and
+   posts the whole text with each change (`.search`). It finds what a key types in `typingKeys`: main
+   reads the keyboard layout when the tap starts and as each session opens, because Text Input Sources
+   answer on main only. The text and the letters are cleared when a session starts and ends. The text
+   is never logged (`SwitcherInputEvent.logDescription`).
    While the Settings shortcut recorder records, `isRecordingShortcut` makes `watching`
    pass every key, so a chord already in use reaches the recorder. The recorder owns the
    flag through `onRecordingChanged` → `SwitcherController.setShortcutRecordingActive`;
@@ -266,13 +272,15 @@ through plain AppKit.
    match only with Shift plus the modifiers that own the session: the hold modifier when
    held, the Open WindowHop chord's modifiers when sticky. A chord with any other ⌘/⌥/⌃
    passes, so ⌃⌥ VoiceOver commands reach assistive technology whichever tap sees them
-   first. Exceptions: the switcher trigger keeps stepping, and ⌘, needs ⌘. An Open
+   first. Exceptions: the switcher trigger keeps stepping, ⌘, needs ⌘, and a tile's letter its modifier. An Open
    WindowHop chord built from ⌃⌥ still owns ⌃⌥ keys in its sticky session.
 3. `SwitcherSession` (Kit, main actor) holds every step of a session. It reaches the Mac only
    through `SwitcherSessionHost`, which `SwitcherController` implements, so the steps are tested on
    Linux with plain values. It feeds events into the pure `SwitcherState` machine
    (phases: inactive → held/sticky → confirming) and executes the returned commands:
    show/select on the panels, activate, ask to close, cancel.
+   The session keeps the whole list and shows what the search finds in it. Letters, previews and
+   reconciliation follow the whole list, so a window keeps its letter and its picture while the text changes.
    The session's `SwitcherScope` (all windows, or one pid) lives in `SwitcherState`: set
    when a session opens, kept through stepping, reconciliation and a close confirmation,
    and back to all windows when it ends. A current-app trigger reads
@@ -375,9 +383,14 @@ applies on the next session, no restart). The panel's padding around the tile gr
 `panelPadding` preference, 8–40 pt, equal on all four sides; `WindowHopKit/SwitcherPanelGeometry.swift`
 lays out the grid for both the panel and the Settings miniature ([#142](https://github.com/martonpaulo/windowhop/issues/142)):
 
+With text typed ([#208](https://github.com/martonpaulo/windowhop/issues/208)), `SwitcherSearchView` shows it above the tiles with the number of matches.
+The panel grows upward once and then keeps the size of the whole list, so the next letter changes only
+the tiles; `SwitcherNoMatchView` takes their place when nothing matches. `SelectionAnnouncer` speaks the
+text, the matches and the selected window. The styles:
+
 - **App Icons** (default): an application icon dominates a compact tile. The icon is
   `iconSize` (48–128 pt, default 88 pt); the tile is the icon plus 36 pt wide and its content
-  area the icon plus 4 pt tall, while the title, tab count, Close control and keycap keep
+  area the icon plus 4 pt tall, while the title, tab count and Close control keep
   their size ([#145](https://github.com/martonpaulo/windowhop/issues/145)).
 - **List** ([#147](https://github.com/martonpaulo/windowhop/issues/147)): one row per window in one column, a fixed 24 pt
   icon, the title on one line cut by AppKit at the `titleTruncation` place, the tab count at

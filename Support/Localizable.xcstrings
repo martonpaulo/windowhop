@@ -11,6 +11,17 @@
         }
       }
     },
+    "%@ and the letter on its tile" : {
+      "comment" : "The placeholder is the Option key; the letter is shown on each switcher tile.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and the letter on its tile"
+          }
+        }
+      }
+    },
     "%@ didn't quit when asked. Force quitting ends it immediately and any unsaved changes will be lost." : {
       "localizations" : {
         "en" : {
@@ -53,6 +64,17 @@
         }
       }
     },
+    "%@ of %@" : {
+      "comment" : "How many of the listed windows the typed text finds, such as 3 of 12.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@"
+          }
+        }
+      }
+    },
     "%@ pt" : {
       "comment" : "A length in points.",
       "localizations" : {
@@ -60,6 +82,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ pt"
+          }
+        }
+      }
+    },
+    "%@ removes a letter, %@ clears the search" : {
+      "comment" : "Placeholders are the names of the Delete and the Escape keys.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ removes a letter, %@ clears the search"
           }
         }
       }
@@ -731,6 +764,16 @@
         }
       }
     },
+    "Find a window by its title or app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a window by its title or app"
+          }
+        }
+      }
+    },
     "Fit" : {
       "localizations" : {
         "en" : {
@@ -1037,17 +1080,6 @@
         }
       }
     },
-    "Letter on its tile" : {
-      "comment" : "Stands for the letter key shown on each switcher tile.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letter on its tile"
-          }
-        }
-      }
-    },
     "List" : {
       "localizations" : {
         "en" : {
@@ -1174,6 +1206,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No apps are tracked. WindowHop tracks apps once it has Accessibility access."
+          }
+        }
+      }
+    },
+    "No matches" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches"
           }
         }
       }
@@ -1846,6 +1888,28 @@
         }
       }
     },
+    "Search" : {
+      "comment" : "Spoken name of the text typed in the switcher.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "Search cleared" : {
+      "comment" : "Spoken when the typed text is gone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search cleared"
+          }
+        }
+      }
+    },
     "Select All" : {
       "localizations" : {
         "en" : {
@@ -2283,6 +2347,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thumbnail size"
+          }
+        }
+      }
+    },
+    "Type part of it" : {
+      "comment" : "A part of the window's title or app name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type part of it"
           }
         }
       }

@@ -234,10 +234,15 @@ enum DesignTokens {
     // A tile's letter keycap (#139), at the canvas's top-trailing corner,
     // inside it, opposite Close and above the Window Previews app badge.
     static let tileKeycapHeight: CGFloat = 20
-    static let tileKeycapMinWidth: CGFloat = 20
     static let tileKeycapHorizontalPadding: CGFloat = 5
     static let tileKeycapCornerRadius: CGFloat = 5
     static let tileKeycapFontSize: CGFloat = 12
+    /// A smaller keycap for an Icon size where the chord (#208) would cover more of the
+    /// icon than at the default one (#180), even at the tile's edge.
+    static let tileKeycapCompactBelowIconSize: CGFloat = 72
+    static let tileKeycapCompactHeight: CGFloat = 16
+    static let tileKeycapCompactHorizontalPadding: CGFloat = 3
+    static let tileKeycapCompactFontSize: CGFloat = 10
     static let tileKeycapFontWeight: NSFont.Weight = .semibold
     static let tileKeycapCanvasInset: CGFloat = 4
     /// Below the default Icon size the App Icons keycap moves sideways out from
@@ -264,7 +269,7 @@ enum DesignTokens {
     static let listRowHorizontalInset: CGFloat = 10
     static let listIconTitleGap: CGFloat = 10
     static let listTitleAccessoryGap: CGFloat = 12
-    static let listKeycapSlotWidth: CGFloat = 24
+    static let listKeycapSlotWidth: CGFloat = 40
     /// The panel's corner radius less its default padding, so the plate's
     /// corner nests in the panel's.
     static let listSelectionCornerRadius: CGFloat = 12
@@ -279,6 +284,28 @@ enum DesignTokens {
     /// string measured in the title font, not the longest current title.
     static let listReadableReferenceText = String(
         String(repeating: "abcdefghijklmnopqrstuvwxyz-", count: 3).prefix(80))
+
+    // MARK: Search (#208)
+    // Above the tiles from the first letter: a glass, the typed text with a caret,
+    // and how many windows it found.
+    static let searchFieldHeight: CGFloat = 36
+    static let searchFieldGap: CGFloat = 12
+    static let searchFieldCornerRadius = listSelectionCornerRadius
+    /// Wide enough for a few words; the grid styles centre it over their tiles, and
+    /// List makes it as wide as its rows.
+    static let searchFieldMaximumWidth: CGFloat = 460
+    /// What the panel is widened to when one or two windows are listed, so the text,
+    /// the count and the message for no match always fit.
+    static let searchMinimumContentWidth: CGFloat = 320
+    static let searchMinimumContentHeight: CGFloat = 56
+    static let searchSymbolSize: CGFloat = 15
+    static let searchFontSize: CGFloat = 16
+    static let searchItemSpacing: CGFloat = 10
+    static let searchCaretWidth: CGFloat = 2
+    static let searchCaretHeight: CGFloat = 20
+    static let searchCaretGap: CGFloat = 1
+    static let searchMessageSpacing: CGFloat = 4
+    static var searchFieldFill: NSColor { iconEmphasisFill }
 
     // MARK: Preview skeleton (while loading or unavailable)
     static let previewFillInFadeDuration: TimeInterval = 0.15

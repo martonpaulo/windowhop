@@ -18,7 +18,12 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
     /// The session list: seeded at the start and kept in that order. Changes remove
     /// or refresh entries in place and append windows that appeared, but never
     /// reorder (`SessionListReconciler`).
+    private var listed: [Entry] = []
+    /// What the panels show: the session list, or what the search finds in it (#208).
     public private(set) var entries: [Entry] = []
+    private var search = WindowSearch()
+    /// The selection when the first letter was typed, for when the text is gone again.
+    private var selectionBeforeSearch: AnyHashable?
     private var expandedPreview = ExpandedPreviewSession<AnyHashable>()
     private var expandedPreviewTimer: (any SwitcherTimer)?
     private var modifierCheck: (any SwitcherTimer)?
@@ -84,10 +89,13 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
         case .openSettings:
             openSettings()
         case .windowShortcut(let keyCode):
-            // an unknown code (a tile that went away) is a consumed no-op
+            // an unknown code (a tile that went away or that the search hides) is a
+            // consumed no-op
             if let index = entries.firstIndex(where: { $0.shortcut?.keyCode == keyCode }) {
                 perform(state.shortcutPressed(index: index))
             }
+        case .search(let search):
+            searchChanged(to: search)
         }
     }
 
@@ -122,14 +130,22 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
         in scope: SwitcherScope, _ open: (inout SwitcherState, Int) -> SwitcherState.Command
     ) {
         // a trigger during a session is a step; it keeps the list
-        if !state.isActive { entries = landed(host.entries(in: scope, correctsOrder: true)) }
+        if !state.isActive { list(landed(host.entries(in: scope, correctsOrder: true))) }
         perform(open(&state, entries.count))
         host.trace("session start: \(entries.count) entries, phase \(state.phase)")
         // the keys were taken at once; nothing to show after all
         if !state.isActive {
-            entries = []
+            list([])
             host.keys.sessionEnded(isEnabled: isEnabled)
         }
+    }
+
+    /// Starts a session's list, with nothing typed.
+    private func list(_ entries: [Entry]) {
+        listed = entries
+        self.entries = entries
+        search = WindowSearch()
+        selectionBeforeSearch = nil
     }
 
     private var switchOnItsWay: PendingSwitch<AnyHashable>? {
@@ -181,7 +197,7 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
             else { return }
             let open = tabs.filter(host.isTracked)
             guard !open.isEmpty, host.keys.beginAppTabsSession() else { return }
-            entries = open
+            list(open)
             perform(
                 state.openPersistent(
                     itemCount: open.count, scope: .applicationTabs(pid: pid), selecting: selected))
@@ -202,7 +218,7 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
             host.keys.sessionOpened(tapMode)
             host.watchOutsideClicks(true)
             watchModifier()
-            host.checkWindows(of: entries, readsTabGroups: !state.scope.listsTabs)
+            host.checkWindows(of: listed, readsTabGroups: !state.scope.listsTabs)
             scheduleReveal()
         case .select(let index):
             guard isRevealed else { break }
@@ -212,7 +228,7 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
             let chosen = entry(at: index).flatMap { host.isTracked($0) ? $0 : nil }
             release()
             if let chosen {
-                pendingSwitch = entries.first.map {
+                pendingSwitch = listed.first.map {
                     PendingSwitch(
                         origin: $0.id, target: chosen.id, targetProcess: host.processID(of: chosen), time: host.now)
                 }
@@ -283,11 +299,58 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
         assignWindowShortcuts()
         state.updateColumns(
             host.showPanels(
-                entries, selectedIndex: state.selectedIndex, isPersistent: state.phase == .sticky, scope: state.scope))
+                entries, selectedIndex: state.selectedIndex, search: shownSearch,
+                isPersistent: state.phase == .sticky, scope: state.scope))
         // a tabs list shows no picture: nothing to ask for or capture (#192)
         guard !state.scope.listsTabs else { return }
         scheduleExpandedPreview(request)
-        host.beginPreviews(of: entries)
+        host.beginPreviews(of: listed)
+    }
+
+    // MARK: - Search
+
+    private var shownSearch: ShownSearch? {
+        search.isEmpty ? nil : ShownSearch(text: search.text, listedCount: listed.count)
+    }
+
+    /// The typed text changed (#208): the panels show what it finds, the best match
+    /// selected. With the text gone, the list and the selection are as before it.
+    private func searchChanged(to newSearch: WindowSearch) {
+        guard state.phase == .held || state.phase == .sticky else { return }
+        let selected = entry(at: state.selectedIndex)?.id
+        if search.isEmpty { selectionBeforeSearch = selected }
+        search = newSearch
+        let best = applySearch()
+        let wanted = newSearch.isEmpty ? [selectionBeforeSearch, selected] : [best]
+        _ = state.listChanged(
+            itemCount: entries.count,
+            preferredIndex: wanted.lazy.compactMap { id in self.entries.firstIndex { $0.id == id } }.first,
+            isFiltered: true)
+        guard isRevealed else {
+            // a person who types is not making a quick switch
+            reveal()
+            return
+        }
+        showEntries()
+    }
+
+    /// Takes from the session list what the search finds; returns the best match.
+    @discardableResult
+    private func applySearch() -> AnyHashable? {
+        guard !search.isEmpty else {
+            entries = listed
+            return nil
+        }
+        let found = search.filter(
+            listed.map { WindowSearch.Candidate(id: $0.id, title: $0.displayTitle, appName: $0.appName) })
+        let matches = Set(found.matches)
+        entries = listed.filter { matches.contains($0.id) }
+        return found.best
+    }
+
+    private func showEntries() {
+        state.updateColumns(host.updatePanels(entries, selectedIndex: state.selectedIndex, search: shownSearch))
+        targetExpandedPreview(at: state.selectedIndex)
     }
 
     /// Gives each shown entry its letter and hands the keys over. The layout is read
@@ -300,10 +363,12 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
                 keys: WindowShortcutAllocator.availableKeys(
                     excluding: Set(
                         [preferences.persistentShortcut?.keyCode, preferences.activeAppTabsShortcut?.keyCode]
-                            .compactMap { $0 })))
-        let assigned = session.assign(entries.map(\.id))
+                            .compactMap { $0 }),
+                    modifier: host.keys.windowShortcutModifier))
+        let assigned = session.assign(listed.map(\.id))
         windowShortcuts = session
-        for index in entries.indices { entries[index].shortcut = assigned[entries[index].id] }
+        for index in listed.indices { listed[index].shortcut = assigned[listed[index].id] }
+        applySearch()
         host.keys.windowShortcutKeyCodes = Set(assigned.values.map(\.keyCode))
     }
 
@@ -350,30 +415,30 @@ public final class SwitcherSession<Host: SwitcherSessionHost> {
         // window that closed
         let fresh =
             state.scope.listsTabs
-            ? entries.filter(host.isTracked) : host.entries(in: state.scope, correctsOrder: false)
+            ? listed.filter(host.isTracked) : host.entries(in: state.scope, correctsOrder: false)
         let freshByID = Dictionary(fresh.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let currentByID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let currentByID = Dictionary(listed.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let plan = SessionListReconciler.reconcile(
-            sessionIds: entries.map(\.id), freshIds: fresh.map(\.id),
+            sessionIds: listed.map(\.id), freshIds: fresh.map(\.id),
             preserving: Set(
-                entries.filter { freshByID[$0.id] == nil && host.survivesLocationRefresh($0) }.map(\.id)))
-        entries = plan.ids.compactMap { freshByID[$0] ?? currentByID[$0] }
+                listed.filter { freshByID[$0.id] == nil && host.survivesLocationRefresh($0) }.map(\.id)))
+        listed = plan.ids.compactMap { freshByID[$0] ?? currentByID[$0] }
+        let best = applySearch()
         if isRevealed {
             assignWindowShortcuts()
             // a window that appeared has no capture yet; before the reveal none has
             if !plan.appeared.isEmpty {
-                host.trace("session list grew by \(plan.appeared.count): now \(entries.count) entries")
+                host.trace("session list grew by \(plan.appeared.count): now \(listed.count) entries")
                 host.extendPreviews(to: plan.appeared.compactMap { freshByID[$0] })
             }
         }
         expandedPreview.retainAvailable(Set(entries.map(\.id)))
         let command = state.listChanged(
             itemCount: entries.count,
-            preferredIndex: entries.firstIndex { $0.id == selectedID } ?? state.selectedIndex)
-        if state.isActive, isRevealed {
-            state.updateColumns(host.updatePanels(entries, selectedIndex: state.selectedIndex))
-            targetExpandedPreview(at: state.selectedIndex)
-        }
+            preferredIndex: entries.firstIndex { $0.id == selectedID }
+                ?? (selectedID == nil ? entries.firstIndex { $0.id == best } : nil) ?? state.selectedIndex,
+            isFiltered: !listed.isEmpty)
+        if state.isActive, isRevealed { showEntries() }
         if case .cancel = command { perform(command) }
     }
 

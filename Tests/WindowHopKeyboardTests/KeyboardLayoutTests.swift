@@ -1,6 +1,7 @@
 import Carbon.HIToolbox
 import Foundation
 import Testing
+import WindowHopKit
 
 @testable import WindowHopKeyboard
 
@@ -30,6 +31,30 @@ struct KeyboardLayoutTests {
     /// an empty string that waits for the next key.
     @Test func deadKeyTranslatesToItsOwnCharacter() throws {
         #expect(try characters([33], in: "com.apple.keylayout.French") == ["^"])
+    }
+
+    /// What each key types into a search (#208): Shift counts, a dead key is known as one,
+    /// and a key that types no text is not there.
+    @Test func typingKeysFollowTheLayout() throws {
+        let american = KeyboardLayout.typingKeys(in: try layout("com.apple.keylayout.US"))
+        #expect(american[0] == TypingKey(plain: "a", shifted: "A"))
+        #expect(american[20] == TypingKey(plain: "3", shifted: "#"))
+        for key in [KeyCode.space, KeyCode.tab, KeyCode.escape, KeyCode.delete, KeyCode.leftArrow, 122] {
+            #expect(american[key] == nil, "\(key)")
+        }
+        let french = KeyboardLayout.typingKeys(in: try layout("com.apple.keylayout.French"))
+        #expect(french[0]?.plain == "q")
+        #expect(french[33]?.plain == "", "^ waits for a letter")
+        let russian = KeyboardLayout.typingKeys(in: try layout("com.apple.keylayout.Russian"))
+        #expect(russian[0]?.plain == "ф")
+    }
+
+    /// It is read on main as each session opens, so it must stay far below a frame.
+    @Test func readingTheTypingKeysIsQuick() {
+        let start = ContinuousClock.now
+        for _ in 0..<10 { _ = KeyboardLayout.current.typingKeys() }
+        let each = (ContinuousClock.now - start) / 10
+        #expect(each < .milliseconds(8), "\(each)")
     }
 
     @Test func currentLayoutOnMainReturnsNilOrOneCharacter() {

@@ -635,7 +635,7 @@ extension EventTapInterceptionTests {
     }
 
     @Test func aShownLetterIsConsumedWithItsKeyUp() {
-        for flags: CGEventFlags in [.maskCommand, [.maskCommand, .maskShift]] {
+        for flags: CGEventFlags in [[.maskCommand, .maskAlternate], [.maskCommand, .maskAlternate, .maskShift]] {
             var state = lettersSession()
             #expect(
                 state.decide(type: .keyDown, keyCode: Self.keyJ, flags: flags)
@@ -646,20 +646,20 @@ extension EventTapInterceptionTests {
 
     @Test func aLetterWithAForeignModifierOrNotShownPasses() {
         var foreign = lettersSession()
-        #expect(foreign.decide(type: .keyDown, keyCode: Self.keyJ, flags: [.maskCommand, .maskAlternate]) == .pass)
+        let voiceOver: CGEventFlags = [.maskCommand, .maskAlternate, .maskControl]
+        #expect(foreign.decide(type: .keyDown, keyCode: Self.keyJ, flags: voiceOver) == .pass)
         var beforeReveal = lettersSession([])
-        #expect(beforeReveal.decide(type: .keyDown, keyCode: Self.keyJ, flags: .maskCommand) == .pass)
-        var quit = lettersSession()
-        #expect(quit.decide(type: .keyDown, keyCode: 12, flags: .maskCommand) == .pass, "⌘Q stays the app's")
+        #expect(
+            beforeReveal.decide(type: .keyDown, keyCode: Self.keyJ, flags: [.maskCommand, .maskAlternate]) == .pass)
     }
 
-    @Test func stickySessionsTakeAPlainLetter() {
+    @Test func stickySessionsTakeALetterWithOption() {
         var state = EventTapInterceptionState(
             mode: .watching, holdModifier: .maskCommand, persistentShortcut: .optionTab)
         _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskAlternate)
         state.windowShortcutKeyCodes = [Self.keyJ]
         #expect(
-            state.decide(type: .keyDown, keyCode: Self.keyJ, flags: [])
+            state.decide(type: .keyDown, keyCode: Self.keyJ, flags: .maskAlternate)
                 == EventTapDecision(disposition: .consume, input: .windowShortcut(keyCode: Self.keyJ)))
     }
 
@@ -677,6 +677,146 @@ extension EventTapInterceptionTests {
         var reset = lettersSession()
         reset.reset()
         #expect(reset.windowShortcutKeyCodes.isEmpty)
+    }
+}
+
+// MARK: - Typing (#208)
+
+struct EventTapTypingTests {
+    private static let table = TypingKey.table { keyCode, shift in
+        switch keyCode {
+        case 10: ""  // a dead key
+        case 20: shift ? "#" : "3"
+        default: ANSIKeyLabels().character(forKeyCode: keyCode).map { shift ? $0 : $0.lowercased() }
+        }
+    }
+    private static let keyA: Int64 = 0
+    private static let keyB: Int64 = 11
+    private static let keyQ: Int64 = 12
+    private static let key3: Int64 = 20
+    private static let keyDead: Int64 = 10
+
+    private func held(_ hold: CGEventFlags = .maskCommand) -> EventTapInterceptionState {
+        var state = EventTapInterceptionState(mode: .watching, holdModifier: hold, persistentShortcut: .optionTab)
+        state.typingKeys = Self.table
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: hold)
+        return state
+    }
+
+    private func sticky() -> EventTapInterceptionState {
+        var state = EventTapInterceptionState(mode: .watching, persistentShortcut: .optionTab)
+        state.typingKeys = Self.table
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskAlternate)
+        return state
+    }
+
+    /// Presses a key and returns the text it leaves, or the other input it gave.
+    private func press(
+        _ state: inout EventTapInterceptionState, _ keyCode: Int64, _ flags: CGEventFlags = .maskCommand,
+        isRepeat: Bool = false
+    ) -> String? {
+        let decision = state.decide(type: .keyDown, keyCode: keyCode, flags: flags, isRepeat: isRepeat)
+        guard decision.disposition == .consume else { return "passed" }
+        #expect(state.decide(type: .keyUp, keyCode: keyCode, flags: flags) == .consume)
+        guard case .search(let search) = decision.input else { return decision.input.map { "\($0)" } }
+        return search.text
+    }
+
+    /// Letters type from the first moment, before the panel is drawn, and ⌘Q or ⌘W
+    /// typed into a held session never reach the app behind.
+    @Test func lettersTypeInAHeldAndInAStickySession() {
+        var state = held()
+        #expect(press(&state, Self.keyQ) == "q")
+        #expect(press(&state, Self.keyA) == "qa")
+        #expect(press(&state, Self.keyB, [.maskCommand, .maskShift]) == "qaB")
+        var open = sticky()
+        #expect(press(&open, Self.keyA, []) == "a")
+        #expect(press(&open, KeyCode.space, []) == "a ", "Space is part of a text")
+        #expect(press(&open, KeyCode.comma, []) == "a ,", "only ⌘, opens Settings")
+    }
+
+    @Test func deleteTakesALetterAndEscapeClearsBeforeEitherActs() {
+        var state = held()
+        _ = press(&state, Self.keyA)
+        _ = press(&state, Self.keyB)
+        #expect(press(&state, KeyCode.delete) == "a")
+        #expect(press(&state, KeyCode.escape) == "")
+        #expect(state.mode == .sessionHeld, "clearing keeps the session")
+        #expect(press(&state, KeyCode.delete) == "deleteKey")
+        #expect(press(&state, KeyCode.escape) == "escape")
+        #expect(state.mode == .watching)
+    }
+
+    /// Delete held down must not run on into the question that closes a window.
+    @Test func aRepeatedDeleteStopsWhenTheTextIsGone() {
+        var state = sticky()
+        _ = press(&state, Self.keyA, [])
+        #expect(press(&state, KeyCode.delete, []) == "")
+        #expect(press(&state, KeyCode.delete, [], isRepeat: true) == nil)
+        #expect(press(&state, KeyCode.delete, []) == "deleteKey")
+    }
+
+    @Test func withNothingTypedEveryKeyIsAsBefore() {
+        var open = sticky()
+        #expect(press(&open, KeyCode.space, []) == "spaceKey")
+        var state = held()
+        #expect(press(&state, KeyCode.space) == "passed", "⌘Space stays Spotlight's")
+        #expect(press(&state, KeyCode.grave) == "step(backward: true, isRepeat: false)")
+        #expect(press(&state, KeyCode.comma) == "openSettings")
+    }
+
+    @Test func aDeadKeyTypesNothingAndIsStillTaken() {
+        var state = held()
+        #expect(press(&state, Self.keyDead) == nil)
+        #expect(press(&state, Self.keyA) == "a")
+    }
+
+    @Test func screenshotsAndOtherAppsChordsPass() {
+        var state = held()
+        #expect(press(&state, Self.key3, [.maskCommand, .maskShift]) == "passed")
+        #expect(press(&state, Self.key3) == "3")
+        #expect(press(&state, Self.keyA, [.maskCommand, .maskControl]) == "passed")
+        var open = sticky()
+        #expect(press(&open, Self.keyQ, .maskCommand) == "passed", "⌘Q quits the app in an open session")
+    }
+
+    /// WHOP-2: a letter alone types, so a tile's letter needs one more key; it is
+    /// Command where the session is held with Option, or with Control, whose ⌃⌥ is
+    /// VoiceOver's.
+    @Test(arguments: [
+        (CGEventFlags.maskCommand, CGEventFlags.maskAlternate), (.maskAlternate, .maskCommand),
+        (.maskControl, .maskCommand),
+    ])
+    func aTileLetterNeedsItsModifier(_ hold: CGEventFlags, _ modifier: CGEventFlags) {
+        var state = held(hold)
+        #expect(state.windowShortcutModifier == modifier)
+        state.windowShortcutKeyCodes = [Self.keyA]
+        #expect(press(&state, Self.keyA, [hold, modifier]) == "windowShortcut(keyCode: 0)")
+        #expect(press(&state, Self.keyB, [hold, modifier]) == nil, "no tile has it: taken, nothing typed")
+        #expect(press(&state, Self.keyA, hold) == "a")
+    }
+
+    @Test func aNewSessionStartsWithNoText() {
+        var state = held()
+        _ = press(&state, Self.keyA)
+        _ = state.decide(type: .flagsChanged, keyCode: 55, flags: [])
+        _ = state.decide(type: .keyDown, keyCode: KeyCode.tab, flags: .maskCommand)
+        #expect(press(&state, Self.keyB) == "b")
+    }
+
+    @Test func theLogNeverHoldsTheTypedText() {
+        var search = WindowSearch()
+        search.type("secret")
+        #expect(SwitcherInputEvent.search(search).logDescription == "search")
+        #expect(SwitcherInputEvent.step(backward: false, isRepeat: false).logDescription.contains("step"))
+    }
+
+    @Test func theTableHoldsOnlyKeysThatType() {
+        #expect(Self.table[KeyCode.space] == nil)
+        #expect(Self.table[KeyCode.escape] == nil)
+        #expect(Self.table[Self.keyA] == TypingKey(plain: "a", shifted: "A"))
+        let control = TypingKey.table { _, _ in "\u{10}" }
+        #expect(control.isEmpty)
     }
 }
 

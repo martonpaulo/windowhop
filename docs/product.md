@@ -51,6 +51,8 @@ screen. That is a positioning choice, not a claim of superiority.
 - Lands on the exact window selected, including windows on another Space or another display.
 - Shows one entry per top-level window. Tab groups collapse to their visible window, so a
   ten-tab Safari window is one tile, never ten.
+- Finds an open window by typing: while the switcher is open, the typed text keeps only the
+  windows whose title or app name matches ([#208](https://github.com/martonpaulo/windowhop/issues/208)).
 - Lists the tabs of the app in front in a separate view, the tabs list, for people who turn it
   on and record a shortcut for it. It is off by default, and the switcher itself never shows
   tabs ([#192](https://github.com/martonpaulo/windowhop/issues/192)).
@@ -69,9 +71,8 @@ to reopen the non-goal — an inconvenient feature request is not.
   moment the right window has focus; arranging windows is a different product with a different
   mental model, and Rectangle and Magnet already serve it.
 - **Launch.** Never launching an application that is not already running. WindowHop switches
-  among what exists; Spotlight, Raycast, and Alfred own launching. Finding an open window by
-  typing is no longer a non-goal: it is planned for a later version
-  ([#208](https://github.com/martonpaulo/windowhop/issues/208)).
+  among what exists; Spotlight, Raycast, and Alfred own launching. So the search ([#208](https://github.com/martonpaulo/windowhop/issues/208)) finds
+  open windows and nothing else.
 - **Ship through the Mac App Store.** The sandbox forbids the Accessibility access the entire
   product depends on, and GPL-3.0 conflicts with the App Store distribution terms. A signed,
   notarized DMG updated by Sparkle is the only channel.
@@ -128,7 +129,7 @@ restate it.
 | --- | --- | --- | --- |
 | Where the project's rules are written | The present pages until 3.0.0 is out, then decided again; not `docs/rules/` yet | [policy.md](policy.md), "Skills baseline divergence" | [#207](https://github.com/martonpaulo/windowhop/issues/207) |
 | Windows on a Space not visited yet | Not listed: the public window list finds them, but no public call reaches them | [architecture.md](architecture.md), "Windows on a Space not visited yet" | [#194](https://github.com/martonpaulo/windowhop/issues/194) |
-| Find a window by typing | Planned after 3.0.0; launching stays out | `docs/product.md`, What it will never do | [#208](https://github.com/martonpaulo/windowhop/issues/208) |
+| Find a window by typing | Typing filters the open switcher by title and app name, best match selected; not configurable; launching stays out | [feature-defaults.md](feature-defaults.md), "Find a window by typing" | [#208](https://github.com/martonpaulo/windowhop/issues/208) |
 | How WindowHop presents itself | The benefit first: «Go straight to the window you want», in every public text | [policy.md](policy.md), "Project identity and policy" | [#204](https://github.com/martonpaulo/windowhop/issues/204) |
 | What opens at launch and reopen | Settings opens at a normal launch only on first run or when both icons are hidden; missing Accessibility opens onboarding on any launch, login included | [architecture.md](architecture.md), "Launch and reopen" | [#80](https://github.com/martonpaulo/windowhop/issues/80) |
 | How settings are named in `UserDefaults` | Versioned `<name>.v1` names with a one-time tested migration; Sparkle's key keeps its name | [feature-defaults.md](feature-defaults.md), "Key names" | [#111](https://github.com/martonpaulo/windowhop/issues/111) |
@@ -140,7 +141,7 @@ restate it.
 | Switcher styles | App Icons (default), Window Previews, List; List is one row per window with a fixed small icon | [patterns.md](patterns.md), "Appearance is bounded" | [#147](https://github.com/martonpaulo/windowhop/issues/147) |
 | App Icons icon size | Configurable 48–128 pt, default 88 pt; text and controls keep their size | [feature-defaults.md](feature-defaults.md), "Icon size" | [#145](https://github.com/martonpaulo/windowhop/issues/145) |
 | Current-app shortcut default | ⌘` is taken over while WindowHop runs, and is left unassigned when the Open WindowHop chord already uses it | [feature-defaults.md](feature-defaults.md), "Current-app shortcut" | [#138](https://github.com/martonpaulo/windowhop/issues/138) |
-| Letters during a session | Each shown tile carries a letter that activates it; not configurable, and Q, W and H are never used | [feature-defaults.md](feature-defaults.md), "Direct window selection by letter" | [#139](https://github.com/martonpaulo/windowhop/issues/139) |
+| Letters during a session | Each shown tile carries a letter that activates it with Option held, because a letter alone types; it was the letter alone. Not configurable, and Q, W and H are never used | [feature-defaults.md](feature-defaults.md), "Direct window selection by letter" | [#139](https://github.com/martonpaulo/windowhop/issues/139), [#208](https://github.com/martonpaulo/windowhop/issues/208) |
 | Where tabs can be chosen | A separate, opt-in tabs list with its own shortcut, off by default and read through Accessibility only; tabs are never entries in the switcher | [architecture.md](architecture.md), "The tabs list" | [#192](https://github.com/martonpaulo/windowhop/issues/192) |
 | How screenshots reach 2x without a Retina screen | A temporary virtual HiDPI display (`CGVirtualDisplay`, private) in local capture tooling only, never in the app | [testing.md](testing.md), screenshot requirements | [#116](https://github.com/martonpaulo/windowhop/issues/116) |
 | Benefit-first description | Names all three looks: large app icons, live previews or a compact list | [policy.md](policy.md), "Project identity and policy" | [#183](https://github.com/martonpaulo/windowhop/issues/183) |

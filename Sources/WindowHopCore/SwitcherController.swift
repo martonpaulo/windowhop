@@ -199,17 +199,18 @@ extension SwitcherController: SwitcherSessionHost {
     // MARK: Panels
 
     func showPanels(
-        _ entries: [SwitcherItem], selectedIndex: Int, isPersistent: Bool, scope: SwitcherScope
+        _ entries: [SwitcherItem], selectedIndex: Int, search: ShownSearch?, isPersistent: Bool,
+        scope: SwitcherScope
     ) -> Int {
-        preparePanels(tileCount: entries.count, fixedStyle: scope.fixedStyle)
+        preparePanels(tileCount: search?.listedCount ?? entries.count, fixedStyle: scope.fixedStyle)
         panels.show(
-            items: entries, selectedIndex: selectedIndex,
+            items: entries, selectedIndex: selectedIndex, search: search,
             presentationMode: isPersistent ? .persistent : .cycling)
         return panels.columnsPerRow
     }
 
-    func updatePanels(_ entries: [SwitcherItem], selectedIndex: Int) -> Int {
-        panels.update(items: entries, selectedIndex: selectedIndex)
+    func updatePanels(_ entries: [SwitcherItem], selectedIndex: Int, search: ShownSearch?) -> Int {
+        panels.update(items: entries, selectedIndex: selectedIndex, search: search)
         return panels.columnsPerRow
     }
 

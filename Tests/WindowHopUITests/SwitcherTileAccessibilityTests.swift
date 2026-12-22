@@ -172,19 +172,19 @@ extension SharedAppState {
         }
 
         @Test func aLetteredTileNamesItsLetterInTheHintNotTheLabel() {
-            let tile = configuredTile(item: lettered("a", "J"))
-            #expect(tile.accessibilityHelp() == "Press J to switch to this window")
+            let tile = configuredTile(item: lettered("a", "⌥J"))
+            #expect(tile.accessibilityHelp() == "Press ⌥J to switch to this window")
             #expect(
                 tile.accessibilityLabel()
-                    == SwitcherTileView.accessibilityText(for: lettered("a", "J"), showTabCounts: false))
+                    == SwitcherTileView.accessibilityText(for: lettered("a", "⌥J"), showTabCounts: false))
             #expect(configuredTile(item: lettered("b", nil)).accessibilityHelp() == nil)
         }
 
         @Test func aReassignedPooledTileUpdatesOrClearsItsHint() {
-            let tile = configuredTile(item: lettered("a", "J"))
+            let tile = configuredTile(item: lettered("a", "⌥J"))
             tile.configure(
-                item: lettered("b", "K"), mode: .appIcons, showTabCounts: false, canvasWidth: 188, preview: nil)
-            #expect(tile.accessibilityHelp() == "Press K to switch to this window")
+                item: lettered("b", "⌥K"), mode: .appIcons, showTabCounts: false, canvasWidth: 188, preview: nil)
+            #expect(tile.accessibilityHelp() == "Press ⌥K to switch to this window")
             tile.configure(
                 item: lettered("c", nil), mode: .appIcons, showTabCounts: false, canvasWidth: 188, preview: nil)
             #expect(tile.accessibilityHelp() == nil)
@@ -197,7 +197,7 @@ extension SharedAppState {
         @Test func theKeycapNeverMovesTheTitleOrOverlapsTheOverlays() {
             for mode in AppearanceMode.allCases {
                 let plain = configuredTile(item: lettered("a", nil), mode: mode)
-                let keyed = configuredTile(item: lettered("a", "W"), mode: mode)
+                let keyed = configuredTile(item: lettered("a", "⌥W"), mode: mode)
                 for tile in [plain, keyed] {
                     tile.frame = NSRect(
                         origin: .zero,
@@ -226,27 +226,27 @@ extension SharedAppState {
             defer { isolated.remove() }
             var spoken: [String] = []
             let announcer = SelectionAnnouncer(preferences: isolated.preferences) { _, text in spoken.append(text) }
-            let keyed = lettered("a", "J")
+            let keyed = lettered("a", "⌥J")
             announcer.announce(keyed)
             announcer.announce(lettered("b", nil))
             #expect(
                 spoken == [
                     SwitcherTileView.accessibilityText(for: keyed, showTabCounts: false)
-                        + ". Press J to switch to this window",
+                        + ". Press ⌥J to switch to this window",
                     SwitcherTileView.accessibilityText(for: lettered("b", nil), showTabCounts: false),
                 ])
         }
 
         @Test func aLetterChangeIsContentAnUnchangedLetterIsNot() {
             let j = SwitcherTileView.Content(
-                item: lettered("a", "J"), mode: .appIcons, showTabCounts: false, canvasWidth: 188)
+                item: lettered("a", "⌥J"), mode: .appIcons, showTabCounts: false, canvasWidth: 188)
             let k = SwitcherTileView.Content(
-                item: lettered("a", "K"), mode: .appIcons, showTabCounts: false, canvasWidth: 188)
+                item: lettered("a", "⌥K"), mode: .appIcons, showTabCounts: false, canvasWidth: 188)
             #expect(j != k)
             #expect(
                 j
                     == SwitcherTileView.Content(
-                        item: lettered("a", "J"), mode: .appIcons, showTabCounts: false, canvasWidth: 188))
+                        item: lettered("a", "⌥J"), mode: .appIcons, showTabCounts: false, canvasWidth: 188))
         }
     }
 }

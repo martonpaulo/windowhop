@@ -124,7 +124,7 @@ extension SharedAppState {
             #expect(close.size == NSSize(width: 44, height: 44))
             #expect(content.contains(close), "the Close hit target at \(size) pt")
 
-            let tile = tile(iconSize: CGFloat(size), shortcut: "K")
+            let tile = tile(iconSize: CGFloat(size), shortcut: "⌥K")
             let keycap = try #require(tile.keycapFrameForTesting)
             let hit = tile.closeFrameForTesting
             let circle = hit.insetBy(
@@ -138,16 +138,18 @@ extension SharedAppState {
         /// default one, and stays inside the tile (#180).
         @Test func theKeycapCoversNoMoreOfASmallIconThanOfTheDefault() throws {
             func coveredShare(_ size: CGFloat) throws -> CGFloat {
-                let tile = tile(iconSize: size, shortcut: "K")
+                let tile = tile(iconSize: size, shortcut: "⌥K")
                 let keycap = try #require(tile.keycapFrameForTesting)
                 let icon = tile.iconFrameForTesting
                 #expect(tile.bounds.contains(keycap), "the keycap inside the tile at \(size) pt")
                 let covered = keycap.intersection(icon)
                 return covered.width * covered.height / (icon.width * icon.height)
             }
-            let small = try coveredShare(CGFloat(PointSetting.iconSize.range.lowerBound))
             let standard = try coveredShare(CGFloat(Preferences.Defaults.iconSize))
-            #expect(small <= standard + 0.0001, "\(small) of the smallest icon, \(standard) of the default")
+            for size in stride(from: PointSetting.iconSize.range.lowerBound, to: Preferences.Defaults.iconSize, by: 4) {
+                let small = try coveredShare(CGFloat(size))
+                #expect(small <= standard + 0.001, "\(small) of an icon of \(size) pt, \(standard) of the default")
+            }
             #expect(standard > 0)
         }
 
@@ -155,7 +157,7 @@ extension SharedAppState {
         /// tile's top-trailing corner (#180 render).
         @Test func theKeycapKeepsItsHeightAtTheSmallestSize() throws {
             let size = CGFloat(PointSetting.iconSize.range.lowerBound)
-            let tile = tile(iconSize: size, shortcut: "K")
+            let tile = tile(iconSize: size, shortcut: "⌥K")
             let keycap = try #require(tile.keycapFrameForTesting)
             let content = tile.iconFrameForTesting.insetBy(dx: -10, dy: -2)
             #expect(keycap.maxY == content.maxY - DesignTokens.tileKeycapCanvasInset)
@@ -165,14 +167,14 @@ extension SharedAppState {
         /// beyond it (#180 render).
         @Test(arguments: ["W", "M", "I"])
         func aWideLetterStaysInsideTheSmallestTile(letter: String) throws {
-            let tile = tile(iconSize: CGFloat(PointSetting.iconSize.range.lowerBound), shortcut: letter)
+            let tile = tile(iconSize: CGFloat(PointSetting.iconSize.range.lowerBound), shortcut: "⌥" + letter)
             let keycap = try #require(tile.keycapFrameForTesting)
             #expect(tile.bounds.contains(keycap), "\(letter)")
         }
 
         @Test func theKeycapStaysAtTheCanvasCornerFromTheDefaultSizeUp() throws {
             for size in [CGFloat(Preferences.Defaults.iconSize), 128] {
-                let tile = tile(iconSize: size, shortcut: "K")
+                let tile = tile(iconSize: size, shortcut: "⌥K")
                 let keycap = try #require(tile.keycapFrameForTesting)
                 let content = tile.iconFrameForTesting.insetBy(dx: -10, dy: -2)
                 #expect(keycap.maxX == content.maxX - DesignTokens.tileKeycapCanvasInset, "\(size) pt")

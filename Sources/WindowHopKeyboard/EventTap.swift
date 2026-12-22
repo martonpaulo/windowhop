@@ -80,7 +80,8 @@ public final class EventTap {
 
     /// See `EventTapInterceptionState.beginAppTabsSession`.
     public func beginAppTabsSession() -> Bool {
-        tapThreadState.withLock { $0.interception.beginAppTabsSession() }
+        readTypingKeys()
+        return tapThreadState.withLock { $0.interception.beginAppTabsSession() }
     }
 
     /// The letters the shown tiles carry; only main writes it (#139).
@@ -89,9 +90,22 @@ public final class EventTap {
         set { tapThreadState.withLock { $0.interception.windowShortcutKeyCodes = newValue } }
     }
 
+    public var windowShortcutModifier: CGEventFlags {
+        tapThreadState.withLock { $0.interception.windowShortcutModifier }
+    }
+
     /// See `EventTapInterceptionState.sessionWasHeard`.
     public func sessionWasHeard() {
+        readTypingKeys()
         tapThreadState.withLock { $0.interception.sessionWasHeard() }
+    }
+
+    /// Reads what each key types on the current keyboard layout (#208): when the tap
+    /// starts, so the first session has it, and as each session opens, for a layout the
+    /// user changed since. Nothing watches the layout while WindowHop is idle.
+    private func readTypingKeys() {
+        let keys = KeyboardLayout.current.typingKeys()
+        tapThreadState.withLock { $0.interception.typingKeys = keys }
     }
 
     /// See `EventTapInterceptionState.sessionOpened`.
@@ -129,6 +143,7 @@ public final class EventTap {
             Log.store(.eventTapNotCreated)
             return false
         }
+        readTypingKeys()
         tapThreadState.withLock { $0.eventTap = TapPort(port: tap) }
         let source = CFMachPortCreateRunLoopSource(nil, tap, 0)
         runLoopSource = source
@@ -231,7 +246,7 @@ public final class EventTap {
             let hopMs = (CFAbsoluteTimeGetCurrent() - postedAt) * 1000
             Log.input.debug(
                 """
-                tap: consumed \(String(describing: inputEvent), privacy: .public) \
+                tap: consumed \(inputEvent.logDescription, privacy: .public) \
                 (+\(hopMs, format: .fixed(precision: 2), privacy: .public)ms hop)
                 """)
             self?.onEvent?(inputEvent)

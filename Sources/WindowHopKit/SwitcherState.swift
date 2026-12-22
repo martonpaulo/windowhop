@@ -88,7 +88,7 @@ public struct SwitcherState: Sendable {
     /// held session Space is not a WindowHop key (⌘Space must stay Spotlight's).
     public mutating func spaceKey() -> Command {
         guard phase == .sticky else { return .none }
-        return finish(.activate(index: selectedIndex))
+        return finish(chosen)
     }
 
     /// A new press wraps at both ends. A repeat of a key that is held down
@@ -107,7 +107,7 @@ public struct SwitcherState: Sendable {
     /// Releasing the last held modifier key activates the selection, but only while held.
     public mutating func modifierReleased() -> Command {
         guard phase == .held else { return .none }
-        return finish(.activate(index: selectedIndex))
+        return finish(chosen)
     }
 
     public mutating func escape() -> Command {
@@ -117,8 +117,11 @@ public struct SwitcherState: Sendable {
 
     public mutating func returnKey() -> Command {
         guard phase == .held || phase == .sticky else { return .none }
-        return finish(.activate(index: selectedIndex))
+        return finish(chosen)
     }
+
+    /// The selected item, or nothing while the search finds none (#208).
+    private var chosen: Command { itemCount > 0 ? .activate(index: selectedIndex) : .cancel }
 
     public enum ArrowDirection: Equatable, Sendable {
         case up, down, left, right
@@ -201,11 +204,14 @@ public struct SwitcherState: Sendable {
         return finish(.cancel)
     }
 
-    /// The visible list changed while the session is open (window closed, app quit, …).
-    /// Keeps a logical nearby selection; cancels when nothing is left.
-    public mutating func listChanged(itemCount count: Int, preferredIndex: Int?) -> Command {
+    /// The visible list changed while the session is open (window closed, app quit, a
+    /// letter typed, …). Keeps a logical nearby selection; cancels when nothing is left,
+    /// unless only the search left nothing (`isFiltered`): the text can still change (#208).
+    public mutating func listChanged(
+        itemCount count: Int, preferredIndex: Int?, isFiltered: Bool = false
+    ) -> Command {
         guard isActive else { return .none }
-        if count == 0 {
+        if count == 0, !isFiltered {
             return finish(.cancel)
         }
         itemCount = count

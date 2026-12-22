@@ -97,6 +97,115 @@ extension SharedAppState {
             #expect(!host.calls.contains("activate B"))
         }
 
+        // MARK: Typing (#208)
+
+        private func type(_ text: String) {
+            var search = WindowSearch()
+            search.type(text)
+            session.handle(.search(search))
+        }
+
+        @Test func typingShowsWhatItFindsWithTheBestMatchSelected() {
+            host.windows = ["Report", "Budget 2026", "Café budget", "Mail"]
+            openRevealed()
+            type("BUDGET")
+            #expect(host.shown == ["Budget 2026", "Café budget"])
+            #expect(host.search == ShownSearch(text: "BUDGET", listedCount: 4))
+            session.handle(.step(backward: false, isRepeat: false))
+            #expect(host.calls.last == "select 1")
+            type("cafe")
+            #expect(host.shown == ["Café budget"])
+            session.handle(.modifierReleased)
+            #expect(host.calls.last == "activate Café budget")
+        }
+
+        @Test func aWindowIsFoundByItsAppToo() {
+            openRevealed()
+            type("app of c")
+            #expect(host.shown == ["C"])
+        }
+
+        @Test func aLetterDrawsAPanelThatWaitedForItsDelay() {
+            session.handle(.trigger(backward: false))
+            type("c")
+            #expect(host.shown == ["C"])
+            #expect(host.calls == ["show 0", "previews ABC"], "every window gets its preview, found or not")
+        }
+
+        @Test func withTheTextGoneTheListAndTheSelectionAreBack() {
+            openRevealed()
+            session.handle(.step(backward: false, isRepeat: false))
+            type("a")
+            #expect(host.shown == ["A", "B", "C"], "«App» holds the letter")
+            type("app of b")
+            #expect(host.shown == ["B"])
+            type("")
+            #expect(host.shown == ["A", "B", "C"])
+            #expect(host.search == nil)
+            #expect(host.calls.last == "update 2")
+        }
+
+        @Test(arguments: [SwitcherInputEvent.modifierReleased, .returnKey])
+        func withNoMatchTheSessionStaysAndItsEndSwitchesNowhere(_ event: SwitcherInputEvent) {
+            openRevealed()
+            type("xyz")
+            #expect(session.isActive)
+            #expect(host.shown.isEmpty)
+            session.handle(.step(backward: false, isRepeat: false))
+            session.handle(.deleteKey)
+            session.handle(event)
+            #expect(!session.isActive)
+            #expect(!host.calls.contains { $0.hasPrefix("activate") || $0.hasPrefix("ask") })
+        }
+
+        @Test func aLetterOfAWindowTheSearchHidesDoesNothing() throws {
+            openRevealed()
+            let hidden = try #require(session.entries[0].shortcut?.keyCode)
+            let found = try #require(session.entries[2].shortcut)
+            #expect(found.label.hasPrefix("⌥"))
+            type("app of c")
+            #expect(session.entries.first?.shortcut == found, "a window keeps its letter")
+            session.handle(.windowShortcut(keyCode: hidden))
+            #expect(session.isActive)
+            session.handle(.windowShortcut(keyCode: found.keyCode))
+            #expect(host.calls.last == "activate C")
+        }
+
+        @Test func aWindowThatOpensOrClosesFollowsTheSearch() {
+            openRevealed()
+            type("app of d")
+            #expect(host.shown.isEmpty)
+            host.windows = ["D", "A", "B", "C"]
+            session.windowsChanged()
+            #expect(host.shown == ["D"])
+            #expect(host.calls.last == "update 0")
+            host.windows = ["A", "B", "C"]
+            session.windowsChanged()
+            #expect(session.isActive, "the text can still change")
+            host.windows = []
+            session.windowsChanged()
+            #expect(!session.isActive)
+        }
+
+        @Test func aNewSessionHasNoText() {
+            openRevealed()
+            type("app of c")
+            session.handle(.escape)
+            openRevealed()
+            #expect(host.shown == ["A", "B", "C"])
+            #expect(host.search == nil)
+        }
+
+        /// The switch after a search goes back to the window the person came from.
+        @Test func aQuickSwitchAfterASearchReturns() {
+            openRevealed()
+            type("app of c")
+            session.handle(.modifierReleased)
+            session.handle(.trigger(backward: false))
+            session.handle(.modifierReleased)
+            #expect(host.calls.last == "activate A")
+        }
+
         // MARK: Two quick switches (#177)
 
         private func quickTap(after time: TimeInterval) {

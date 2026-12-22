@@ -119,7 +119,7 @@ works only in CI, where `validate.yml` runs it on macOS 26 with each processor a
 the signed app. Workbench owns the script and tests its rules.
 
 `make live-switch` then presses the real keys in that packaged app, on each processor: ⌘Tab with
-the live previews, a switch to another window, and a close through its question. It opens windows
+the live previews, a switch to another window, a search with no match and with one, and a close through its question. It opens windows
 and takes the keyboard, so it refuses to run outside CI, where GitHub's macOS runners give the
 shell Accessibility and Screen Recording. A failure keeps its screenshots as an artifact of the run.
 The close is proved on Apple silicon only: on GitHub's Intel runner macOS's own icon service aborts at
@@ -197,6 +197,7 @@ never reads or writes yours ([#205](https://github.com/martonpaulo/windowhop/iss
 
 - App Icons, Window Previews and List in Light and Dark Mode, List also with long titles,
   the smallest and largest padding, and 120 scrolled rows ([#147](https://github.com/martonpaulo/windowhop/issues/147));
+- a search in each style: matches, no match, and one listed window, for which the panel is widened ([#208](https://github.com/martonpaulo/windowhop/issues/208));
 - loaded, letterboxed, loading, unavailable, and permission-blocked previews;
 - expanded preview in both appearances;
 - multi-row overflow;
@@ -468,6 +469,8 @@ Screen Recording permission.
 - [ ] Escape or outside click closes WindowHop and leaves focus, stacking, Space, and MRU
       unchanged.
 - [ ] Return, Space, and tile click activate exactly the selected real window.
+- [ ] Typing keeps the matching windows with the best one selected; Delete removes a letter; Escape clears
+      the text, then closes; with no match the release switches nowhere; no typed key reaches an app.
 - [ ] Pausing 3 seconds enlarges the latest preview inside WindowHop without activating,
       raising, focusing, reordering, or moving the target window.
 - [ ] Rapid navigation cancels stale dwell work; navigating away closes the enlarged view;

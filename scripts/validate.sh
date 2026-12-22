@@ -260,6 +260,12 @@ if [ "$VERSION" != 3.0.0 ]; then
     else
         pass "the README and the site offer $VERSION for Apple silicon and Intel"
     fi
+    # The search and the ⌥ of a tile's letter are new after 3.0.0 as well (#208).
+    if git grep -nE 'release after 3|in a later version|search windows by typing today|and window search|with search and some|<td>The letter on a tile' -- README.md site-source; then
+        fail "these say that $VERSION has no search, or that a letter alone picks a tile; docs/website.md has the new texts"
+    else
+        pass "the README and the site describe the search"
+    fi
 fi
 
 MARKDOWN_FILES=$(git ls-files '*.md')

@@ -27,6 +27,8 @@ public final class SwitcherPanelGroup {
     /// The list the panels present, so a selection index resolves to the same
     /// window the controller will activate.
     private var items: [SwitcherItem] = []
+    /// The search the panels present, so a change of its text is spoken once (#208).
+    private var search: ShownSearch?
     private let preferences: Preferences
     private let previews: any PreviewCache
     private let announcer: SelectionAnnouncer
@@ -134,23 +136,42 @@ public final class SwitcherPanelGroup {
     public func show(
         items: [SwitcherItem],
         selectedIndex: Int,
+        search: ShownSearch? = nil,
         presentationMode: SwitcherPresentationMode
     ) {
         self.items = items
+        self.search = search
         for panel in panels {
-            panel.show(items: items, selectedIndex: selectedIndex, presentationMode: presentationMode)
+            panel.show(
+                items: items, selectedIndex: selectedIndex, search: search, presentationMode: presentationMode)
         }
         announcer.reset()
-        announceItem(at: selectedIndex)
+        if let search {
+            announce(search, selectedIndex: selectedIndex)
+        } else {
+            announceItem(at: selectedIndex)
+        }
+    }
+
+    private func announce(_ search: ShownSearch?, selectedIndex: Int) {
+        guard !panels.isEmpty else { return }
+        announcer.announce(
+            search, found: items.count, selected: items.indices.contains(selectedIndex) ? items[selectedIndex] : nil)
     }
 
     public func presentAgain(presentationMode: SwitcherPresentationMode) {
         for panel in panels { panel.presentAgain(presentationMode: presentationMode) }
     }
 
-    public func update(items: [SwitcherItem], selectedIndex: Int) {
+    public func update(items: [SwitcherItem], selectedIndex: Int, search: ShownSearch? = nil) {
+        let textChanged = search?.text != self.search?.text
         self.items = items
-        for panel in panels { panel.update(items: items, selectedIndex: selectedIndex) }
+        self.search = search
+        for panel in panels { panel.update(items: items, selectedIndex: selectedIndex, search: search) }
+        if textChanged {
+            announce(search, selectedIndex: selectedIndex)
+            return
+        }
         // reconciliation can move the selection to another window without any
         // navigation; the spoken target must follow what confirmation activates
         guard !panels.isEmpty, items.indices.contains(selectedIndex) else { return }
@@ -195,6 +216,7 @@ public final class SwitcherPanelGroup {
     public func hide() {
         for panel in panels { panel.hide() }
         items = []
+        search = nil
         announcer.reset()
     }
 

@@ -11,6 +11,23 @@ public protocol SwitcherEntry {
     var shortcut: WindowShortcut? { get set }
     /// Whether a window stands behind it that a preview can be taken of.
     var hasWindow: Bool { get }
+    /// The two names a search finds it by (#208).
+    var displayTitle: String { get }
+    var appName: String { get }
+}
+
+/// The search the panels show above the entries it found (#208).
+public struct ShownSearch: Equatable, Sendable {
+    /// Never empty: with nothing typed there is no search to show.
+    public let text: String
+    /// How many entries the session has, found or not. The panels keep room for all of
+    /// them, so the next letter never resizes them.
+    public let listedCount: Int
+
+    public init(text: String, listedCount: Int) {
+        self.text = text
+        self.listedCount = listedCount
+    }
 }
 
 /// What a session tells the keys it owns; the event tap in the app.
@@ -18,6 +35,8 @@ public protocol SwitcherEntry {
 public protocol SwitcherKeys: AnyObject {
     var mode: TapMode { get set }
     var windowShortcutKeyCodes: Set<Int64> { get set }
+    /// The modifier that makes a letter pick its tile (#208).
+    var windowShortcutModifier: CGEventFlags { get }
     /// The modifier whose release ends the held session.
     var sessionHoldModifier: CGEventFlags { get }
     func sessionWasHeard()
@@ -64,9 +83,11 @@ public protocol SwitcherSessionHost: AnyObject {
     // MARK: Panels
 
     /// Builds and shows the panels; returns how many entries fit in one row.
-    func showPanels(_ entries: [Entry], selectedIndex: Int, isPersistent: Bool, scope: SwitcherScope) -> Int
+    func showPanels(
+        _ entries: [Entry], selectedIndex: Int, search: ShownSearch?, isPersistent: Bool, scope: SwitcherScope
+    ) -> Int
     /// Redraws the shown panels; returns how many entries fit in one row.
-    func updatePanels(_ entries: [Entry], selectedIndex: Int) -> Int
+    func updatePanels(_ entries: [Entry], selectedIndex: Int, search: ShownSearch?) -> Int
     func selectInPanels(_ index: Int)
     func hidePanels()
     /// Shows the hidden panels again, after a close question.

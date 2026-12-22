@@ -11,6 +11,8 @@ struct FakeEntry: SwitcherEntry {
     var shortcut: WindowShortcut?
     var hasWindow = true
     var id: AnyHashable { name }
+    var displayTitle: String { name }
+    var appName: String { "App of \(name.prefix(1))" }
 
     init(_ name: String) { self.name = name }
 }
@@ -19,6 +21,7 @@ struct FakeEntry: SwitcherEntry {
 final class FakeKeys: SwitcherKeys {
     var mode = TapMode.watching
     var windowShortcutKeyCodes: Set<Int64> = []
+    var windowShortcutModifier = CGEventFlags.maskAlternate
     var sessionHoldModifier = CGEventFlags.maskCommand
     var beginsAppTabs = true
 
@@ -66,6 +69,7 @@ final class FakeHost: SwitcherSessionHost {
     var whileAsking: () -> Void = {}
     private(set) var calls: [String] = []
     private(set) var shown: [String] = []
+    private(set) var search: ShownSearch?
     private(set) var scopes: [SwitcherScope] = []
     private(set) var watchesClicks = false
     private(set) var timers: [FakeTimer] = []
@@ -93,7 +97,9 @@ final class FakeHost: SwitcherSessionHost {
         scopes.append(scope)
         return windows.filter { !offList.contains($0) }.map(FakeEntry.init)
     }
-    func isTracked(_ entry: FakeEntry) -> Bool { windows.contains(String(entry.name.prefix(1))) }
+    func isTracked(_ entry: FakeEntry) -> Bool {
+        windows.contains(entry.name) || windows.contains(String(entry.name.prefix(1)))
+    }
     func survivesLocationRefresh(_ entry: FakeEntry) -> Bool { offList.contains(entry.name) }
     func checkWindows(of entries: [FakeEntry], readsTabGroups: Bool) {}
     func processID(of entry: FakeEntry) -> pid_t? { processes[entry.name] }
@@ -101,13 +107,17 @@ final class FakeHost: SwitcherSessionHost {
         tabs = completion
     }
 
-    func showPanels(_ entries: [FakeEntry], selectedIndex: Int, isPersistent: Bool, scope: SwitcherScope) -> Int {
+    func showPanels(
+        _ entries: [FakeEntry], selectedIndex: Int, search: ShownSearch?, isPersistent: Bool, scope: SwitcherScope
+    ) -> Int {
         shown = entries.map(\.name)
+        self.search = search
         calls.append("show \(selectedIndex)")
         return columns
     }
-    func updatePanels(_ entries: [FakeEntry], selectedIndex: Int) -> Int {
+    func updatePanels(_ entries: [FakeEntry], selectedIndex: Int, search: ShownSearch?) -> Int {
         shown = entries.map(\.name)
+        self.search = search
         calls.append("update \(selectedIndex)")
         return columns
     }

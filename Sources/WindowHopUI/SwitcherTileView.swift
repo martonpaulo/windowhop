@@ -483,6 +483,7 @@ package final class SwitcherTileView: NSView {
         closeButton.setAccessibilityLabel(Self.closeAccessibilityLabel(for: item))
         // the hint, not the label: the selection announcement shares the label
         keycapView.label = item.shortcut?.label
+        keycapView.isCompact = mode == .appIcons && iconSize < DesignTokens.tileKeycapCompactBelowIconSize
         setAccessibilityHelp(Self.shortcutHint(for: item))
         needsLayout = true
         // a pooled tile may be re-representing another window: any in-flight
@@ -969,58 +970,4 @@ package final class SwitcherTileView: NSView {
     override package func mouseDown(with event: NSEvent) {
         onClick?()
     }
-}
-
-/// The letter that selects a tile (#139), drawn as a small key cap in the
-/// overlay colors Close uses, legible over any snapshot in Light and Dark. It
-/// is decoration: the tile's accessibility help names the letter instead.
-private final class TileKeycapView: NSView {
-    private let textField = NSTextField(labelWithString: "")
-
-    var label: String? {
-        didSet {
-            textField.stringValue = label ?? ""
-            isHidden = label == nil
-        }
-    }
-
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        wantsLayer = true
-        layer?.cornerRadius = DesignTokens.tileKeycapCornerRadius
-        layer?.cornerCurve = .continuous
-        textField.font = .systemFont(
-            ofSize: DesignTokens.tileKeycapFontSize, weight: DesignTokens.tileKeycapFontWeight)
-        textField.alignment = .center
-        textField.textColor = DesignTokens.overlayGlyphColor
-        addSubview(textField)
-        setAccessibilityElement(false)
-        textField.setAccessibilityElement(false)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
-    override var fittingSize: NSSize {
-        let text = textField.intrinsicContentSize
-        return NSSize(
-            width: max(
-                DesignTokens.tileKeycapMinWidth,
-                ceil(text.width) + DesignTokens.tileKeycapHorizontalPadding * 2),
-            height: DesignTokens.tileKeycapHeight)
-    }
-
-    override func layout() {
-        super.layout()
-        let height = textField.intrinsicContentSize.height
-        textField.frame = NSRect(
-            x: 0, y: ((bounds.height - height) / 2).rounded(.down),
-            width: bounds.width, height: height)
-    }
-
-    override func updateLayer() {
-        layer?.backgroundColor = DesignTokens.overlayCircleColor.cgColor
-    }
-
-    override var wantsUpdateLayer: Bool { true }
 }

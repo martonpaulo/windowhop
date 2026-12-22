@@ -1,5 +1,5 @@
 // Presses the real keys in a running WindowHop and reads what macOS then shows (#212): a switch to
-// another window, the live previews, and a close through its question. Accessibility and Screen
+// another window, the live previews, a search (#208), and a close through its question. Accessibility and Screen
 // Recording come from the shell that runs it, which GitHub's macOS runners allow, so CI proves on each
 // processor what a test with fakes cannot. The windows are its own: `live-switch --windows` is a second
 // process with two of them, because TextEdit opens no document on GitHub's Intel runner.
@@ -127,6 +127,10 @@ let commandKey: CGKeyCode = 55
 let optionKey: CGKeyCode = 58
 let tabKey: CGKeyCode = 48
 let deleteKey: CGKeyCode = 51
+let returnKey: CGKeyCode = 36
+/// On the U.S. layout, which the runners have.
+let zKey: CGKeyCode = 6
+let travKeys: [CGKeyCode] = [17, 15, 0, 9]
 
 func post(_ key: CGKeyCode, isDown: Bool, _ flags: CGEventFlags) {
     guard let event = CGEvent(keyboardEventSource: keyboard, virtualKey: key, keyDown: isDown) else {
@@ -215,10 +219,28 @@ post(commandKey, isDown: false, [])
 waitUntil("the release brings the other window forward") { frontWindow() == first }
 waitUntil("the switcher is gone") { !isPanelShown() }
 
-post(optionKey, isDown: true, .maskAlternate)
-press(tabKey, .maskAlternate)
-post(optionKey, isDown: false, [])
-waitUntil("Option-Tab shows the switcher") { isPanelShown() }
+func openWithOptionTab() {
+    post(optionKey, isDown: true, .maskAlternate)
+    press(tabKey, .maskAlternate)
+    post(optionKey, isDown: false, [])
+    waitUntil("Option-Tab shows the switcher") { isPanelShown() }
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+}
+
+openWithOptionTab()
+press(tabKey)  // to the window in front, so only the search can choose the other one
+for _ in 0..<2 { press(zKey) }
+RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+picture("no-match")
+for _ in 0..<2 { press(deleteKey) }
+for key in travKeys { press(key) }
+RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+picture("search")
+press(returnKey)
+waitUntil("typing a part of its title finds the other window") { frontWindow() == second }
+waitUntil("the switcher is gone") { !isPanelShown() }
+
+openWithOptionTab()
 press(deleteKey)
 func closeButton() -> AXUIElement? {
     let windows: [AXUIElement] = value(AXUIElementCreateApplication(app.processIdentifier), kAXWindowsAttribute) ?? []
@@ -236,5 +258,5 @@ if !holds(within: 20, { closeButton() != nil }), sample().contains("-[NSAlert in
 waitUntil("Delete asks before it closes", seconds: 60) { closeButton() != nil }
 picture("close-question")
 if let button = closeButton() { AXUIElementPerformAction(button, kAXPressAction as CFString) }
-waitUntil("the window closes") { openWindows() == [first] }
+waitUntil("the window closes") { openWindows() == [second] }
 finish()

@@ -69,12 +69,14 @@ struct SwitchingGuideTests {
         #expect(
             rows.map(\.action) == [
                 "Next window", "Previous window", "Switch to the selected window",
-                "Switch to a window by its letter", "Close the selected window…", "Open Settings", "Cancel",
+                "Switch to a window by its letter", "Find a window by its title or app", "Close the selected window…",
+                "Open Settings", "Cancel",
             ])
         #expect(
             rows[1].keys.map(\.display)
                 == ["⇧⇥", ShortcutFormatter.keySymbol(for: KeyCode.grave), "←"])
-        #expect(rows[6].spoken == "Cancel: Escape")
+        #expect(rows.last?.spoken == "Cancel: Escape")
+        #expect(rows[3].spoken == "Switch to a window by its letter: Option and the letter on its tile")
         #expect(rows[0].spoken == "Next window: Tab or Right Arrow")
     }
 
@@ -103,7 +105,7 @@ struct SwitchingGuideTests {
                 let expected =
                     [
                         ShortcutFormatter.modifierSymbols(spec.holdModifier),
-                        ShortcutFormatter.modifierSymbols([.maskShift, .maskCommand]),
+                        ShortcutFormatter.modifierSymbols([.maskAlternate, .maskShift, .maskCommand]),
                     ]
                     + [
                         KeyCode.tab, KeyCode.rightArrow, KeyCode.leftArrow, KeyCode.delete,

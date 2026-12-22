@@ -30,7 +30,7 @@ public struct WindowSearch: Equatable, Sendable {
     public init() {}
 
     /// True with nothing typed: the switcher then works as it does without search.
-    public var isEmpty: Bool { terms.isEmpty }
+    public var isEmpty: Bool { text.isEmpty }
 
     /// Adds typed characters. Control characters and a lone space at the start are
     /// not text, so a stray key never opens a filter.

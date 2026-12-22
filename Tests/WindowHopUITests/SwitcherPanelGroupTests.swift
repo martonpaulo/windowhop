@@ -16,7 +16,7 @@ extension SharedAppState {
         private var group: SwitcherPanelGroup!
         private var isolated: IsolatedPreviews!
         /// Every selection announcement posted, as (window id, spoken text).
-        private var announcements: [(id: AnyHashable, text: String)] = []
+        private var announcements: [(id: AnyHashable?, text: String)] = []
 
         init() throws {
             announcements = []
@@ -309,6 +309,41 @@ extension SharedAppState {
             group.update(items: [list[0], list[1]], selectedIndex: 1)
 
             #expect(announcements.map(\.id) == [list[3].id, list[1].id])
+        }
+
+        // MARK: - Search announcement (#208)
+
+        @Test func aTypedLetterSpeaksTheTextTheMatchesAndTheSelectedWindowOnce() throws {
+            var list = items(4)
+            list[2].shortcut = WindowShortcut(keyCode: 38, label: "⌥J")
+            group.prepare(
+                for: targets(2), tileCount: list.count,
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
+            group.show(items: list, selectedIndex: 1, presentationMode: .cycling)
+            announcements = []
+
+            group.update(items: [list[2]], selectedIndex: 0, search: ShownSearch(text: "2", listedCount: 4))
+            group.update(items: [list[2]], selectedIndex: 0, search: ShownSearch(text: "2", listedCount: 4))
+            group.update(items: [], selectedIndex: 0, search: ShownSearch(text: "2x", listedCount: 4))
+            group.update(items: list, selectedIndex: 1)
+
+            #expect(
+                announcements.map(\.text) == [
+                    "2, 1 of 4. Window 2, App", "2x, No matches", "Search cleared. Window 1, App",
+                ])
+            #expect(announcements.map(\.id) == [list[2].id, nil, list[1].id])
+        }
+
+        /// The first letter can draw the panel, before its delay has passed.
+        @Test func aPanelThatOpensWithASearchSpeaksIt() throws {
+            let list = items(3)
+            group.prepare(
+                for: targets(1), tileCount: list.count,
+                metrics: .init(tileSize: NSSize(width: 200, height: 160), contentHeight: 0))
+            group.show(
+                items: [list[1]], selectedIndex: 0, search: ShownSearch(text: "1", listedCount: 3),
+                presentationMode: .cycling)
+            #expect(announcements.map(\.text) == ["1, 1 of 3. Window 1, App"])
         }
 
         @Test func theAnnouncedTargetIsTheOneConfirmationActivates() throws {

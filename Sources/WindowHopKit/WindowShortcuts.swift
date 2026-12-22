@@ -1,8 +1,13 @@
 import Foundation
 
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
+
 /// A one-letter key that selects one tile while a switcher session is shown
-/// (#139). `keyCode` is the physical key the tap matches; `label` is what the
-/// current keyboard layout types on it, as `ShortcutFormatter` displays it.
+/// (#139). `keyCode` is the physical key the tap matches; `label` is the chord its
+/// tile shows, such as ⌥J: the modifier that keeps a letter from typing (#208), and
+/// what the current keyboard layout types on the key.
 public struct WindowShortcut: Equatable, Sendable {
     public let keyCode: Int64
     public let label: String
@@ -23,7 +28,7 @@ public enum WindowShortcutAllocator {
         0, 1, 2, 3, 15, 14, 13, 12,
     ]
 
-    /// ⌘Q, ⌘W and ⌘H are reflex chords on macOS, so a reflex press must never
+    /// ⌘Q, ⌘W and ⌘H are reflex chords on macOS, also with ⌥, so a reflex press must never
     /// select a window. Excluded both by what the key types and by its ANSI
     /// position (Q 12, W 13, H 4): on AZERTY the key typing Q is code 0, and on
     /// layouts whose ⌘ table follows QWERTY positions ⌘ + code 12 is still ⌘Q.
@@ -34,7 +39,8 @@ public enum WindowShortcutAllocator {
     /// letter, minus the reflex keys and `excluded`, in preference order.
     public static func availableKeys(
         labels: KeyLabelSource = ShortcutFormatter.keyLabels,
-        excluding excluded: Set<Int64> = []
+        excluding excluded: Set<Int64> = [],
+        modifier: CGEventFlags = []
     ) -> [WindowShortcut] {
         preferredKeyCodes.compactMap { keyCode in
             guard !excluded.contains(keyCode), !reflexKeyCodes.contains(keyCode),
@@ -43,7 +49,7 @@ public enum WindowShortcutAllocator {
             else { return nil }
             let label = ShortcutFormatter.keySymbol(for: keyCode, using: labels)
             guard !reflexLabels.contains(label) else { return nil }
-            return WindowShortcut(keyCode: keyCode, label: label)
+            return WindowShortcut(keyCode: keyCode, label: ShortcutFormatter.modifierSymbols(modifier) + label)
         }
     }
 }

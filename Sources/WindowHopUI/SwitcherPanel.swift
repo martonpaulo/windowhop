@@ -66,7 +66,8 @@ public enum SwitcherPresentationMode: Equatable {
 
 /// The switcher: a compact, non-activating panel centered on the active display.
 /// A fixed-size grid of tiles — one per window — in either App Icons or Window
-/// Previews appearance. No search or theme options. System
+/// Previews appearance, or one row per window in List. Above them, once a person types,
+/// the text that filters them (#208). No theme options. System
 /// materials and semantic colors keep it correct in Light/Dark Mode, Increase
 /// Contrast, and Reduce Transparency.
 public final class SwitcherPanel: NSPanel {
@@ -90,6 +91,10 @@ public final class SwitcherPanel: NSPanel {
     private let settingsButton = NSButton()
     private let permissionButton = NSButton()
     private let expandedPreviewView = ExpandedPreviewView()
+    private let searchView = SwitcherSearchView()
+    private let noMatchView = SwitcherNoMatchView()
+    /// The search the panel shows, or nil: then its layout knows nothing of one (#208).
+    private var search: ShownSearch?
     /// Pooled tiles; index i shows item i. A refresh reuses each window's tile
     /// and reconfigures only tiles whose data changed (TileReusePlan).
     private var tilePool: [SwitcherTileView] = []
@@ -209,6 +214,10 @@ public final class SwitcherPanel: NSPanel {
 
         expandedPreviewView.isHidden = true
         chromeView.addSubview(expandedPreviewView)
+        searchView.isHidden = true
+        chromeView.addSubview(searchView)
+        noMatchView.isHidden = true
+        chromeView.addSubview(noMatchView)
 
         // Global panel action: contextual during held cycling, persistent for
         // Open WindowHop sessions, and never measured as part of the grid.
@@ -324,6 +333,7 @@ public final class SwitcherPanel: NSPanel {
     public func show(
         items: [SwitcherItem],
         selectedIndex: Int,
+        search: ShownSearch? = nil,
         presentationMode: SwitcherPresentationMode
     ) {
         self.presentationMode = presentationMode
@@ -332,7 +342,7 @@ public final class SwitcherPanel: NSPanel {
         // a new session re-reads every preview and acquisition state, so no
         // tile may be skipped as unchanged
         for tile in tilePool { tile.releasePreviewContent() }
-        update(items: items, selectedIndex: selectedIndex)
+        update(items: items, selectedIndex: selectedIndex, search: search)
         orderFrontRegardless()
         // overlay scrollers hide at rest, so a list cut at a row edge would
         // not say that more windows follow: show them once
@@ -356,7 +366,7 @@ public final class SwitcherPanel: NSPanel {
         updateSettingsButtonVisibility(animated: false)
     }
 
-    public func update(items: [SwitcherItem], selectedIndex index: Int) {
+    public func update(items: [SwitcherItem], selectedIndex index: Int, search: ShownSearch? = nil) {
         mode = fixedStyle ?? preferences.appearanceMode
         // An unrelated metadata or list refresh must not collapse an expanded
         // preview: only losing the window, the selection or the mode does.
@@ -366,6 +376,10 @@ public final class SwitcherPanel: NSPanel {
             return items.first { $0.id == id }
         }
         self.items = items
+        self.search = search
+        if let search { searchView.configure(search, found: items.count) }
+        searchView.isHidden = search == nil
+        noMatchView.isHidden = search == nil || !items.isEmpty
         selectedIndex = index
         itemIds = items.map { $0.id }
         availability.retain(itemIds)
@@ -418,6 +432,7 @@ public final class SwitcherPanel: NSPanel {
             return
         }
         permissionButton.isHidden = status.isAuthorized
+        layoutSearchField()
         for (id, tile) in zip(itemIds, tilePool.prefix(visibleTileCount)) {
             // a tile holding an image ignores this; the others follow the
             // per-window state, so a recorded failure survives a regrant
@@ -581,13 +596,16 @@ public final class SwitcherPanel: NSPanel {
         // tiles wrap into rows instead of scrolling horizontally (the AltTab
         // layout model); tiles never shrink. Only an extreme window count
         // exceeds the height budget and falls back to vertical scrolling.
+        // A search keeps the grid of the whole list, so the panel stays as it is while
+        // the person types and only the tiles change (#208).
+        let listedCount = search?.listedCount ?? tileCount
         let capacity = SwitcherGridCapacity.columns(
             visibleWidth: visibleFrame.width,
             tileWidth: tileSize.width,
             spacing: metrics.columnSpacing,
             padding: padding,
             maxWidthFraction: DesignTokens.panelMaxWidthFraction,
-            tileCount: tileCount)
+            tileCount: listedCount)
         // a mirrored group imposes the most constrained display's grid on every
         // panel, so the same layout is guaranteed to fit on all of them
         // List is one column, so Up and Down step through the rows (#147)
@@ -599,14 +617,24 @@ public final class SwitcherPanel: NSPanel {
             rowSpacing: metrics.rowSpacing,
             padding: padding,
             maxHeightFraction: DesignTokens.panelMaxHeightFraction)
-        let geometry = SwitcherPanelGeometry(
-            tileSize: tileSize,
-            tileCount: tileCount,
-            columns: columns,
-            maxVisibleRows: max(1, min(rowCapacity, sharedRowLimit ?? rowCapacity)),
-            padding: padding,
-            spacing: metrics.columnSpacing,
-            rowSpacing: metrics.rowSpacing)
+        func geometry(tileCount: Int) -> SwitcherPanelGeometry {
+            SwitcherPanelGeometry(
+                tileSize: tileSize,
+                tileCount: tileCount,
+                columns: columns,
+                maxVisibleRows: max(1, min(rowCapacity, sharedRowLimit ?? rowCapacity)),
+                padding: padding,
+                spacing: metrics.columnSpacing,
+                rowSpacing: metrics.rowSpacing)
+        }
+        let whole = geometry(tileCount: listedCount)
+        let shown = search == nil ? whole : geometry(tileCount: tileCount)
+        var content = CGSize(width: whole.gridSize.width, height: whole.visibleGridHeight)
+        if search != nil {
+            content.width = max(content.width, DesignTokens.searchMinimumContentWidth)
+            content.height = max(content.height, DesignTokens.searchMinimumContentHeight)
+        }
+        let gridHeight = max(content.height, shown.gridSize.height)
 
         // The Close control overflows the first tiles' leading and top edges;
         // the document grows by that overflow so it is not clipped by the
@@ -617,26 +645,32 @@ public final class SwitcherPanel: NSPanel {
         // A List row holds its Close inside the row, so it has no overflow.
         let leadingOverflow = metrics.closeOverflow.leading
         let topOverflow = metrics.closeOverflow.top
-        let documentWidth = geometry.gridSize.width + leadingOverflow
-        let documentHeight = geometry.gridSize.height + topOverflow
+        let documentWidth = content.width + leadingOverflow
+        let documentHeight = gridHeight + topOverflow
         tilesContainer.frame = NSRect(
             x: 0, y: 0,
             width: documentWidth, height: documentHeight)
-        for (tile, frame) in zip(tilePool.prefix(tileCount), geometry.tileFrames) {
-            tile.frame = frame.offsetBy(dx: leadingOverflow, dy: 0)
+        // the found windows are centred like any partial row, from the first row down
+        let tileOffset = CGVector(
+            dx: leadingOverflow + ((content.width - shown.gridSize.width) / 2).rounded(.down),
+            dy: gridHeight - shown.gridSize.height)
+        for (tile, frame) in zip(tilePool.prefix(tileCount), shown.tileFrames) {
+            tile.frame = frame.offsetBy(dx: tileOffset.dx, dy: tileOffset.dy)
         }
 
         scrollView.frame = NSRect(
             x: padding - leadingOverflow, y: padding,
             width: documentWidth,
-            height: geometry.visibleGridHeight + topOverflow)
+            height: content.height + topOverflow)
+        noMatchView.frame = NSRect(origin: CGPoint(x: padding, y: padding), size: content)
         // start reading from the first row (top of the grid)
         tilesContainer.scroll(
             NSPoint(
                 x: 0,
-                y: max(0, geometry.gridSize.height - geometry.visibleGridHeight)))
+                y: max(0, gridHeight - content.height)))
 
-        let panelSize = geometry.panelSize
+        let panelSize = CGSize(
+            width: content.width + padding * 2, height: content.height + padding * 2 + searchBlockHeight)
         panelBackgroundView.frame = NSRect(origin: .zero, size: panelSize)
 
         // Keep most of the complete hit target inside the panel with only the
@@ -659,23 +693,54 @@ public final class SwitcherPanel: NSPanel {
         let hostSize = NSSize(
             width: panelSize.width + overflow,
             height: panelSize.height + overflow)
-        let origin = NSPoint(
+        layoutSearchField()
+        setFrame(NSRect(origin: origin(of: panelSize, in: visibleFrame), size: hostSize), display: true)
+    }
+
+    /// What the search field adds to the panel's height; nothing without a search.
+    private var searchBlockHeight: CGFloat {
+        search == nil ? 0 : DesignTokens.searchFieldHeight + DesignTokens.searchFieldGap
+    }
+
+    /// The panel sits in the middle of the display. The search field grows it upward, so
+    /// the tiles stay where they were, unless the display has no room above.
+    private func origin(of panelSize: CGSize, in visibleFrame: NSRect) -> NSPoint {
+        NSPoint(
             x: visibleFrame.midX - panelSize.width / 2,
-            y: visibleFrame.midY - panelSize.height / 2)
-        setFrame(NSRect(origin: origin, size: hostSize), display: true)
+            y: min(
+                visibleFrame.midY - (panelSize.height - searchBlockHeight) / 2,
+                visibleFrame.maxY - panelSize.height))
+    }
+
+    /// The field at the top of the panel, inside its padding and clear of the
+    /// permission button.
+    private func layoutSearchField() {
+        guard search != nil else { return }
+        let panelSize = panelBackgroundView.frame.size
+        let isExpanded = expandedPreviewID != nil
+        let inset = isExpanded ? DesignTokens.expandedPreviewPanelInset : CGFloat(preferences.panelPadding)
+        let end = permissionButton.isHidden ? panelSize.width - inset : permissionButton.frame.minX
+        let limit = mode.usesListLayout ? CGFloat.infinity : DesignTokens.searchFieldMaximumWidth
+        let width = min(limit, end - inset)
+        searchView.frame = NSRect(
+            x: min((panelSize.width - width) / 2, end - width).rounded(.down),
+            y: panelSize.height - inset - DesignTokens.searchFieldHeight,
+            width: width, height: DesignTokens.searchFieldHeight)
     }
 
     private func layoutExpandedPreview() {
         guard let screen = layoutScreen else { return }
         let visibleFrame = screen.visibleFrame
-        let panelSize = DesignTokens.expandedPreviewPanelSize(
+        var panelSize = DesignTokens.expandedPreviewPanelSize(
             imageSize: expandedPreviewView.imageSize,
             visibleFrame: visibleFrame.size)
+        panelSize.height += searchBlockHeight
         panelBackgroundView.frame = NSRect(origin: .zero, size: panelSize)
         chromeView.frame = panelBackgroundView.bounds
         expandedPreviewView.frame = panelBackgroundView.bounds.insetBy(
             dx: DesignTokens.expandedPreviewPanelInset,
             dy: DesignTokens.expandedPreviewPanelInset)
+        expandedPreviewView.frame.size.height -= searchBlockHeight
         let controlSize = DesignTokens.chromeButtonHitSize
         let overflow = DesignTokens.chromeButtonOutsideOverlap
         settingsButton.frame = NSRect(
@@ -686,10 +751,8 @@ public final class SwitcherPanel: NSPanel {
         let hostSize = NSSize(
             width: panelSize.width + overflow,
             height: panelSize.height + overflow)
-        let origin = NSPoint(
-            x: visibleFrame.midX - panelSize.width / 2,
-            y: visibleFrame.midY - panelSize.height / 2)
-        setFrame(NSRect(origin: origin, size: hostSize), display: true)
+        layoutSearchField()
+        setFrame(NSRect(origin: origin(of: panelSize, in: visibleFrame), size: hostSize), display: true)
     }
 
     private func applySelection() {
@@ -741,6 +804,13 @@ public final class SwitcherPanel: NSPanel {
     /// The part of the tiles' document the scroll view shows (#147).
     var visibleDocumentRectForTesting: NSRect { scrollView.contentView.documentVisibleRect }
     var documentSizeForTesting: NSSize { tilesContainer.frame.size }
+    /// The text and the count the panel shows, or nil without a search (#208).
+    var searchForTesting: (text: String, count: String)? {
+        searchView.isHidden ? nil : (searchView.textForTesting, searchView.countForTesting)
+    }
+    var searchFrameForTesting: NSRect { searchView.frame }
+    var showsNoMatchForTesting: Bool { !noMatchView.isHidden }
+    var permissionButtonFrameForTesting: NSRect { permissionButton.frame }
     var permissionButtonIsHiddenForTesting: Bool { permissionButton.isHidden }
     var panelBackgroundFrameForTesting: NSRect { panelBackgroundView.frame }
 

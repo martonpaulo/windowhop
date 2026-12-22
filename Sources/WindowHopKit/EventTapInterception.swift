@@ -24,6 +24,14 @@ public enum SwitcherInputEvent: Equatable, Sendable {
     /// own assignment on main, so a reconciliation between the tap's decision
     /// and main can never activate the wrong window.
     case windowShortcut(keyCode: Int64)
+    /// The text typed so far, after each letter, Delete or Escape that changed it (#208).
+    case search(WindowSearch)
+
+    /// The event as the log may show it: never what was typed.
+    public var logDescription: String {
+        if case .search = self { return "search" }
+        return String(describing: self)
+    }
 
     /// The keys that always end an open session. The tap ends it with them at once,
     /// as with the release: a Tab pressed right after Escape, while main is busy,
@@ -105,8 +113,18 @@ public struct EventTapInterceptionState: Sendable {
 
     /// The letter keys the shown tiles carry (#139). Main sets it when the panel
     /// is revealed and on each reconciliation; it is empty before the reveal,
-    /// so letters pass through until the tiles show them.
+    /// so ⌥ and a letter picks nothing until the tiles show their letters.
     public var windowShortcutKeyCodes: Set<Int64> = []
+    /// The modifier that makes a letter pick its tile, because a letter alone types
+    /// (#208). It is Option, or Command in a session held with Option or Control: there
+    /// Option is already down, or ⌃⌥ belongs to VoiceOver. Fixed for the whole session.
+    public private(set) var windowShortcutModifier: CGEventFlags = .maskAlternate
+    /// What each key types; main reads it from the keyboard layout (`TypingKey.table`).
+    /// Like `isRecordingShortcut`, it is not part of a session, so `reset()` keeps it.
+    public var typingKeys: [Int64: TypingKey] = [:]
+    /// The text typed in this session. It is kept here because it decides, before main
+    /// hears of the key, whether Escape and Delete belong to the text.
+    private var search = WindowSearch()
     /// True while the Settings shortcut recorder is recording. Owned by the
     /// recorder, not the tap lifecycle, so `reset()` keeps it: while it is set,
     /// `watching` passes every key so an already-active chord reaches the
@@ -135,7 +153,7 @@ public struct EventTapInterceptionState: Sendable {
         suppressedKeyUps.removeAll()
         openedHoldModifier = nil
         sessionKind = .allWindows
-        windowShortcutKeyCodes.removeAll()
+        clearSessionKeys()
         unheardSessions = 0
         sessionEndedHere = false
     }
@@ -157,8 +175,14 @@ public struct EventTapInterceptionState: Sendable {
     public mutating func sessionEnded(isEnabled: Bool) {
         guard !isEnabled || unheardSessions == 0 else { return }
         sessionEndedHere = false
-        windowShortcutKeyCodes.removeAll()
+        clearSessionKeys()
         mode = isEnabled ? .watching : .off
+    }
+
+    /// A new session never inherits the previous one's letters or text.
+    private mutating func clearSessionKeys() {
+        windowShortcutKeyCodes.removeAll()
+        search = WindowSearch()
     }
 
     public mutating func decide(
@@ -247,19 +271,32 @@ public struct EventTapInterceptionState: Sendable {
                 // changes the scope of an open session
                 if type == .keyDown { suppressedKeyUps.insert(keyCode) }
                 return .consume
+            } else if type == .keyDown, let typed = typedText(for: keyCode, flags: flags, sticky: sticky) {
+                suppressedKeyUps.insert(keyCode)
+                search.type(typed)
+                return typed.isEmpty ? .consume : EventTapDecision(disposition: .consume, input: .search(search))
             } else {
                 return .pass
             }
-            if type == .keyDown {
-                suppressedKeyUps.insert(keyCode)
-                if input.endsTheSession {
-                    mode = .watching
-                    sessionEndedHere = true
-                }
-                return EventTapDecision(disposition: .consume, input: input)
-            }
+            if type == .keyDown { return takeKeyDown(keyCode, as: input, isRepeat: isRepeat) }
             return type == .keyUp ? .consume : .pass
         }
+    }
+
+    private mutating func takeKeyDown(
+        _ keyCode: Int64, as input: SwitcherInputEvent, isRepeat: Bool
+    ) -> EventTapDecision {
+        suppressedKeyUps.insert(keyCode)
+        if input == .deleteKey, search.text.isEmpty, isRepeat {
+            // held until the text was gone: it must not go on and close a window
+            return .consume
+        }
+        if editsSearch(input) { return EventTapDecision(disposition: .consume, input: .search(search)) }
+        if input.endsTheSession {
+            mode = .watching
+            sessionEndedHere = true
+        }
+        return EventTapDecision(disposition: .consume, input: input)
     }
 
     private mutating func beginSession(
@@ -270,8 +307,8 @@ public struct EventTapInterceptionState: Sendable {
         sessionEndedHere = false
         sessionKind = kind
         openedHoldModifier = modifier
-        // a new session never inherits the previous one's letters
-        windowShortcutKeyCodes.removeAll()
+        windowShortcutModifier = newMode == .sessionHeld && modifier != .maskCommand ? .maskCommand : .maskAlternate
+        clearSessionKeys()
         suppressedKeyUps.insert(keyCode)
     }
 
@@ -282,8 +319,43 @@ public struct EventTapInterceptionState: Sendable {
         mode = .sessionSticky
         sessionKind = .applicationTabs
         openedHoldModifier = nil
-        windowShortcutKeyCodes.removeAll()
+        windowShortcutModifier = .maskAlternate
+        clearSessionKeys()
         return true
+    }
+
+    /// Whether a session key belongs to the typed text instead, which it then changes:
+    /// Escape clears it, Delete takes the last letter, and Space is part of it.
+    private mutating func editsSearch(_ input: SwitcherInputEvent) -> Bool {
+        switch input {
+        case .escape: return search.clear()
+        case .deleteKey: return search.deleteLast()
+        case .spaceKey where !search.text.isEmpty:
+            search.type(" ")
+            return true
+        default: return false
+        }
+    }
+
+    /// What a key with no other meaning in the session types: empty for a key that is
+    /// taken and types nothing, nil for a key that is not WindowHop's.
+    private func typedText(for keyCode: Int64, flags: CGEventFlags, sticky: Bool) -> String? {
+        guard let key = typingKeys[keyCode] else { return nil }
+        let foreign = foreignModifiers(in: flags, sticky: sticky)
+        if flags.contains(windowShortcutModifier), foreign.subtracting(windowShortcutModifier).isEmpty {
+            // a letter that no tile carries: the app behind must not type ⌥Q's «œ»
+            return ""
+        }
+        guard foreign.isEmpty else { return nil }
+        return key.text(shift: flags.contains(.maskShift), command: flags.contains(.maskCommand))
+    }
+
+    /// The ⌘, ⌥ and ⌃ held that do not own the session: the hold modifier owns a held
+    /// one, the modifiers of the chord that opened it a sticky one.
+    private func foreignModifiers(in flags: CGEventFlags, sticky: Bool) -> CGEventFlags {
+        let opener = sessionKind == .applicationTabs ? appTabsShortcut : persistentShortcut
+        let owner = sticky ? opener?.modifiers ?? [] : sessionHoldModifier
+        return flags.intersection(Self.chordModifiers).subtracting(owner)
     }
 
     private func isCurrentAppTrigger(keyCode: Int64, flags: CGEventFlags) -> Bool {
@@ -313,23 +385,27 @@ public struct EventTapInterceptionState: Sendable {
     /// else's, so it passes: ⌃⌥ + arrows/Space/Return/Delete are VoiceOver
     /// commands, and which session tap sees them first depends on which was
     /// created last (`headInsertEventTap`), so matching cannot rely on order.
-    /// Caps Lock, Fn and the keypad flag are ignored. Two exceptions: the
-    /// switcher trigger keeps stepping in any session, and ⌘, needs ⌘.
+    /// Caps Lock, Fn and the keypad flag are ignored. Three exceptions: the
+    /// switcher trigger keeps stepping in any session, ⌘, needs ⌘, and a tile's
+    /// letter needs `windowShortcutModifier`. A key with no meaning here types
+    /// (`typedText`).
     private func sessionEvent(
         for keyCode: Int64,
         flags: CGEventFlags,
         sticky: Bool,
         isRepeat: Bool
     ) -> SwitcherInputEvent? {
-        let opener = sessionKind == .applicationTabs ? appTabsShortcut : persistentShortcut
-        let owner = sticky ? opener?.modifiers ?? [] : sessionHoldModifier
-        let foreign = flags.intersection(Self.chordModifiers).subtracting(owner)
-        if keyCode == KeyCode.comma {
-            return flags.contains(.maskCommand) && foreign.subtracting(.maskCommand).isEmpty
-                ? .openSettings : nil
+        let foreign = foreignModifiers(in: flags, sticky: sticky)
+        if keyCode == KeyCode.comma, flags.contains(.maskCommand) {
+            return foreign.subtracting(.maskCommand).isEmpty ? .openSettings : nil
         }
         if keyCode == KeyCode.tab, isSwitcherTrigger(keyCode: keyCode, flags: flags) {
             return .step(backward: flags.contains(.maskShift), isRepeat: isRepeat)
+        }
+        if flags.contains(windowShortcutModifier), foreign.subtracting(windowShortcutModifier).isEmpty,
+            windowShortcutKeyCodes.contains(keyCode)
+        {
+            return .windowShortcut(keyCode: keyCode)
         }
         guard foreign.isEmpty else { return nil }
         switch keyCode {
@@ -357,7 +433,7 @@ public struct EventTapInterceptionState: Sendable {
             return .step(
                 backward: sessionKind != .currentApplication || flags.contains(.maskShift), isRepeat: isRepeat)
         default:
-            return windowShortcutKeyCodes.contains(keyCode) ? .windowShortcut(keyCode: keyCode) : nil
+            return nil
         }
     }
 
