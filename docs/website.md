@@ -13,8 +13,8 @@ privacy page, the 404 and the 410 are made. Workbench's `site.mjs` writes every 
 `site/.site-library.json` (the library revision and each file's SHA-256):
 
 ```sh
-node ~/proj/infra/workbench/skills/bench-setup/scripts/site.mjs build          # write site/
-node ~/proj/infra/workbench/skills/bench-setup/scripts/site.mjs build --check  # name any drift
+node ~/proj/workbench/workbench/skills/bench-setup/scripts/site.mjs build          # write site/
+node ~/proj/workbench/workbench/skills/bench-setup/scripts/site.mjs build --check  # name any drift
 ```
 
 Never edit a generated file: `scripts/validate-site.sh` fails on any file that differs from its
