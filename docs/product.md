@@ -147,7 +147,7 @@ restate it.
 | Benefit-first description | Names all three looks: large app icons, live previews or a compact list | [policy.md](policy.md), "Project identity and policy" | [#183](https://github.com/martonpaulo/windowhop/issues/183) |
 | The size of the Settings window | One fixed size for every pane, with the toolbar tabs; a longer pane scrolls | [feature-defaults.md](feature-defaults.md), "Uniform Settings pane size" | [#203](https://github.com/martonpaulo/windowhop/issues/203), replacing the fitted panes of [#121](https://github.com/martonpaulo/windowhop/issues/121) |
 | The oldest macOS a release runs on | macOS 26.0, checked in the packaged app; newer features need a tested macOS 26 path | [patterns.md](patterns.md), "Hard rules" | [#201](https://github.com/martonpaulo/windowhop/issues/201) |
-| Which processors a release runs on | Apple silicon and Intel, from the release after 3.0.0; it was Apple silicon only | [patterns.md](patterns.md), "Hard rules" | [#212](https://github.com/martonpaulo/windowhop/issues/212) |
+| Which processors a release runs on | Apple silicon and Intel, from 3.1.0; it was Apple silicon only | [patterns.md](patterns.md), "Hard rules" | [#212](https://github.com/martonpaulo/windowhop/issues/212) |
 
 ## Accepted evidence gaps
 

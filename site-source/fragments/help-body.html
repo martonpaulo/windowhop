@@ -7,9 +7,9 @@
   <!-- role="list": WebKit drops list semantics from a list styled without markers. -->
   <ol class="steps grid grid-3" role="list">
     <li class="card step reveal">
-      <div class="step-visual" aria-hidden="true"><div class="mock mock-download"><span class="mock-file">DMG</span><span class="mock-lines"><b>WindowHop-3.0.0.dmg</b><i class="mock-progress"></i></span></div></div>
+      <div class="step-visual" aria-hidden="true"><div class="mock mock-download"><span class="mock-file">DMG</span><span class="mock-lines"><b>WindowHop-3.1.0.dmg</b><i class="mock-progress"></i></span></div></div>
       <h3>Download</h3>
-      <p>Choose <a target="_blank" href="https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-3.0.0.dmg" rel="noopener">Download WindowHop <span data-site-version>3.0.0</span></a>. Your browser saves a file ending in <strong>.dmg</strong> to your Downloads folder.</p>
+      <p>Choose <a target="_blank" href="https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-3.1.0.dmg" rel="noopener">Download WindowHop <span data-site-version>3.1.0</span></a>. Your browser saves a file ending in <strong>.dmg</strong> to your Downloads folder.</p>
     </li>
     <li class="card step reveal">
       <div class="step-visual" aria-hidden="true"><div class="mock mock-finder"><span class="mock-bar"><i></i><i></i><i></i></span><span class="mock-row"><img class="mock-app" src="/assets/app-icon.png" alt="" width="40" height="40" loading="lazy"><span class="mock-caption">WindowHop</span></span><span class="mock-row"><svg class="mock-folder" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><span class="mock-caption">Applications</span></span></div></div>
@@ -53,7 +53,8 @@
       <tr><td><kbd>Esc</kbd></td><td>Close the switcher and stay where you are</td></tr>
       <tr><td><kbd>Delete</kbd></td><td>Close the selected window (WindowHop asks first)</td></tr>
       <tr><td><kbd>⌘</kbd> <kbd>,</kbd></td><td>Open Settings</td></tr>
-      <tr><td>The letter on a tile, or a click</td><td>Switch to that window</td></tr>
+      <tr><td><kbd>⌥</kbd> and the letter on a tile, or a click</td><td>Switch to that window</td></tr>
+      <tr><td>Part of a title or an app’s name</td><td>Show only the windows that match</td></tr>
       <tr><td><kbd>⌘</kbd> <kbd>`</kbd></td><td>Go through the windows of the current app only</td></tr>
     </tbody>
   </table>
@@ -108,12 +109,12 @@
   <h2 id="faq-title">Frequently asked questions.</h2>
   <div class="faq stack">
     <article class="card"><h3>Is WindowHop free?</h3><p>Yes. WindowHop is free and open source under GPL-3.0. There is no paid version, no account and no advertising.</p></article>
-    <article class="card"><h3>Which Macs does WindowHop run on?</h3><p>Macs with Apple silicon (M1 or later) running macOS 26 or later. It does not run on Intel Macs.</p></article>
+    <article class="card"><h3>Which Macs does WindowHop run on?</h3><p>Any Mac with macOS 26 or later, with Apple silicon or an Intel processor.</p></article>
     <article class="card"><h3>Why does WindowHop need Accessibility permission?</h3><p>macOS lets an app see and switch windows only with Accessibility permission. WindowHop uses it to list your windows and to bring the one you choose to the front.</p></article>
     <article class="card"><h3>Does WindowHop record my screen?</h3><p>Only if you choose Window Previews. Then it takes a small picture of each window while the switcher is open, keeps it in memory, and never saves or sends it. App Icons, the default, and List need no Screen Recording permission.</p></article>
     <article class="card"><h3>Does WindowHop replace Apple’s ⌘Tab?</h3><p>It answers ⌘Tab while it runs, but it never turns off Apple’s switcher. If WindowHop quits, is turned off or cannot answer, ⌘Tab works as it always did.</p></article>
     <article class="card"><h3>How does WindowHop update?</h3><p>It checks for new versions and asks before it installs one. The update check is the only network activity it has. You can turn automatic checks off in Settings › About.</p></article>
-    <article class="card"><h3>Can I search windows by title?</h3><p>Not yet. Finding a window by typing is coming in a later version. Until then, AltTab Pro or Raycast can do it.</p></article>
+    <article class="card"><h3>Can I search windows by title?</h3><p>Yes. While the switcher is open, type part of the window’s title or of its app’s name. Delete removes a letter, and Escape clears the text.</p></article>
   </div>
   <p>Still stuck? <a target="_blank" href="https://github.com/martonpaulo/windowhop/issues/new?template=bug_report.yml&amp;title=WindowHop%3A%20" rel="noopener">Report an issue on GitHub</a>, or use <strong>Report a Bug…</strong> (<strong>Report an Issue…</strong> in version 2.6.0 and earlier) in Settings → About, which fills in your versions for you.</p>
 </section>

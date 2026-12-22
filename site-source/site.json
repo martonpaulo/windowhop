@@ -3,8 +3,8 @@
     "name": "WindowHop",
     "host": "windowhop.martonpaulo.com",
     "icon": "/assets/app-icon.png",
-    "version": "3.0.0",
-    "downloadUrl": "https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-3.0.0.dmg",
+    "version": "3.1.0",
+    "downloadUrl": "https://github.com/martonpaulo/windowhop/releases/latest/download/WindowHop-3.1.0.dmg",
     "brew": "brew install --cask martonpaulo/tap/windowhop",
     "category": "UtilitiesApplication",
     "operatingSystem": "macOS 26 or later",
@@ -151,7 +151,7 @@
     {
       "path": "index.html",
       "title": "WindowHop | Free Mac window switcher and AltTab alternative",
-      "description": "Switch to the exact window you need with a native Mac window switcher, a simpler AltTab alternative for macOS 26 on Apple Silicon. Free and open source.",
+      "description": "Switch to the exact window you need with a native Mac window switcher, a simpler AltTab alternative for macOS 26. Free and open source.",
       "sections": [
         {
           "type": "hero",
@@ -268,7 +268,7 @@
           "type": "install",
           "id": "download",
           "title": "Install it",
-          "text": "You need a Mac with Apple silicon (M1 or later) and macOS 26.",
+          "text": "You need a Mac with macOS 26 or later.",
           "count": true,
           "steps": [
             "Open the file you downloaded and drag WindowHop to Applications.",
@@ -305,7 +305,7 @@
             },
             {
               "question": "How is it different from AltTab?",
-              "answer": "WindowHop is based on AltTab and keeps fewer settings. AltTab has more options, and window search. [See both side by side](/alttab-alternative/)"
+              "answer": "WindowHop is based on AltTab and keeps fewer settings. AltTab has more options, and a paid Pro version. [See both side by side](/alttab-alternative/)"
             }
           ]
         }
@@ -341,7 +341,7 @@
           "type": "page-hero",
           "id": "compare",
           "title": "WindowHop, AltTab or the Mac’s own ⌘Tab?",
-          "summary": "The Mac’s ⌘Tab stops at the app. AltTab reaches every window, with search and some styles in a paid Pro version. WindowHop reaches every window with everything free, no Screen Recording for its default style, and no telemetry."
+          "summary": "The Mac’s ⌘Tab stops at the app. AltTab reaches every window, with some styles and the search in a paid Pro version. WindowHop reaches every window with everything free, no Screen Recording for its default style, and no telemetry."
         },
         {
           "type": "fragment",

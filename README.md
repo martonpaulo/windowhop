@@ -39,7 +39,7 @@ per app, your Mac already does this well.
 ## Requirements
 
 - macOS 26 or later
-- A Mac with Apple silicon or an Intel processor. The latest release, 3.0.0, still needs Apple silicon
+- A Mac with Apple silicon or an Intel processor
 
 ## Install
 
@@ -149,7 +149,7 @@ saved or sent.
   Apple interfaces WindowHop uses can tell that such a window exists, but cannot bring it
   forward or change to its Space, so a list entry would lead nowhere. Visit that Space once.
 - Tab counts appear only for apps that use the standard macOS tabs.
-- WindowHop does not arrange windows or open apps. Finding a window by typing comes with the release after 3.0.0.
+- WindowHop does not arrange windows or open apps.
 - English only.
 
 ## Uninstall
