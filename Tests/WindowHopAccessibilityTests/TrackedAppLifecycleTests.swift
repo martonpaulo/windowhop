@@ -29,10 +29,9 @@ extension SharedAppState {
             }
         }
 
-        @Test(.timeLimit(.minutes(2)))
-        func stopInvalidatesPendingObserverWorkUnderStress() async throws {
-            // the xctest runner is not a registered app (NSRunningApplication.current has
-            // pid -1), so observe Finder: subscribing only listens, it changes nothing
+        /// The xctest runner is not a registered app (NSRunningApplication.current has pid
+        /// -1), so observe Finder: subscribing only listens, it changes nothing.
+        private func finder() throws -> NSRunningApplication {
             guard
                 let process = NSRunningApplication.runningApplications(
                     withBundleIdentifier: "com.apple.finder"
@@ -40,6 +39,12 @@ extension SharedAppState {
             else {
                 try Test.cancel("needs a logged-in session with Finder running")
             }
+            return process
+        }
+
+        @Test(.timeLimit(.minutes(2)))
+        func stopInvalidatesPendingObserverWorkUnderStress() async throws {
+            let process = try finder()
             // a store that never starts: the discovery each first subscription requests
             // reaches it and is dropped, as it is for an app the store no longer tracks
             let isolated = try IsolatedPreferences()
@@ -71,6 +76,32 @@ extension SharedAppState {
             }
             #expect(retries.pending == 0, "a stale retry scheduled another")
             #expect(await phases(of: apps) == Array(repeating: .stopped, count: apps.count))
+        }
+
+        /// macOS's icon service once gave no answer for more than 30 seconds, on GitHub's Intel
+        /// runner: the switcher waited for it on main and never opened (#212).
+        @Test(.timeLimit(.minutes(1)))
+        func anIconThatMacOSIsSlowToGiveHoldsNothing() async throws {
+            let isolated = try IsolatedPreferences()
+            defer { isolated.remove() }
+            let store = WindowStore(preferences: isolated.preferences, evictPreview: { _ in })
+            let process = try finder()
+            let answer = DispatchSemaphore(value: 0)
+            let picture = NSImage(size: NSSize(width: 1, height: 1))
+            var tracked: TrackedApp?
+            await withCheckedContinuation { read in
+                let app = TrackedApp(
+                    process, router: store.router, iconsQueue: DispatchQueue(label: "slow icons"),
+                    readIcon: { _ in
+                        answer.wait()
+                        return picture
+                    }, onIconRead: { read.resume() })
+                #expect(app.icon == nil, "the reader still waits, and main does not")
+                tracked = app
+                answer.signal()
+            }
+            #expect(tracked?.icon === picture)
+            tracked?.stopObserving()
         }
     }
 }

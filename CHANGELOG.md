@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - WindowHop now runs on Intel Macs too, with macOS 26 or later. It needed Apple silicon before.
 
+### Fixed
+
+- The switcher opens even when macOS is slow to give the icon of an app. Before, ⌘Tab did nothing until
+  the icon arrived. The icon now appears as soon as macOS gives it.
+
 ## [3.0.0] - 2026-12-18
 
 ### Added

@@ -784,6 +784,9 @@ rules above.
   every `AppObserver` actor, so observer state is actor-isolated while AX reads keep their
   order. Values handed to main are plain `Sendable` values. The `AXNotificationRouter` is
   `Sendable`: its only state is a `weak let` to the store, read on main.
+- **Icons queue.** Each app's icon is read once on `BackgroundWork.iconsQueue`, when the app is tracked.
+  macOS's icon service can hold its caller for a long time, and the main thread must not wait for it
+  ([#212](https://github.com/martonpaulo/windowhop/issues/212)).
 - **Event tap.** `EventTap.handle` stays a synchronous `nonisolated` function: the C
   callback captures nothing and reaches the tap through `userInfo`; everything the tap
   thread touches sits in one `Mutex`.

@@ -22,12 +22,18 @@ public final class TrackedApp {
     /// alreadyRequestedToQuit, with an explicit confirmation added).
     public internal(set) var quitRequested = false
     private var kvObservers: [NSKeyValueObservation] = []
-    private var cachedIcon: NSImage?
+    /// Read in the background when the app is tracked, as AltTab does (`fetchAppIcon`): the
+    /// keys are taken by then, so a main thread that waited for it would show no switcher and
+    /// leave ⌘Tab dead (#212). Nil until macOS answers.
+    public private(set) var icon: NSImage?
 
     init(
         _ runningApplication: NSRunningApplication, router: AXNotificationRouter,
         retryScheduler: @escaping AppObserver.RetryScheduler = AppObserver.scheduleOnReadsQueue,
-        firstSubscriber: @escaping AppObserver.Subscriber = AppObserver.subscribeWithAX
+        firstSubscriber: @escaping AppObserver.Subscriber = AppObserver.subscribeWithAX,
+        iconsQueue: DispatchQueue = BackgroundWork.iconsQueue,
+        readIcon: @escaping @Sendable (NSRunningApplication) -> NSImage? = { $0.icon },
+        onIconRead: @escaping @MainActor () -> Void = {}
     ) {
         self.runningApplication = runningApplication
         pid = runningApplication.processIdentifier
@@ -50,13 +56,14 @@ public final class TrackedApp {
             },
         ]
         observeIfEligible()
-    }
-
-    public var icon: NSImage? {
-        if cachedIcon == nil {
-            cachedIcon = runningApplication.icon
+        iconsQueue.async { [weak self] in
+            let icon = readIcon(runningApplication)
+            DispatchQueue.main.async {
+                guard let self, let icon else { return }
+                self.icon = icon
+                onIconRead()
+            }
         }
-        return cachedIcon
     }
 
     nonisolated func windowFacts(from attributes: AXAttributes) -> WindowFacts {

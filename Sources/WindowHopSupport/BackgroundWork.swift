@@ -15,6 +15,9 @@ public enum BackgroundWork {
     public static let axReadsQueue = DispatchSerialQueue(label: "windowhop.ax-reads", qos: .userInteractive)
     /// AX actions (raise, close, de-fullscreen) so they can't block reads or the UI.
     public static let axActionsQueue = DispatchQueue(label: "windowhop.ax-actions", qos: .userInteractive)
+    /// App icons, which macOS's icon service gives: it can take seconds, or not answer at
+    /// all, on a Mac that is busy (#212). Serial, so a service that hangs holds one thread.
+    public static let iconsQueue = DispatchQueue(label: "windowhop.icons", qos: .userInitiated)
 
     public static func start() {
         _ = axEventsThread.runLoop

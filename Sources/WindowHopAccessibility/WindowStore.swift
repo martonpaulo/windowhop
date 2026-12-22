@@ -103,7 +103,7 @@ public final class WindowStore {
         guard started, pid != ProcessInfo.processInfo.processIdentifier, pid > 0,
             apps[pid] == nil, !runningApplication.isTerminated
         else { return }
-        apps[pid] = TrackedApp(runningApplication, router: router)
+        apps[pid] = TrackedApp(runningApplication, router: router, onIconRead: { [weak self] in self?.changed() })
     }
 
     /// One KVO change of `NSWorkspace.runningApplications`, after the hop to main.
