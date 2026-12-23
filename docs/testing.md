@@ -434,6 +434,9 @@ workflow's `tag commit == current origin/main` gate still holds for a normal rer
 The release scripts are byte-identical copies of Workbench's `bench-release` assets, and
 Workbench's own suites own their behavior. `scripts/validate.sh` checks that each copy parses
 and answers `--help`; `check_repository_conventions.py` reports a drifted copy.
+Workbench's `readme_header.py check --root .` fails when the README's header or a file of
+`docs/readme/header/` differs from `product.json`. It runs on the maintainer's computer, by itself and in
+`check_repository_conventions.py`, and not on CI, which has no copy of that script.
 `scripts/tests/publish-release-tests.sh`, which `scripts/validate.sh` also runs, pins the
 publication counterexamples WindowHop's audit found against the real script and a fake
 `gh` — no network, no token, no signing material, no real release.

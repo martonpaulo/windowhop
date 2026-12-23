@@ -24,5 +24,64 @@
     "rights": "WindowHop holds no data about you, so there is nothing to see, correct or delete here.",
     "contact": "info@martonpaulo.com",
     "changed": "2026-12-17"
-  }
+  },
+  "model": "install",
+  "colors": {
+    "action": {
+      "fill": "#ffd54a",
+      "text": "#14203f"
+    },
+    "brand": "#2558cc"
+  },
+  "sentence": "Go straight to the window you want. See every open window with ⌘Tab and pick the exact one. Free for Mac, open source, no tracking.",
+  "cover": {
+    "path": "site/social-card.jpg",
+    "alt": "WindowHop: go straight to the window you want. Free for Mac, on Homebrew. One lit yellow window in front of three others, above a row of five tiles where one is selected.",
+    "offer": "Free for Mac, on Homebrew"
+  },
+  "site": "https://windowhop.martonpaulo.com/",
+  "glyph": {
+    "path": "design/readme/glyph.svg",
+    "colors": "own"
+  },
+  "listings": [
+    {
+      "store": "homebrew",
+      "state": "planned",
+      "url": "https://formulae.brew.sh/cask/windowhop"
+    }
+  ],
+  "ways": [
+    {
+      "words": "Download for Mac",
+      "url": "https://github.com/martonpaulo/windowhop/releases/latest"
+    }
+  ],
+  "counts": [
+    "downloads",
+    "stars"
+  ],
+  "facts": [
+    {
+      "label": "version",
+      "url": "https://github.com/martonpaulo/windowhop/releases/latest"
+    },
+    {
+      "label": "released",
+      "url": "https://windowhop.martonpaulo.com/release-notes/"
+    },
+    {
+      "label": "macOS",
+      "value": "26+",
+      "url": "https://www.apple.com/macos/"
+    }
+  ],
+  "states": [
+    {
+      "label": "validate"
+    },
+    {
+      "label": "deploy"
+    }
+  ]
 }

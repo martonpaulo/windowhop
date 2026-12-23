@@ -215,6 +215,9 @@ notes. A missing configurability decision is a review failure.
 - Keep the README easy to scan: benefit, behavior, requirements, install, usage, validation,
   privacy, limitations, landing page, download. It opens with the social card
   (`site/social-card.jpg`) and shows no screenshots; screenshots belong to the landing page.
+  Its header, between the two `header:` marker lines, and every file of `docs/readme/header/` come from
+  `product.json` through Workbench's `readme_header.py write`: change the record, never the header
+  ([#213](https://github.com/martonpaulo/windowhop/issues/213)).
   Use badges and statistics only when they improve comprehension and can stay current.
 - Maintain `CHANGELOG.md` in Keep a Changelog format. User-visible changes go under
   `[Unreleased]` when they land, and the release renames that section to the version.

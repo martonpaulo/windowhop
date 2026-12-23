@@ -9,6 +9,8 @@
 #   stats.json              {"downloads": N, "stars": N}, a missing number left out
 #   readme/downloads.svg    the same numbers as pictures for the README, which can run no script and load
 #   readme/stars.svg        no font; each carries its own dark ground, so one file reads on both GitHub pages
+#   readme/<count>-light.svg and readme/<count>-dark.svg
+#                           the README header's round pictures (#3127), when readme_header.py wrote docs/readme/header/count.json
 # So the numbers are plain text in the published HTML: no request at view time, and the same with JavaScript off.
 #
 # What it counts comes from product.downloadUrl in site-source/site.json,
@@ -18,7 +20,11 @@
 # The pictures' colors come from theme.look in the same file: the ground is the light text color, the icon the
 # first screen's button (white when that is the ground), the number white, the noun the dark page's muted text.
 #
-# Any failure to get a number (no gh, no token, an API error, a total of zero) leaves that number out, and the
+# With that count.json the colors, the letters and the address of the last deploy come from it, so a number that
+# GitHub does not give now keeps the one in the published stats.json. The page's two elements and the record are then
+# optional: with no record, the repository is $GITHUB_REPOSITORY and --installers names the files.
+#
+# Any other failure to get a number (no gh, no token, an API error, a total of zero) leaves that number out, and the
 # script exits 0: a missing count never blocks a deploy. A page shows a count only from its threshold, as
 # landing-pages.md says: stars from 10, downloads from 100. A README picture left out is an empty one, because
 # the README links to it either way. Writes only into the staged copy, and refuses the tracked site/ itself.
@@ -50,23 +56,31 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ -n $site_dir ]] || fail_usage '--site is required'
-[[ -f $site_dir/index.html ]] || die "no index.html in $site_dir"
+header=docs/readme/header/count.json
+[[ -f $header ]] || header=''
+[[ -n $header || -f $site_dir/index.html ]] || die "no index.html in $site_dir"
 site_dir=$(cd "$site_dir" && pwd -P)
 [[ ! $site_dir -ef site ]] || fail_usage 'write into a staged copy of site/, never site/ itself'
-[[ -f $record ]] || die "$record not found; the repository, the file names and the colors come from it"
+if [[ ! -f $record ]]; then
+  [[ -n $header && -n ${GITHUB_REPOSITORY:-} ]] || die "$record not found; the repository, the file names and the colors come from it"
+  [[ -n $installers ]] || fail_usage "no $record names an installer; pass --installers"
+fi
 
 GITHUB=https://github.com
 # The pictures' colors when the record has no look: GitHub's own dark ground, white, and its gray on dark.
 NEUTRAL_GROUND=#1f2328 WHITE=#ffffff NEUTRAL_SOFT=#d1d9e0
 # One line each: the repository, the installers' pattern, and the pictures' four colors.
-fields=$(python3 - "$record" "$GITHUB" "$NEUTRAL_GROUND" "$WHITE" "$NEUTRAL_SOFT" <<'PY'
+fields=$(python3 - "$record" "$GITHUB" "$NEUTRAL_GROUND" "$WHITE" "$NEUTRAL_SOFT" "${GITHUB_REPOSITORY:-}" <<'PY'
 import json
 import re
 import sys
 
-record, github, neutral_ground, white, neutral_soft = sys.argv[1:]
-with open(record, encoding="utf-8") as handle:
-    site = json.load(handle)
+record, github, neutral_ground, white, neutral_soft, here = sys.argv[1:]
+try:
+    with open(record, encoding="utf-8") as handle:
+        site = json.load(handle)
+except FileNotFoundError:
+    site = {"product": {"downloadUrl": "%s/%s/releases/" % (github, here)}}
 url = site.get("product", {}).get("downloadUrl") or ""
 found = re.fullmatch(re.escape(github) + r"/([\w.-]+/[\w.-]+)/releases/latest/download/(.+)-[0-9][0-9.]*\.dmg", url)
 repository = found or re.match(re.escape(github) + r"/([\w.-]+/[\w.-]+)/releases/", url)
@@ -98,11 +112,13 @@ STARS_SHOWN_FROM=10
 DOWNLOADS_SHOWN_FROM=100
 SVG_NS="http://www.w3.org/2000/svg"
 PICTURE_MIN_WIDTH=172
-grep -Fq -e "$placeholder" -e "$stats_placeholder" "$page" || die "$page has no empty download-count or hero-stats element to fill"
+PUBLISHED_SECONDS=10
+[[ -n $header ]] || grep -Fq -e "$placeholder" -e "$stats_placeholder" "$page" || die "$page has no empty download-count or hero-stats element to fill"
 
 # A literal substring replace: awk's index() takes no pattern, and bash's own
 # ${var/old/new} treats quotes in the replacement differently across versions.
 replace() {
+  [[ -f $page ]] || return 0
   awk -v old="$1" -v new="$2" '{
     i = index($0, old)
     if (i) $0 = substr($0, 1, i - 1) new substr($0, i + length(old))
@@ -154,6 +170,24 @@ else
   echo "counts omitted: gh is not installed" >&2
 fi
 
+# Prints the last deploy's number for a count, or nothing.
+published() {
+  local address
+  address=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["published"])' "$header")
+  curl -fsS --max-time "$PUBLISHED_SECONDS" "$address" 2>/dev/null | python3 -c '
+import json, sys
+try:
+    number = json.load(sys.stdin).get(sys.argv[1])
+except (ValueError, AttributeError):
+    number = None
+if type(number) is int and number > 0:
+    print(number)' "$1"
+}
+if [[ -n $header ]]; then
+  [[ -n $total ]] || total=$(published downloads) || true
+  [[ -n $star_count ]] || star_count=$(published stars) || true
+fi
+
 parts=()
 if [ -n "$total" ] && [ "$total" -lt "$DOWNLOADS_SHOWN_FROM" ]; then
   echo "download count $total not shown: under $DOWNLOADS_SHOWN_FROM" >&2
@@ -198,10 +232,50 @@ picture() {
 <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="$PICTURE_INK"><text x="64" y="32" font-size="26" font-weight="800">$number</text><text x="64" y="50" font-size="14" font-weight="600" fill="$PICTURE_SOFT">$noun</text></g></svg>
 SVG
 }
+#   round_pictures NOUN COUNT SHOWN_FROM ICON_PATH: one picture for each of GitHub's two pages; no count, an empty one
+round_pictures() {
+  python3 - "$header" "$site_dir/readme" "$SVG_NS" "$@" <<'PY'
+import json
+import math
+import sys
+
+header, folder, namespace, noun, count, shown_from, icon = sys.argv[1:]
+with open(header, encoding="utf-8") as handle:
+    style = json.load(handle)
+size, scale = style["size"], style["size"]["size"] / style["units"]
+height, box = size["height"], size["icon"]
+for theme, tone in style["colors"].items():
+    drawn = '<svg xmlns="%s" width="1" height="%d"/>\n' % (namespace, height)
+    if count and int(count) >= int(shown_from):
+        words, at, paths = "{:,} {}".format(int(count), noun), 0, []
+        for char in words:
+            advance, path = style["letters"][char]
+            paths.append('<path transform="translate(%d 0)" d="%s"/>' % (at, path) if path else "")
+            at += advance
+        left = size["left"] + box + size["gap"]
+        width = math.ceil(left + at * scale + size["right"])
+        baseline = height / 2 + style["capital"] * scale / 2
+        drawn = (
+            '<svg xmlns="{ns}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{words}"><title>{words}</title>\n'
+            '<rect width="{w}" height="{h}" rx="{r:g}" fill="{fill}"/>\n'
+            '<path transform="translate({x} {y:g}) scale({s:.4f})" d="{icon}" fill="none" stroke="{text}" stroke-width="{stroke}" '
+            'stroke-linecap="round" stroke-linejoin="round"/>\n'
+            '<g transform="translate({left} {base:.2f}) scale({k:.4f} -{k:.4f})" fill="{text}">{paths}</g></svg>\n'
+        ).format(ns=namespace, w=width, h=height, words=words, r=height / 2, fill=tone["fill"], text=tone["text"], x=size["left"],
+                 y=(height - box) / 2, s=box / 24, icon=icon, stroke=size["stroke"], left=left, base=baseline, k=scale, paths="".join(paths))
+    with open("%s/%s-%s.svg" % (folder, noun, theme), "w", encoding="utf-8") as handle:
+        handle.write(drawn)
+PY
+}
 mkdir -p "$site_dir/readme"
-picture downloads.svg "$total" "$DOWNLOADS_SHOWN_FROM" downloads 'M12 3v12M7 10l5 5 5-5M4 20h16'
-picture stars.svg "$star_count" "$STARS_SHOWN_FROM" stars \
-  'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z'
+DOWNLOADS_ICON='M12 3v12M7 10l5 5 5-5M4 20h16'
+STARS_ICON='M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z'
+if [[ -n $header ]]; then
+  round_pictures downloads "$total" "$DOWNLOADS_SHOWN_FROM" "$DOWNLOADS_ICON"
+  round_pictures stars "$star_count" "$STARS_SHOWN_FROM" "$STARS_ICON"
+fi
+picture downloads.svg "$total" "$DOWNLOADS_SHOWN_FROM" downloads "$DOWNLOADS_ICON"
+picture stars.svg "$star_count" "$STARS_SHOWN_FROM" stars "$STARS_ICON"
 
 if [ ${#parts[@]} -gt 0 ]; then
   joined=$(printf '%s' "${parts[@]}")

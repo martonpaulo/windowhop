@@ -159,7 +159,9 @@ button is ([#188](https://github.com/martonpaulo/windowhop/issues/188)). The pag
 count only from its threshold, the rule of Workbench's landing-page standard: stars from 10,
 downloads from 100; a count below it is left out with its separator, and with both below,
 the line stays hidden. The same step writes `/stats.json` (`{"downloads": N, "stars": N}`), and
-the two pictures `/readme/downloads.svg` and `/readme/stars.svg` that the README shows. The README so
+the pictures of both counts for the README's header, `/readme/downloads-light.svg`,
+`/readme/downloads-dark.svg`, `/readme/stars-light.svg` and `/readme/stars-dark.svg`, in the colors of
+`docs/readme/header/count.json` ([#213](https://github.com/martonpaulo/windowhop/issues/213)). The README so
 carries the site's count rather than GitHub's total, which also counts Sparkle update archives. The number is the sum of GitHub's
 `download_count` over every release's `WindowHop-<version>.dmg` and
 `WindowHop-<version>-Installer.zip`: the files a person downloads to install. Sparkle update
@@ -168,11 +170,11 @@ archives are excluded because an update is an existing install (`docs/product.md
 
 The committed page keeps both elements (`#download-count`, `#hero-stats`) empty and
 `hidden`. At deploy time `scripts/render-download-count.sh`, Workbench's shared copy
-([workbench#2960](https://github.com/martonpaulo/workbench/issues/2960)), reads the repository, the installer's name and the pictures' colors from
-`site-source/site.json` and fills a staged copy of `site/`
+([workbench#2960](https://github.com/martonpaulo/workbench/issues/2960)), reads the repository and the installer's name from
+`site-source/site.json`, with the colors of the two older pictures it still writes, `/readme/downloads.svg` and `/readme/stars.svg`, and fills a staged copy of `site/`
 (never `site/` itself) from the GitHub API, so the published HTML carries the numbers as
 text: no request at view time, and it reads the same with JavaScript off. When the API fails,
-or reports zero, the script leaves that number out (an element with no number stays hidden)
+or reports zero, the script keeps the number of the published `/stats.json`; with none there, it leaves that number out (an element with no number stays hidden)
 and exits 0, so the deploy still succeeds without a count. To see
 it locally, copy `site/` to a temporary directory and run the script on the copy.
 

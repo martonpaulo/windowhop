@@ -101,7 +101,7 @@ jobs:
 
           echo "last deployed: $LAST"
           echo "candidate:     $HEAD_SHA"
-          CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site site-source/site.json .github/workflows/deploy.yml appcast.xml CHANGELOG.md scripts/release-notes.sh scripts/render-release-notes.sh scripts/render-download-count.sh scripts/version-site-assets.sh scripts/stamp-security-txt.py scripts/lib/cli.sh) \
+          CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site site-source/site.json docs/readme/header/count.json .github/workflows/deploy.yml appcast.xml CHANGELOG.md scripts/release-notes.sh scripts/render-release-notes.sh scripts/render-download-count.sh scripts/version-site-assets.sh scripts/stamp-security-txt.py scripts/lib/cli.sh) \
             || publish true "diff failed"
           echo "changed published input:"; echo "${CHANGED:-(none)}"
           if [ -n "$CHANGED" ]; then publish true "site changed"; else publish false "site unchanged"; fi
