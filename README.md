@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://windowhop.martonpaulo.com/"><img src="site/social-card.jpg" width="100%" alt="WindowHop: go straight to the window you want. Six open windows on a desk, with one of them selected."></a>
+<a href="https://windowhop.martonpaulo.com/"><img src="site/social-card.jpg" width="100%" alt="WindowHop: go straight to the window you want. Free for Mac, on Homebrew. One lit yellow window in front of three others, above a row of five tiles where one is selected."></a>
 
 # WindowHop
 

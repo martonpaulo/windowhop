@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- WindowHop social card. Source of truth for site/social-card.jpg, served at
      https://windowhop.martonpaulo.com/social-card.jpg (1200x630). Never edit the JPEG.
-     Render with scripts/social-card.sh.
+     Render with scripts/social-card.sh (a drawing of plain HTML and CSS: no script, no template).
      System, grid and contrast rules: the social card standard (skill-deck#261).
      Fonts: Gabarito and Figtree (OFL, fonts/*-OFL.txt), the typefaces of martonpaulo.com. -->
 <meta charset="utf-8">
@@ -16,7 +16,7 @@ html, body { margin: 0; }
 .name img { width: 56px; }
 h1 { margin: auto 0; font: 700 84px/.96 "Gabarito", sans-serif; letter-spacing: -.02em; }
 .desk { position: absolute; left: 580px; top: 0; right: 0; bottom: 0; }
-.w { position: absolute; width: 330px; height: 236px; border-radius: 14px; overflow: hidden; background: #4474de; color: #dce7ff; }
+.w { position: absolute; width: 330px; height: 236px; border-radius: 14px; overflow: hidden; background: #4474de; color: #0e1833; }
 .w i { display: block; font: 600 18px/36px "Figtree", sans-serif; text-align: center; background: #5a87e8; }
 .w div { padding: 16px; display: grid; gap: 11px; } .w u { display: block; height: 10px; border-radius: 5px; background: #6e97ec; } .w .big { height: 62px; border-radius: 8px; }
 .w.hit { background: #ffd54a; color: #14203f; box-shadow: 0 0 90px #ffd54a99; } .w.hit i { background: #ffe48a; } .w.hit u { background: #d9ab1c; }
@@ -25,6 +25,10 @@ h1 { margin: auto 0; font: 700 84px/.96 "Gabarito", sans-serif; letter-spacing: 
 .pan span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 9px; color: #fff; } .pan svg { width: 40px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 <div class="card">
-  <div class="copy"><div class="name"><img src="../../site/assets/app-icon.png" alt="">WindowHop</div><h1>Go straight to the window you want</h1><div>Free for Mac, open source</div></div>
+  <div class="copy"><div class="name"><img src="../../site/assets/app-icon.png" alt="">WindowHop</div><h1>Go straight to the window you want</h1>
+    <!-- LAST LINE: the offer of today and the stores whose page for WindowHop is public, in words and with no
+         logo (the Homebrew logo is a glass of beer, workbench#3127 S3). workbench#3127 will let a script own
+         this one element from the product record: edit only the text inside it. -->
+    <div class="last-line" data-last-line>Free for Mac, on Homebrew</div></div>
   <div class="desk"><div class="w t " style="left:262px;top:44px"><i>Server logs</i><div><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="w w " style="left:26px;top:34px"><i>Flight search</i><div><u class=big></u><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="w n " style="left:226px;top:118px"><i>Meeting notes</i><div><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="w w hit" style="left:84px;top:146px"><i>Invoice 204</i><div><u class=big></u><u></u><u style="width:78%"></u><u style="width:54%"></u></div></div><div class="pan"><div class="t "><span style="background:#4474de"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></span>Flight search</div><div class="t "><span style="background:#4474de"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></span>Swift docs</div><div class="t on"><span style="background:#14203f"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></span>Invoice 204</div><div class="t "><span style="background:#4474de"><svg viewBox="0 0 24 24"><path d="M12 19h8" /> <path d="m4 17 6-6-6-6" /></svg></span>Server logs</div><div class="t "><span style="background:#4474de"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg></span>Meeting notes</div></div></div>
 </div>

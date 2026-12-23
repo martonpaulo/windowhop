@@ -107,6 +107,7 @@ Shape every message and ask the owner as Skill Deck's global rules define (`glob
 
 ## Configuration and repository hygiene
 
+- Asset folders: `site/social-card.jpg`: the picture a shared link shows, drawn by `scripts/social-card.sh`.
 - Ignore secrets, local environments, logs, caches, and build output. The app reads no environment variable; `.env.example` lists the one local build input, and `CONTRIBUTING.md` the release scripts' shell inputs. Secrets live only in the GitHub secret store or the login Keychain. Nothing new in `~` (`project-layout.md`).
 - Add CI, dependency updates, release workflows, and signing only when distribution or risk requires them.
 - The Validate workflow has no `pull_request_target` trigger and reads no stored secret, so it runs on a fork; the `validate-trust` check of `check_repository_conventions.py` fails either ([martonpaulo/skill-deck#801](https://github.com/martonpaulo/skill-deck/issues/801)).
