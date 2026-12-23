@@ -1,3 +1,5 @@
+<!-- header:start: written by readme_header.py from product.json; never edit by hand -->
+
 <div align="center">
 
 <a href="https://windowhop.martonpaulo.com/"><img src="site/social-card.jpg" width="100%" alt="WindowHop: go straight to the window you want. Free for Mac, on Homebrew. One lit yellow window in front of three others, above a row of five tiles where one is selected."></a>
@@ -6,18 +8,20 @@
 
 Go straight to the window you want. See every open window with ⌘Tab and pick the exact one. Free for Mac, open source, no tracking.
 
-<a href="https://github.com/martonpaulo/windowhop/releases/latest"><img src="docs/readme/download.svg" height="56" alt="Download for Mac"></a> &nbsp; <a href="https://windowhop.martonpaulo.com/"><img src="docs/readme/website.svg" height="56" alt="Visit the website"></a>
+<a href="https://github.com/martonpaulo/windowhop/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/download-for-mac-dark.svg"><img src="docs/readme/header/download-for-mac-light.svg" height="66" align="middle" alt="Download for Mac"></picture></a> &nbsp; <a href="https://windowhop.martonpaulo.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/website-dark.svg"><img src="docs/readme/header/website-light.svg" height="56" align="middle" alt="Visit the Website"></picture></a>
 
-<a href="https://github.com/martonpaulo/windowhop/releases"><img src="https://windowhop.martonpaulo.com/readme/downloads.svg" height="64" alt="Downloads"></a> &nbsp; <a href="https://github.com/martonpaulo/windowhop/stargazers"><img src="https://windowhop.martonpaulo.com/readme/stars.svg" height="64" alt="GitHub stars"></a>
+<a href="https://github.com/martonpaulo/windowhop/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://windowhop.martonpaulo.com/readme/downloads-dark.svg"><img src="https://windowhop.martonpaulo.com/readme/downloads-light.svg" height="36" align="middle" alt="See the downloads on GitHub"></picture></a> &nbsp; <a href="https://github.com/martonpaulo/windowhop/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://windowhop.martonpaulo.com/readme/stars-dark.svg"><img src="https://windowhop.martonpaulo.com/readme/stars-light.svg" height="36" align="middle" alt="See the stars on GitHub"></picture></a>
 
-[![Version](https://img.shields.io/github/v/release/martonpaulo/windowhop?style=flat&labelColor=30363d&color=2558cc&label=version)](https://github.com/martonpaulo/windowhop/releases/latest)
-[![Released](https://img.shields.io/github/release-date/martonpaulo/windowhop?style=flat&labelColor=30363d&color=2558cc&label=released&display_date=published_at)](https://windowhop.martonpaulo.com/release-notes/)
-[![macOS 26 or later](https://img.shields.io/badge/macOS-26%2B-2558cc?style=flat&labelColor=30363d)](https://www.apple.com/macos/)
+<a href="https://github.com/martonpaulo/windowhop/releases/latest"><img src="https://img.shields.io/github/v/release/martonpaulo/windowhop?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=2558cc" height="20" alt="version"></a>
+<a href="https://windowhop.martonpaulo.com/release-notes/"><img src="https://img.shields.io/github/release-date/martonpaulo/windowhop?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=2558cc" height="20" alt="released"></a>
+<a href="https://www.apple.com/macos/"><img src="https://img.shields.io/badge/macOS-26%2B-2558cc?style=flat&amp;labelColor=30363d" height="20" alt="macOS 26+"></a>
 
-[![Validate](https://img.shields.io/github/actions/workflow/status/martonpaulo/windowhop/validate.yml?branch=main&style=flat&labelColor=30363d&label=validate)](https://github.com/martonpaulo/windowhop/actions/workflows/validate.yml)
-[![Deploy](https://img.shields.io/github/actions/workflow/status/martonpaulo/windowhop/deploy.yml?branch=main&style=flat&labelColor=30363d&label=deploy)](https://github.com/martonpaulo/windowhop/actions/workflows/deploy.yml)
+<a href="https://github.com/martonpaulo/windowhop/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/windowhop/validate.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=validate" height="20" alt="validate"></a>
+<a href="https://github.com/martonpaulo/windowhop/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/windowhop/deploy.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=deploy" height="20" alt="deploy"></a>
 
 </div>
+
+<!-- header:end -->
 
 ## Why WindowHop
 
