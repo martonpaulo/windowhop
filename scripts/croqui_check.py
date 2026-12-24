@@ -25,8 +25,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSION = "0.3.0"
-COMMIT = "89c850b654f7ee5970621df47577c2278a1c53a6"
+VERSION = "0.4.0"
+COMMIT = "e809b28245bcec163623fd95a60b8137acb81a40"
 SOURCE = "https://github.com/martonpaulo/croqui"
 SETTINGS = '{ "rules": { "loose-color": "off", "scrollbar-gutter": "on" } }'
 
