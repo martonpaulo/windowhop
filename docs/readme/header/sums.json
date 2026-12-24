@@ -1,0 +1,14 @@
+{
+  "start": "<!-- header:start: written by readme_header.py from product.json; never edit by hand -->",
+  "end": "<!-- header:end -->",
+  "product": "d318a25018e2e1cd091dabecad055d801f9e0c579f4f3e4505f9e4291b6306e6",
+  "block": "ecde5de388450615772433d692f39b2995d30e07287713e84787fdf167000323",
+  "pictures": {
+    "count.json": "774c28603e8cdb8d271652a9ba64d45dc972b03ebc4a092130d5a26795e445ab",
+    "download-for-mac-dark.svg": "d07f94430f2a19c58c4365d25c7cedb413a1cab322ab115d9eb799b5f1dee52e",
+    "download-for-mac-light.svg": "d07f94430f2a19c58c4365d25c7cedb413a1cab322ab115d9eb799b5f1dee52e",
+    "website-dark.svg": "a0e92ec175772da7a7315ca4f9587eca586799eba78662f4cab93c3bde6dd357",
+    "website-light.svg": "ac17e4981d3ebf3f4bfc99568049f1fde619b0f3f3ead186edf23ed8bd102dbb"
+  },
+  "kept": ["card.json", "sums.json"]
+}
