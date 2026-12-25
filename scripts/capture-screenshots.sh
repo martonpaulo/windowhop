@@ -9,8 +9,8 @@
 # layout/regression harness; this script produces the images people look at.
 #
 # This is a driver over scripts/lib/capture.sh, Workbench's shared capture
-# protocol, kept byte-identical: the demo prints SCALE, WINDOW_ID and READY, and the library refuses a non-Retina scale, captures that
-# one window with its shadow, stops the demo and writes lossless WebP. What is
+# protocol, kept byte-identical: the demo prints SCALE, WINDOW_ID, APPEARANCE and READY, and the library refuses a
+# non-Retina scale or a dark window, captures that one window with its shadow, stops the demo and writes lossless WebP. What is
 # captured, the published widths and the srcset variants stay here.
 #
 # Requirements:

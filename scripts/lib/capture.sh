@@ -10,10 +10,12 @@
 #   SCALE <backing scale of the screen the window is on>
 #   WINDOW_ID <the window's number>
 #   KEY <true|false> ...        optional; when printed it must say true
+#   APPEARANCE <light|dark>     the window's effectiveAppearance, matched against aqua and darkAqua
 #   READY                       once the window is open, key and settled
-# and then waits to be stopped. The library waits for READY, requires a 2x scale, captures that
-# window with `screencapture -l<id>` (never -o, which strips the shadow), stops the app, and
-# converts to lossless WebP.
+# and then waits to be stopped. The library waits for READY, requires a 2x scale and the light
+# appearance (dark only with --dark, for a recorded dark twin), captures that window with
+# `screencapture -l<id>` (never -o, which strips the shadow), stops the app, and converts to
+# lossless WebP.
 #
 # A driver keeps what is captured and how the app is built; the protocol lives here:
 #
@@ -48,13 +50,15 @@ capture_preflight() {
   return "$missing"
 }
 
-# capture_window --name <kebab-name> --output-dir <dir> [--timeout <seconds>] -- <command> [args...]
+# capture_window --name <kebab-name> --output-dir <dir> [--timeout <seconds>] [--dark] -- <command> [args...]
 # Launches the command, captures the window it names and writes <dir>/<name>.webp, whose path it
-# prints on stdout.
+# prints on stdout. --dark captures a recorded dark twin; the driver also passes the app its own
+# dark flag.
 capture_window() {
-  local name='' output_dir='' timeout=20
+  local name='' output_dir='' timeout=20 wanted=light
   while [[ $# -gt 0 ]]; do
     case $1 in
+      --dark) wanted=dark; shift ;;
       --name | --output-dir | --timeout)
         if [[ $# -lt 2 ]]; then
           printf 'capture_window: %s needs a value\n' "$1" >&2
@@ -107,10 +111,11 @@ capture_window() {
     waited=$((waited + 1))
   done
 
-  local scale window_id key
+  local scale window_id key appearance
   scale=$(capture_field SCALE)
   window_id=$(capture_field WINDOW_ID)
   key=$(capture_field KEY)
+  appearance=$(capture_field APPEARANCE)
   if [[ ! $scale =~ ^[0-9]+(\.[0-9]+)?$ ]] || (( ${scale%%.*} < 2 )); then
     printf 'capture: %s needs a 2x display; the window reports scale "%s". On a Mac without one, call capture_display_start first and have the app draw on the highest-scale screen\n' "$name" "$scale" >&2
     capture_stop
@@ -123,6 +128,20 @@ capture_window() {
   fi
   if [[ -n $key && $key != true ]]; then
     printf 'capture: %s was not key, so its controls would render inactive\n' "$name" >&2
+    capture_stop
+    return 1
+  fi
+  if [[ $appearance != light && $appearance != dark ]]; then
+    printf 'capture: %s printed no usable APPEARANCE ("%s"); the app prints its window'"'"'s effective appearance, light or dark\n' "$name" "$appearance" >&2
+    capture_stop
+    return 1
+  fi
+  if [[ $appearance != "$wanted" ]]; then
+    if [[ $wanted == light ]]; then
+      printf 'capture: %s is in the dark appearance; a picture that presents a product is light, so pin the app light, or pass --dark for a recorded dark twin\n' "$name" >&2
+    else
+      printf 'capture: %s is in the light appearance, but --dark asks for dark; pass the app its own dark flag\n' "$name" >&2
+    fi
     capture_stop
     return 1
   fi

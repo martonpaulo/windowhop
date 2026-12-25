@@ -593,12 +593,15 @@ enum DebugHarness {
 
     /// Prints the handshake `scripts/lib/capture.sh` waits for (skill-deck's canonical
     /// capture protocol): the backing scale, which must be Retina, the window number for
-    /// `screencapture -l`, optionally whether the window is key, then `READY`. The process
-    /// stays alive for the capture, so stdout is flushed rather than left in its buffer.
+    /// `screencapture -l`, the window's appearance, which must be light, optionally whether the
+    /// window is key, then `READY`. The process stays alive for the capture, so stdout is flushed
+    /// rather than left in its buffer.
     private static func announceCaptureReady(_ window: NSWindow, reportsKey: Bool) {
         moveToCaptureScreen(window)
         writeLine("SCALE \(window.backingScaleFactor)")
         writeLine("WINDOW_ID \(window.windowNumber)")
+        let isDark = window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        writeLine("APPEARANCE \(isDark ? "dark" : "light")")
         if reportsKey { writeLine("KEY \(window.isKeyWindow)") }
         writeLine("READY")
     }

@@ -352,8 +352,8 @@ real bundle identifier this run changes them for the installed app too.
 `scripts/capture-screenshots.sh` produces everything under `site/screenshots/`. It is a
 driver over `scripts/lib/capture.sh`, Workbench's canonical capture protocol, kept
 byte-identical. It launches `--demo-switcher`, which prints the handshake
-`SCALE <backing scale>`, `WINDOW_ID <n>` and then `READY` once the window has settled; the library
-refuses a scale below 2, captures that one window with `screencapture -l<n>`, stops the demo and writes
+`SCALE <backing scale>`, `WINDOW_ID <n>`, `APPEARANCE <light or dark>` and then `READY` once the window has settled; the library
+refuses a scale below 2 or a dark window, captures that one window with `screencapture -l<n>`, stops the demo and writes
 lossless WebP. The driver then caps the published width and writes the srcset variants.
 
 Capturing an on-screen window is what makes those images look like macOS: `screencapture`
