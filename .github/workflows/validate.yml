@@ -27,6 +27,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Repository validation
         run: make validate
+      - name: Check the README header
+        run: python3 scripts/header_check.py
 
   # Swift checks run only when something they could observe changed. Documentation and
   # website commits are covered by `validate` alone, and a change to the Kit's tests or to
