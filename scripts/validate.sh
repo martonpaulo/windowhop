@@ -674,10 +674,10 @@ done
 
 # --- one Swift for CI and a cloud session (#191) --------------------------------
 CI_IMAGE=$(sed -nE 's/^ +container: ([^ ]+)$/\1/p' .github/workflows/validate.yml)
-if [ -n "$CI_IMAGE" ] && grep -qxF "IMAGE=\"$CI_IMAGE\"" scripts/cloud-swift.sh; then
-    pass "cloud-swift.sh installs the Swift image of CI's kit job"
+if [ -n "$CI_IMAGE" ] && grep -qxF "IMAGE=\"$CI_IMAGE\"" scripts/cloud-swift.conf; then
+    pass "cloud-swift.conf pins the Swift image of CI's kit job"
 else
-    fail "scripts/cloud-swift.sh and validate.yml name different Swift images"
+    fail "scripts/cloud-swift.conf and validate.yml name different Swift images"
 fi
 
 # --- secrets must never be committed -----------------------------------------

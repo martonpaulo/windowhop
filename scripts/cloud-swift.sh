@@ -1,21 +1,27 @@
 #!/usr/bin/env bash
-# Installs the Swift release of CI's `kit` job on a Linux cloud session, so that `make test-kit` and
-# swift-format run there (#191). scripts/cloud-setup.sh calls it, as root. Adapted from Ink Tools.
+# Installs the Swift release a project's CI names, on a Linux cloud session, so that its Swift tests and
+# swift-format run there (#3119). scripts/cloud-setup.sh calls it, as root. An unchanged copy of
+# bench-setup/assets/cloud-swift.sh; the project's own pin is scripts/cloud-swift.conf beside it.
 # It takes the toolchain layer of the official Swift image that CI names, since a cloud session
 # reaches Docker Hub and not download.swift.org. A second run changes nothing.
+#
+# scripts/cloud-swift.conf holds two lines:
+#   IMAGE="swift:<version>-noble@sha256:<digest>"   the image of CI's workflow, which the project's own check compares
+#   LAYER_SHA256="<digest>"                         the toolchain's layer in that image's linux/amd64 manifest;
+#                                                   a layer's digest is the SHA-256 of its archive, so a new image needs a new one
 #
 # Usage: scripts/cloud-swift.sh
 set -euo pipefail
 
-# The same image as .github/workflows/validate.yml; scripts/validate.sh compares them.
-IMAGE="swift:6.4.4-noble@sha256:e07ac763adda3fdc4ab1ae864b81310cfb4774d08528a8f34b1a26b6072e107f"
-# The toolchain's layer in that image's linux/amd64 manifest. A layer's digest is the SHA-256 of its
-# archive, so a new image needs a new one.
-LAYER_SHA256="9c8833871c83d579cc744fe8a10adccc98d62401b33af8512245bca8cf4ddc1a"
+# Swift's own list for Ubuntu 24.04 (swift.org, Linux install), without git and unzip, which a session has, and its
+# libsqlite3-0 and libncurses the toolchain loads. Without them `swift --version` stops at «libncurses.so.6».
+# packages/builds/src/build_laptop.py reads this array, so the installer and the builds' laptop keep one list.
+SWIFT_PACKAGES=(binutils gnupg libc6-dev libcurl4-openssl-dev libedit2 libgcc-13-dev libncurses-dev libpython3-dev
+  libsqlite3-0 libstdc++-13-dev libxml2-dev libz3-dev pkg-config tzdata zlib1g-dev)
+# What the toolchain needs beyond a cloud session's own packages.
+PACKAGES=(make "${SWIFT_PACKAGES[@]}")
 SIGN_IN_URL="https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/swift:pull"
 BLOBS_URL="https://registry-1.docker.io/v2/library/swift/blobs"
-# What the toolchain needs beyond a cloud session's own packages.
-PACKAGES=(make binutils libc6-dev libcurl4-openssl-dev libxml2-dev libz3-dev)
 # How long a slow mirror or registry may take before the step ends, inside the cloud's ten minutes for a setup.
 PACKAGES_LIMIT=2m
 DOWNLOAD_LIMIT=4m
@@ -23,13 +29,21 @@ DOWNLOAD_LIMIT=4m
 OS_RELEASE=/etc/os-release
 # A test points the install at a fixture folder.
 PREFIX="${CLOUD_SWIFT_PREFIX:-/usr/local}"
+CONF="${CLOUD_SWIFT_CONF:-$(dirname "${BASH_SOURCE[0]}")/cloud-swift.conf}"
+
+say() { echo "cloud-swift: $*"; }
+fail() { say "FAIL: $*" >&2; exit 1; }
+
+[[ -f $CONF ]] || fail "$CONF is missing: it holds IMAGE and LAYER_SHA256"
+IMAGE=""
+LAYER_SHA256=""
+# shellcheck source=/dev/null
+. "$CONF"
+[[ -n $IMAGE && -n $LAYER_SHA256 ]] || fail "$CONF must set IMAGE and LAYER_SHA256"
 
 version=${IMAGE#swift:}
 version=${version%%-*}
 target="$PREFIX/swift"
-
-say() { echo "cloud-swift: $*"; }
-fail() { say "FAIL: $*" >&2; exit 1; }
 
 [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || { say "nothing to install: only a Linux x86_64 cloud session needs it"; exit 0; }
 if [[ $("$target/usr/bin/swift" --version 2>/dev/null || true) == *"Swift version $version "* ]]; then
