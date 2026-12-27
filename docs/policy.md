@@ -58,6 +58,7 @@ by name, so a line keeps its name.
   `vX.Y.Z` tag, the appcast entry, and the published artifacts. Finishing a feature never
   bumps a version.
 - Cloud landing: pull request
+- Rule questions: on
 - Merge policy: merge commits only, every commit of the branch preserved. Never squash.
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`.
 - Delete branches after merge: enabled on GitHub.
