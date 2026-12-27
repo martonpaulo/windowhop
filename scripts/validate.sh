@@ -27,9 +27,10 @@ else
     pass "no obsolete bundle identifiers"
 fi
 # The identifier before #43 survives only where the one-time settings copy reads
-# its domain; CHANGELOG.md keeps the history as it was released.
+# its domain and in its frozen row of product.json, which keeps a rename off it;
+# CHANGELOG.md keeps the history as it was released.
 if grep -n "com\.perso\." $TRACKED 2>/dev/null \
-    | grep -v "^CHANGELOG.md:\|^Sources/WindowHopKit/LegacyDomainMigration.swift:"; then
+    | grep -v "^CHANGELOG.md:\|^product.json:\|^Sources/WindowHopKit/LegacyDomainMigration.swift:"; then
     fail "the pre-#43 bundle identifier appears outside LegacyDomainMigration.swift"
 else
     pass "the pre-#43 bundle identifier appears only in the settings migration"

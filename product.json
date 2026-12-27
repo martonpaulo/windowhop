@@ -83,5 +83,37 @@
     {
       "label": "deploy"
     }
+  ],
+  "frozen": [
+    {
+      "what": "bundle identifier",
+      "value": "com.martonpaulo.windowhop",
+      "files": [
+        "Support/Info.plist",
+        "Support/ExpectedDesignatedRequirement.txt",
+        "scripts/validate.sh"
+      ],
+      "state": "kept",
+      "reason": "macOS keys the settings, the Screen Recording and Accessibility grants and the signed identity of installed copies to it"
+    },
+    {
+      "what": "old bundle identifier",
+      "value": "com.perso.windowhop",
+      "files": [
+        "Sources/WindowHopKit/LegacyDomainMigration.swift"
+      ],
+      "state": "kept",
+      "reason": "Settings saved by builds before #43 sit in this defaults domain, and the first launch copies them"
+    },
+    {
+      "what": "public address",
+      "value": "windowhop.martonpaulo.com",
+      "files": [
+        "site/CNAME",
+        "Support/Info.plist"
+      ],
+      "state": "kept",
+      "reason": "Installed copies read their update feed at this address, and links people shared point to it"
+    }
   ]
 }

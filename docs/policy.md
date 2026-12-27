@@ -15,7 +15,7 @@ by name, so a line keeps its name.
   [#204](https://github.com/martonpaulo/windowhop/issues/204)).
 - Repository: `martonpaulo/windowhop` (public)
 - Public identifiers: bundle identifier `com.martonpaulo.windowhop` (Decided on [#43](https://github.com/martonpaulo/windowhop/issues/43); the
-  previous identifier survives only in `LegacyDomainMigration`); SwiftPM package, executable
+  previous identifier survives only in `LegacyDomainMigration` and its frozen row of `product.json`); SwiftPM package, executable
   target, and app name `WindowHop`; library targets `WindowHopKit` (pure rules) and
   the Mac modules [architecture.md](architecture.md) lists
 - Landing page: <https://windowhop.martonpaulo.com/> (custom domain in `site/CNAME`),
