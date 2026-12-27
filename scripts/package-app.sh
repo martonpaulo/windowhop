@@ -37,11 +37,18 @@
 # Support/<CFBundleExecutable>.entitlements exists, it signs the app's main executable, never the nested Sparkle code or the framework (#518); without it the app is
 # signed with no entitlements, the stable empty set verify-release-identity.sh expects then.
 #
+# Provisioning profile (workbench#3222), optional: PROVISIONING_PROFILE names one of this team and
+# bundle identifier; any other is refused before the build. It becomes Contents/embedded.provisionprofile,
+# and Support/<CFBundleExecutable>.provisioned.entitlements, which may name what Apple restricts to a
+# profile, signs the app instead. Without a profile macOS does not start an app that names one.
+#
 # Copies every file in Support/Resources/ to Contents/Resources/ before signing (workbench#2504).
 #
 # Stamps AppReleaseDate, the release date bench-apple-app-shell's version-and-release-date.md
 # requires: the packaged commit's date, or --release-date; AppBuildTime, the commit's ISO 8601 time;
-# and AppBuildCommit, the commit's full SHA, which `bench installed` reads (workbench#2551).
+# and AppBuildCommit, the commit's full SHA, which `bench installed` reads (workbench#2551). A tree with
+# uncommitted changes to tracked files stamps the SHA with a `-dirty` suffix, as `git describe --dirty`
+# writes it, so the stamp never names a commit the app does not match (workbench#3227).
 #
 # SWIFT_SCRATCH, when set, is SwiftPM's scratch path (--scratch-path); the Makefile sets it to
 # .build.noindex, a folder Spotlight does not index (#1517). Unset, SwiftPM uses .build.
@@ -70,6 +77,8 @@ usage: scripts/package-app.sh [options]
                           Developer ID build always gets them
                           (Support/<Executable>.entitlements, when present, signs the app)
   --force                 replace an existing bundle or archive
+  PROVISIONING_PROFILE=<path>  (environment) embed this profile and sign the app with
+                          Support/<Executable>.provisioned.entitlements
   --check-signature <App.app>  build nothing: fail unless the app is signed with a
                           Developer ID Application certificate (run before an install)
   --help                  show this help
@@ -122,6 +131,11 @@ executable=$(read_key CFBundleExecutable "$PLIST")
 bundle_id=$(read_key CFBundleIdentifier "$PLIST")
 [[ -n $version ]] || version=$(read_key CFBundleShortVersionString "$PLIST")
 [[ -n $build_number ]] || build_number=$(read_key CFBundleVersion "$PLIST")
+provisioned_entitlements=Support/$executable.provisioned.entitlements
+if [[ -n ${PROVISIONING_PROFILE:-} ]]; then
+  require_profile "$PROVISIONING_PROFILE" "$DEVELOPER_TEAM" "$bundle_id"
+  [[ -f $provisioned_entitlements ]] || die "$provisioned_entitlements not found; a profile needs it"
+fi
 app=${app:-build/$name.app}
 archive=${archive:-artifacts/$name-$version.zip}
 
@@ -155,6 +169,15 @@ for existing in "$app" "$archive"; do
   fi
 done
 
+# Read before the build: SwiftPM may rewrite a tracked Package.resolved, which would mark a clean tree dirty (#3227).
+build_commit=''
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  build_commit=$(git rev-parse HEAD 2>/dev/null || true)
+  if [[ -n $build_commit ]] && ! git diff --quiet HEAD -- 2>/dev/null; then
+    build_commit="$build_commit-dirty"
+    echo "The tree has uncommitted changes: AppBuildCommit is marked $build_commit." >&2
+  fi
+fi
 echo "Building $executable $version ($build_number) for ${archs[*]}." >&2
 scratch=()
 [[ -z ${SWIFT_SCRATCH:-} ]] || scratch=(--scratch-path "$SWIFT_SCRATCH")
@@ -278,10 +301,6 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 [[ -z $build_time ]] || stamp AppBuildTime "$build_time"
 # AppBuildCommit, the packaged commit, tells which commit an installed app runs (workbench#2551).
-build_commit=''
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  build_commit=$(git rev-parse HEAD 2>/dev/null || true)
-fi
 [[ -z $build_commit ]] || stamp AppBuildCommit "$build_commit"
 
 # Keychain items and UserDefaults are keyed by the bundle identifier, so a second one silently
@@ -319,6 +338,10 @@ done
 app_entitlements=()
 if [[ -f Support/$executable.entitlements ]]; then
   app_entitlements=(--entitlements "Support/$executable.entitlements")
+fi
+if [[ -n ${PROVISIONING_PROFILE:-} ]]; then
+  cp "$PROVISIONING_PROFILE" "$app/Contents/embedded.provisionprofile"
+  app_entitlements=(--entitlements "$provisioned_entitlements")
 fi
 # The +-form keeps an empty array legal under set -u in Bash 3.2.
 "${sign[@]}" ${app_entitlements[@]+"${app_entitlements[@]}"} "$app" >&2
