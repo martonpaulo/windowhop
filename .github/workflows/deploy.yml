@@ -79,8 +79,10 @@ jobs:
           # keeps the run green.
           VERSION=$(git show "$HEAD_SHA:Support/Info.plist" \
             | sed -n '/CFBundleShortVersionString/{n;s/.*<string>\(.*\)<\/string>.*/\1/p;}')
-          DMG="https://github.com/$REPO/releases/download/v$VERSION/WindowHop-$VERSION.dmg"
-          curl -sfIL -o /dev/null "$DMG" \
+          # The assets come from the API: GitHub counts any request for a release file, a HEAD too, as a download.
+          ASSETS=$(gh api "repos/$REPO/releases/tags/v$VERSION" \
+            --jq '.assets[] | select(.state == "uploaded") | .name') || ASSETS=""
+          grep -Fxq "WindowHop-$VERSION.dmg" <<< "$ASSETS" \
             || publish false "WindowHop-$VERSION.dmg is not published yet; release.yml deploys after the release"
 
           # Newest first. Superseded deployments later turn `inactive`, so look

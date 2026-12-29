@@ -617,6 +617,13 @@ else
 fi
 grep -qF 'render-release-notes.sh --site "$RUNNER_TEMP/site"' .github/workflows/deploy.yml \
     || fail "deploy.yml does not render the release notes"
+# GitHub counts every request for a release file, a HEAD too, so a workflow that checks one by its
+# address raises the download count the site shows (#216).
+if grep -nE 'github\.com/(\$REPO|\$GITHUB_REPOSITORY|martonpaulo/windowhop)/releases/(latest/)?download/' .github/workflows/*.yml; then
+    fail "a workflow requests a release file of its own by address; read the release's assets through gh api (#216)"
+else
+    pass "no workflow requests its own release files by address"
+fi
 # A job reads only the outputs of the jobs in its own `needs`; the deploy job once read scope's
 # commit without listing it and its read-back received an empty SHA (#150).
 if python3 - <<'PY'
