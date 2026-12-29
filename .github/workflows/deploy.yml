@@ -128,7 +128,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp -R site "$RUNNER_TEMP/site"
-          scripts/render-download-count.sh --site "$RUNNER_TEMP/site"
+          # 165 of the counted downloads are this repository's own: 140 runs of this workflow asked for the disk
+          # image from 2026-09-23 to 2026-12-29 (#216), and 25 releases opened the one before (martonpaulo/workbench#3351).
+          # shortcut: each later release adds one, left in; count them again when they pass 1 in 100.
+          scripts/render-download-count.sh --site "$RUNNER_TEMP/site" --own-downloads 165
           git fetch --depth 1 origin main
           git show FETCH_HEAD:appcast.xml > "$RUNNER_TEMP/appcast.xml"
           scripts/render-release-notes.sh --site "$RUNNER_TEMP/site" --appcast "$RUNNER_TEMP/appcast.xml"

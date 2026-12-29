@@ -164,7 +164,8 @@ the pictures of both counts for the README's header, `/readme/downloads-light.sv
 `docs/readme/header/count.json` ([#213](https://github.com/martonpaulo/windowhop/issues/213)). The README so
 carries the site's count rather than GitHub's total, which also counts Sparkle update archives. The number is the sum of GitHub's
 `download_count` over every release's `WindowHop-<version>.dmg` and
-`WindowHop-<version>-Installer.zip`: the files a person downloads to install. Sparkle update
+`WindowHop-<version>-Installer.zip`, the files a person downloads to install, less 165 downloads this
+repository's own workflows made (`--own-downloads` in `deploy.yml`, [workbench#3351](https://github.com/martonpaulo/workbench/issues/3351)). Sparkle update
 archives are excluded because an update is an existing install (`docs/product.md`), and so is
 `checksums.txt`. The number is public release data; nothing is collected from visitors.
 

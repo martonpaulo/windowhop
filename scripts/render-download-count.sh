@@ -16,7 +16,12 @@
 # What it counts comes from product.downloadUrl in site-source/site.json,
 # https://github.com/OWNER/NAME/releases/latest/download/<App>-<version>.dmg: every release's <App>-<version>.dmg
 # and <App>-<version>-Installer.zip, the files a person downloads to install. <App>-<version>.zip, Sparkle's
-# update archive, is not counted: an update is an existing install. --installers names another pattern.
+# update archive, is not counted: an update is an existing install. --installers names another pattern: a repository
+# with several tools names the installers of them all.
+# The download number is one total for the repository (#3351): those files, plus the number of each store and package
+# registry in count.json's `stores`, which store_counts.py beside this script reads (--days is its record of days),
+# less --own-downloads, the fetches the repository's own workflows made. When one source fails there is no partial sum:
+# the last published total stays.
 # The pictures' colors come from theme.look in the same file: the ground is the light text color, the icon the
 # first screen's button (white when that is the ground), the number white, the noun the dark page's muted text.
 #
@@ -35,10 +40,13 @@ cd "$(dirname "$0")/.."
 usage() {
   cat <<'USAGE'
 usage: scripts/render-download-count.sh --site <staged-dir> [--record <site.json>] [--installers <regex>]
+                                        [--days <days.json>] [--own-downloads <n>]
   --site <staged-dir>     a staged copy of site/ to write the counts into
   --record <site.json>    the product's record (default site-source/site.json)
   --installers <regex>    the release files to count, a jq regular expression (default: the record's
                           <App>-<version>.dmg and <App>-<version>-Installer.zip)
+  --days <days.json>      the kept days of a store that shows a time window only (store_counts.py keep)
+  --own-downloads <n>     downloads of these files that the repository's own workflows made, left out of the total
   --help                  show this help
 USAGE
 }
@@ -46,16 +54,21 @@ USAGE
 site_dir=''
 record=site-source/site.json
 installers=''
+days=''
+own=0
 while [[ $# -gt 0 ]]; do
   case $1 in
     --site) need_value "$@"; site_dir=$2; shift 2 ;;
     --record) need_value "$@"; record=$2; shift 2 ;;
     --installers) need_value "$@"; installers=$2; shift 2 ;;
+    --days) need_value "$@"; days=$2; shift 2 ;;
+    --own-downloads) need_value "$@"; own=$2; shift 2 ;;
     --help) usage; exit 0 ;;
     *) fail_usage "unknown option $1" ;;
   esac
 done
 [[ -n $site_dir ]] || fail_usage '--site is required'
+[[ $own =~ ^[0-9]+$ ]] || fail_usage '--own-downloads takes a whole number'
 header=docs/readme/header/count.json
 [[ -f $header ]] || header=''
 [[ -n $header || -f $site_dir/index.html ]] || die "no index.html in $site_dir"
@@ -136,9 +149,15 @@ group() {
   echo "$digits$grouped"
 }
 
-# Prints the installer download total, or nothing.
+# Prints the sum of the stores' own numbers, 0 with no counted store; fails when one gives none.
+store_downloads() {
+  [[ -n $header ]] && grep -q '"stores"' "$header" || { echo 0; return 0; }
+  python3 scripts/store_counts.py total ${days:+--days "$days"}
+}
+
+# Prints the one download total, or nothing.
 downloads() {
-  local counts count total=0
+  local counts count stores total=0
   counts=$(gh api --paginate "repos/$repo/releases" \
     --jq ".[].assets[] | select(.name | test($(python3 -c 'import json, sys; print(json.dumps(sys.argv[1]))' "$installers"))) | .download_count") \
     || { echo "download count omitted: GitHub API request failed" >&2; return 0; }
@@ -147,7 +166,10 @@ downloads() {
     [[ "$count" =~ ^[0-9]+$ ]] || { echo "download count omitted: unexpected API value" >&2; return 0; }
     total=$((total + count))
   done <<< "$counts"
-  [ "$total" -gt 0 ] || { echo "download count omitted: no installer downloads reported" >&2; return 0; }
+  stores=$(store_downloads) && [[ $stores =~ ^[0-9]+$ ]] || { echo "download count omitted: a store gave no number" >&2; return 0; }
+  total=$((total > own ? total - own : 0))
+  total=$((total + stores))
+  [ "$total" -gt 0 ] || { echo "download count omitted: no downloads reported" >&2; return 0; }
   echo "$total"
 }
 
