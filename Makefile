@@ -70,6 +70,7 @@ validate: ## Repository invariants, the static site and the release-script fixtu
 	scripts/validate.sh
 	python3 scripts/swift_layers.py
 	python3 scripts/text_check.py .
+	python3 scripts/header_check.py
 	python3 scripts/issue_links.py . --repo martonpaulo/windowhop
 	python3 scripts/dry_check.py
 	python3 scripts/sleep_guard.py .
