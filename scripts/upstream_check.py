@@ -23,13 +23,13 @@ the source is unchanged, retired or gone. A created or edited issue carries `typ
 that holds one (#2900). It also gets a pre-plan size from its commit count, the `effort:` label and the body's
 `Estimate before planning:` line, so a fastest-first backlog run can order it (#808). `--discover` reads Skill Deck's `discover.py --json` instead of a
 `check` report. With `--runs-rule` (Skill Deck's `runs_rule.py`, the rule `cloud_ready.py` and
-`publish.py issue` share) each created or edited issue also gets `runs: cloud` or `runs: mac` from its
+`publish.py issue` share) each created or edited issue also gets `runs: cloud` or its `needs:` labels from its
 body's verdict over the current checkout, when the repository has the label (#1659). It exits 1, after syncing, when a source is unavailable.
 
 `alert` reads the workflow's `toJSON(needs)` and keeps one issue for the workflow itself (#1234),
 found by `<!-- workflow-alert: NAME -->` on its first line: a job that failed or was cancelled
 creates it, or edits it and comments the new run; every job a success closes it. Each comment opens
-with `<!-- skd-workflow-alert -->`, so no reader takes it for a person's (#2133). The workflow's last
+with the visible line `**Workflow alert (upstream_check.py):**`, so no reader takes it for a person's (#2133). The workflow's last
 job runs it on a scheduled run, whatever the other jobs did, so a run cut at its timeout still
 reaches the owner. `--bisect` is a red run's `ci_bisect:` line (Skill Deck's `scripts/ci_bisect.py`),
 which the red-main issue quotes under Current behavior (#1715). `--failed` is a red run's failed
@@ -59,8 +59,8 @@ GITHUB_API = "https://api.github.com/repos/"
 NOT_FOUND = 404  # HTTP status of a tag with no release
 LABELS = ("type: maintenance", "priority: P2")  # the type gives P2 (#2846)
 EFFORTS = ("XS", "S", "M", "L", "XL")
-# The `runs:` label each verdict of Skill Deck's runs_rule.py gives; `handoff` and `unknown` give none (#1659).
-RUNS = {"cloud": "runs: cloud", "mac": "runs: mac"}
+# Where the work runs, as Skill Deck's runs_rule.py reads it; its `handoff` and `unknown` give no label (#1659, #3210).
+RUNS = ("runs: ", "needs: ")
 
 
 def effort(result: dict) -> str:
@@ -465,7 +465,7 @@ def issue_body(result: dict) -> str:
     lines.append("```")
     lines += notes_section(result)
     choice = ("The choice is the owner's: check the project against the release, or set it aside." if "watched" in result
-              else "The choice is the owner's, per source: adopt or reject.")
+              else "An adoption is the owner's choice, per source. A rejection needs no answer: record it with its reason.")
     lines += ["", "## Clarify", "", choice, "", f"Estimate before planning: {effort(result)}", ""]
     if "watched" in result:
         lines.append(
@@ -585,7 +585,7 @@ ALERT_MARKER = "<!-- workflow-alert: {} -->"
 ALERT_LINE = re.compile(r"\A<!-- workflow-alert: (.+?) -->")
 # Each alert comment's first line: the workflow posts with the owner's token, so without a script marker
 # Workbench's backlog read its comment as a person's to answer (`next_move.py`, #2133).
-COMMENT_MARK = "<!-- skd-workflow-alert -->\n"
+COMMENT_MARK = "**Workflow alert (upstream_check.py):** "  # a visible line, `markers.SCRIPT_LINE` reads it (#3474)
 ALERT_LABELS = ("type: maintenance", "priority: P2")
 MAIN_LABELS = ("type: bug", "priority: P1")  # a red main is a defect, and backlog.py orders it first (#1431)
 SHORT_SHA = 12  # the commit as an issue title names it
@@ -615,6 +615,11 @@ def alert_body(workflow: str, results: dict, run_url: str) -> str:
         f"The scheduled `{workflow}` run opened this issue and keeps it current.")
 
 
+MAIN_WANT = "every session installs and builds on a validated commit"
+# What a red run on the landing branch costs, for a workflow that does not validate (#2241).
+MAIN_WANTS = {"Deploy": "the live site serves the newest commit on {}, never an older build in silence"}
+
+
 def main_body(workflow: str, sha: str, results: dict, run_url: str, bisect: str = "", failed: list[str] | None = None,
               branch: str = "main") -> str:
     """A red run on the default branch: its marker, which backlog.py orders first, and the commit (#1431).
@@ -626,7 +631,7 @@ def main_body(workflow: str, sha: str, results: dict, run_url: str, bisect: str 
         found += "\n\nFailed suites: " + ", ".join(f"`{_safe(suite)}`" for suite in suites) + "."
     return alert_text(
         ON_MAIN.format(workflow, branch),
-        f"As the owner, I want `{workflow}` on {branch} green, so that every session installs and builds on a validated commit.",
+        f"As the owner, I want `{workflow}` on {branch} green, so that " + MAIN_WANTS.get(workflow, MAIN_WANT).format(branch) + ".",
         f"`{workflow}` ended red on {branch} at `{_safe(sha)}`: {run_url}{found}", results,
         f"A new commit on {branch} makes the run green, and this issue closes on its own.",
         f"Read the failed step's log first, then fix it with a new commit on {branch}, never a rewrite of history.",
@@ -702,7 +707,7 @@ def _gh(*args: str, stdin: str | None = None) -> str:
 
 
 def load_verdict(path: Path, root: Path):
-    """body -> verdict, from Skill Deck's `runs_rule.py` at `path` over the checkout `root` (#1659). Only a
+    """body -> its `runs:` or `needs:` labels, from Skill Deck's `runs_rule.py` at `path` over the checkout `root` (#1659). Only a
     checkout that holds the rule passes it, so this asset stays self-contained in every other repository."""
     sys.path.insert(0, str(path.resolve().parent))
     import importlib.util
@@ -710,7 +715,11 @@ def load_verdict(path: Path, root: Path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     checker = module.Checker(root)
-    return lambda body: checker.body_verdict(body, set())
+
+    def labels(body: str) -> list[str]:
+        verdict = checker.body_verdict(body, set())
+        return ["runs: cloud"] if verdict == "cloud" else module.body_needs(body) if verdict == "mac" else []
+    return labels
 
 
 def sync(results: list[dict], repo: str, dry_run: bool, verdict=None) -> int:
@@ -731,8 +740,7 @@ def sync(results: list[dict], repo: str, dry_run: bool, verdict=None) -> int:
         print(f"{'would ' if dry_run else ''}{action['action']} {target} for {action['id']}")
         if dry_run:
             continue
-        runs = RUNS.get(verdict(action["body"])) if verdict and action["action"] != "close" else None
-        runs = [runs] if runs in existing else []
+        runs = [label for label in verdict(action["body"]) if label in existing] if verdict and action["action"] != "close" else []
         if action["action"] == "create":
             wanted = labels + [sizes[action["id"]]] * (sizes[action["id"]] in existing) + runs
             flags = [part for label in wanted for part in ("--label", label)]
@@ -742,9 +750,9 @@ def sync(results: list[dict], repo: str, dry_run: bool, verdict=None) -> int:
             held_priority = any(name.startswith("priority: ") for name in held.get(action["number"], ()))
             # A priority set on the issue stays its only one (#2900).
             wanted = [label for label in labels if not (held_priority and label.startswith("priority: "))] + [size] * (size in existing) + runs
-            # One effort: a moved count replaces the old size instead of adding a second (#808); one runs: (#1659).
+            # One effort: a moved count replaces the old size instead of adding a second (#808); one place to run (#1659).
             stale = sorted(name for name in held.get(action["number"], ())
-                           if (name.startswith("effort: ") and name != size) or (runs and name in RUNS.values() and name not in runs))
+                           if (name.startswith("effort: ") and name != size) or (runs and name.startswith(RUNS) and name not in runs))
             flags = [part for label in wanted for part in ("--add-label", label)]
             flags += [part for label in stale for part in ("--remove-label", label)]
             _gh("issue", "edit", str(action["number"]), "--repo", repo, "--title", action["title"], "--body-file", "-", *flags, stdin=action["body"])
@@ -781,7 +789,7 @@ def main(argv: list[str] | None = None) -> int:
     source.add_argument("--report", type=Path, help="a report written by check --output")
     source.add_argument("--discover", type=Path, help="Skill Deck's discover.py --json report")
     sync_parser.add_argument("--dry-run", action="store_true", help="print the issue changes and make none")
-    sync_parser.add_argument("--runs-rule", type=Path, help="Skill Deck's runs_rule.py: label each issue runs: cloud or mac (#1659)")
+    sync_parser.add_argument("--runs-rule", type=Path, help="Skill Deck's runs_rule.py: label each issue runs: cloud or needs: (#1659)")
     alert_parser = commands.add_parser("alert")
     alert_parser.add_argument("--repo", required=True, help="OWNER/NAME of the repository that gets the issue")
     alert_parser.add_argument("--workflow", required=True, help="the workflow's name")
